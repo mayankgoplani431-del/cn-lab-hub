@@ -1,0 +1,23 @@
+Experiment 3: Error Detection and Correction Using Hamming Code
+===============================================================
+
+PROBLEM STATEMENT
+-----------------
+Write a program for error detection and correction for 7/8-bit ASCII codes using Hamming code.
+
+HOW TO RUN
+----------
+This is a single C++ program (no server/client).
+
+Step 1 - compile:
+    g++ HammingCode.cpp -o HammingCode.exe
+
+Step 2 - run:
+    .\HammingCode.exe
+
+Enter 4 or 7 data bits (e.g. 1011). The program prints the Hamming code word. Then type the 'received' code:
+type the same code to see 'No error', or change one bit to see the error found and corrected.
+Samples: 7 bits 1000001 -> code 00100001001 ; 4 bits 1011 -> code 0110011
+(received 0110001 -> error at bit 6, corrected to 0110011).
+
+Source files in this folder: HammingCode.cpp

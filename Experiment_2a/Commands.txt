@@ -1,0 +1,57 @@
+// Experiment 2(a): Setting Up Small Computer Networks and Hands-on Networking
+//
+// Problem Statement:
+// Set up a small wired and wireless network of 2 to 4 computers using a Hub/Switch/Access Point. This includes
+// installation of LAN cards, preparation of cables, installation and configuration of an access point, assigning
+// unique IP addresses and use of the ping utility. Practise the network commands ping, pathping,
+// ipconfig/ifconfig, arp, netstat, nbtstat, nslookup, route, traceroute/tracert and nmap.
+//
+// Note: the PDF only has Packet Tracer screenshots for this experiment (no code).
+// The commands below are the working configuration from my own Packet Tracer lab files.
+//
+// BEGINNER NOTES:
+// This file is not a program. It is a list of commands you type, one at a time, in the
+// Windows Command Prompt (Part 1) and then the steps to build the LAN in Packet Tracer (Part 2).
+// Text after "//" on a line is only an explanation - do not type it.
+
+// ---- Windows command prompt commands ----
+// ping = sends small ICMP "echo" packets to a computer and shows if it replies and how fast.
+// 127.0.0.1 is the loopback address (your own PC). A reply proves your TCP/IP software works.
+ping 127.0.0.1                // test own TCP/IP stack
+// Replace <IP of another PC> with a real address, e.g. 192.168.10.12. A reply means the cable/Wi-Fi + IP settings are fine.
+ping <IP of another PC>       // test connectivity to a neighbour
+// If this works, both internet access and DNS (name -> IP) are working.
+ping google.com               // test internet + DNS
+// pathping = ping + tracert combined; shows every router on the way and the loss at each hop.
+pathping google.com           // route + packet loss per hop
+// ipconfig /all shows your IP address, subnet mask, default gateway, MAC address and DNS servers.
+ipconfig /all                 // IP, mask, gateway, MAC, DNS of this PC
+// arp -a shows which MAC (hardware) address belongs to which IP address that your PC has learned.
+arp -a                        // IP -> MAC table (ARP cache)
+// netstat -an lists all open ports and connections in numeric form.
+netstat -an                   // open ports and connections
+// netstat -r prints the routing table.
+netstat -r                    // routing table
+// netstat -s prints per-protocol statistics (TCP, UDP, ICMP, IP counters).
+netstat -s                    // protocol statistics
+// nbtstat -n lists the NetBIOS names registered on this PC.
+nbtstat -n                    // NetBIOS names of this PC
+// nslookup asks a DNS server for the IP address of a domain name.
+nslookup google.com           // DNS lookup
+// route print shows the routing table (same idea as netstat -r).
+route print                   // routing table
+// tracert lists each router (hop) between you and the destination.
+tracert google.com            // hops to a destination
+// nmap scans a host for open ports (here ports 1 to 100). nmap must be installed separately.
+nmap -p 1-100 <IP>            // port scan
+
+// ---- Packet Tracer: wired + wireless LAN ----
+// 1. Place a switch + 2 PCs (copper straight-through cables) and an Access Point + 2 laptops.
+//    (A switch connects wired devices; an access point connects wireless devices.)
+// 2. Replace each laptop's wired NIC with a wireless card (WPC300N); set the AP SSID, e.g. CNLab.
+//    (Switch laptop off, drag out the wired module, drag in WPC300N, switch on. SSID = Wi-Fi network name.)
+// 3. Desktop > IP Configuration on each device, same network, e.g.:
+//      PC0 192.168.10.11   PC1 192.168.10.12   PC2 192.168.10.13   PC3 192.168.10.14   Laptop0 192.168.10.21   Laptop1 192.168.10.22   mask 255.255.255.0
+//    (All devices must share the same network part 192.168.10 and have a different last number.)
+// 4. Desktop > Command Prompt:  ping 192.168.10.12 (wired)  and  ping 192.168.10.21 (wireless)
+//    (Replies mean the wired and wireless parts of the LAN are connected.)

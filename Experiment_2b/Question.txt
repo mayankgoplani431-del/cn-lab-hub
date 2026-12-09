@@ -1,0 +1,25 @@
+Experiment 2(b): Switch and Router Configuration Using Cisco Packet Tracer
+==========================================================================
+
+PROBLEM STATEMENT
+-----------------
+To configure switches and routers using Cisco Packet Tracer, assign IP addresses, configure switch ports, and establish connectivity between different networks. 
+
+HOW TO RUN
+----------
+Open the .pkt file in this folder in Cisco Packet Tracer.
+
+Devices: 1 router (R1), 1 switch (SW1), 4 PCs (PC0-PC3).
+Links: R1 G0/0 -- SW1 G0/1 (trunk); PC0, PC1 on SW1 Fa0/1-2 (VLAN 10 CSE); PC2, PC3 on SW1 Fa0/11-12 (VLAN 20 IT).
+IP table (mask 255.255.255.0):
+    PC0 192.168.10.11 (gw 192.168.10.1)    PC1 192.168.10.12 (gw 192.168.10.1)
+    PC2 192.168.20.11 (gw 192.168.20.1)    PC3 192.168.20.12 (gw 192.168.20.1)
+    R1 G0/0.10 192.168.10.1   R1 G0/0.20 192.168.20.1   SW1 VLAN 10 192.168.10.2
+Configuration commands for SW1 and R1 are in Commands.txt (paste in each device's CLI tab).
+Test: on PC0 open Desktop > Command Prompt and run
+    ping 192.168.20.11     (PC2 in the other VLAN, through the router)
+Also check on the switch: show vlan brief / show interfaces trunk.
+
+Files in this folder: Commands.txt (commands to type / paste), the .pkt Packet Tracer file.
+
+NOTE: The first ping may lose one packet (ARP); run it again. Console password: cisco, enable secret: class62. Test: from PC0 ping 192.168.20.11 (other VLAN, replies show TTL 127).

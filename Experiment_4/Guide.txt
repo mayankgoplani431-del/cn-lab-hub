@@ -1,0 +1,264 @@
+=====================================================================================
+GUIDE - EXPERIMENT 4 : ERROR DETECTION USING CRC (Cyclic Redundancy Check)
+=====================================================================================
+
+1. QUESTION (copied from Question.txt)
+-------------------------------------------------------------------------------------
+Write a program for error detection and correction using CRC.
+
+
+2. WHAT YOU NEED
+-------------------------------------------------------------------------------------
+ - Windows PC with MinGW g++ (already installed here: g++ MinGW.org GCC-6.3.0-1 6.3.0).
+   Check with:   g++ --version
+ - The file in this folder:  CRC.cpp
+ - No internet, no Wireshark.
+
+ *** No Wireshark for this experiment *** (standalone program, no network traffic).
+
+
+3. STEP-BY-STEP
+-------------------------------------------------------------------------------------
+Step 1. Open PowerShell and go to this folder. Type:
+
+    cd "C:\path\to\Experiment_4"
+
+   (Or open the folder in File Explorer, click the address bar, type powershell, Enter.
+   If your copy of the folder is elsewhere, put its real path inside the quotes.)
+
+Step 2. Compile. Type:
+
+    g++ CRC.cpp -o CRC.exe
+
+   Nothing is printed when it works; CRC.exe appears in the folder.
+
+Step 3. Run. Type:
+
+    .\CRC.exe
+
+   You see:  ===== CRC ERROR DETECTION =====
+             Enter binary data:
+
+Step 4. The program asks "Enter binary data:" - type the data bits and press Enter. It then
+   asks "Enter binary generator:" - type the generator bits and press Enter:
+
+    100100
+    1101
+
+   You see the SENDER block:
+        Original Data    : 100100
+        CRC              : 001
+        Transmitted Data : 100100001
+
+Step 5. At "Enter received message:" type what the receiver gets.
+   (a) No error - type the Transmitted Data exactly:
+
+    100100001
+
+        Status           : NO ERROR DETECTED
+
+   (b) With an error - run again (Step 3, same data and generator) and flip one bit,
+       e.g. the 5th bit (0 -> 1):
+
+    100101001
+
+        Status           : ERROR DETECTED
+
+REAL RUNS (copied from the real program)
+
+ Run 1 - data 100100, generator 1101, received 100100001
+        Original Data    : 100100
+        CRC              : 001
+        Transmitted Data : 100100001
+        Status           : NO ERROR DETECTED
+
+ Run 2 - same, received 100101001 (one bit flipped)
+        Status           : ERROR DETECTED
+
+ Run 3 - textbook example: data 1101011011, generator 10011
+        Original Data    : 1101011011
+        CRC              : 1110
+        Transmitted Data : 11010110111110
+     received 11010110111110 -> NO ERROR DETECTED
+     received 11010110101110 -> ERROR DETECTED   (bit 10 flipped)
+
+ Run 4 - received message shorter than the generator (type 101, only 3 bits)
+        Invalid received message!
+
+ Run 5 - bad generator, e.g. data 100100, generator 2101
+        Invalid binary data or generator!
+        (generator must be only 0/1, at least 2 bits, and start with 1)
+
+ Run 6 - burst error: data 100100, generator 1101, received 100100000 (last 1 lost)
+        Status           : ERROR DETECTED
+
+
+4. WIRESHARK PART
+-------------------------------------------------------------------------------------
+No Wireshark for this experiment. (No network packets; everything runs in one program.)
+
+
+5. COMMON ERRORS AND FIXES
+-------------------------------------------------------------------------------------
+ - 'g++' is not recognized -> use the full path:
+       C:\MinGW\bin\g++.exe CRC.cpp -o CRC.exe
+ - 'CRC.exe' is not recognized -> in PowerShell write the .\ :
+       .\CRC.exe
+ - "Permission denied" when compiling -> CRC.exe is still running; close it first.
+ - "Invalid binary data or generator!" -> use only 0 and 1; the generator must begin
+   with 1 and have at least 2 bits. Do not type spaces between the bits.
+ - "Invalid received message!" -> the received message has letters/digits other than
+   0/1, or is shorter than the generator.
+ - You get ERROR DETECTED when you typed the "same" message -> check that you copied
+   the whole Transmitted Data (data + CRC), not only the data.
+ - The program only DETECTS errors; it does not fix them (see EXPLANATION).
+
+
+6. EXPLANATION
+-------------------------------------------------------------------------------------
+What does the question mean?
+   When a message is sent, the sender computes a short "fingerprint" (CRC, the check
+   bits) and attaches it. The receiver recomputes the fingerprint on what it got; if
+   it does not match, the data was damaged. Analogy: a parcel with a checksum label.
+   NOTE: the title says "detection and correction" but CRC is a DETECTION code. When
+   an error is found the receiver asks for retransmission (ARQ). The program therefore
+   prints ERROR DETECTED (it cannot say which bit).
+
+The idea (in plain words):
+   Treat the bit string as a binary polynomial. The generator (e.g. 1101 = x^3 + x^2 + 1)
+   is agreed by both sides. Divide using XOR (no borrowing, no carries) and keep the
+   remainder.
+   Sender:    data + (generator length - 1) zeros   ->  divide by generator
+              remainder = CRC.  Send data + CRC.
+   Receiver:  divide the whole received message by the generator.
+              remainder 000 -> no error detected; anything else -> error detected.
+
+WORKED EXAMPLE (data 100100, generator 1101, so append 3 zeros):
+   Dividend = 100100000 (data 100100 + 000). Work left to right; every time the
+   leading bit of the current window is 1, XOR the 4-bit generator 1101 into it:
+     start       100100000
+     at bit 1    1001 XOR 1101 = 0100   ->  010000000
+     at bit 2    1000 XOR 1101 = 0101   ->  001010000
+     at bit 3    1010 XOR 1101 = 0111   ->  000111000
+     at bit 4    1110 XOR 1101 = 0011   ->  000001100
+     at bit 6    1100 XOR 1101 = 0001   ->  000000001
+   (bits whose leading bit is 0 are skipped, nothing is XORed there)
+   Remainder (last 3 bits) = 001  -> CRC = 001
+   Transmitted = 100100 + 001 = 100100001 (matches the program)
+
+   Receiver divides 100100001 by 1101 the same way and gets remainder 000 -> OK.
+   If bit 5 flips (100101001) the remainder is not zero -> ERROR DETECTED.
+
+How the code works (CRC.cpp):
+ - XOR(data, generator, position): XORs the generator into data starting at position
+   (same bits -> 0, different bits -> 1). This is one step of the long division.
+ - calculateCRC(data, generator): remainder = data + string(generatorLength-1,'0');
+   loops i from 0; whenever remainder[i] == '1' it calls XOR(...) at i. At the end
+   the last (generatorLength-1) bits are the CRC (returned with substr).
+ - checkCRC(received, generator): same loop on the received message; afterwards it
+   checks the last (generatorLength-1) bits; if any is '1' it returns false.
+ - isBinary(): validates 0/1 only.
+ - main(): reads data and generator, validates (generator must start with 1, length
+   at least 2), prints the SENDER block (Original Data, CRC, Transmitted Data), asks
+   for the received message and prints the Status line.
+
+What the output means:
+   CRC = the check bits, Transmitted Data = data followed by CRC, Status tells if the
+   remainder of the received message is zero.
+
+What we did: compiled with g++, ran with data 100100 and generator 1101, typed the
+   transmitted message back (no error), then typed it with one bit flipped (error
+   detected); also used the textbook example 1101011011 with 10011 (CRC 1110).
+
+
+7. VIVA QUESTIONS AND ANSWERS
+-------------------------------------------------------------------------------------
+Q1. What is CRC?
+A1. Cyclic Redundancy Check: an error-detecting code based on binary polynomial
+    division; the remainder is sent with the data.
+
+Q2. What is the generator polynomial?
+A2. An agreed bit pattern that both sender and receiver divide by, e.g. 1101 =
+    x^3 + x^2 + 1.
+
+Q3. How many bits does the CRC have?
+A3. Generator length - 1 (generator 1101 -> 3 CRC bits).
+
+Q4. Why are zeros appended to the data?
+A4. To make room for the remainder: the sender divides data * 2^(n-1) by the generator.
+
+Q5. Which arithmetic is used?
+A5. Modulo-2: addition and subtraction are both XOR; no carry or borrow.
+
+Q6. How does the receiver check?
+A6. Divides the whole received message (data + CRC) by the generator: remainder 0 =
+    accepted, non-zero = error.
+
+Q7. Can CRC correct errors?
+A7. No, only detect; the receiver asks the sender to retransmit. (The program prints
+    ERROR DETECTED only.)
+
+Q8. Can CRC miss an error?
+A8. Yes, if the error pattern is itself a multiple of the generator; probability is tiny
+    for good generators (about 1 in 2^n).
+
+Q9. What errors does CRC detect?
+A9. All single-bit errors (if generator has 2+ terms), all double-bit errors with a good
+    generator, all odd numbers of errors if (x+1) is a factor, and all burst errors
+    shorter than the CRC length (generator degree).
+
+Q10. Why must the generator start and end with 1?
+A10. The leading 1 (x^n term) makes it a true degree-n divisor; a final 1 (constant term)
+    guarantees single-bit errors are caught. The program insists on a leading 1.
+
+Q11. What is the remainder for an error-free message?
+A11. All zeros.
+
+Q12. CRC of 100100 with 1101?
+A12. 001, transmitted 100100001.
+
+Q13. What is a standard CRC?
+A13. CRC-32 (Ethernet), CRC-16, CRC-CCITT; Ethernet puts a 32-bit CRC in the frame trailer
+    (FCS).
+
+Q14. Where is CRC used?
+A14. Ethernet and Wi-Fi frames, HDLC, ZIP/PNG files, storage devices.
+
+Q15. CRC vs checksum vs parity?
+A15. Parity: 1 bit, weakest. Checksum (IP/TCP/UDP): sum of words, simple. CRC: strongest
+    for burst errors, cheap in hardware (shift register with XOR).
+
+Q16. Does it matter that the data is long?
+A16. No; CRC length depends only on the generator, not the data length.
+
+Q17. In calculateCRC why does the loop run to  length - generatorLength  ?
+A17. The last generatorLength-1 bits are the remainder area; there must be a full
+    generator-length window starting at each position i.
+
+Q18. What does  string(generatorLength - 1, '0')  do?
+A18. Creates that many '0' characters to append to the data.
+
+Q19. Why only XOR when remainder[i] is '1'?
+A19. Binary long division: if the leading bit is 0, the quotient bit is 0 and nothing is
+    subtracted; if 1, subtract (XOR) the generator.
+
+Q20. What if the generator is all zeros or starts with 0?
+A20. Invalid: the program refuses (generator must start with 1).
+
+Q21. Same data with the generator 10011: CRC?
+A21. For data 1101011011 the CRC is 1110 (Run 3).
+
+Q22. What if the receiver gets the data with the CRC bits altered?
+A22. Still a mismatch -> remainder non-zero -> detected.
+
+Q23. How does it differ from Hamming code?
+A23. Hamming corrects single-bit errors but needs more extra bits; CRC detects many more
+    error types with few bits but cannot correct.
+
+Q24. Is the transmitted message divisible by the generator?
+A24. Yes: data*2^(n-1) + remainder is an exact multiple of the generator, that is why the
+    receiver expects remainder 0.
+
+Q25. What is a burst error?
+A25. A run of consecutive wrong bits (typical in noise); CRC is especially good against
+    it.

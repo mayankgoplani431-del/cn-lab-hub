@@ -1,0 +1,511 @@
+=====================================================================================
+GUIDE - EXPERIMENT 11a : TCP SOCKET ARITHMETIC CALCULATOR
+=====================================================================================
+
+-------------------------------------------------------------------------------------
+1. TITLE AND QUESTION
+-------------------------------------------------------------------------------------
+Experiment 11a: TCP Socket Programming for Arithmetic and Trigonometric Calculator
+
+QUESTION (copied from Question.txt):
+  To develop a client-server calculator using TCP sockets that performs arithmetic and
+  trigonometric operations based on client requests. a. Arithmetic Calculator
+
+(Part b, the trigonometric calculator, is Experiment 11b.)
+
+-------------------------------------------------------------------------------------
+2. WHAT YOU NEED
+-------------------------------------------------------------------------------------
+  - Java JDK installed (BOTH "javac" to compile and "java" to run).
+    Check: open PowerShell and type   javac -version
+  - Wireshark installed (for the capture part).
+  - The files in this folder (Experiment_11a):
+        ServerTCP.java                 server: receives the expression, calculates,
+                                       sends back the answer (start FIRST)
+        ClientTCP.java                 client: you type expressions here
+        Question.txt, Guide.txt
+        Experiment_11a_capture.pcapng  ready-made Wireshark capture
+  - Two PowerShell windows (server window, client window). Same PC: address 127.0.0.1,
+    port 3333.
+
+-------------------------------------------------------------------------------------
+3. STEP-BY-STEP (RUNNING THE PROGRAM)
+-------------------------------------------------------------------------------------
+(If you also want to capture in Wireshark, start the capture first: Section 4 (b).)
+
+STEP 1 - Open PowerShell and go into this folder.
+  Start > type PowerShell > Enter. Then type (keep the quotes because of the space in
+  "3rd Year"; change the path if your folder is elsewhere):
+
+    cd "C:\path\to\Experiment_11a"
+
+  You will SEE the prompt end with ...\Experiment_11a>
+
+STEP 2 - Compile (once).
+  Type:
+
+    javac *.java
+
+  You will SEE nothing and the prompt returns = success. ServerTCP.class and
+  ClientTCP.class are created (check with  dir ).
+
+STEP 3 - Start the SERVER (first window).
+  Type:
+
+    java ServerTCP
+
+  You will SEE:
+
+    =================================================
+           ARITHMETIC CALCULATOR SERVER (TCP)
+    =================================================
+    Server listening on port 3333...
+    Waiting for client connection...
+
+  The cursor waits there. Leave this window open.
+
+STEP 4 - Open a SECOND PowerShell window, go to the same folder, start the CLIENT.
+  Type:
+
+    cd "C:\path\to\Experiment_11a"
+
+  then:
+
+    java ClientTCP
+
+  You will SEE in the client window:
+
+    =================================================
+           ARITHMETIC CALCULATOR CLIENT (TCP)
+    =================================================
+    Connecting to server at 127.0.0.1:3333...
+    Connected to server successfully!
+
+    Enter arithmetic expressions (e.g., '10 + 5', '20 / 4', '2 ^ 8').
+    Supported operators: +, -, *, /, %, ^
+    Type 'stop' to exit.
+
+    Enter Expression:
+
+  and in the server window:
+
+    Client connected from: /127.0.0.1
+
+STEP 5 - Type expressions in the CLIENT window (one at a time, press Enter after each).
+  Format:  number  space  operator  space  number.   Type this first:
+
+    10 + 5
+
+  CLIENT shows:   Server Result: 15
+  SERVER shows:   Received expression from client: 10 + 5
+                  Sending result to client: 15
+
+  Then type:
+
+    20 / 4
+
+  CLIENT shows:   Server Result: 5
+  Then type:
+
+    2 ^ 8
+
+  CLIENT shows:   Server Result: 256
+  (^ means "power": 2 to the power 8.)
+
+STEP 6 - Optional: see how errors are handled. Type:
+
+    7 / 0
+
+  CLIENT shows:   Server Result: Error: Division by zero is undefined!
+  Type:
+
+    abc
+
+  CLIENT shows:   Server Result: Error: Invalid format. Use format: <num1> <operator>
+                  <num2> (Operators: +, -, *, /, %, ^)
+  (It is printed on one line in the window.)
+  Other examples that work:  3 * 4 -> 12    10 % 3 -> 1    7 - 10 -> -3    5 / 2 -> 2.5
+
+STEP 7 - Finish. In the CLIENT window type:
+
+    stop
+
+  CLIENT shows:
+
+    Exiting calculator client...
+    Connection closed.
+
+  SERVER shows:
+
+    Client requested termination ('stop'). Closing connection...
+    Server shut down successfully.
+
+  Both programs end and the prompts return. (Ctrl+C if one hangs.)
+
+FINAL OUTPUT (real output, verified by running it):
+
+  CLIENT window:
+    Enter Expression: 10 + 5
+    Server Result: 15
+
+    Enter Expression: 20 / 4
+    Server Result: 5
+
+    Enter Expression: 2 ^ 8
+    Server Result: 256
+
+    Enter Expression: 7 / 0
+    Server Result: Error: Division by zero is undefined!
+
+    Enter Expression: stop
+
+    Exiting calculator client...
+    Connection closed.
+
+  SERVER window:
+    Received expression from client: 10 + 5
+    Sending result to client: 15
+
+    Received expression from client: 20 / 4
+    Sending result to client: 5
+
+    Received expression from client: 2 ^ 8
+    Sending result to client: 256
+
+    Client requested termination ('stop'). Closing connection...
+    Server shut down successfully.
+
+-------------------------------------------------------------------------------------
+4. WIRESHARK PART
+-------------------------------------------------------------------------------------
+Server and client run on the same PC, so use the loopback adapter, not Wi-Fi/Ethernet.
+
+(a) OPEN THE PROVIDED CAPTURE
+  1. Open Wireshark. File > Open > choose  Experiment_11a_capture.pcapng  > Open.
+     You will SEE 21 packets.
+  2. In the green display-filter bar type exactly:
+
+       tcp.port == 3333
+
+     and press Enter.
+  3. To see only the packets that carry expressions and results:
+
+       tcp.port == 3333 && tcp.len > 0
+
+(b) CAPTURE IT YOURSELF
+  1. Open Wireshark. On the home screen double-click
+         Adapter for loopback traffic capture
+     (Optional capture filter in the box above the list:  tcp port 3333).
+  2. Capture is running. Now do Section 3 Steps 3 to 7 (server first, then client; type
+     10 + 5, 20 / 4, 2 ^ 8, stop).
+  3. Click the red square (Stop).
+  4. Type the display filter   tcp.port == 3333   and press Enter.
+  5. File > Save As to keep it if you like.
+  Your client port will differ from the 63220 below (chosen by the OS); the server
+  port is always 3333.
+
+WHAT YOU SEE (provided capture; client port 63220 <-> server port 3333)
+  Pkt  Direction           Flags        Len   Meaning
+  ---  ------------------  -----------  ----  ---------------------------------------
+   1   63220 -> 3333       [SYN]           0  handshake 1
+   2   3333 -> 63220       [SYN, ACK]      0  handshake 2
+   3   63220 -> 3333       [ACK]           0  handshake 3 - connected
+   4   63220 -> 3333       [PSH, ACK]      8  request "10 + 5"   (2 length bytes + 6)
+   5   3333 -> 63220       [ACK]           0  ACK number 9 (= 1 + 8)
+   6   3333 -> 63220       [PSH, ACK]      4  result "15"        (2 + 2)
+   7   63220 -> 3333       [ACK]           0  ACK number 5
+   8   63220 -> 3333       [PSH, ACK]      8  request "20 / 4"
+   9   3333 -> 63220       [ACK]           0
+  10   3333 -> 63220       [PSH, ACK]      3  result "5"         (2 + 1)
+  11   63220 -> 3333       [ACK]           0
+  12   63220 -> 3333       [PSH, ACK]      7  request "2 ^ 8"
+  13   3333 -> 63220       [ACK]           0
+  14   3333 -> 63220       [PSH, ACK]      5  result "256"       (2 + 3)
+  15   63220 -> 3333       [ACK]           0
+  16   63220 -> 3333       [PSH, ACK]      6  "stop"            (2 + 4)
+  17   3333 -> 63220       [ACK]           0  (server does not reply to stop)
+  18   63220 -> 3333       [FIN, ACK]      0  client closes
+  19   3333 -> 63220       [ACK]           0
+  20   3333 -> 63220       [FIN, ACK]      0  server closes
+  21   63220 -> 3333       [ACK]           0  last ACK - connection closed
+
+PACKETS TO CLICK AND FIELDS TO EXPAND (click a packet in the top list; expand with the
+small triangles in the middle pane)
+  - Packet 1: expand "Transmission Control Protocol": Source Port 63220, Destination Port
+    3333, Flags SYN, Sequence 0. Options: Maximum segment size 65495, Window scale 8.
+  - Packets 2 and 3: SYN+ACK then ACK = the three-way handshake complete.
+  - Packet 4: expand Frame (52 bytes), Null/Loopback (4-byte header; there is no
+    Ethernet/MAC on loopback - normal), Internet Protocol Version 4 (Source and
+    Destination both 127.0.0.1, protocol TCP (6), TTL 128), Transmission Control
+    Protocol (Seq 1, ACK 1, Flags PSH+ACK, TCP Segment Len 8). In the bytes pane you see
+         00 06 31 30 20 2b 20 35      = length 6, then the ASCII text "10 + 5"
+  - Packet 6: bytes  00 02 31 35  = length 2, then "15". Frame length 48.
+  - Packet 5: the ACK number is 9 = 1 + 8 (server confirms 8 bytes). Packet 7 ACK number
+    is 5 = 1 + 4 (client confirms the 4 bytes of the result).
+  - Packets 12 and 14: "2 ^ 8" (00 05 32 20 5e 20 38) and "256" (00 03 32 35 36).
+  - Packets 18-21: FIN,ACK / ACK / FIN,ACK / ACK = the four-segment close.
+
+HOW TO SEE THE TEXT OF THE WHOLE SESSION
+  Right-click any packet with data (for example packet 4) > Follow > TCP Stream
+  (shortcut Ctrl+Alt+Shift+T). A window opens showing the conversation in two colours:
+      10 + 5   15   20 / 4   5   2 ^ 8   256   stop
+  (A dot or odd character before each item is the 2-byte length from writeUTF.)
+  Close the window; clear the extra filter (tcp.stream eq 0) to see all packets again.
+
+WHAT TO WRITE IN THE EXAM (observations)
+  1. The calculation is done on the SERVER; only the expression text and the answer
+     travel over TCP (client-server model).
+  2. Every request packet (client -> 3333) is followed by one reply packet
+     (3333 -> client): request/response pattern.
+  3. The same TCP connection is reused for all three calculations: one handshake (1-3)
+     and one close (18-21).
+  4. Data is plain text (not encrypted); data packets have PSH because of flush().
+
+-------------------------------------------------------------------------------------
+5. COMMON ERRORS AND FIXES
+-------------------------------------------------------------------------------------
+ 'javac' is not recognized ...
+     JDK not installed or not in PATH. Install a JDK, reopen PowerShell, javac -version.
+
+ Error: Could not find or load main class ServerTCP
+     Wrong folder or not compiled. Check with  dir  for ServerTCP.class, or run javac *.java.
+
+ Could not connect to server. Make sure ServerTCP is running on port 3333.
+     The server is not running. Start  java ServerTCP  FIRST, then the client.
+
+ Server Error: Address already in use: bind
+     Port 3333 is busy: an old server (maybe from another experiment) is still running.
+     Close it (Ctrl+C) or find it:   netstat -ano | findstr :3333
+     and stop it:   taskkill /PID <number> /F
+
+ Server Result: Error: Invalid format. Use format: <num1> <operator> <num2> ...
+     You typed something without an operator, e.g.  abc  or  10 . Type  10 + 5.
+
+ Server Result: Error: Invalid numbers in expression '...'
+     The text around the operator is not a number, e.g.  a + 5 .
+
+ Server Result: Error: Division by zero is undefined!
+     You divided (or used %) by 0. Normal behaviour, not a bug.
+
+ Nothing happens when I press Enter on an empty line
+     Normal: empty input is ignored and the prompt is shown again.
+
+ Client Error: Connection reset / EOFException
+     The server stopped. Restart both, server first. (The server handles ONE client and
+     exits after "stop".)
+
+ Wireshark shows no packets
+     Use "Adapter for loopback traffic capture" and start capturing BEFORE the programs.
+     Filter spelling:  tcp.port == 3333 (two equals signs).
+
+-------------------------------------------------------------------------------------
+6. EXPLANATION (BEGINNER FRIENDLY)
+-------------------------------------------------------------------------------------
+6.1 What the question means
+  We must build a CALCULATOR AS A SERVICE: the client program has the keyboard and
+  screen but no maths; it sends the request (like "10 + 5") over the network to the
+  server, the server does the calculation and sends the result back. Part a handles
+  ARITHMETIC (+ - * / % ^). Part b (Experiment 11b) does trigonometry.
+
+6.2 Sockets and TCP in simple words
+  - Think of the server as a shop with a phone. The IP address (127.0.0.1 = this very
+    computer) is the building, the PORT (3333) is the phone extension.
+  - ServerSocket = the phone, switched on, waiting. accept() = answering when it rings;
+    it BLOCKS (waits) until a client calls and then gives a Socket = the live call.
+  - new Socket("127.0.0.1", 3333) = the client dials. TCP does the three-way handshake
+    here (SYN, SYN+ACK, ACK).
+  - Every socket has an input stream (what arrives) and an output stream (what we send).
+    DataInputStream.readUTF() / DataOutputStream.writeUTF() send and receive whole Strings.
+  - TCP = reliable, ordered, connection-oriented (like a phone call). UDP = send and
+    forget (like posting letters).
+
+6.3 The protocol (how both programs agree to talk)
+    client sends one text line:   "10 + 5"
+    server sends one text line:   "15"       (or an error message)
+    ... repeat as many times as you like on the same connection ...
+    client sends "stop"  -> server ends the loop, closes everything (no reply).
+  Every text line is sent with writeUTF = 2 bytes of length + the text bytes.
+
+6.4 ServerTCP.java block by block
+  final int PORT = 3333;                       the port number.
+  ServerSocket ss = new ServerSocket(PORT);    open the port, start listening. Prints the
+                                               banner and "Waiting for client connection...".
+  Socket s = ss.accept();                      wait for ONE client; prints "Client connected
+                                               from: /127.0.0.1" (s.getInetAddress()).
+  DataInputStream din / DataOutputStream dout  din reads requests from the client; dout
+                                               sends results to the client.
+  while (true) {                               serve requests one after another:
+     String input = din.readUTF();             blocks until the next expression arrives.
+     if (input.trim().equalsIgnoreCase("stop")) break;      "stop" -> leave the loop.
+     String response = calculate(input.trim());             do the maths.
+     dout.writeUTF(response); dout.flush();                 send the answer NOW.
+  }
+  din.close(); dout.close(); s.close(); ss.close();   close everything (TCP FIN sent).
+  catch (Exception e) -> prints "Server Error: ...".
+
+  calculate(String expr)  - the calculator:
+     op / opIdx : the operator character and its position.
+     The for loop scans the text for the FIRST of + - * / % ^ starting at index 1
+        (i > 0), so a leading minus such as -5 + 3 is treated as part of the number.
+     If no operator is found -> returns "Error: Invalid format ...".
+     num1 = Double.parseDouble(text before the operator)   (left number)
+     num2 = Double.parseDouble(text after the operator)    (right number)
+     switch (op): + - * give num1 op num2; / and % first check num2 == 0 and return an
+        error message; ^ uses Math.pow(num1, num2).
+     Result formatting: if result == (long) result, it is printed as a whole number
+        (15, not 15.0); otherwise as a decimal (e.g. 2.5).
+     NumberFormatException (text not a number) -> "Error: Invalid numbers in expression".
+
+  ClientTCP.java block by block
+  SERVER_IP = "127.0.0.1"; PORT = 3333         where to connect.
+  Socket s = new Socket(SERVER_IP, PORT);      connect (handshake). A ConnectException is
+                                               caught and prints "Could not connect ...".
+  din / dout / br                              read from server / write to server / read
+                                               the keyboard (BufferedReader on System.in).
+  str = your expression, str2 = the server's result.
+  while (!str.equalsIgnoreCase("stop")) {
+     print "Enter Expression: "; str = br.readLine();   read what you type.
+     empty line -> continue (ask again).
+     dout.writeUTF(str.trim()); dout.flush();           send the request.
+     if str is "stop": print "Exiting calculator client..." and break (no reply is
+                       waited for, because the server does not send one).
+     str2 = din.readUTF();                              wait for the result (blocks).
+     print "Server Result: " + str2;                    show it.
+  }
+  dout.close(); din.close(); s.close(); print "Connection closed.".
+
+6.5 What the output means
+  Client: "Server Result: 15" = the server computed 10 + 5. Server: "Received expression
+  from client" and "Sending result to client" = a log of each request/response.
+  Errors (division by zero, bad format) travel back as ordinary text.
+
+6.6 What the Wireshark packets mean
+  - 1-3 handshake; 4/6, 8/10, 12/14 = three request/response pairs (each pair is one
+    calculation); 16 = "stop"; 18-21 = connection close.
+  - Len = 2 + text length because of the 2-byte length prefix of writeUTF.
+  - The Len=0 packets are plain acknowledgements: TCP confirming "I received your bytes".
+
+6.7 What we did
+  We built (and compiled with javac) a TCP calculator server and client, ran the server
+  first and then the client on 127.0.0.1:3333, sent the expressions 10 + 5, 20 / 4, 2 ^ 8
+  and stop, and captured the traffic on the loopback adapter to show the handshake, the
+  request/response data and the connection close.
+
+-------------------------------------------------------------------------------------
+7. VIVA QUESTIONS AND ANSWERS
+-------------------------------------------------------------------------------------
+Q1. What is a socket?
+A1. One endpoint of a two-way communication link between two programs, identified by an
+    IP address and a port number.
+
+Q2. What are Berkeley sockets?
+A2. The standard socket API (socket, bind, listen, accept, connect, send, recv, close)
+    first made at UC Berkeley. Java's Socket and ServerSocket follow it.
+
+Q3. Difference between ServerSocket and Socket?
+A3. ServerSocket listens for connections (and accept() returns a Socket); a Socket is the
+    actual connection used to read and write data.
+
+Q4. What does accept() do?
+A4. Blocks until a client connects, then returns a new Socket for that client.
+
+Q5. What is a blocking call? Which ones are in this program?
+A5. A call that waits until something happens: accept(), readUTF(), readLine().
+
+Q6. Why must the server be started first?
+A6. The client connects to a port someone is listening on. Otherwise: "Connection refused".
+
+Q7. TCP vs UDP?
+A7. TCP: connection oriented, reliable, ordered, flow and congestion control (HTTP, FTP).
+    UDP: connectionless, unreliable, faster, 8-byte header (DNS, streaming).
+
+Q8. Why TCP for a calculator?
+A8. A request or result must not be lost or reordered; TCP guarantees that.
+
+Q9. Explain the three-way handshake.
+A9. Client SYN -> server SYN+ACK -> client ACK; then data can flow (packets 1, 2, 3).
+
+Q10. How is a TCP connection closed?
+A10. Each side sends FIN and the other ACKs it: four segments (packets 18-21).
+
+Q11. What is a port number and its range?
+A11. A 16-bit number (0-65535) saying which program gets the data. Well-known 0-1023,
+     registered 1024-49151, dynamic 49152-65535. We use 3333.
+
+Q12. Why is the client port (63220) different every time?
+A12. The OS assigns a free temporary (ephemeral) port to the client.
+
+Q13. What is 127.0.0.1?
+A13. The loopback address, meaning "this same computer"; packets never leave the PC.
+
+Q14. Why the loopback adapter in Wireshark? Why no Ethernet header?
+A14. The traffic stays inside the PC. The loopback interface only has a 4-byte
+     Null/Loopback header, no MAC addresses.
+
+Q15. What is a stream?
+A15. An ordered flow of bytes. getInputStream() gives the receive stream,
+     getOutputStream() the send stream.
+
+Q16. Why DataInputStream/DataOutputStream?
+A16. They provide readUTF/writeUTF to send Strings (with their length) easily.
+
+Q17. What exactly does writeUTF send?
+A17. A 2-byte length then the text. "10 + 5" -> 00 06 + 6 bytes = 8 bytes (Len=8).
+
+Q18. What does flush() do?
+A18. Sends the buffered data immediately. Without it the receiver may wait forever.
+
+Q19. How does the server find the operator?
+A19. A for loop scans the string from index 1 for + - * / % ^; the text before it is
+     num1 and after it is num2 (Double.parseDouble).
+
+Q20. Why start scanning at index 1 (i > 0)?
+A20. So that a leading minus sign (-5 + 3) is part of the first number, not an operator.
+
+Q21. How is divide-by-zero handled?
+A21. The server checks num2 == 0 and replies "Error: Division by zero is undefined!"
+     instead of crashing (and the same for %).
+
+Q22. How is 10 + 5 shown as 15 and not 15.0?
+A22. The server checks result == (long) result and prints it as a long integer.
+
+Q23. What does ^ do here?
+A23. Power: Math.pow(num1, num2), so 2 ^ 8 = 256.
+
+Q24. How does the client end the session?
+A24. By sending "stop" and closing. The server sees "stop", leaves the while loop and
+     closes its sockets. It does not send a reply to "stop".
+
+Q25. How many clients can this server handle?
+A25. One at a time (and only one in total: accept() is called once). To handle many,
+     call accept() in a loop and start a Thread per client.
+
+Q26. What are sequence and ACK numbers? Example from the capture.
+A26. Byte counters. After the 8-byte request in packet 4 the server's ACK number is
+     1 + 8 = 9 (packet 5).
+
+Q27. Why are there packets with Len=0?
+A27. Pure acknowledgements, and the handshake/FIN packets: no application data.
+
+Q28. What does the PSH flag mean?
+A28. Push: deliver the data to the application at once. Our data packets have it
+     because we call flush().
+
+Q29. Is the communication secure?
+A29. No. It is plain text; Follow > TCP Stream shows the expressions and results.
+     TLS/SSLSocket would encrypt it.
+
+Q30. In which layer do TCP and the calculator work?
+A30. TCP is the transport layer; the calculator request/response is the application
+     layer protocol running on top of TCP.
+
+Q31. What is the TCP window size?
+A31. How many more bytes the receiver can accept (flow control). Here 65280 (255 x
+     scale factor 256).
+
+Q32. How to run client and server on two computers?
+A32. Put the server PC's IP address in SERVER_IP in ClientTCP, allow port 3333 in the
+     firewall, and keep both on the same network.
+=====================================================================================
+END OF GUIDE
+=====================================================================================

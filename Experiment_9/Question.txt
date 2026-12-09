@@ -1,0 +1,26 @@
+Experiment 9: Dynamic Routing Using RIP
+=======================================
+
+PROBLEM STATEMENT
+-----------------
+To configure and implement dynamic routing using the Routing Information Protocol (RIP) in Cisco Packet Tracer and verify connectivity between different networks. 
+
+HOW TO RUN
+----------
+Open the .pkt file in this folder in Cisco Packet Tracer.
+
+Devices: 3 routers (R1, R2, R3) in a triangle, 3 PCs (PC1, PC2, PC3), one PC on each router's G0/0.
+Links: R1 G0/1 -- R2 G0/1 (10.1.12.0/30), R2 G0/2 -- R3 G0/1 (10.1.23.0/30), R1 G0/2 -- R3 G0/2 (10.1.13.0/30).
+IP table:
+    PC1 172.16.1.10  gw 172.16.1.1   (R1 G0/0 172.16.1.1/24)
+    PC2 172.16.2.10  gw 172.16.2.1   (R2 G0/0 172.16.2.1/24)
+    PC3 172.16.3.10  gw 172.16.3.1   (R3 G0/0 172.16.3.1/24)
+    R1 G0/1 10.1.12.1, G0/2 10.1.13.1 | R2 G0/1 10.1.12.2, G0/2 10.1.23.1 | R3 G0/1 10.1.23.2, G0/2 10.1.13.2 (all /30 = 255.255.255.252)
+RIP version 2 with 'no auto-summary' (commands are in Commands.txt).
+Test: on PC1 open Desktop > Command Prompt and run
+    ping 172.16.3.10
+On a router: show ip route rip, show ip protocols. (RIP needs about 30-60 seconds to converge.)
+
+Files in this folder: Commands.txt (commands to type / paste), the .pkt Packet Tracer file.
+
+NOTE: After opening the file, wait about 1 minute for RIP to converge, then run: ping 172.16.3.10 from PC1 and on R1: show ip route rip (look for R routes). The first ping may lose one packet (ARP).

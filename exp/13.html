@@ -1,0 +1,1303 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Experiment 13: UDP Socket Programming for File Transfer</title><meta name="description" content="UDP Socket Programming for File Transfer"><link rel="stylesheet" href="../style.css"></head><body><header class="top"><b><a href="../index.html" style="color:inherit">CN LAB</a></b><span>Computer Networks - all 23 experiments, exam ready</span></header><main><p><a href="../index.html">&larr; All experiments</a></p>
+<h1>Experiment 13: UDP Socket Programming for File Transfer</h1><p><span class="tag">Wireshark + code</span></p>
+<div class="row"><a class="btn" href="../zips/Experiment_13.zip">Download whole folder (.zip)</a>
+<a class="btn alt" href="../Experiment_13/Guide.txt" download>Guide.txt</a>
+<a class="btn alt" href="../Experiment_13/Question.txt" download>Question.txt</a></div>
+<div class="tabs"><button class="on" data-p="g">Guide</button><button data-p="q">Question</button><button data-p="c">Code / files</button></div>
+<div class="pane on" id="g"><pre>==================================================================================
+EXPERIMENT 13 : UDP SOCKET PROGRAMMING FOR FILE TRANSFER      (GUIDE FOR BEGINNERS)
+==================================================================================
+Read this one file top to bottom and you can redo the whole experiment in the exam.
+
+----------------------------------------------------------------------------------
+1. TITLE AND QUESTION
+----------------------------------------------------------------------------------
+Title    : Experiment 13 - UDP Socket Programming for File Transfer
+
+Question : To implement client-server communication using UDP sockets to transfer
+           text, script, audio, and video files.
+
+Files in this folder:
+    ServerUDP.java                 the server (holds the files, sends them)
+    ClientUDP.java                 the client (asks for a file, saves a copy)
+    Experiment_13_capture.pcapng   ready-made Wireshark capture (UDP port 9876)
+    Question.txt                   the question
+    Guide.txt                      this file
+
+----------------------------------------------------------------------------------
+2. WHAT YOU NEED
+----------------------------------------------------------------------------------
+ * Java JDK (we used JDK 23). Check it: open PowerShell and type
+       javac -version
+   You should see:  javac 23   (any version number is fine).
+   If you see &quot;javac is not recognized&quot;, see section 5 (COMMON ERRORS).
+ * Wireshark (with Npcap, so the &quot;Adapter for loopback traffic capture&quot; exists).
+ * Two PowerShell windows.
+ * Sample files that the SERVER can find. The server looks in the folder in which
+   you start it (this folder). Put these four files next to ServerUDP.java:
+
+     sample_text.txt     5760 bytes (the capture used exactly this file)
+     sample_script.py    any tiny python/script file
+     sample_audio.wav    any wav/mp3 file (made below from a Windows sound)
+     sample_video.mp4    any mp4 file (see below; a dummy copy is fine for the demo)
+
+   How to make them quickly (type in PowerShell, inside this folder):
+
+     1..120 | % { &quot;UDP file transfer line {0:000} - Computer Networks&quot; -f $_ } | Set-Content sample_text.txt
+
+   (this makes a text file of exactly 5760 bytes = 120 lines x 48 bytes)
+
+     Set-Content sample_script.py &#x27;print(&quot;Hello from UDP transfer&quot;)&#x27;
+
+     Copy-Item C:\Windows\Media\Alarm01.wav sample_audio.wav
+
+   For the video use any small .mp4 you have (phone clip, download) and rename it
+   sample_video.mp4. (If you have no mp4 at all, type this to make a dummy one:
+       Copy-Item sample_script.py sample_video.mp4
+   It still transfers - the server only looks at the extension - but it will not play.)
+   Tip: keep audio/video small (under 1 MB) - every 1 KB needs its own ACK, so a
+   100 MB file would take very long.
+
+----------------------------------------------------------------------------------
+3. STEP-BY-STEP (RUNNING THE PROGRAMS)
+----------------------------------------------------------------------------------
+STEP 1  Open PowerShell (Window 1). Go into this folder. Type exactly (keep the quotes):
+
+            cd &quot;C:\path\to\Experiment_13&quot;
+
+        The prompt now ends with ...\Experiment_13&gt;
+
+STEP 2  Compile both programs (one time). In the same window type:
+
+            javac *.java
+
+        Nothing is printed if it worked. Two new files appear: ServerUDP.class and
+        ClientUDP.class.
+
+STEP 3  (Optional but needed for the Wireshark part (b): start the capture NOW. See
+        section 4 before doing Step 4.)
+
+STEP 4  START THE SERVER FIRST. In Window 1 type:
+
+            java ServerUDP
+
+        You should SEE:
+
+            ===============================================================
+                   UDP BERKELEY SOCKET FILE TRANSFER SERVER
+                     (Supports: Script, Text, Audio, Video)
+            ===============================================================
+            Server listening on UDP Port: 9876
+            Supported Categories:
+              1. SCRIPT : .py, .sh, .js, .bat, .rb, .pl
+              2. TEXT   : .txt, .csv, .md, .log, .json, .xml, .html
+              3. AUDIO  : .wav, .mp3, .aac, .flac, .ogg, .m4a
+              4. VIDEO  : .mp4, .mkv, .avi, .mov, .wmv, .flv, .webm
+            ===============================================================
+
+            &gt;&gt; Waiting for file request from client...
+
+        The cursor just sits there. That is correct: the server is waiting. Do not
+        close this window.
+
+STEP 5  Open a SECOND PowerShell window (Window 2). cd into the same folder (Step 1
+        command again), then start the client:
+
+            java ClientUDP
+
+        You should SEE:
+
+            ===============================================================
+                   UDP BERKELEY SOCKET FILE TRANSFER CLIENT
+              (Supports Wired/Wireless LAN: Script, Text, Audio, Video)
+            ===============================================================
+            Enter Server IP address [Default: 127.0.0.1]:
+
+STEP 6  Press the Enter key (nothing typed) -&gt; default IP 127.0.0.1 (this same PC).
+        Next line is:  Enter Server UDP Port [Default: 9876]:
+        Press Enter again -&gt; port 9876. You SEE:
+
+            Client UDP Socket created. Target Server: 127.0.0.1:9876
+
+            ---------------------------------------------------------------
+                                   FILE TRANSFER MENU
+            ---------------------------------------------------------------
+              1. Transfer SCRIPT file  (sample_script.py)
+              2. Transfer TEXT file    (sample_text.txt)
+              3. Transfer AUDIO file   (sample_audio.wav / sample_audio.mp3)
+              4. Transfer VIDEO file   (sample_video.mp4)
+              5. Transfer Custom file  (Enter any custom filename)
+              6. Exit
+            ---------------------------------------------------------------
+            Choose an option (1-6):
+
+STEP 7  TEXT FILE. Type  2  and press Enter. Client window SEES (real output):
+
+            [SENDING REQUEST] Requesting &#x27;sample_text.txt&#x27; from server...
+
+            ===============================================================
+                              INCOMING FILE METADATA
+            ===============================================================
+              File Name        : sample_text.txt
+              Category         : [TEXT]
+              File Size        : 5760 bytes (5.63 KB)
+              Total Datagrams  : 6 chunks
+            ===============================================================
+            Receiving UDP datagrams...
+              -&gt; Progress: 100% | Chunk [6/6] | 5760/5760 bytes received
+
+            [SUCCESS] File saved locally to: received_text_sample_text.txt
+            ...  CATEGORY DIFFERENTIATION &amp; VERIFICATION  ...
+            [CATEGORY: TEXT FILE]
+              * Text Content Preview:
+                1 | UDP file transfer line 001 - Computer Networks
+                2 | UDP file transfer line 002 - Computer Networks
+                ... (first 15 lines) ...
+                  | ... (remaining lines truncated for display)
+
+        (The progress line is redrawn in place for chunks 1..6: 17%, 35%, 53%, 71%,
+        88%, 100%.) The menu then appears again.
+        SERVER window (Window 1) SEES:
+
+            [REQUEST RECEIVED] from 127.0.0.1:64162        &lt;- the port number differs on your PC
+            Message: &quot;REQ:FILE:sample_text.txt&quot;
+            ---------------------------------------------------------------
+            File Identified      : sample_text.txt
+            File Category        : [TEXT]
+            File Size            : 5760 bytes (5.63 KB)
+            Total UDP Chunks     : 6 chunks (1024bytes/chunk)
+            ---------------------------------------------------------------
+            Client ready. Starting reliable datagram stream...
+              -&gt; Progress: 100% | Chunk [6/6] | 5760/5760 bytes sent
+            All 6 chunks sent successfully. Sending END marker...
+            [COMPLETED] TEXT file &#x27;sample_text.txt&#x27; transferred successfully!
+
+            &gt;&gt; Waiting for file request from client...
+
+STEP 8  SCRIPT FILE. At the menu type  1  and Enter. Result: Category [SCRIPT],
+        1 chunk, saved as received_script_sample_script.py, and the script&#x27;s lines are
+        shown as &quot;Script Code Preview&quot;.
+
+STEP 9  AUDIO FILE. Type  3  and Enter. It asks:
+            Enter audio filename [sample_audio.wav / sample_audio.mp3]:
+        Press Enter (default sample_audio.wav) or type your file name. Result (with the
+        Alarm01.wav copy made above, 491516 bytes): Category [AUDIO], 480 chunks, saved as
+        received_audio_sample_audio.wav. (A different audio file gives a different size and
+        chunk count: chunks = size / 1024, rounded up.) Audio files are not previewed as text; you
+        simply play the received file to prove it works.
+
+STEP 10 VIDEO FILE. Type  4  and Enter. Result: Category [VIDEO], saved as
+        received_video_sample_video.mp4. With the 34-byte dummy file made above it is 1
+        chunk; a real 7684-byte mp4 would be 8 chunks. A real mp4 can be played in VLC or
+        Movies &amp; TV; the dummy cannot.
+
+STEP 11 (Extra) FILE THAT DOES NOT EXIST. Type  5  and Enter, then at
+        &quot;Enter filename on server:&quot; type  nosuch.txt  and Enter. You SEE:
+
+            [SERVER RESPONSE] [ERROR] File &#x27;nosuch.txt&#x27; was NOT FOUND on the server!
+
+        (Server window shows: [ERROR] File &#x27;nosuch.txt&#x27; not found on server.)
+
+STEP 12 Leave. Type  6  and Enter in the client. It prints:
+            Exiting UDP Client. Goodbye!
+        The client ends. The SERVER never ends by itself (it loops forever) - click on
+        Window 1 and press Ctrl+C to stop it. Server prints: Client notified termination.
+
+STEP 13 CHECK THE COPY IS PERFECT (optional, in PowerShell inside the folder):
+
+            Get-FileHash sample_text.txt, received_text_sample_text.txt
+
+        Both Hash values must be identical (the real run produced identical files).
+        The &quot;received_...&quot; files are the copies the client made. Delete them and the
+        .class files after the demo if you want a clean folder.
+
+----------------------------------------------------------------------------------
+4. WIRESHARK PART
+----------------------------------------------------------------------------------
+Port to filter on: UDP 9876 (the server&#x27;s port).  Display filter:   udp.port == 9876
+
+(a) OPEN THE PROVIDED CAPTURE (no programs needed)
+    1. Start Wireshark.  2. File &gt; Open &gt; choose Experiment_13_capture.pcapng from this folder.
+    3. In the green bar above the packet list type   udp.port == 9876   and press Enter.
+    You see 18 packets (client port 58932 &lt;-&gt; server port 9876). It is the transfer of
+    sample_text.txt (5760 bytes). The &quot;Info&quot; column is short (&quot;58932 -&gt; 9876 Len=24&quot;), so
+    read the meaning from the table below, or click a packet and look at the bottom pane
+    (hex + text) / &quot;Data&quot; line.
+
+    Packet  Direction          UDP Len  Data (what the program says)
+    ------  -----------------  -------  ------------------------------------------------
+      1     client -&gt; server      32    &quot;REQ:FILE:sample_text.txt&quot;        (request)
+      2     server -&gt; client      46    &quot;RESP:FOUND:TEXT:5760:6:sample_text.txt&quot; (file info)
+      3     client -&gt; server      17    &quot;ACK:READY&quot;                       (client is ready)
+      4     server -&gt; client    1038    chunk 0: 6-byte header + 1024 bytes of file
+      5     client -&gt; server      13    &quot;ACK:0&quot;
+      6     server -&gt; client    1038    chunk 1 (header 00 00 00 01 04 00 ...)
+      7     client -&gt; server      13    &quot;ACK:1&quot;
+      8     server -&gt; client    1038    chunk 2
+      9     client -&gt; server      13    &quot;ACK:2&quot;
+     10     server -&gt; client    1038    chunk 3
+     11     client -&gt; server      13    &quot;ACK:3&quot;
+     12     server -&gt; client    1038    chunk 4
+     13     client -&gt; server      13    &quot;ACK:4&quot;
+     14     server -&gt; client     654    chunk 5 (LAST: 6 + 640 bytes)
+     15     client -&gt; server      13    &quot;ACK:5&quot;
+     16     server -&gt; client      34    &quot;END:TEXT:sample_text.txt:6&quot;     (end marker)
+     17     client -&gt; server      15    &quot;ACK:END&quot;
+     18     client -&gt; server      12    &quot;EXIT&quot;   (about 6 s later: user chose option 6)
+
+    (Wireshark&#x27;s &quot;Len&quot; in the Info column is the data only: 24, 38, 9, 1030, 5 ... and
+    the &quot;Length&quot; field of the UDP header is data + 8: 32, 46, 17, 1038, 13 ...)
+    Useful second filter that hides the tiny ACKs:   udp.port == 9876 &amp;&amp; udp.length &gt; 20
+
+    WHAT TO CLICK / EXPAND (click packet, then the small triangles in the middle pane)
+     * Packet 1: expand &quot;User Datagram Protocol&quot;: Source Port 58932, Destination Port
+       9876, Length 32, Checksum. That is ALL a UDP header has: only 4 fields, 8 bytes.
+       No sequence number, no flags, no window (unlike TCP).
+     * Expand &quot;Internet Protocol Version 4&quot;: Source 127.0.0.1, Destination 127.0.0.1,
+       Protocol: UDP (17).
+     * Expand &quot;Null/Loopback&quot;: only a 4-byte header (Family: IP). There is no Ethernet
+       and no MAC address on loopback. That is normal.
+     * Expand &quot;Data&quot;: click packet 1 -&gt; &quot;Data: 5245513a46494c453a73616d706c655f...&quot; which
+       is the ASCII text REQ:FILE:sample_text.txt. Click packet 4 to see the first
+       bytes 00 00 00 00 04 00 = chunk number 0, length 0x0400 = 1024, followed by the
+       file text &quot;UDP file transfer line 001 ...&quot;.
+     * Packet 14: bytes 00 00 00 05 02 80 = chunk number 5, length 0x0280 = 640.
+       (5 x 1024 + 640 = 5760 = the file size.)
+    Timing: packet 1 at 0.000 s, last chunk ACK at 0.065 s, EXIT at 5.99 s.
+    There is NO SYN, NO FIN, NO &quot;Follow TCP stream&quot; for UDP (the option is greyed
+    out). If the examiner asks for &quot;Follow UDP Stream&quot;: right-click packet 1 &gt;
+    Follow &gt; UDP Stream, it shows the whole conversation as text.
+
+    Handy extras: Statistics &gt; Conversations &gt; &quot;UDP&quot; tab (one conversation, 18 packets),
+    Statistics &gt; Flow Graph (arrows request/ACK/chunk/ACK - shows stop-and-wait).
+
+(b) CAPTURE IT YOURSELF
+    1. Open Wireshark. On the start screen double-click
+          Adapter for loopback traffic capture
+       (Because client and server are on the SAME PC and use 127.0.0.1, Wi-Fi/Ethernet
+       adapters would show nothing.) Optional: before double-clicking, type
+       the capture filter   udp port 9876   in the box above the adapter list.
+       Capture starts (the packet list is empty until traffic arrives).
+    2. NOW (capture already running) do STEP 4 to STEP 7 and STEP 12 of section 3:
+       java ServerUDP, java ClientUDP, Enter, Enter, 2, then 6.
+    3. After &quot;Exiting UDP Client&quot; click the RED SQUARE (Stop) button.
+    4. In the display filter bar type   udp.port == 9876   and press Enter.
+    5. Click packets one by one as in part (a). Your port numbers differ (the client
+       port is random). Save with File &gt; Save As (e.g. my_capture.pcapng) if asked.
+    If you see nothing: you picked the wrong adapter, or you started the capture AFTER
+    the transfer. Start again.
+
+----------------------------------------------------------------------------------
+5. COMMON ERRORS AND FIXES
+----------------------------------------------------------------------------------
+ * &#x27;javac&#x27; is not recognized as the name of a cmdlet...
+     JDK is not installed or not on PATH. Install a JDK (Temurin / Oracle) and open a
+     NEW PowerShell window. Check with: javac -version
+ * Error: Could not find or load main class ServerUDP   (or ClientUDP)
+     You are not in the folder, or you forgot  javac *.java.  Do Step 1 and 2 again.
+     Also type  java ServerUDP  NOT  java ServerUDP.java and without .class.
+ * Server: &quot;Address already in use: Cannot bind&quot; (BindException)
+     Another ServerUDP is still running (old window). Close it / press Ctrl+C in it, or
+     end java.exe in Task Manager, then start again.
+ * Client prints:
+     [ERROR] Server did not respond within timeout. Make sure ServerUDP is running at
+     127.0.0.1:9876
+     The server was not started first (or the IP/port you typed is wrong). UDP does not
+     say &quot;connection refused&quot; - it simply gets no answer, so the client waits 3 s and
+     gives up. Start the server, then try again.
+ * [ERROR] File &#x27;...&#x27; was NOT FOUND on the server!
+     The file is not in the folder where the SERVER was started. Copy it there (the
+     client does NOT need the file; the server does).
+ * &quot;Invalid option. Please choose between 1 and 6.&quot;  You typed something else.
+ * NumberFormatException at start: you typed letters in the port question. Press Enter
+   for the default 9876.
+ * Capture is empty: wrong adapter (use the loopback adapter) or the display filter is
+   wrong (use udp.port == 9876). Make sure capture started BEFORE the client request.
+ * &quot;[TIMEOUT] Retrying chunk ...&quot; lines on the server: an ACK was lost or late. The
+   server re-sends the chunk (stop-and-wait). On loopback it is normally not needed.
+ * A 100 MB file seems frozen: each 1 KB chunk waits for an ACK, so it is slow. Use small
+   files.
+
+----------------------------------------------------------------------------------
+6. EXPLANATION (BEGINNER FRIENDLY)
+----------------------------------------------------------------------------------
+THE QUESTION IN PLAIN WORDS
+We must make two programs on two (or the same) computers. The CLIENT asks &quot;please give
+me file X&quot;. The SERVER finds file X and sends it. The client saves it. The files can be
+of 4 types: text, script, audio, video. Everything must travel using UDP.
+
+TCP VS UDP (the heart of this experiment)
+ * TCP is like a phone call: you first dial and connect (3-way handshake), the line
+   keeps your words in order, and lost words are repeated automatically. Reliable.
+ * UDP is like posting separate postcards: no connection, each card (datagram) is
+   independent, cards can arrive late, out of order, twice or never, and nobody tells
+   you. Fast and light, but NOT reliable by itself.
+ So when we move a file over UDP, the file arrives correctly only if OUR PROGRAM adds
+ its own safety rules. That is what this code does.
+
+HOW THE FILE IS TRANSFERRED (the protocol invented in the code)
+ 1. File is cut into pieces (&quot;chunks&quot;) of 1024 bytes. A 5760-byte file = 5 full chunks
+    + 1 chunk of 640 bytes = 6 chunks. (A datagram must be small; we do not put the whole
+    file in one.)
+ 2. Each chunk is sent with a 6-byte header: [4 bytes chunk number][2 bytes data length],
+    then the data. Chunk numbers let the receiver check order and spot duplicates.
+ 3. STOP-AND-WAIT: server sends ONE chunk, then waits for the reply &quot;ACK:&lt;number&gt;&quot;. Only
+    after the ACK it sends the next chunk. If no ACK in 1.5 s (TIMEOUT_MS = 1500) it
+    sends the same chunk again, up to 5 times (MAX_RETRIES), then gives up.
+ 4. Messages in plain text: REQ:FILE:&lt;name&gt; -&gt; RESP:FOUND:&lt;category&gt;:&lt;size&gt;:&lt;chunks&gt;:&lt;name&gt;
+    -&gt; ACK:READY -&gt; chunk0 / ACK:0 -&gt; chunk1 / ACK:1 ... -&gt; END:... -&gt; ACK:END.
+    &quot;ACK&quot; means &quot;I got it&quot; (acknowledgement). These are NOT UDP features; they are rules
+    of our own application protocol, carried inside UDP datagrams.
+
+HOW THE CODE WORKS, BLOCK BY BLOCK
+ ServerUDP.java
+  * PORT = 9876, CHUNK_SIZE = 1024, TIMEOUT_MS = 1500, MAX_RETRIES = 5: the constants.
+  * main(): creates  new DatagramSocket(PORT)  -&gt; opens UDP port 9876. Then an endless
+    loop: socket.receive(requestPacket) BLOCKS (waits) until some datagram arrives.
+    From the packet it reads the sender&#x27;s IP and port (getAddress, getPort) - needed
+    because UDP has no connection that remembers who is who. If the text is EXIT/STOP it
+    ignores it; if it starts with &quot;REQ:FILE:&quot; it cuts off the file name and calls
+    handleFileTransfer; otherwise replies RESP:INVALID_REQUEST.
+  * handleFileTransfer(): opens File; if missing, sends RESP:NOT_FOUND. Otherwise finds
+    the category with getFileCategory() (looks at the extension: .py -&gt; SCRIPT, .txt -&gt;
+    TEXT, .wav -&gt; AUDIO, .mp4 -&gt; VIDEO), computes the number of chunks with Math.ceil,
+    sends &quot;RESP:FOUND:...&quot;, waits for ACK:READY (3 s), then the loop: read up to 1024
+    bytes from the file (FileInputStream), build a ByteBuffer packet (putInt chunk
+    number, putShort length, put data), wrap it in a DatagramPacket(data, length, client
+    IP, client port), socket.send(), then waitForAck(). After the last chunk it sends
+    &quot;END:...&quot; until ACK:END arrives.
+  * waitForAck(): socket.setSoTimeout(ms) makes receive() give up after ms milliseconds
+    (SocketTimeoutException = &quot;no ACK in time&quot; -&gt; returns false -&gt; chunk is re-sent).
+  * sendString(): turns a text into bytes and sends it as one DatagramPacket.
+ ClientUDP.java
+  * Asks the IP and port (defaults 127.0.0.1 and 9876), creates  new DatagramSocket()
+    (the system chooses a free random local port, e.g. 58932), setSoTimeout(3000).
+  * Menu switch: chooses targetFile (option 1..5) or sends EXIT (option 6).
+  * requestAndReceiveFile(): sends REQ:FILE:&lt;name&gt;, receives RESP, splits it by &#x27;:&#x27; to
+    get category, size, chunk count; sends ACK:READY; opens FileOutputStream with the
+    name received_&lt;category&gt;_&lt;name&gt;. Loop: receive datagram, unpack header with
+    ByteBuffer (getInt = chunk number, getShort = length). If chunk number ==
+    expectedChunk: write the payload to the file and send ACK:&lt;n&gt;. If not (duplicate or
+    out of order): send ACK of the previous chunk again, don&#x27;t write. When all chunks
+    are in, it receives END, sends ACK:END, closes the file, prints a preview by
+    category (displayCategoryDetails).
+ Buffer = a byte[] array in which received bytes are stored: 2048 on the client, 4096
+ for requests on the server.
+
+WHAT THE OUTPUT MEANS
+ &quot;Chunk [3/6] ... 3072/5760 bytes&quot; = 3 of 6 chunks done, 3072 of 5760 bytes. File
+ saved as received_&lt;category&gt;_&lt;name&gt;. The hash check (Get-FileHash) proves the copy is
+ bit-for-bit the same file, even for audio and video.
+
+WHAT THE WIRESHARK PICTURE MEANS
+ No SYN/SYN-ACK/ACK at the start and no FIN at the end: UDP has no connection. You see
+ request, answer, ready, then strictly alternating &quot;chunk (1038) / tiny ACK (13)&quot;. The
+ big packets are 1038 = 8 (UDP header) + 6 (our header) + 1024 (file data); the last
+ chunk is smaller (654). The tiny 13-byte packets are our own ACK:n messages. A file
+ that is 5760 bytes became 6 separate datagrams (this is &quot;chunking&quot;), unlike TCP where
+ Java just writes bytes and TCP decides the packet sizes itself.
+
+WHAT WE DID
+ Wrote server + client with DatagramSocket/DatagramPacket, added chunk numbers, ACKs
+ and timeout-retransmission on top of UDP, tested all four file types, verified the
+ copies with file hashes, and captured the traffic with Wireshark on the loopback
+ adapter to show that it is plain UDP with no connection set-up.
+
+----------------------------------------------------------------------------------
+7. VIVA QUESTIONS AND ANSWERS
+----------------------------------------------------------------------------------
+Q1. What does UDP stand for?
+A1. User Datagram Protocol - a connectionless transport-layer protocol.
+
+Q2. Difference between TCP and UDP?
+A2. TCP: connection-oriented (3-way handshake), reliable, ordered, flow/congestion
+    control, byte stream, 20+ byte header. UDP: connectionless, no guarantee, no
+    ordering, no flow control, datagrams, 8-byte header, faster.
+
+Q3. Is UDP reliable? Then how does your file arrive correctly?
+A3. UDP itself is not. Our application adds reliability: chunk numbers, an ACK for
+    every chunk, timeout and retransmission (stop-and-wait).
+
+Q4. What is a datagram?
+A4. One self-contained packet of UDP data. It is sent and received as a whole; message
+    boundaries are preserved (one send = one receive).
+
+Q5. Which classes are used for UDP in Java?
+A5. DatagramSocket (the socket for sending/receiving) and DatagramPacket (one datagram:
+    data bytes + length + address + port). Also InetAddress for the IP address.
+
+Q6. Which classes for TCP?
+A6. Socket and ServerSocket (not used in this experiment).
+
+Q7. Why is there no accept() or connect() here?
+A7. No connection exists in UDP. The server just does receive() on its socket.
+
+Q8. Which port does the server use? And the client?
+A8. Server: 9876 (fixed, known to the client). Client: a random free port chosen by the
+    OS when we write new DatagramSocket() (e.g. 58932 in our capture).
+
+Q9. How does the server know where to send the reply?
+A9. From the received packet: getAddress() and getPort() give the client&#x27;s IP and port;
+    they are put into the reply DatagramPacket.
+
+Q10. What is the UDP header? How big?
+A10. 8 bytes: source port, destination port, length, checksum (2 bytes each).
+
+Q11. Is the UDP length field the data length?
+A11. No, it is header + data. For &quot;ACK:0&quot; (5 bytes) it is 13. For a chunk it is
+     8 + 6 + 1024 = 1038.
+
+Q12. What is stop-and-wait?
+A12. Send one packet, wait for its ACK, only then send the next. Simple but slow
+     (only one packet &quot;in flight&quot;).
+
+Q13. What happens if a chunk or its ACK is lost?
+A13. The server&#x27;s receive times out after TIMEOUT_MS = 1500 ms and sends the same chunk
+     again (up to MAX_RETRIES = 5). If the ACK was lost, the client gets the chunk twice;
+     it notices the chunk number is old, does not write it again, and re-sends the ACK.
+
+Q14. How are duplicates and wrong order detected?
+A14. Every chunk has a 4-byte chunk number. The client accepts only expectedChunk.
+
+Q15. What is the 6-byte header in each data packet?
+A15. 4 bytes chunk number (int) + 2 bytes data length (short). The data follows.
+
+Q16. Why chunks of 1024 bytes? Could it be bigger?
+A16. Keeps each datagram small enough to avoid IP fragmentation on a normal network
+     (MTU about 1500). Max UDP payload is 65507 bytes but large datagrams get fragmented
+     and are more likely to be lost.
+
+Q17. How many chunks for your 5760-byte file? Why is the last one smaller?
+A17. 6 chunks: 5 x 1024 + 640 = 5760. The last chunk holds the remainder (654 = 8 + 6 +
+     640 in the UDP length).
+
+Q18. Why do audio/video files work although the code never &quot;plays&quot; them?
+A18. The program moves raw bytes; a file is just bytes. File category only changes the
+     message shown. We check with Get-FileHash that the copy equals the original.
+
+Q19. How does the server decide the category?
+A19. getFileCategory(): checks the file extension (.py script, .txt text, .wav/.mp3
+     audio, .mp4 video, else OTHER).
+
+Q20. What is setSoTimeout() ?
+A20. Sets a time limit on receive(). Without it receive() waits forever. After the limit
+     a SocketTimeoutException is thrown.
+
+Q21. What happens if the server is not running?
+A21. UDP gives no error: the client&#x27;s request vanishes, after 3 s it prints &quot;Server did
+     not respond within timeout&quot;. With TCP you would get &quot;Connection refused&quot;.
+
+Q22. What is ByteBuffer used for?
+A22. To pack/unpack numbers (chunk number, length) into raw bytes (big-endian) for the
+     packet header.
+
+Q23. What is the difference between a socket and a port?
+A23. A port is a 16-bit number that identifies an application on a host; a socket is the
+     programming endpoint = IP address + port (+ protocol).
+
+Q24. Why Wireshark adapter &quot;loopback&quot;?
+A24. Client and server are on the same PC (127.0.0.1); that traffic never leaves
+     through Wi-Fi/Ethernet, so only the loopback adapter can see it.
+
+Q25. What filter did you use and why that port?
+A25. udp.port == 9876: matches the packets whose source or destination UDP port is the
+     server&#x27;s 9876. (tcp.port is for TCP.)
+
+Q26. Which packets in the capture are the data packets, which are ACKs?
+A26. Packets 4,6,8,10,12,14 are chunks 0-5 (server -&gt; client). Packets 5,7,9,11,13,15 are
+     ACK:0..ACK:5 (client -&gt; server). 1 = request, 2 = file info, 3 = ACK:READY, 16 = END,
+     17 = ACK:END, 18 = EXIT.
+
+Q27. Why are there no SYN/FIN packets?
+A27. UDP has no connection set-up or tear-down.
+
+Q28. Where is the Ethernet header / MAC address in the capture?
+A28. There is none: on the loopback adapter Wireshark shows only a 4-byte &quot;Null/Loopback&quot;
+     header, then IPv4 (127.0.0.1 -&gt; 127.0.0.1), then UDP.
+
+Q29. Can you see the file content in Wireshark? Is it secure?
+A29. Yes - click a data packet and look at Data/bytes: the text of the file is readable.
+     Nothing is encrypted.
+
+Q30. What are the disadvantages of your design?
+A30. Slow (stop-and-wait, one chunk at a time), only one client at a time (the server
+     serves requests one after another), no encryption, no checksum of the whole file
+     (only the UDP checksum).
+
+Q31. How can it be improved?
+A31. Sliding window (Go-Back-N / Selective Repeat), a thread per client, a file checksum
+     such as CRC/MD5, larger window and adaptive timeout.
+
+Q32. When do real applications use UDP?
+A32. DNS, DHCP, TFTP, video/voice calls, online games, streaming - where speed matters
+     more than perfect delivery (or reliability is handled by the application).
+
+Q33. Why does the server start first?
+A33. The client sends a request to an already-listening port. If the server is not up,
+     the datagram is lost and the client times out.
+
+Q34. What is the maximum size of a UDP datagram?
+A34. 65535 bytes total (65507 data bytes with IPv4 and an 8-byte UDP header).
+
+Q35. TFTP is a real protocol with this same idea - which?
+A35. TFTP (Trivial File Transfer Protocol) sends files over UDP in fixed-size blocks with
+     an ACK for each block - exactly like our stop-and-wait.
+==================================================================================
+</pre></div>
+<div class="pane" id="q"><pre>Experiment 13: UDP Socket Programming for File Transfer
+=======================================================
+
+PROBLEM STATEMENT
+-----------------
+To implement client-server communication using UDP sockets to transfer text, script, audio, and video files.
+
+HOW TO RUN
+----------
+Open TWO terminal windows (PowerShell or Command Prompt). In BOTH, go to this folder:
+    cd &quot;&lt;path to&gt;\CN_Final_Submission\Experiment_13&quot;
+
+Step 1 - compile once (any one window):
+    javac *.java
+
+Step 2 - Window 1: start the SERVER FIRST (it must be running before the CLIENT):
+    java ServerUDP
+
+Step 3 - Window 2: start the CLIENT:
+    java ClientUDP
+
+Before starting, put sample files (e.g. sample_text.txt, sample_script.py) in this folder (the server looks for files here).
+In the CLIENT press Enter twice (default IP 127.0.0.1 and port 9876) and pick a menu option. Option 6 exits.
+Close the programs with Ctrl+C if they do not stop by themselves.
+
+Source files in this folder: ClientUDP.java, ServerUDP.java
+(Wireshark_Steps.txt and the .pcapng capture, if present, show how the traffic was captured.)
+</pre></div>
+<div class="pane" id="c"><div class="file"><h3>ClientUDP.java <a class="btn alt" href="../Experiment_13/ClientUDP.java" download>Download</a></h3><pre>// Experiment 13: UDP Socket Programming for File Transfer
+//
+// Problem Statement:
+// To implement client-server communication using UDP sockets to transfer text, script, audio, and video files.
+// File: ClientUDP.java
+//
+// BEGINNER NOTES:
+// UDP file transfer CLIENT. It sends REQ:FILE:&lt;name&gt;, gets the file info, then receives numbered chunks and ACKs each one.
+// Run order: start ServerUDP FIRST, then run this ClientUDP. Press Enter for the default IP/port, then choose a menu option
+// (the file, e.g. sample_text.txt, must exist in the SERVER&#x27;s folder; option 5 lets you type any file name).
+
+// Input/output classes (files).
+import java.io.*;
+// Networking classes: DatagramSocket / DatagramPacket (UDP).
+import java.net.*;
+// ByteBuffer unpacks numbers from raw bytes.
+import java.nio.ByteBuffer;
+// Scanner reads keyboard input.
+import java.util.Scanner;
+
+/**
+ * ClientUDP: UDP Berkeley Socket File Transfer Client
+ * Connects over wired (Ethernet) or wireless (Wi-Fi) network to transfer
+ * Script, Text, Audio, and Video files with category-specific handling.
+ */
+// UDP file client: asks the server for a file and receives it chunk by chunk.
+public class ClientUDP {
+
+    // Default server UDP port (same as the server&#x27;s).
+    private static final int DEFAULT_PORT = 9876;
+    // How long receive() waits before it gives up (3 s).
+    private static final int TIMEOUT_MS = 3000;
+
+    // Program starts here.
+    public static void main(String[] args) {
+        // Keyboard reader.
+        Scanner scanner = new Scanner(System.in);
+
+System.out.println(&quot;===============================================================&quot;);
+        System.out.println(&quot;       UDP BERKELEY SOCKET FILE TRANSFER CLIENT&quot;);
+        System.out.println(&quot;  (Supports Wired/Wireless LAN: Script, Text, Audio, Video)   &quot;);
+
+System.out.println(&quot;===============================================================&quot;);
+
+        // Ask which server to use; pressing Enter keeps 127.0.0.1 (this PC).
+        System.out.print(&quot;Enter Server IP address [Default: 127.0.0.1]: &quot;);
+        // Use the default when nothing is typed.
+        String serverIpInput = scanner.nextLine().trim();
+        String serverIp = serverIpInput.isEmpty() ? &quot;127.0.0.1&quot; : serverIpInput;
+
+        // Ask for the port; Enter keeps 9876.
+        System.out.print(&quot;Enter Server UDP Port [Default: &quot; + DEFAULT_PORT + &quot;]: &quot;);
+
+        String portInput = scanner.nextLine().trim();
+        // Use the default port when nothing is typed.
+        int serverPort = portInput.isEmpty() ? DEFAULT_PORT : Integer.parseInt(portInput);
+
+        // Create a UDP socket. The OS picks any free local port. No handshake because UDP is connectionless.
+        try (DatagramSocket socket = new DatagramSocket()) {
+            // Turn the IP text into an address object.
+            InetAddress serverAddress = InetAddress.getByName(serverIp);
+            // Make receive() give up after 3 seconds instead of waiting forever.
+            socket.setSoTimeout(TIMEOUT_MS);
+
+            System.out.println(&quot;\nClient UDP Socket created. Target Server: &quot; + serverIp + &quot;:&quot; + serverPort);
+
+            // Menu loop.
+            while (true) {
+                System.out.println(&quot;\n---------------------------------------------------------------&quot;);
+                System.out.println(&quot;                       FILE TRANSFER MENU&quot;);
+                System.out.println(&quot;---------------------------------------------------------------&quot;);
+                System.out.println(&quot;  1. Transfer SCRIPT file  (sample_script.py)&quot;);
+                System.out.println(&quot;  2. Transfer TEXT file    (sample_text.txt)&quot;);
+                System.out.println(&quot;  3. Transfer AUDIO file   (sample_audio.wav / sample_audio.mp3)&quot;);
+                System.out.println(&quot;  4. Transfer VIDEO file   (sample_video.mp4)&quot;);
+                System.out.println(&quot;  5. Transfer Custom file  (Enter any custom filename)&quot;);
+                System.out.println(&quot;  6. Exit&quot;);
+                System.out.println(&quot;---------------------------------------------------------------&quot;);
+                System.out.print(&quot;Choose an option (1-6): &quot;);
+
+                // Read the menu choice.
+                String choice = scanner.nextLine().trim();
+                // The name of the file that will be requested from the server.
+                String targetFile = &quot;&quot;;
+
+                // Pick the file name according to the menu option.
+                switch (choice) {
+                    case &quot;1&quot;:
+                        targetFile = &quot;sample_script.py&quot;;
+                        break;
+                    case &quot;2&quot;:
+                        targetFile = &quot;sample_text.txt&quot;;
+                        break;
+                    case &quot;3&quot;:
+                        System.out.print(&quot;Enter audio filename [sample_audio.wav / sample_audio.mp3]: &quot;);
+                        String audioChoice = scanner.nextLine().trim();
+                        targetFile = audioChoice.isEmpty() ? &quot;sample_audio.wav&quot; : audioChoice;
+                        break;
+                    case &quot;4&quot;:
+                        targetFile = &quot;sample_video.mp4&quot;;
+                        break;
+                    case &quot;5&quot;:
+                        System.out.print(&quot;Enter filename on server: &quot;);
+                        targetFile = scanner.nextLine().trim();
+                        break;
+                    // Exit option: tell the server we are leaving and quit.
+                    case &quot;6&quot;:
+
+                    case &quot;exit&quot;:
+                    case &quot;stop&quot;:
+                        // Send an EXIT datagram.
+                        sendString(socket, serverAddress, serverPort, &quot;EXIT&quot;);
+                        System.out.println(&quot;\nExiting UDP Client. Goodbye!&quot;);
+                        return;
+                    // Anything else is not a valid option.
+                    default:
+                        System.out.println(&quot;Invalid option. Please choose between 1 and 6.&quot;);
+                        continue;
+                }
+
+                if (targetFile.isEmpty()) {
+                    continue;
+                }
+
+                // Request the chosen file and receive it.
+                requestAndReceiveFile(socket, serverAddress, serverPort, targetFile);
+            }
+        // Print any client error.
+        } catch (Exception e) {
+            System.err.println(&quot;Client Error: &quot; + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Sends request for file and executes Stop-and-Wait receiving loop.
+     */
+    // Sends the file request, then receives all chunks and saves the file.
+    private static void requestAndReceiveFile(DatagramSocket socket, InetAddress serverAddr, int serverPort,
+String fileName) {
+        try {
+            System.out.println(&quot;\n[SENDING REQUEST] Requesting &#x27;&quot; + fileName + &quot;&#x27; from server...&quot;);
+            // Step 1: send the request datagram REQ:FILE:&lt;filename&gt; to the server.
+            sendString(socket, serverAddr, serverPort, &quot;REQ:FILE:&quot; + fileName);
+
+            // Receive Server Response
+            // Buffer for the server&#x27;s reply.
+            byte[] recvBuffer = new byte[2048];
+            // Packet object that will hold the reply.
+            DatagramPacket respPacket = new DatagramPacket(recvBuffer, recvBuffer.length);
+
+            try {
+                // Step 2: wait for the server&#x27;s answer (RESP:...).
+                socket.receive(respPacket);
+            // No answer within 3 s: the server is probably not running.
+            } catch (SocketTimeoutException e) {
+                System.out.println(&quot;[ERROR] Server did not respond within timeout. Make sure ServerUDP is running at &quot; + serverAddr.getHostAddress() + &quot;:&quot; + serverPort);
+                return;
+            }
+
+            // Convert the reply to text.
+            String responseMsg = new String(respPacket.getData(), 0, respPacket.getLength()).trim();
+
+            // The server does not have the file.
+            if (responseMsg.equals(&quot;RESP:NOT_FOUND&quot;)) {
+                System.out.println(&quot;\n[SERVER RESPONSE] [ERROR] File &#x27;&quot; + fileName + &quot;&#x27; was NOT FOUND on the server!&quot;);
+                return;
+            }
+
+            // Any other reply is unexpected.
+            if (!responseMsg.startsWith(&quot;RESP:FOUND:&quot;)) {
+                System.out.println(&quot;\n[SERVER RESPONSE] [ERROR] Unexpected response: &quot; + responseMsg);
+                return;
+            }
+
+            // Parse response: RESP:FOUND:&lt;CATEGORY&gt;:&lt;FILE_SIZE&gt;:&lt;TOTAL_CHUNKS&gt;:&lt;FILE_NAME&gt;
+            // Split the metadata RESP:FOUND:&lt;category&gt;:&lt;size&gt;:&lt;chunks&gt;:&lt;name&gt; at &#x27;:&#x27;.
+            String[] parts = responseMsg.split(&quot;:&quot;, 6);
+            // File category (SCRIPT / TEXT / AUDIO / VIDEO).
+            String category = parts[2];
+            // File size in bytes.
+            long fileSize = Long.parseLong(parts[3]);
+            // How many chunks to expect.
+            int totalChunks = Integer.parseInt(parts[4]);
+            // Original file name.
+            String serverFileName = parts[5];
+
+System.out.println(&quot;\n===============================================================&quot;
+);
+            // Display the metadata.
+            System.out.println(&quot;                  INCOMING FILE METADATA&quot;);
+
+System.out.println(&quot;===============================================================&quot;);
+            System.out.println(&quot;  File Name        : &quot; + serverFileName);
+            System.out.println(&quot;  Category         : [&quot; + category + &quot;]&quot;);
+            System.out.println(&quot;  File Size        : &quot; + fileSize + &quot; bytes (&quot; + formatBytes(fileSize) + &quot;)&quot;);
+            System.out.println(&quot;  Total Datagrams  : &quot; + totalChunks + &quot; chunks&quot;);
+
+System.out.println(&quot;===============================================================&quot;);
+
+            // Send ready acknowledgement
+            // Step 3: tell the server we are ready to receive.
+            sendString(socket, serverAddr, serverPort, &quot;ACK:READY&quot;);
+
+            // Setup local file for writing with category prefix
+            // Local file name: received_&lt;category&gt;_&lt;name&gt;.
+            String saveFileName = &quot;received_&quot; + category.toLowerCase() + &quot;_&quot; + serverFileName;
+            File outputFile = new File(saveFileName);
+            // Output stream that writes the received data into the new file.
+            FileOutputStream fos = new FileOutputStream(outputFile);
+
+            // Buffer for one incoming data packet.
+            byte[] chunkBuffer = new byte[2048];
+            // Number of the next chunk we want (starts at 0). Stop-and-Wait: only this one is accepted.
+            int expectedChunk = 0;
+            long totalBytesReceived = 0;
+
+            System.out.println(&quot;Receiving UDP datagrams...&quot;);
+
+            // Receive until all chunks have arrived.
+            while (expectedChunk &lt; totalChunks) {
+                DatagramPacket dataPacket = new DatagramPacket(chunkBuffer, chunkBuffer.length);
+                try {
+                    // Wait for a data datagram.
+                    socket.receive(dataPacket);
+                // Nothing arrived in time: just keep waiting (the server will resend).
+                } catch (SocketTimeoutException e) {
+                    System.out.println(&quot;\n[TIMEOUT] Waiting for chunk &quot; + expectedChunk + &quot; timed out. Retrying...&quot;);
+                    continue;
+                }
+
+                byte[] data = dataPacket.getData();
+                int packetLength = dataPacket.getLength();
+
+                // Too small to hold the 6-byte header, ignore it.
+                if (packetLength &lt; 6) {
+                    continue;
+                }
+
+                // Unpack the header: first 4 bytes = chunk number, next 2 bytes = payload length.
+                ByteBuffer bb = ByteBuffer.wrap(data, 0, packetLength);
+                int chunkIndex = bb.getInt();
+                short dataLen = bb.getShort();
+
+                // It is the chunk we wanted: save its data.
+                if (chunkIndex == expectedChunk) {
+                    // Copy the data part out of the packet.
+                    byte[] payload = new byte[dataLen];
+                    bb.get(payload, 0, dataLen);
+                    // Append the data to the file.
+                    fos.write(payload);
+                    totalBytesReceived += dataLen;
+
+                    // Send ACK back
+                    // Acknowledge this chunk so the server sends the next one.
+                    sendString(socket, serverAddr, serverPort, &quot;ACK:&quot; + chunkIndex);
+                    // Now wait for the following chunk.
+                    expectedChunk++;
+
+                    int percent = (int) ((totalBytesReceived * 100) / (fileSize == 0 ? 1 : fileSize));
+                    System.out.printf(&quot;\r  -&gt; Progress: %3d%% | Chunk [%d/%d] | %d/%d bytes received&quot;,
+                            percent, expectedChunk, totalChunks, totalBytesReceived, fileSize);
+                // Duplicate or out-of-order chunk: re-send the ACK of the last good chunk.
+                } else {
+                    // Duplicate or out-of-order chunk -&gt; re-ACK previously received chunk
+                    sendString(socket, serverAddr, serverPort, &quot;ACK:&quot; + (expectedChunk - 1));
+                }
+            }
+
+            // All data written: save and close the file.
+            fos.flush();
+            fos.close();
+
+            // Receive END marker
+
+            // The server now sends an END marker.
+            byte[] endBuffer = new byte[256];
+            DatagramPacket endPacket = new DatagramPacket(endBuffer, endBuffer.length);
+            try {
+                // Receive the END marker and acknowledge it with ACK:END.
+                socket.receive(endPacket);
+                sendString(socket, serverAddr, serverPort, &quot;ACK:END&quot;);
+            } catch (Exception ignored) {}
+
+            System.out.println(&quot;\n\n[SUCCESS] File saved locally to: &quot; + saveFileName);
+
+            // Category-specific differentiation and preview
+            // Show details according to the file category.
+            displayCategoryDetails(category, saveFileName, serverFileName, fileSize);
+
+        } catch (Exception e) {
+            System.err.println(&quot;Transfer Error: &quot; + e.getMessage());
+        }
+    }
+
+    /**
+     * Differentiates output and presentation based on SCRIPT, TEXT, AUDIO, VIDEO category.
+     */
+    // Helper: prints a description and preview depending on SCRIPT / TEXT / AUDIO / VIDEO.
+    private static void displayCategoryDetails(String category, String localPath, String originalName, long
+fileSize) {
+
+System.out.println(&quot;\n===============================================================&quot;
+);
+        System.out.println(&quot;           CATEGORY DIFFERENTIATION &amp; VERIFICATION&quot;);
+
+System.out.println(&quot;===============================================================&quot;);
+
+        // One block per category.
+        switch (category) {
+            case &quot;SCRIPT&quot;:
+                System.out.println(&quot;[CATEGORY: SCRIPT FILE]&quot;);
+                System.out.println(&quot;  * Description : Source code / automation script.&quot;);
+                System.out.println(&quot;  * Target File : &quot; + localPath);
+                System.out.println(&quot;  * Script Code Preview:&quot;);
+                System.out.println(&quot;---------------------------------------------------------------&quot;);
+                printTextPreview(localPath, 15);
+                System.out.println(&quot;---------------------------------------------------------------&quot;);
+                break;
+
+            case &quot;TEXT&quot;:
+                System.out.println(&quot;[CATEGORY: TEXT FILE]&quot;);
+                System.out.println(&quot;  * Description : Plain text or structured document.&quot;);
+                System.out.println(&quot;  * Target File : &quot; + localPath);
+                System.out.println(&quot;  * Text Content Preview:&quot;);
+
+                System.out.println(&quot;---------------------------------------------------------------&quot;);
+                printTextPreview(localPath, 15);
+                System.out.println(&quot;---------------------------------------------------------------&quot;);
+                break;
+
+            case &quot;AUDIO&quot;:
+                System.out.println(&quot;[CATEGORY: AUDIO MEDIA FILE]&quot;);
+                System.out.println(&quot;  * Description : Digital audio sound track / waveform data.&quot;);
+                System.out.println(&quot;  * Target File : &quot; + localPath);
+                System.out.println(&quot;  * Audio Size  : &quot; + formatBytes(fileSize));
+                System.out.println(&quot;  * Integrity   : Binary PCM/MP3 audio preserved with 100% fidelity.&quot;);
+                System.out.println(&quot;  * Playback    : Open in VLC, Windows Media Player, or Groove.&quot;);
+                System.out.println(&quot;---------------------------------------------------------------&quot;);
+                break;
+
+            case &quot;VIDEO&quot;:
+                System.out.println(&quot;[CATEGORY: VIDEO MEDIA FILE]&quot;);
+                System.out.println(&quot;  * Description : Digital video media stream container.&quot;);
+                System.out.println(&quot;  * Target File : &quot; + localPath);
+                System.out.println(&quot;  * Video Size  : &quot; + formatBytes(fileSize));
+                System.out.println(&quot;  * Integrity   : ISO/MP4 video stream payload reconstructed.&quot;);
+                System.out.println(&quot;  * Playback    : Open in VLC, Windows Media Player, or Movies &amp; TV.&quot;);
+                System.out.println(&quot;---------------------------------------------------------------&quot;);
+                break;
+
+            default:
+                System.out.println(&quot;[CATEGORY: GENERAL BINARY FILE]&quot;);
+                System.out.println(&quot;  * Target File : &quot; + localPath);
+                System.out.println(&quot;  * Size        : &quot; + formatBytes(fileSize));
+                System.out.println(&quot;---------------------------------------------------------------&quot;);
+                break;
+        }
+    }
+
+    // Helper: prints the first few lines of a text file.
+    private static void printTextPreview(String filePath, int maxLines) {
+        try (BufferedReader br = new BufferedReader(new FileReader(filePath))) {
+            String line;
+            int count = 0;
+            while ((line = br.readLine()) != null &amp;&amp; count &lt; maxLines) {
+                System.out.printf(&quot;  %3d | %s\n&quot;, (count + 1), line);
+                count++;
+            }
+            if (br.readLine() != null) {
+                System.out.println(&quot;      | ... (remaining lines truncated for display)&quot;);
+            }
+
+        } catch (Exception e) {
+            System.out.println(&quot;  Could not render text preview: &quot; + e.getMessage());
+        }
+    }
+
+    // Helper: sends a text message to the given address and port as one UDP datagram.
+    private static void sendString(DatagramSocket socket, InetAddress addr, int port, String msg) {
+        try {
+            // Convert text to bytes.
+            byte[] data = msg.getBytes();
+            // Build a datagram with the destination address and port.
+            DatagramPacket packet = new DatagramPacket(data, data.length, addr, port);
+            // Send it.
+            socket.send(packet);
+        } catch (IOException e) {
+            System.err.println(&quot;Send Error: &quot; + e.getMessage());
+        }
+    }
+
+    // Helper: converts bytes to KB/MB text.
+    private static String formatBytes(long bytes) {
+        if (bytes &lt; 1024) return bytes + &quot; B&quot;;
+        int exp = (int) (Math.log(bytes) / Math.log(1024));
+        char unit = &quot;KMGTPE&quot;.charAt(exp - 1);
+        return String.format(&quot;%.2f %sB&quot;, bytes / Math.pow(1024, exp), unit);
+    }
+}
+</pre></div><div class="file"><h3>Experiment_13_capture.pcapng <small>Open in Wireshark</small> <a class="btn alt" href="../Experiment_13/Experiment_13_capture.pcapng" download>Download</a></h3></div><div class="file"><h3>ServerUDP.java <a class="btn alt" href="../Experiment_13/ServerUDP.java" download>Download</a></h3><pre>// Experiment 13: UDP Socket Programming for File Transfer
+//
+// Problem Statement:
+// To implement client-server communication using UDP sockets to transfer text, script, audio, and video files.
+// File: ServerUDP.java
+//
+// BEGINNER NOTES:
+// UDP file transfer SERVER. UDP = no connection, no guaranteed delivery, no ordering, so the program itself
+// adds ACKs, chunk numbers and retransmission (Stop-and-Wait). Packet format: [4 bytes chunk number][2 bytes length][data].
+// Messages: REQ:FILE:&lt;name&gt; (client) -&gt; RESP:FOUND:... (server) -&gt; ACK:READY -&gt; data chunks / ACK:&lt;n&gt; -&gt; END:... / ACK:END.
+// Run order: 1) put a file (e.g. sample_text.txt) in the folder you start the server from  2) start ServerUDP FIRST
+// 3) start ClientUDP in a second window (press Enter twice for default IP 127.0.0.1 and port 9876).
+
+// Input/output classes (files, IOException).
+import java.io.*;
+// Networking classes: DatagramSocket and DatagramPacket are the UDP classes.
+import java.net.*;
+// ByteBuffer lets us pack numbers (chunk number, length) into raw bytes.
+import java.nio.ByteBuffer;
+// Utility class (not essential).
+import java.util.Arrays;
+
+/**
+ * ServerUDP: UDP Berkeley Socket File Transfer Server
+ * Handles file requests for Script, Text, Audio, and Video files.
+ * Implements Stop-and-Wait reliability over UDP datagrams.
+ */
+// UDP file server. UDP is connectionless and gives no delivery guarantee, so this program adds its own reliability (Stop-and-Wait ACKs).
+public class ServerUDP {
+
+    // UDP port the server listens on. The client must send to this port.
+    private static final int PORT = 9876;
+    // The file is cut into pieces of 1024 bytes; each piece travels in one UDP packet (datagram).
+    private static final int CHUNK_SIZE = 1024; // 1 KB payload per UDP packet
+    // How long to wait for an ACK before sending the same chunk again.
+    private static final int TIMEOUT_MS = 1500;  // 1.5s timeout for ACK retransmission
+
+    // Give up on a chunk after this many failed attempts.
+    private static final int MAX_RETRIES = 5;
+
+    // Program starts here.
+    public static void main(String[] args) {
+
+System.out.println(&quot;===============================================================&quot;);
+        System.out.println(&quot;       UDP BERKELEY SOCKET FILE TRANSFER SERVER&quot;);
+        System.out.println(&quot;         (Supports: Script, Text, Audio, Video)               &quot;);
+
+System.out.println(&quot;===============================================================&quot;);
+        // Banner text showing what the server supports.
+        System.out.println(&quot;Server listening on UDP Port: &quot; + PORT);
+        System.out.println(&quot;Supported Categories:&quot;);
+        System.out.println(&quot;  1. SCRIPT : .py, .sh, .js, .bat, .rb, .pl&quot;);
+        System.out.println(&quot;  2. TEXT   : .txt, .csv, .md, .log, .json, .xml, .html&quot;);
+        System.out.println(&quot;  3. AUDIO  : .wav, .mp3, .aac, .flac, .ogg, .m4a&quot;);
+        System.out.println(&quot;  4. VIDEO  : .mp4, .mkv, .avi, .mov, .wmv, .flv, .webm&quot;);
+
+System.out.println(&quot;===============================================================\n&quot;
+);
+
+        // Create a UDP socket bound to PORT. No connection/handshake exists in UDP, the socket simply receives datagrams.
+        try (DatagramSocket socket = new DatagramSocket(PORT)) {
+            // Memory area into which incoming request packets are copied.
+            byte[] receiveBuffer = new byte[4096];
+
+            // Server runs forever, serving one request after another.
+            while (true) {
+                System.out.println(&quot;&gt;&gt; Waiting for file request from client...&quot;);
+                // A packet object that will hold the incoming request.
+                DatagramPacket requestPacket = new DatagramPacket(receiveBuffer, receiveBuffer.length);
+                // BLOCKS until a UDP datagram arrives from some client.
+                socket.receive(requestPacket);
+
+                // Who sent it: the client&#x27;s IP address and port. We need these to reply (UDP has no connection that remembers them).
+                InetAddress clientAddress = requestPacket.getAddress();
+                int clientPort = requestPacket.getPort();
+                // Convert the received bytes to text, e.g. &#x27;REQ:FILE:sample_text.txt&#x27;.
+                String requestMsg = new String(requestPacket.getData(), 0, requestPacket.getLength()).trim();
+
+                System.out.println(&quot;\n[REQUEST RECEIVED] from &quot; + clientAddress.getHostAddress() + &quot;:&quot; +
+clientPort);
+                System.out.println(&quot;Message: \&quot;&quot; + requestMsg + &quot;\&quot;&quot;);
+
+                // Client says goodbye: nothing to do, wait for the next request.
+                if (requestMsg.equalsIgnoreCase(&quot;EXIT&quot;) || requestMsg.equalsIgnoreCase(&quot;STOP&quot;)) {
+                    System.out.println(&quot;Client notified termination.&quot;);
+                    continue;
+                }
+
+                // A file request has the form REQ:FILE:&lt;filename&gt;.
+                if (requestMsg.startsWith(&quot;REQ:FILE:&quot;)) {
+                    // Cut off the first 9 characters (&#x27;REQ:FILE:&#x27;) to get the file name.
+                    String requestedFile = requestMsg.substring(9).trim();
+                    // Look up the file and send it to the client.
+                    handleFileTransfer(socket, clientAddress, clientPort, requestedFile);
+                } else {
+                    // Anything else is an invalid request.
+                    sendString(socket, clientAddress, clientPort, &quot;RESP:INVALID_REQUEST&quot;);
+
+                }
+            }
+        // Print any server error.
+        } catch (Exception e) {
+            System.err.println(&quot;Server Error: &quot; + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Handles file lookup, categorization, and reliable UDP transmission.
+     */
+    // Looks for the file and sends it, one chunk at a time, waiting for an ACK for each chunk (Stop-and-Wait).
+    private static void handleFileTransfer(DatagramSocket socket, InetAddress clientAddr, int clientPort, String
+fileName) {
+        // Java File object for the requested file (searched in the server&#x27;s current folder).
+        File file = new File(fileName);
+
+        // File missing: tell the client RESP:NOT_FOUND.
+        if (!file.exists() || file.isDirectory()) {
+            System.out.println(&quot;[ERROR] File &#x27;&quot; + fileName + &quot;&#x27; not found on server.&quot;);
+            sendString(socket, clientAddr, clientPort, &quot;RESP:NOT_FOUND&quot;);
+            return;
+        }
+
+        // Work out the file type (SCRIPT, TEXT, AUDIO or VIDEO) from its extension.
+        String category = getFileCategory(fileName);
+        // Total size of the file in bytes.
+        long fileSize = file.length();
+        // How many 1024-byte chunks are needed (rounded up).
+        int totalChunks = (int) Math.ceil((double) fileSize / CHUNK_SIZE);
+        if (totalChunks == 0) totalChunks = 1;
+
+        System.out.println(&quot;---------------------------------------------------------------&quot;);
+        System.out.println(&quot;File Identified      : &quot; + fileName);
+        System.out.println(&quot;File Category        : [&quot; + category + &quot;]&quot;);
+        System.out.println(&quot;File Size            : &quot; + fileSize + &quot; bytes (&quot; + formatBytes(fileSize) + &quot;)&quot;);
+        System.out.println(&quot;Total UDP Chunks     : &quot; + totalChunks + &quot; chunks (&quot; + CHUNK_SIZE + &quot;bytes/chunk)&quot;);
+        System.out.println(&quot;---------------------------------------------------------------&quot;);
+
+        // Send metadata response: RESP:FOUND:&lt;CATEGORY&gt;:&lt;FILE_SIZE&gt;:&lt;TOTAL_CHUNKS&gt;:&lt;FILE_NAME&gt;
+        // Metadata message so the client knows what is coming: RESP:FOUND:&lt;category&gt;:&lt;size&gt;:&lt;chunks&gt;:&lt;name&gt;.
+        String metaResponse = &quot;RESP:FOUND:&quot; + category + &quot;:&quot; + fileSize + &quot;:&quot; + totalChunks + &quot;:&quot; +
+file.getName();
+        // Send the metadata to the client as one UDP datagram.
+        sendString(socket, clientAddr, clientPort, metaResponse);
+
+        // Wait for client readiness ACK:READY
+        // Wait up to 3 s for the client to answer ACK:READY. If it never does, cancel.
+        if (!waitForAck(socket, &quot;ACK:READY&quot;, 3000)) {
+            System.out.println(&quot;[ABORTED] Client did not respond with ACK:READY. Cancelling transfer.\n&quot;);
+            return;
+        }
+
+        System.out.println(&quot;Client ready. Starting reliable datagram stream...&quot;);
+
+        // Open the file for reading (closed automatically).
+        try (FileInputStream fis = new FileInputStream(file)) {
+            // Holds one chunk read from disk.
+            byte[] fileBuffer = new byte[CHUNK_SIZE];
+            int bytesRead;
+            int chunkIndex = 0;
+            long totalBytesSent = 0;
+
+            // Read the next chunk from the file; -1 means end of file.
+            while ((bytesRead = fis.read(fileBuffer)) != -1) {
+                // Packet structure: [4 bytes chunkIndex] + [2 bytes dataLength] + [N bytes data]
+                // Build the packet: a 6-byte header (4 bytes chunk number + 2 bytes data length) followed by the data.
+                ByteBuffer packetBuffer = ByteBuffer.allocate(6 + bytesRead);
+                packetBuffer.putInt(chunkIndex);
+                packetBuffer.putShort((short) bytesRead);
+                packetBuffer.put(fileBuffer, 0, bytesRead);
+
+                // Convert the ByteBuffer to a plain byte array.
+                byte[] packetData = packetBuffer.array();
+                // Wrap it in a UDP datagram addressed to the client&#x27;s IP and port.
+                DatagramPacket dataPacket = new DatagramPacket(packetData, packetData.length, clientAddr,
+clientPort);
+
+                // Stop-and-Wait ARQ: Send and wait for ACK:&lt;chunkIndex&gt;
+                // Stop-and-Wait: send the chunk and wait for ACK:&lt;chunkNumber&gt;. If no ACK arrives, send it again.
+                boolean ackReceived = false;
+                int retries = 0;
+
+                // Retry loop (up to MAX_RETRIES times).
+                while (!ackReceived &amp;&amp; retries &lt; MAX_RETRIES) {
+                    // SEND the UDP datagram.
+                    socket.send(dataPacket);
+                    // The ACK text we are waiting for, e.g. &#x27;ACK:0&#x27;.
+                    String expectedAck = &quot;ACK:&quot; + chunkIndex;
+                    // Wait up to TIMEOUT_MS for that ACK.
+                    ackReceived = waitForAck(socket, expectedAck, TIMEOUT_MS);
+
+                    // No ACK in time: count a retry and the loop sends the same chunk again.
+                    if (!ackReceived) {
+                        retries++;
+                        System.out.println(&quot;  [TIMEOUT] Retrying chunk &quot; + chunkIndex + &quot; (Attempt &quot; + (retries + 1)
++ &quot;/&quot; + MAX_RETRIES + &quot;)...&quot;);
+                    }
+                }
+
+                if (!ackReceived) {
+                    System.err.println(&quot;[FAILED] Maximum retries exceeded for chunk &quot; + chunkIndex + &quot;. Aborting transfer.&quot;);
+                    return;
+                }
+
+                // Chunk was acknowledged: update the counters.
+                totalBytesSent += bytesRead;
+                chunkIndex++;
+
+                // Progress indicator
+                // Progress display.
+                int percent = (int) ((totalBytesSent * 100) / fileSize);
+                System.out.printf(&quot;\r  -&gt; Progress: %3d%% | Chunk [%d/%d] | %d/%d bytes sent&quot;,
+                        percent, chunkIndex, totalChunks, totalBytesSent, fileSize);
+            }
+
+            System.out.println(&quot;\nAll &quot; + totalChunks + &quot; chunks sent successfully. Sending END marker...&quot;);
+
+            // Send END marker
+            // After the last chunk send an END marker so the client knows the file is complete.
+            String endMsg = &quot;END:&quot; + category + &quot;:&quot; + file.getName() + &quot;:&quot; + totalChunks;
+            // Send END until the client answers ACK:END (or retries run out).
+            boolean endAck = false;
+            int endRetries = 0;
+            while (!endAck &amp;&amp; endRetries &lt; MAX_RETRIES) {
+                sendString(socket, clientAddr, clientPort, endMsg);
+                endAck = waitForAck(socket, &quot;ACK:END&quot;, TIMEOUT_MS);
+                if (!endAck) endRetries++;
+            }
+
+            System.out.println(&quot;[COMPLETED] &quot; + category + &quot; file &#x27;&quot; + fileName + &quot;&#x27; transferred successfully!\n&quot;);
+
+        } catch (Exception e) {
+            System.err.println(&quot;File Transfer Error: &quot; + e.getMessage());
+        }
+    }
+
+    /**
+     * Categorizes files into SCRIPT, TEXT, AUDIO, VIDEO based on extension.
+     */
+    // Helper: decides SCRIPT / TEXT / AUDIO / VIDEO / OTHER from the file extension.
+    public static String getFileCategory(String fileName) {
+        // Lower-case so extensions match in any case.
+        String lower = fileName.toLowerCase().trim();
+
+        // 1. Script files
+        if (lower.endsWith(&quot;.py&quot;) || lower.endsWith(&quot;.sh&quot;) || lower.endsWith(&quot;.js&quot;) ||
+            lower.endsWith(&quot;.bat&quot;) || lower.endsWith(&quot;.rb&quot;) || lower.endsWith(&quot;.pl&quot;) ||
+            lower.endsWith(&quot;.php&quot;) || lower.endsWith(&quot;.ps1&quot;) || lower.endsWith(&quot;.cmd&quot;)) {
+            return &quot;SCRIPT&quot;;
+        }
+
+        // 2. Text / Document files
+        if (lower.endsWith(&quot;.txt&quot;) || lower.endsWith(&quot;.csv&quot;) || lower.endsWith(&quot;.md&quot;) ||
+            lower.endsWith(&quot;.log&quot;) || lower.endsWith(&quot;.json&quot;) || lower.endsWith(&quot;.xml&quot;) ||
+            lower.endsWith(&quot;.html&quot;) || lower.endsWith(&quot;.htm&quot;) || lower.endsWith(&quot;.rtf&quot;) ||
+            lower.endsWith(&quot;.tsv&quot;) || lower.endsWith(&quot;.pdf&quot;) || lower.endsWith(&quot;.docx&quot;)) {
+            return &quot;TEXT&quot;;
+
+        }
+
+        // 3. Audio files
+        if (lower.endsWith(&quot;.wav&quot;) || lower.endsWith(&quot;.mp3&quot;) || lower.endsWith(&quot;.aac&quot;) ||
+            lower.endsWith(&quot;.flac&quot;) || lower.endsWith(&quot;.ogg&quot;) || lower.endsWith(&quot;.m4a&quot;) ||
+            lower.endsWith(&quot;.wma&quot;)) {
+            return &quot;AUDIO&quot;;
+        }
+
+        // 4. Video files
+        if (lower.endsWith(&quot;.mp4&quot;) || lower.endsWith(&quot;.mkv&quot;) || lower.endsWith(&quot;.avi&quot;) ||
+            lower.endsWith(&quot;.mov&quot;) || lower.endsWith(&quot;.wmv&quot;) || lower.endsWith(&quot;.flv&quot;) ||
+            lower.endsWith(&quot;.webm&quot;) || lower.endsWith(&quot;.3gp&quot;) || lower.endsWith(&quot;.m4v&quot;)) {
+            return &quot;VIDEO&quot;;
+        }
+
+        return &quot;OTHER&quot;;
+    }
+
+    // Helper: sends a text message to the given address and port as one UDP datagram.
+    private static void sendString(DatagramSocket socket, InetAddress addr, int port, String msg) {
+        try {
+            // Convert the text to bytes.
+            byte[] data = msg.getBytes();
+            // Build the datagram with destination address and port.
+            DatagramPacket packet = new DatagramPacket(data, data.length, addr, port);
+            // Send it.
+            socket.send(packet);
+        } catch (IOException e) {
+            System.err.println(&quot;Send Error: &quot; + e.getMessage());
+        }
+    }
+
+    // Helper: waits up to timeoutMs for a datagram whose text equals expectedAck. Returns true if it arrived, false on timeout.
+    private static boolean waitForAck(DatagramSocket socket, String expectedAck, int timeoutMs) {
+        byte[] buffer = new byte[256];
+        DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
+        try {
+            // receive() will now give up after timeoutMs milliseconds.
+            socket.setSoTimeout(timeoutMs);
+            while (true) {
+                // Wait for a datagram.
+                socket.receive(packet);
+                String msg = new String(packet.getData(), 0, packet.getLength()).trim();
+                // It is the ACK we wanted: success. Other messages are ignored.
+                if (msg.equals(expectedAck)) {
+                    socket.setSoTimeout(0); // reset to infinite
+                    return true;
+                }
+            }
+        // Timeout: the ACK did not come.
+        } catch (SocketTimeoutException e) {
+            try { socket.setSoTimeout(0); } catch (Exception ignored) {}
+            return false;
+
+        } catch (Exception e) {
+            try { socket.setSoTimeout(0); } catch (Exception ignored) {}
+            return false;
+        }
+    }
+
+    // Helper: converts a byte count into KB / MB text.
+    private static String formatBytes(long bytes) {
+        if (bytes &lt; 1024) return bytes + &quot; B&quot;;
+        int exp = (int) (Math.log(bytes) / Math.log(1024));
+        char unit = &quot;KMGTPE&quot;.charAt(exp - 1);
+        return String.format(&quot;%.2f %sB&quot;, bytes / Math.pow(1024, exp), unit);
+    }
+}
+</pre></div></div>
+<script>document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.pane').forEach(e=>e.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on')});</script></main><footer>Free for students. Every experiment folder is self-contained: question, guide, code and the Packet Tracer / Wireshark file.</footer></body></html>

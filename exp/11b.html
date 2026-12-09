@@ -1,0 +1,850 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Experiment 11b: TCP Socket Programming for Arithmetic and Trigonometric Calculator</title><meta name="description" content="TCP Socket Programming for Arithmetic and Trigonometric Calculator"><link rel="stylesheet" href="../style.css"></head><body><header class="top"><b><a href="../index.html" style="color:inherit">CN LAB</a></b><span>Computer Networks - all 23 experiments, exam ready</span></header><main><p><a href="../index.html">&larr; All experiments</a></p>
+<h1>Experiment 11b: TCP Socket Programming for Arithmetic and Trigonometric Calculator</h1><p><span class="tag">Wireshark + code</span></p>
+<div class="row"><a class="btn" href="../zips/Experiment_11b.zip">Download whole folder (.zip)</a>
+<a class="btn alt" href="../Experiment_11b/Guide.txt" download>Guide.txt</a>
+<a class="btn alt" href="../Experiment_11b/Question.txt" download>Question.txt</a></div>
+<div class="tabs"><button class="on" data-p="g">Guide</button><button data-p="q">Question</button><button data-p="c">Code / files</button></div>
+<div class="pane on" id="g"><pre>=====================================================================================
+GUIDE - EXPERIMENT 11b : TCP SOCKET TRIGONOMETRIC CALCULATOR
+=====================================================================================
+
+-------------------------------------------------------------------------------------
+1. TITLE AND QUESTION
+-------------------------------------------------------------------------------------
+Experiment 11b: TCP Socket Programming for Arithmetic and Trigonometric Calculator
+
+QUESTION (copied from Question.txt):
+  To develop a client-server calculator using TCP sockets that performs arithmetic and
+  trigonometric operations based on client requests. b. Trignometric Calculator
+
+(Part a, the arithmetic calculator, is Experiment 11a.)
+
+-------------------------------------------------------------------------------------
+2. WHAT YOU NEED
+-------------------------------------------------------------------------------------
+  - Java JDK installed (BOTH &quot;javac&quot; to compile and &quot;java&quot; to run).
+    Check: open PowerShell and type   javac -version
+  - Wireshark installed (for the capture part).
+  - The files in this folder (Experiment_11b):
+        ServerTCP.java                 server: receives &quot;sin 30&quot;, calculates, replies
+                                       (start FIRST)
+        ClientTCP.java                 client: you type the requests here
+        Question.txt, Guide.txt
+        Experiment_11b_capture.pcapng  ready-made Wireshark capture
+  - Two PowerShell windows (server, client). Same PC: address 127.0.0.1 (the client
+    uses the name &quot;localhost&quot;, which is the same thing), port 3333.
+
+-------------------------------------------------------------------------------------
+3. STEP-BY-STEP (RUNNING THE PROGRAM)
+-------------------------------------------------------------------------------------
+(If you also want to capture in Wireshark, start the capture first: Section 4 (b).)
+
+STEP 1 - Open PowerShell and go into this folder.
+  Start &gt; type PowerShell &gt; Enter. Then type (keep the quotes because of the space in
+  &quot;3rd Year&quot;; change the path if your folder is elsewhere):
+
+    cd &quot;C:\path\to\Experiment_11b&quot;
+
+  You will SEE the prompt end with ...\Experiment_11b&gt;
+
+STEP 2 - Compile (once).
+  Type:
+
+    javac *.java
+
+  You will SEE nothing and the prompt returns = success. ServerTCP.class and
+  ClientTCP.class are created (check with  dir ).
+
+STEP 3 - Start the SERVER (first window).
+  Type:
+
+    java ServerTCP
+
+  You will SEE:
+
+    =================================================
+          TRIGONOMETRIC CALCULATOR SERVER (TCP)
+    =================================================
+    Server listening on port 3333...
+    Waiting for client connection...
+
+  The cursor waits. Leave this window open.
+
+STEP 4 - Open a SECOND PowerShell window, go to the same folder, start the CLIENT.
+  Type:
+
+    cd &quot;C:\path\to\Experiment_11b&quot;
+
+  then:
+
+    java ClientTCP
+
+  You will SEE in the client window:
+
+    =================================================
+          TRIGONOMETRIC CALCULATOR CLIENT (TCP)
+    =================================================
+    Connecting to server at localhost:3333...
+    Connected to server successfully!
+
+    Usage examples:
+      - Degrees: &#x27;sin 30&#x27;, &#x27;cos 45&#x27;, &#x27;tan 60&#x27;, &#x27;cot 45&#x27;, &#x27;sec 60&#x27;, &#x27;cosec 30&#x27;
+      - Radians: &#x27;sin 1.57 rad&#x27;, &#x27;cos 3.14 rad&#x27;
+    Type &#x27;stop&#x27; to exit.
+
+    Enter Trig Request (e.g. &#x27;sin 30&#x27;):
+
+  and in the server window:   Client connected from: /127.0.0.1
+
+STEP 5 - Type requests in the CLIENT window (press Enter after each).
+  Format: function  space  angle. The angle is in DEGREES unless you add the word rad.
+  Type:
+
+    sin 30
+
+  CLIENT shows:   Server Result: 0.500000
+  SERVER shows:   Received request from client: sin 30
+                  Sending result to client: 0.500000
+  Type:
+
+    cos 60
+
+  CLIENT shows:   Server Result: 0.500000
+  Type:
+
+    tan 45
+
+  CLIENT shows:   Server Result: 1
+
+STEP 6 - Optional: more requests (all really tested).
+    cos 45          -&gt; 0.707107
+    tan 60          -&gt; 1.732051
+    cot 45          -&gt; 1
+    sec 60          -&gt; 2.000000
+    cosec 30        -&gt; 2.000000
+    sin(30)         -&gt; 0.500000      (brackets are accepted too)
+    sin 1.57 rad    -&gt; 1.000000      (radians: add the word rad)
+    cos 3.14 rad    -&gt; -0.999999
+    sin 180         -&gt; 0
+    tan 90          -&gt; Undefined (tan 90.0 ... tends to infinity)
+        (the server prints a degree sign there; in a Windows console that sign may show
+         as a strange character like ?. That only affects the display.)
+    foo 30          -&gt; Error: Unknown trigonometric function &#x27;foo&#x27;. Supported: sin, cos,
+                       tan, cot, sec, cosec
+    sin abc         -&gt; Error: Invalid angle value in &#x27;sin abc&#x27;
+    hello           -&gt; Error: Invalid format. Use: &lt;function&gt; &lt;angle&gt; [deg/rad] ...
+
+STEP 7 - Finish. In the CLIENT window type:
+
+    stop
+
+  CLIENT shows:
+
+    Exiting trigonometric calculator client...
+    Connection closed.
+
+  SERVER shows:
+
+    Client requested termination (&#x27;stop&#x27;). Closing connection...
+    Server shut down successfully.
+
+  Both programs end and the prompts return. (Ctrl+C if one hangs.)
+
+FINAL OUTPUT (real output, verified by running it):
+
+  CLIENT window:
+    Enter Trig Request (e.g. &#x27;sin 30&#x27;): sin 30
+    Server Result: 0.500000
+
+    Enter Trig Request (e.g. &#x27;sin 30&#x27;): cos 60
+    Server Result: 0.500000
+
+    Enter Trig Request (e.g. &#x27;sin 30&#x27;): tan 45
+    Server Result: 1
+
+    Enter Trig Request (e.g. &#x27;sin 30&#x27;): stop
+
+    Exiting trigonometric calculator client...
+    Connection closed.
+
+  SERVER window:
+    Received request from client: sin 30
+    Sending result to client: 0.500000
+
+    Received request from client: cos 60
+    Sending result to client: 0.500000
+
+    Received request from client: tan 45
+    Sending result to client: 1
+
+    Client requested termination (&#x27;stop&#x27;). Closing connection...
+    Server shut down successfully.
+
+-------------------------------------------------------------------------------------
+4. WIRESHARK PART
+-------------------------------------------------------------------------------------
+Server and client run on the same PC, so use the loopback adapter, not Wi-Fi/Ethernet.
+
+(a) OPEN THE PROVIDED CAPTURE
+  1. Open Wireshark. File &gt; Open &gt; choose  Experiment_11b_capture.pcapng  &gt; Open.
+     You will SEE 21 packets.
+  2. In the green display-filter bar type exactly:
+
+       tcp.port == 3333
+
+     and press Enter.
+  3. To see only the packets that carry requests and results:
+
+       tcp.port == 3333 &amp;&amp; tcp.len &gt; 0
+
+(b) CAPTURE IT YOURSELF
+  1. Open Wireshark. On the home screen double-click
+         Adapter for loopback traffic capture
+     (Optional capture filter in the box above the list:  tcp port 3333).
+  2. Capture is running. Now do Section 3 Steps 3 to 7 (server first, then client; type
+     sin 30, cos 60, tan 45, stop).
+  3. Click the red square (Stop).
+  4. Type the display filter   tcp.port == 3333   and press Enter.
+  5. File &gt; Save As to keep it if you like.
+  Your client port will differ from the 63222 below (chosen by the OS); the server
+  port is always 3333.
+
+WHAT YOU SEE (provided capture; client port 63222 &lt;-&gt; server port 3333)
+  Pkt  Direction           Flags        Len   Meaning
+  ---  ------------------  -----------  ----  ---------------------------------------
+   1   63222 -&gt; 3333       [SYN]           0  handshake 1
+   2   3333 -&gt; 63222       [SYN, ACK]      0  handshake 2
+   3   63222 -&gt; 3333       [ACK]           0  handshake 3 - connected
+   4   63222 -&gt; 3333       [PSH, ACK]      8  request &quot;sin 30&quot;   (2 length bytes + 6)
+   5   3333 -&gt; 63222       [ACK]           0  ACK number 9 (= 1 + 8)
+   6   3333 -&gt; 63222       [PSH, ACK]     10  result &quot;0.500000&quot;  (2 + 8)
+   7   63222 -&gt; 3333       [ACK]           0  ACK number 11 (= 1 + 10)
+   8   63222 -&gt; 3333       [PSH, ACK]      8  request &quot;cos 60&quot;
+   9   3333 -&gt; 63222       [ACK]           0
+  10   3333 -&gt; 63222       [PSH, ACK]     10  result &quot;0.500000&quot;
+  11   63222 -&gt; 3333       [ACK]           0
+  12   63222 -&gt; 3333       [PSH, ACK]      8  request &quot;tan 45&quot;
+  13   3333 -&gt; 63222       [ACK]           0
+  14   3333 -&gt; 63222       [PSH, ACK]      3  result &quot;1&quot;         (2 + 1)
+  15   63222 -&gt; 3333       [ACK]           0
+  16   63222 -&gt; 3333       [PSH, ACK]      6  &quot;stop&quot;            (2 + 4)
+  17   3333 -&gt; 63222       [ACK]           0  (server does not reply to stop)
+  18   63222 -&gt; 3333       [FIN, ACK]      0  client closes
+  19   3333 -&gt; 63222       [ACK]           0
+  20   3333 -&gt; 63222       [FIN, ACK]      0  server closes
+  21   63222 -&gt; 3333       [ACK]           0  last ACK - connection closed
+
+PACKETS TO CLICK AND FIELDS TO EXPAND (click a packet in the top list; expand with the
+small triangles in the middle pane)
+  - Packet 1: expand &quot;Transmission Control Protocol&quot;: Source Port 63222, Destination Port
+    3333, Flags SYN, Sequence 0. Options: Maximum segment size 65495, Window scale 8.
+  - Packets 2 and 3: SYN+ACK then ACK = the three-way handshake complete.
+  - Packet 4: expand Frame (52 bytes), Null/Loopback (4-byte header; there is no
+    Ethernet/MAC on loopback - normal), Internet Protocol Version 4 (Source and
+    Destination both 127.0.0.1, protocol TCP (6), TTL 128), Transmission Control
+    Protocol (Seq 1, ACK 1, Flags PSH+ACK, TCP Segment Len 8). The bytes pane shows
+         00 06 73 69 6e 20 33 30      = length 6, then the ASCII text &quot;sin 30&quot;
+  - Packet 6: bytes  00 08 30 2e 35 30 30 30 30 30  = length 8, then &quot;0.500000&quot;.
+    Frame length 54.
+  - Packet 5: ACK number 9 = 1 + 8 (server confirms the 8-byte request). Packet 7: ACK
+    number 11 = 1 + 10 (client confirms the 10-byte result).
+  - Packet 8: &quot;cos 60&quot; = 00 06 63 6f 73 20 36 30.  Packet 12: &quot;tan 45&quot; = 00 06 74 61 6e 20
+    34 35.  Packet 14: result &quot;1&quot; = 00 01 31.
+  - Packets 18-21: FIN,ACK / ACK / FIN,ACK / ACK = the four-segment close.
+  (Compare with Experiment 11a: identical packet pattern; only the application data
+  is different: function + angle instead of two numbers and an operator.)
+
+HOW TO SEE THE TEXT OF THE WHOLE SESSION
+  Right-click any packet with data (for example packet 4) &gt; Follow &gt; TCP Stream
+  (shortcut Ctrl+Alt+Shift+T). A window opens showing the conversation in two colours:
+      sin 30   0.500000   cos 60   0.500000   tan 45   1   stop
+  (A dot or odd character before each item is the 2-byte length from writeUTF.)
+  Close the window; clear the extra filter (tcp.stream eq 0) to see all packets again.
+
+WHAT TO WRITE IN THE EXAM (observations)
+  1. The calculation (sine, cosine, tangent) is done on the SERVER; only the request text
+     and the answer text travel over TCP.
+  2. Each request is followed by exactly one reply: request/response pattern.
+  3. One TCP connection (one handshake 1-3, one close 18-21) serves all three requests.
+  4. Data packets have the PSH flag because the program flushes after every message.
+  5. Text is readable with Follow &gt; TCP Stream because there is no encryption.
+
+-------------------------------------------------------------------------------------
+5. COMMON ERRORS AND FIXES
+-------------------------------------------------------------------------------------
+ &#x27;javac&#x27; is not recognized ...
+     JDK not installed or not in PATH. Install a JDK, reopen PowerShell, javac -version.
+
+ Error: Could not find or load main class ServerTCP
+     Wrong folder or not compiled. Check with  dir  for ServerTCP.class, or run javac *.java.
+
+ Could not connect to server. Make sure ServerTCP is running on port 3333.
+     The server is not running. Start  java ServerTCP  FIRST, then the client.
+
+ Server Error: Address already in use: bind
+     Port 3333 is busy: an old server (maybe from another experiment) is still running.
+     Close it (Ctrl+C) or find it:   netstat -ano | findstr :3333
+     and stop it:   taskkill /PID &lt;number&gt; /F
+
+ Server Result: Error: Invalid format. Use: &lt;function&gt; &lt;angle&gt; [deg/rad] ...
+     You typed only one word (e.g. sin) or no angle. Type e.g.  sin 30.
+
+ Server Result: Error: Unknown trigonometric function &#x27;...&#x27;
+     Only sin, cos, tan, cot, sec, cosec (csc) are known. Check spelling.
+
+ Server Result: Error: Invalid angle value in &#x27;...&#x27;
+     The angle is not a number (e.g.  sin abc ).
+
+ Server Result: Undefined (tan 90.0 ... tends to infinity)
+     Normal: tan 90 and tan 270 (and sec 90, cot 0/180, cosec 0/180) are undefined.
+
+ Result looks &quot;wrong&quot;, e.g. sin 30 is 0.5 but you expected something else
+     Remember the angle is in DEGREES. For radians type the word rad:  sin 1.57 rad.
+
+ Client Error: Connection reset / EOFException
+     The server stopped. Restart both, server first. (The server handles ONE client and
+     exits after &quot;stop&quot;.)
+
+ Wireshark shows no packets
+     Use &quot;Adapter for loopback traffic capture&quot; and start capturing BEFORE the programs.
+     Filter spelling:  tcp.port == 3333 (two equals signs).
+
+-------------------------------------------------------------------------------------
+6. EXPLANATION (BEGINNER FRIENDLY)
+-------------------------------------------------------------------------------------
+6.1 What the question means
+  We build a CALCULATOR AS A SERVICE. The client has the keyboard and screen; it sends a
+  request such as &quot;sin 30&quot; over the network; the server does the maths and sends the
+  answer back. Part a (Experiment 11a) did arithmetic (+ - * / % ^); this part b does
+  TRIGONOMETRY: sin, cos, tan, cot, sec, cosec.
+
+6.2 Sockets and TCP in simple words
+  - The server is like a shop with a phone. The IP address (127.0.0.1 = this computer) is
+    the building; the PORT (3333) is the extension.
+  - ServerSocket = the phone, switched on, waiting. accept() = answer the phone; it BLOCKS
+    (waits) until a client calls and returns a Socket = the live call.
+  - new Socket(&quot;localhost&quot;, 3333) = the client dials. The TCP three-way handshake happens
+    here (SYN, SYN+ACK, ACK). &quot;localhost&quot; is just another name for 127.0.0.1.
+  - A socket has an input stream (arriving bytes) and an output stream (bytes we send).
+    DataInputStream.readUTF() and DataOutputStream.writeUTF() send/receive whole Strings.
+  - TCP = reliable, ordered, connection oriented (a phone call). UDP = no connection, no
+    guarantee (posting letters).
+
+6.3 The protocol
+    client sends a text line:  &quot;sin 30&quot;
+    server replies with a text line:  &quot;0.500000&quot;   (or an error / &quot;Undefined ...&quot; text)
+    ... repeated on the same connection ...
+    client sends &quot;stop&quot; -&gt; the server ends and closes (it sends no reply).
+  Each line is sent with writeUTF: 2 length bytes + the text bytes (&quot;sin 30&quot; = 2 + 6 = 8).
+
+6.4 ServerTCP.java block by block
+  final int PORT = 3333;                       the port.
+  ServerSocket ss = new ServerSocket(PORT);    open the port and listen; print the banner.
+  Socket s = ss.accept();                      wait for ONE client (blocks); prints
+                                               &quot;Client connected from: /127.0.0.1&quot;.
+  DataInputStream din / DataOutputStream dout  din = requests from the client,
+                                               dout = results to the client.
+  while (true) {
+     String input = din.readUTF();             wait for the next request.
+     if &quot;stop&quot; -&gt; break.                       (equalsIgnoreCase, so STOP also works.)
+     String response = calculateTrig(input.trim());    do the maths.
+     dout.writeUTF(response); dout.flush();            send the answer immediately.
+  }
+  din.close(); dout.close(); s.close(); ss.close();     close everything (TCP FIN).
+  catch (Exception e) -&gt; prints &quot;Server Error: ...&quot;.
+
+  calculateTrig(String input) - the trig calculator:
+     cleaned = input with &quot;(&quot; replaced by a space and &quot;)&quot; removed, so &quot;sin(30)&quot; becomes
+               &quot;sin 30&quot;. parts = cleaned.split(&quot;\\s+&quot;) = the words. Fewer than 2 words
+               -&gt; &quot;Error: Invalid format ...&quot;.
+     func  = parts[0] in lower case (sin, cos, tan, cot, sec, cosec/csc).
+     angle = Double.parseDouble(parts[1]).
+     isRadians = true only if there is a third word equal to &quot;rad&quot;.
+     rad = isRadians ? angle : Math.toRadians(angle)
+           (Java&#x27;s Math.sin/cos/tan need RADIANS, so degrees are converted:
+            radians = degrees x pi / 180.)
+     deg = the angle in degrees; normalizedDeg = ((deg % 360) + 360) % 360 reduces it to
+           0..360 so that &quot;undefined&quot; angles (like 450 = 90) are detected.
+     switch (func):
+        &quot;sin&quot;  -&gt; Math.sin(rad)        &quot;cos&quot; -&gt; Math.cos(rad)
+        &quot;tan&quot;  -&gt; undefined at 90 and 270 degrees, else Math.tan(rad)
+        &quot;cot&quot;  -&gt; 1 / tan, undefined at 0, 180, 360
+        &quot;sec&quot;  -&gt; 1 / cos, undefined at 90 and 270
+        &quot;cosec&quot; / &quot;csc&quot; -&gt; 1 / sin, undefined at 0, 180, 360
+        default -&gt; &quot;Error: Unknown trigonometric function ...&quot;
+     Clean-up: tiny results (below 1e-12) become exactly 0, results within 1e-12 of 1 or
+        -1 become exactly 1 or -1 (removes floating-point noise such as 1.2e-16 for sin 180).
+     Formatting: whole numbers print without decimals (1, 0), others as String.format
+        (&quot;%.6f&quot;) = six decimals (0.500000).
+     NumberFormatException (angle not a number) -&gt; &quot;Error: Invalid angle value in ...&quot;.
+
+  ClientTCP.java block by block
+  SERVER_IP = &quot;localhost&quot;; PORT = 3333         where to connect.
+  Socket s = new Socket(SERVER_IP, PORT);      connect (handshake). A ConnectException is
+                                               caught and prints &quot;Could not connect ...&quot;.
+  din / dout / br                              read from server / write to server / read
+                                               the keyboard.
+  str = your request, str2 = the server&#x27;s result.
+  while (!str.equalsIgnoreCase(&quot;stop&quot;)) {
+     print &quot;Enter Trig Request (e.g. &#x27;sin 30&#x27;): &quot;; str = br.readLine();
+     empty line -&gt; continue.
+     dout.writeUTF(str.trim()); dout.flush();          send the request.
+     if &quot;stop&quot;: print &quot;Exiting trigonometric calculator client...&quot; and break.
+     str2 = din.readUTF();                             wait for the result (blocks).
+     print &quot;Server Result: &quot; + str2;
+  }
+  dout.close(); din.close(); s.close(); print &quot;Connection closed.&quot;.
+
+6.5 What the output means
+  sin 30 = 0.5, cos 60 = 0.5 (shown as 0.500000 because of six-decimal formatting) and
+  tan 45 = 1 (a whole number, so no decimals). The server window logs &quot;Received request&quot;
+  and &quot;Sending result&quot; for each exchange.
+
+6.6 What the Wireshark packets mean
+  - 1-3 handshake; 4/6, 8/10, 12/14 = three request/response pairs; 16 = &quot;stop&quot;;
+    18-21 = close.
+  - Len = 2 + text length (writeUTF length prefix): &quot;sin 30&quot; 8, &quot;0.500000&quot; 10, &quot;1&quot; 3.
+  - Len=0 packets are plain acknowledgements; Seq/ACK numbers count bytes.
+
+6.7 What we did
+  Compiled the TCP trigonometric server and client with javac, started the server first
+  and the client second on port 3333, sent sin 30, cos 60, tan 45 and stop, and captured
+  the traffic on the loopback adapter to show the handshake, the request/response
+  segments and the close.
+
+-------------------------------------------------------------------------------------
+7. VIVA QUESTIONS AND ANSWERS
+-------------------------------------------------------------------------------------
+Q1. What is a socket?
+A1. One endpoint of a two-way link between two programs, identified by IP address + port.
+
+Q2. What are Berkeley sockets?
+A2. The standard socket API (socket, bind, listen, accept, connect, send, recv, close)
+    from BSD Unix at UC Berkeley; Java&#x27;s Socket/ServerSocket follow it.
+
+Q3. Difference between ServerSocket and Socket?
+A3. ServerSocket listens and accepts connections; Socket is the live connection for
+    sending and receiving. accept() returns a Socket.
+
+Q4. What does accept() do?
+A4. Blocks (waits) until a client connects, then returns a Socket for that client.
+
+Q5. What is a blocking call? Which are used here?
+A5. A call that waits until something happens: accept(), readUTF(), readLine().
+
+Q6. Why must the server be started first?
+A6. The client connects to a listening port; otherwise &quot;Connection refused&quot;.
+
+Q7. TCP vs UDP?
+A7. TCP: connection oriented, reliable, ordered, flow/congestion control. UDP:
+    connectionless, unreliable, faster, 8-byte header.
+
+Q8. Why TCP for a calculator?
+A8. Requests and answers must arrive complete and in order; TCP guarantees that.
+
+Q9. Explain the three-way handshake.
+A9. Client SYN -&gt; server SYN+ACK -&gt; client ACK; then the connection is established
+    (packets 1, 2, 3).
+
+Q10. How is a TCP connection closed?
+A10. Each side sends FIN and the other ACKs: four segments (packets 18-21).
+
+Q11. What is a port number? Range?
+A11. A 16-bit number (0-65535) that selects the program. Well-known 0-1023, registered
+     1024-49151, dynamic 49152-65535. We use 3333.
+
+Q12. Why is the client port (63222) different each run?
+A12. The OS assigns a free temporary (ephemeral) port to the client.
+
+Q13. What are 127.0.0.1 and localhost?
+A13. The loopback address and its name: this same computer. Traffic never leaves the PC.
+
+Q14. Why use the loopback adapter? Why no Ethernet header?
+A14. Packets stay inside the PC. Loopback frames have only a 4-byte Null/Loopback
+     header, no MAC addresses.
+
+Q15. What is a stream?
+A15. An ordered flow of bytes: getInputStream() receives, getOutputStream() sends.
+
+Q16. Why DataInputStream/DataOutputStream?
+A16. For readUTF/writeUTF: sending Strings together with their length.
+
+Q17. What exactly does writeUTF send?
+A17. A 2-byte length then the text. &quot;sin 30&quot; -&gt; 00 06 + 6 bytes = 8 (Len=8).
+
+Q18. What does flush() do?
+A18. Pushes buffered data out immediately; otherwise the receiver may wait forever.
+
+Q19. Why does Math.sin need radians? How are degrees converted?
+A19. Java&#x27;s trig functions work in radians. Math.toRadians(angle) = angle x pi / 180.
+
+Q20. How does the program know if the angle is in radians?
+A20. If the third word is &quot;rad&quot; (sin 1.57 rad), else degrees are assumed.
+
+Q21. How are cot, sec and cosec computed?
+A21. cot = 1/tan, sec = 1/cos, cosec = 1/sin (Java has no direct functions).
+
+Q22. Why is tan 90 &quot;Undefined&quot;?
+A22. tan = sin/cos and cos 90 = 0, so the value tends to infinity. The server checks the
+     angle (normalised to 0-360) before calling Math.tan.
+
+Q23. Why print 0.500000 but 1?
+A23. If the result is a whole number it is printed without decimals; otherwise
+     String.format(&quot;%.6f&quot;) gives six decimal places.
+
+Q24. Why does the server round tiny values to 0?
+A24. Floating-point error: sin 180 would otherwise print 1.2E-16 instead of 0. Values
+     within 1e-12 of 0, 1 or -1 are snapped to those numbers.
+
+Q25. Why does cos 3.14 rad give -0.999999 and not -1?
+A25. 3.14 is only an approximation of pi, so the result is -0.9999987..., printed with
+     6 decimals as -0.999999.
+
+Q26. How does the client end the session?
+A26. It sends &quot;stop&quot; and closes. The server sees &quot;stop&quot;, breaks out of its loop and
+     closes. No reply is sent to &quot;stop&quot;.
+
+Q27. How many clients can this server handle?
+A27. One (accept() is called once). For many, call accept() in a loop and start a Thread
+     per client.
+
+Q28. What are sequence and ACK numbers? Example.
+A28. Byte counters. After the 8-byte request in packet 4 the server&#x27;s ACK number is
+     1 + 8 = 9 (packet 5); after the 10-byte answer the client&#x27;s ACK is 1 + 10 = 11.
+
+Q29. Why are there Len=0 packets?
+A29. Pure acknowledgements and handshake/FIN packets carry no application data.
+
+Q30. What does the PSH flag mean?
+A30. Push: hand the data to the application immediately; set because we flush().
+
+Q31. Is the traffic secure?
+A31. No, it is plain text visible with Follow &gt; TCP Stream. TLS (SSLSocket) would encrypt.
+
+Q32. Which layer is TCP and which is the calculator protocol?
+A32. TCP is the transport layer; the request/response text protocol is the application
+     layer on top of it.
+
+Q33. What is the difference between 11a and 11b?
+A33. Same network code (same sockets, same loop). Only the calculation method differs:
+     calculate() for arithmetic versus calculateTrig() for trigonometry (and 11b&#x27;s
+     client connects to &quot;localhost&quot; while 11a&#x27;s uses &quot;127.0.0.1&quot;: same address).
+
+Q34. How would you run it between two computers?
+A34. Put the server PC&#x27;s IP address in SERVER_IP in ClientTCP, allow port 3333 in the
+     firewall, keep both on the same network.
+=====================================================================================
+END OF GUIDE
+=====================================================================================
+</pre></div>
+<div class="pane" id="q"><pre>Experiment 11b: TCP Socket Programming for Arithmetic and Trigonometric Calculator
+==================================================================================
+
+PROBLEM STATEMENT
+-----------------
+To develop a client-server calculator using TCP sockets that performs arithmetic and trigonometric operations based on client requests. b. Trignometric Calculator
+
+HOW TO RUN
+----------
+Open TWO terminal windows (PowerShell or Command Prompt). In BOTH, go to this folder:
+    cd &quot;&lt;path to&gt;\CN_Final_Submission\Experiment_11b&quot;
+
+Step 1 - compile once (any one window):
+    javac *.java
+
+Step 2 - Window 1: start the SERVER FIRST (it must be running before the CLIENT):
+    java ServerTCP
+
+Step 3 - Window 2: start the CLIENT:
+    java ClientTCP
+
+In the CLIENT type requests such as: sin 30   cos 45   tan 60   sin 1.57 rad   (angles are degrees unless &#x27;rad&#x27; is added). Type stop to end.
+Close the programs with Ctrl+C if they do not stop by themselves.
+
+Source files in this folder: ClientTCP.java, ServerTCP.java
+(Wireshark_Steps.txt and the .pcapng capture, if present, show how the traffic was captured.)
+</pre></div>
+<div class="pane" id="c"><div class="file"><h3>ClientTCP.java <a class="btn alt" href="../Experiment_11b/ClientTCP.java" download>Download</a></h3><pre>// Experiment 11b: TCP Socket Programming for Arithmetic and Trigonometric Calculator
+//
+// Problem Statement:
+// To develop a client-server calculator using TCP sockets that performs arithmetic and trigonometric operations
+// based on client requests.
+// b. Trignometric Calculator
+// File: ClientTCP.java
+//
+// BEGINNER NOTES:
+// TCP trigonometric calculator CLIENT: you type a request, it is sent to the server, the server calculates and sends the result back.
+// Run order: start ServerTCP FIRST (in one window), then run this ClientTCP in a second window.
+// Example input: sin 30   or   cos 45   or   sin 1.57 rad   Type &#x27;stop&#x27; to quit.
+
+// Input/output classes.
+import java.io.*;
+// Networking classes (Socket).
+import java.net.*;
+
+// Trigonometric calculator client.
+public class ClientTCP {
+
+    public static void main(String[] args) {
+        // Server address: localhost = this same PC.
+        final String SERVER_IP = &quot;localhost&quot;;
+
+        // Server port; must match the server (3333).
+        final int PORT = 3333;
+
+        try {
+            System.out.println(&quot;=================================================&quot;);
+            System.out.println(&quot;      TRIGONOMETRIC CALCULATOR CLIENT (TCP)&quot;);
+            System.out.println(&quot;=================================================&quot;);
+            System.out.println(&quot;Connecting to server at &quot; + SERVER_IP + &quot;:&quot; + PORT + &quot;...&quot;);
+
+            // Connect to the server (TCP 3-way handshake).
+            Socket s = new Socket(SERVER_IP, PORT);
+            System.out.println(&quot;Connected to server successfully!\n&quot;);
+
+            // &#x27;din&#x27; reads the server&#x27;s answers.
+            DataInputStream din = new DataInputStream(s.getInputStream());
+            // &#x27;dout&#x27; sends requests to the server.
+            DataOutputStream dout = new DataOutputStream(s.getOutputStream());
+            // &#x27;br&#x27; reads what you type.
+            BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+
+            System.out.println(&quot;Usage examples:&quot;);
+            System.out.println(&quot;  - Degrees: &#x27;sin 30&#x27;, &#x27;cos 45&#x27;, &#x27;tan 60&#x27;, &#x27;cot 45&#x27;, &#x27;sec 60&#x27;, &#x27;cosec 30&#x27;&quot;);
+            System.out.println(&quot;  - Radians: &#x27;sin 1.57 rad&#x27;, &#x27;cos 3.14 rad&#x27;&quot;);
+            System.out.println(&quot;Type &#x27;stop&#x27; to exit.\n&quot;);
+
+            // str = your request, str2 = the server&#x27;s result.
+            String str = &quot;&quot;, str2 = &quot;&quot;;
+            // Repeat until you type &#x27;stop&#x27;.
+            while (!str.equalsIgnoreCase(&quot;stop&quot;)) {
+                System.out.print(&quot;Enter Trig Request (e.g. &#x27;sin 30&#x27;): &quot;);
+                // Read a request such as &#x27;sin 30&#x27;.
+                str = br.readLine();
+
+                // Ignore empty input.
+                if (str == null || str.trim().isEmpty()) {
+                    continue;
+                }
+
+                // Send the request to the server as text.
+                dout.writeUTF(str.trim());
+                // Push the data onto the network immediately.
+                dout.flush();
+
+                // &#x27;stop&#x27; ends the session after informing the server.
+                if (str.trim().equalsIgnoreCase(&quot;stop&quot;)) {
+                    System.out.println(&quot;\nExiting trigonometric calculator client...&quot;);
+                    break;
+                }
+
+                // Wait for the result.
+                str2 = din.readUTF();
+                System.out.println(&quot;Server Result: &quot; + str2 + &quot;\n&quot;);
+            }
+
+            // Close the connection.
+            dout.close();
+            din.close();
+            s.close();
+            System.out.println(&quot;Connection closed.&quot;);
+
+        // The server is not running.
+        } catch (ConnectException e) {
+            System.out.println(&quot;Could not connect to server. Make sure ServerTCP is running on port &quot; + PORT +
+&quot;.&quot;);
+        // Any other error.
+        } catch (Exception e) {
+            System.out.println(&quot;Client Error: &quot; + e.getMessage());
+        }
+    }
+}
+</pre></div><div class="file"><h3>Experiment_11b_capture.pcapng <small>Open in Wireshark</small> <a class="btn alt" href="../Experiment_11b/Experiment_11b_capture.pcapng" download>Download</a></h3></div><div class="file"><h3>ServerTCP.java <a class="btn alt" href="../Experiment_11b/ServerTCP.java" download>Download</a></h3><pre>// Experiment 11b: TCP Socket Programming for Arithmetic and Trigonometric Calculator
+//
+// Problem Statement:
+// To develop a client-server calculator using TCP sockets that performs arithmetic and trigonometric operations
+// based on client requests.
+// b. Trignometric Calculator
+// File: ServerTCP.java
+//
+// BEGINNER NOTES:
+// TCP trigonometric calculator SERVER: waits for ONE client, receives a request as text, calculates and replies with the result.
+// Run order: start this ServerTCP FIRST, then start ClientTCP in a second window.
+
+// Input/output classes.
+import java.io.*;
+// Networking classes.
+import java.net.*;
+
+// Trigonometric calculator server.
+public class ServerTCP {
+
+    public static void main(String[] args) {
+        // Port the server listens on (3333).
+        final int PORT = 3333;
+
+        try {
+            // Create the TCP server socket on PORT.
+            ServerSocket ss = new ServerSocket(PORT);
+            System.out.println(&quot;=================================================&quot;);
+            System.out.println(&quot;      TRIGONOMETRIC CALCULATOR SERVER (TCP)&quot;);
+            System.out.println(&quot;=================================================&quot;);
+            System.out.println(&quot;Server listening on port &quot; + PORT + &quot;...&quot;);
+            System.out.println(&quot;Waiting for client connection...\n&quot;);
+
+            // accept() BLOCKS until the client connects.
+            Socket s = ss.accept();
+
+            System.out.println(&quot;Client connected from: &quot; + s.getInetAddress() + &quot;\n&quot;);
+
+            // &#x27;din&#x27; reads requests from the client.
+            DataInputStream din = new DataInputStream(s.getInputStream());
+            // &#x27;dout&#x27; sends results to the client.
+            DataOutputStream dout = new DataOutputStream(s.getOutputStream());
+
+            // Serve requests until the client sends &#x27;stop&#x27;.
+            while (true) {
+                // Wait for the next request.
+                String input = din.readUTF();
+
+                // &#x27;stop&#x27; means finish.
+                if (input == null || input.trim().equalsIgnoreCase(&quot;stop&quot;)) {
+                    System.out.println(&quot;\nClient requested termination (&#x27;stop&#x27;). Closing connection...&quot;);
+                    break;
+                }
+
+                System.out.println(&quot;Received request from client: &quot; + input);
+
+                // Calculate the answer (see calculateTrig() below).
+                String response = calculateTrig(input.trim());
+                System.out.println(&quot;Sending result to client: &quot; + response + &quot;\n&quot;);
+
+                // Send the result back.
+                dout.writeUTF(response);
+                // Push it out onto the network.
+                dout.flush();
+            }
+
+            // Close streams and sockets.
+            din.close();
+            dout.close();
+            s.close();
+            ss.close();
+            System.out.println(&quot;Server shut down successfully.&quot;);
+
+        // Print any error.
+        } catch (Exception e) {
+            System.out.println(&quot;Server Error: &quot; + e.getMessage());
+        }
+    }
+
+    // Helper: reads &#x27;function angle [rad]&#x27;, computes it and returns the result as text.
+    private static String calculateTrig(String input) {
+        try {
+            // Expected formats: &quot;sin 30&quot;, &quot;cos 45&quot;, &quot;tan 60 deg&quot;, &quot;sin 1.57 rad&quot;, &quot;sin(30)&quot;
+            // Remove brackets so &#x27;sin(30)&#x27; also works, then split into words.
+            String cleaned = input.replace(&quot;(&quot;, &quot; &quot;).replace(&quot;)&quot;, &quot;&quot;).trim();
+            String[] parts = cleaned.split(&quot;\\s+&quot;);
+
+            if (parts.length &lt; 2) {
+                return &quot;Error: Invalid format. Use: &lt;function&gt; &lt;angle&gt; [deg/rad] (e.g., &#x27;sin 30&#x27;, &#x27;cos 45&#x27;, &#x27;tan 60 deg&#x27;)&quot;;
+            }
+
+            // func = sin/cos/tan/cot/sec/cosec; the angle is the second word.
+            String func = parts[0].toLowerCase();
+            double angle = Double.parseDouble(parts[1]);
+
+            // Angles are DEGREES unless the word &#x27;rad&#x27; is added at the end.
+            boolean isRadians = false;
+
+            if (parts.length &gt;= 3 &amp;&amp; parts[2].equalsIgnoreCase(&quot;rad&quot;)) {
+                isRadians = true;
+            }
+
+            // Java&#x27;s Math functions need radians, so convert degrees to radians.
+            double rad = isRadians ? angle : Math.toRadians(angle);
+            double result = 0;
+
+            // Normalize angle for degree checks
+            // Angle in degrees reduced to 0..360, used to detect undefined cases such as tan 90.
+            double deg = isRadians ? Math.toDegrees(angle) : angle;
+            double normalizedDeg = ((deg % 360) + 360) % 360;
+
+            // Choose the trigonometric function.
+            switch (func) {
+                case &quot;sin&quot;:
+                    result = Math.sin(rad);
+                    break;
+
+                case &quot;cos&quot;:
+                    result = Math.cos(rad);
+                    break;
+
+                // tan is undefined at 90 and 270 degrees.
+                case &quot;tan&quot;:
+                    if (Math.abs(normalizedDeg - 90) &lt; 1e-6 || Math.abs(normalizedDeg - 270) &lt; 1e-6) {
+                        return &quot;Undefined (tan &quot; + angle + &quot;° tends to infinity)&quot;;
+                    }
+                    result = Math.tan(rad);
+                    break;
+
+                // cot = 1/tan, undefined at 0, 180, 360.
+                case &quot;cot&quot;:
+                    if (Math.abs(normalizedDeg - 0) &lt; 1e-6 || Math.abs(normalizedDeg - 180) &lt; 1e-6 ||
+Math.abs(normalizedDeg - 360) &lt; 1e-6) {
+                        return &quot;Undefined (cot &quot; + angle + &quot;° is undefined)&quot;;
+                    }
+                    result = 1.0 / Math.tan(rad);
+                    break;
+
+                // sec = 1/cos, undefined at 90 and 270.
+                case &quot;sec&quot;:
+                    if (Math.abs(normalizedDeg - 90) &lt; 1e-6 || Math.abs(normalizedDeg - 270) &lt; 1e-6) {
+                        return &quot;Undefined (sec &quot; + angle + &quot;° is undefined)&quot;;
+                    }
+                    result = 1.0 / Math.cos(rad);
+                    break;
+
+                // cosec (csc) = 1/sin, undefined at 0, 180, 360.
+                case &quot;cosec&quot;:
+
+                case &quot;csc&quot;:
+                    if (Math.abs(normalizedDeg - 0) &lt; 1e-6 || Math.abs(normalizedDeg - 180) &lt; 1e-6 ||
+Math.abs(normalizedDeg - 360) &lt; 1e-6) {
+                        return &quot;Undefined (cosec &quot; + angle + &quot;° is undefined)&quot;;
+                    }
+                    result = 1.0 / Math.sin(rad);
+                    break;
+
+                default:
+                    return &quot;Error: Unknown trigonometric function &#x27;&quot; + func + &quot;&#x27;. Supported: sin, cos, tan, cot, sec, cosec&quot;;
+            }
+
+            // Clean up floating point approximations near 0 or 1
+            // Clean tiny floating-point errors (e.g. sin 180 gives 1e-16 instead of 0).
+            if (Math.abs(result) &lt; 1e-12) {
+                result = 0.0;
+            } else if (Math.abs(result - 1.0) &lt; 1e-12) {
+                result = 1.0;
+            } else if (Math.abs(result + 1.0) &lt; 1e-12) {
+                result = -1.0;
+            }
+
+            // Format to 6 decimal places or integer if whole
+            // Whole numbers are printed without decimals, others with 6 decimals.
+            if (result == (long) result) {
+                return String.valueOf((long) result);
+            } else {
+                return String.format(&quot;%.6f&quot;, result);
+            }
+
+        // The angle was not a valid number.
+        } catch (NumberFormatException e) {
+            return &quot;Error: Invalid angle value in &#x27;&quot; + input + &quot;&#x27;&quot;;
+        } catch (Exception e) {
+            return &quot;Error: &quot; + e.getMessage();
+        }
+    }
+}
+</pre></div></div>
+<script>document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.pane').forEach(e=>e.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on')});</script></main><footer>Free for students. Every experiment folder is self-contained: question, guide, code and the Packet Tracer / Wireshark file.</footer></body></html>

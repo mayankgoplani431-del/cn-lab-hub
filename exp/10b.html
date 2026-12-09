@@ -1,0 +1,1032 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Experiment 10b: TCP Berkeley Sockets for Hello Message and File Transfer</title><meta name="description" content="TCP Berkeley Sockets for Hello Message and File Transfer"><link rel="stylesheet" href="../style.css"></head><body><header class="top"><b><a href="../index.html" style="color:inherit">CN LAB</a></b><span>Computer Networks - all 23 experiments, exam ready</span></header><main><p><a href="../index.html">&larr; All experiments</a></p>
+<h1>Experiment 10b: TCP Berkeley Sockets for Hello Message and File Transfer</h1><p><span class="tag">Wireshark + code</span></p>
+<div class="row"><a class="btn" href="../zips/Experiment_10b.zip">Download whole folder (.zip)</a>
+<a class="btn alt" href="../Experiment_10b/Guide.txt" download>Guide.txt</a>
+<a class="btn alt" href="../Experiment_10b/Question.txt" download>Question.txt</a></div>
+<div class="tabs"><button class="on" data-p="g">Guide</button><button data-p="q">Question</button><button data-p="c">Code / files</button></div>
+<div class="pane on" id="g"><pre>=====================================================================================
+GUIDE - EXPERIMENT 10b : TCP BERKELEY SOCKETS - FILE TRANSFER
+=====================================================================================
+
+-------------------------------------------------------------------------------------
+1. TITLE AND QUESTION
+-------------------------------------------------------------------------------------
+Experiment 10b: TCP Berkeley Sockets for Hello Message and File Transfer
+
+QUESTION (copied from Question.txt):
+  To implement client-server communication using TCP Berkeley sockets for exchanging
+  b. File Transfer
+
+(Part a, the hello message, is Experiment 10a.)
+
+-------------------------------------------------------------------------------------
+2. WHAT YOU NEED
+-------------------------------------------------------------------------------------
+  - Java JDK installed (BOTH &quot;javac&quot; to compile and &quot;java&quot; to run).
+    Check: open PowerShell and type   javac -version
+  - Wireshark installed (for the capture part).
+  - The files in this folder (Experiment_10b):
+        ServerTCP.java                 server (start FIRST). Sends the file.
+        ClientTCP.java                 client. Asks for a file and saves a copy.
+        Question.txt, Guide.txt
+        Experiment_10b_capture.pcapng  ready-made Wireshark capture
+  - A SAMPLE TEXT FILE to transfer. The folder does not contain one, so you create
+    notes.txt in Step 2 below. (Any .txt, .pdf, .docx, .csv ... file will do.)
+  - Two PowerShell windows: one for the server, one for the client. Address 127.0.0.1
+    (this PC), port 3333.
+
+-------------------------------------------------------------------------------------
+3. STEP-BY-STEP (RUNNING THE PROGRAM)
+-------------------------------------------------------------------------------------
+(If you also want to capture in Wireshark, start the capture first: see Section 4 (b).)
+
+STEP 1 - Open PowerShell and go into this folder.
+  Start &gt; type PowerShell &gt; Enter. Then type (keep the quotes, &quot;3rd Year&quot; has a space;
+  change the path if your folder is elsewhere):
+
+    cd &quot;C:\path\to\Experiment_10b&quot;
+
+  You will SEE the prompt end with ...\Experiment_10b&gt;
+
+STEP 2 - Create the sample file notes.txt (200 lines, 11092 bytes).
+  In the same PowerShell window type this ONE line exactly:
+
+    1..200 | ForEach-Object { &quot;Computer Networks lab line ${_}: TCP file transfer demo&quot; } | Set-Content notes.txt -Encoding ascii
+
+  You will SEE nothing printed. Check that the file exists and has the right size:
+
+    dir notes.txt
+
+  You will SEE a line with Length 11092 and the name notes.txt.
+  (Easier alternative: open Notepad, type a few lines, File &gt; Save As &gt; notes.txt in
+  this folder. Then your byte count will simply be different from 11092 below.)
+
+STEP 3 - Compile.
+  Type:
+
+    javac *.java
+
+  You will SEE nothing and the prompt returns = success. ServerTCP.class and
+  ClientTCP.class now exist (type  dir  to see them).
+
+STEP 4 - Start the SERVER (first window).
+  Type:
+
+    java ServerTCP
+
+  You will SEE (real output):
+
+    =================================================
+        DOCUMENT &amp; TEXT FILE TRANSFER SERVER (TCP)
+    =================================================
+    Server listening on port 3333...
+    Allowed formats: .txt, .pdf, .docx, .doc, .csv, .md, .log, .rtf
+    Blocked formats: Images, Videos, Audio, Executables
+    Waiting for client connection...
+
+  The cursor then waits. Leave this window alone.
+  IMPORTANT: the server looks for files in the folder where you started it, so you
+  must have run the cd command of Step 1 in this window.
+
+STEP 5 - Open a SECOND PowerShell window, go into the same folder, start the CLIENT.
+  Type:
+
+    cd &quot;C:\path\to\Experiment_10b&quot;
+
+  then:
+
+    java ClientTCP
+
+  You will SEE in the client window:
+
+    =================================================
+        DOCUMENT &amp; TEXT FILE TRANSFER CLIENT (TCP)
+    =================================================
+    Connecting to server at localhost:3333...
+    Connected to server successfully!
+
+    Supported: .txt, .pdf, .docx, .doc, .csv, .md, .log, .rtf
+    Blocked  : Images (.png, .jpg), Videos (.mp4), Audio (.mp3)
+    Type &#x27;stop&#x27; to exit.
+
+    Enter file name to download:
+
+  and in the SERVER window a new line appears:
+
+    Client connected from: /127.0.0.1
+
+STEP 6 - Download an existing file (CLIENT window).
+  After &quot;Enter file name to download:&quot; type this and press Enter:
+
+    notes.txt
+
+  CLIENT shows:
+
+    Transferring &#x27;notes.txt&#x27; (10.83 KB)...
+    [SUCCESS] File saved locally as: received_notes.txt
+    Total Bytes Received: 11092 / 11092 bytes
+
+    --- [PREVIEW: Text Content] ---
+    Computer Networks lab line 1: TCP file transfer demo
+    Computer Networks lab line 2: TCP file transfer demo
+      ... (lines 3 to 24) ...
+    Computer Networks lab line 25: TCP file transfer demo
+    ... (preview truncated to first 25 lines) ...
+    --- [END OF PREVIEW] ---
+
+  SERVER shows:
+
+    Client requested file: notes.txt
+    File found (11092 bytes). Sending metadata to client...
+    File &#x27;notes.txt&#x27; transferred successfully (11092 bytes sent).
+
+  A new file received_notes.txt now exists in the folder (type  dir  in a third window
+  or the same folder to see it). To prove it is an exact copy, in any PowerShell in this
+  folder type:
+
+    fc.exe /b notes.txt received_notes.txt
+
+  You will SEE:  FC: no differences encountered
+
+STEP 7 - Try a blocked file type (CLIENT window). Type:
+
+    photo.png
+
+  (The file does not even need to exist; the server checks only the extension.)
+  CLIENT shows:
+
+    [SERVER REJECTION] File format not allowed!
+    Only text &amp; document files (.txt, .pdf, .docx, .csv, etc.) can be transferred.
+    Multimedia (images, videos, audio) and executable binaries are blocked.
+
+  SERVER shows:
+
+    Client requested file: photo.png
+    [REJECTED] &#x27;photo.png&#x27; is not a supported document/text format.
+               (Images, audio, video, and executable binaries are blocked)
+
+STEP 8 - Try a file that does not exist (CLIENT window). Type:
+
+    missing.txt
+
+  CLIENT shows:   [SERVER ERROR] File &#x27;missing.txt&#x27; does not exist on the server!
+  SERVER shows:   Client requested file: missing.txt
+                  File &#x27;missing.txt&#x27; not found on server.
+
+STEP 9 - Finish (CLIENT window). Type:
+
+    stop
+
+  CLIENT shows:
+
+    Exiting file transfer client...
+    Connection closed.
+
+  SERVER shows:
+
+    Client requested termination (&#x27;stop&#x27;). Closing connection...
+    Server shut down successfully.
+
+  Both programs end and the prompts return. (If one hangs, press Ctrl+C.)
+  Output above was produced by really running these steps.
+
+CLEAN UP after the experiment (optional): delete the compiled files and the copy:
+
+    del *.class
+    del received_notes.txt
+
+-------------------------------------------------------------------------------------
+4. WIRESHARK PART
+-------------------------------------------------------------------------------------
+Server and client are on the same PC, so use the loopback adapter, not Wi-Fi/Ethernet.
+
+(a) OPEN THE PROVIDED CAPTURE
+  1. Open Wireshark. Menu File &gt; Open &gt; choose  Experiment_10b_capture.pcapng  &gt; Open.
+     You will SEE 29 packets.
+  2. In the green display-filter bar type exactly:
+
+       tcp.port == 3333
+
+     and press Enter.
+  3. To see only the packets that carry data (hides pure ACKs):
+
+       tcp.port == 3333 &amp;&amp; tcp.len &gt; 0
+
+(b) CAPTURE IT YOURSELF
+  1. Open Wireshark. On the home screen double-click
+         Adapter for loopback traffic capture
+     (Optional capture filter typed in the box above the list:  tcp port 3333).
+  2. Capture is now running. Do Section 3 Steps 4 to 9 (server first, then client; the
+     file notes.txt must already exist from Step 2). Do Steps in the same order as the
+     capture: notes.txt, photo.png, missing.txt, stop.
+  3. Click the red square (Stop).
+  4. Type the display filter   tcp.port == 3333   and press Enter.
+  5. File &gt; Save As if you want to keep it.
+  Your client port will differ from the 63217 below (the OS picks it); the server port
+  is always 3333.
+
+WHAT YOU SEE (provided capture; client port 63217 &lt;-&gt; server port 3333)
+  Pkt  Direction           Flags        Len   Meaning
+  ---  ------------------  -----------  ----  ---------------------------------------
+   1   63217 -&gt; 3333       [SYN]           0  handshake step 1
+   2   3333 -&gt; 63217       [SYN, ACK]      0  handshake step 2
+   3   63217 -&gt; 3333       [ACK]           0  handshake step 3 (connected)
+   4   63217 -&gt; 3333       [PSH, ACK]     11  request &quot;notes.txt&quot; (2 length bytes + 9)
+   5   3333 -&gt; 63217       [ACK]           0  ACK number 12 (= 1 + 11)
+   6   3333 -&gt; 63217       [PSH, ACK]     12  status &quot;FILE_FOUND&quot; (2 + 10)
+   7   63217 -&gt; 3333       [ACK]           0
+   8   3333 -&gt; 63217       [PSH, ACK]      8  file SIZE as 8 bytes (writeLong)
+   9   63217 -&gt; 3333       [ACK]           0
+  10   3333 -&gt; 63217       [PSH, ACK]   4096  file data block 1 (seq 21)
+  11   63217 -&gt; 3333       [ACK]           0  ACK number 4117
+  12   3333 -&gt; 63217       [PSH, ACK]   4096  file data block 2 (seq 4117)
+  13   63217 -&gt; 3333       [ACK]           0  ACK number 8213
+  14   3333 -&gt; 63217       [PSH, ACK]   2900  file data block 3, the rest (seq 8213)
+  15   63217 -&gt; 3333       [ACK]           0  ACK number 11113
+  16   63217 -&gt; 3333       [PSH, ACK]     11  request &quot;photo.png&quot;
+  17   3333 -&gt; 63217       [ACK]           0
+  18   3333 -&gt; 63217       [PSH, ACK]     18  reply &quot;UNSUPPORTED_TYPE&quot; (2 + 16)
+  19   63217 -&gt; 3333       [ACK]           0
+  20   63217 -&gt; 3333       [PSH, ACK]     13  request &quot;missing.txt&quot;
+  21   3333 -&gt; 63217       [ACK]           0
+  22   3333 -&gt; 63217       [PSH, ACK]     16  reply &quot;FILE_NOT_FOUND&quot; (2 + 14)
+  23   63217 -&gt; 3333       [ACK]           0
+  24   63217 -&gt; 3333       [PSH, ACK]      6  &quot;stop&quot;
+  25   3333 -&gt; 63217       [ACK]           0
+  26   63217 -&gt; 3333       [FIN, ACK]      0  client closes
+  27   3333 -&gt; 63217       [ACK]           0
+  28   3333 -&gt; 63217       [FIN, ACK]      0  server closes
+  29   63217 -&gt; 3333       [ACK]           0  last ACK. Connection closed.
+
+PACKETS TO CLICK AND FIELDS TO EXPAND
+  - Packets 1-3: click each and expand &quot;Transmission Control Protocol&quot;. Flags: SYN, then
+    SYN+ACK, then ACK. Packet 1 Options show Maximum segment size 65495, Window scale 8.
+  - Packet 4: expand Frame (55 bytes), Null/Loopback (4-byte header, no Ethernet/MAC on
+    loopback - normal), Internet Protocol Version 4 (127.0.0.1 -&gt; 127.0.0.1, protocol TCP,
+    TTL 128), Transmission Control Protocol (Seq 1, ACK 1, Len 11, flags PSH,ACK). In the
+    hex pane: 00 09 6e 6f 74 65 73 2e 74 78 74 = length 9 then &quot;notes.txt&quot;.
+  - Packet 6: bytes 00 0a 46 49 4c 45 5f 46 4f 55 4e 44 = length 10 then &quot;FILE_FOUND&quot;.
+    Its Seq is 1 (relative) because the server&#x27;s first data byte is byte 1.
+  - Packet 8: 8 data bytes  00 00 00 00 00 00 2b 54. In hexadecimal 2b54 = 11092. This is
+    the file size (Java writeLong sends a long as 8 bytes). Compare with the server
+    window (&quot;File found (11092 bytes)&quot;).
+  - Packets 10, 12, 14: the FILE DATA. Lens 4096 + 4096 + 2900 = 11092. Look at the TCP
+    Sequence Number of each: 21, 4117, 8213 (and the next would be 11113). Each is the
+    previous + the previous length (21+4096 = 4117, 4117+4096 = 8213, 8213+2900 = 11113).
+    The client&#x27;s ACKs in packets 11, 13, 15 are 4117, 8213, 11113 = &quot;I received up to
+    here&quot;. Also look at the Window size of the client&#x27;s ACKs: 61184, 57088, 54272
+    (it shrinks as received data waits to be read by the program).
+  - Packets 16/18 and 20/22: the two error replies. In the hex pane you can read
+    UNSUPPORTED_TYPE and FILE_NOT_FOUND.
+  - Packets 26-29: FIN,ACK / ACK / FIN,ACK / ACK = the four-segment close.
+
+HOW TO SEE THE FILE TEXT AND THE WHOLE DIALOGUE
+  Right-click packet 4 (or any packet with data) &gt; Follow &gt; TCP Stream (shortcut
+  Ctrl+Alt+Shift+T). A window shows the full conversation as text: notes.txt, FILE_FOUND,
+  then the file contents &quot;Computer Networks lab line 1: TCP file transfer demo&quot;,
+  &quot;... line 2: ...&quot;, ..., photo.png, UNSUPPORTED_TYPE, missing.txt, FILE_NOT_FOUND, stop.
+  (A few odd characters/dots are the 2-byte length fields and the 8-byte size.) The file
+  is readable because TCP does no encryption. Click Close and clear the extra filter if
+  you want the packet list back.
+  Tip: Statistics &gt; Conversations &gt; TCP tab shows total bytes between the two ports.
+
+WHAT TO WRITE IN THE EXAM (observations)
+  1. The application protocol is: request (file name) -&gt; status word -&gt; size (8 bytes) -&gt;
+     file data, all inside ONE TCP connection (one handshake, one close).
+  2. The server sends the file in 4096-byte blocks: 4096 + 4096 + 2900 = 11092 bytes.
+  3. Sequence numbers increase by the bytes sent (21 -&gt; 4117 -&gt; 8213 -&gt; 11113); the
+     client&#x27;s ACK numbers confirm them = reliable delivery.
+  4. Server port 3333 (fixed), client port 63217 (ephemeral).
+
+-------------------------------------------------------------------------------------
+5. COMMON ERRORS AND FIXES
+-------------------------------------------------------------------------------------
+ &#x27;javac&#x27; is not recognized ...
+     JDK not installed / not in PATH. Install a JDK, reopen PowerShell, javac -version.
+
+ Error: Could not find or load main class ServerTCP
+     Wrong folder or not compiled. Run  dir  to see ServerTCP.class; else  javac *.java.
+
+ Could not connect to server. Make sure ServerTCP is running on port 3333.
+     The server is not started (start  java ServerTCP  FIRST in the other window).
+
+ Server Error: Address already in use: bind
+     Port 3333 is taken by an old server (maybe from another experiment). Close that
+     window or Ctrl+C it. Find it:   netstat -ano | findstr :3333   then
+     taskkill /PID &lt;number&gt; /F
+
+ [SERVER ERROR] File &#x27;xyz.txt&#x27; does not exist on the server!
+     Typo, or the file is not in the folder where the SERVER was started. Check with
+     dir.  (Remember the file is looked up in the server&#x27;s current folder.)
+
+ [SERVER REJECTION] File format not allowed!
+     Only .txt .pdf .docx .doc .rtf .odt .csv .tsv .md .log .json .xml .html are allowed.
+     Images, audio, video, .exe, .zip etc. are blocked, and any unknown extension is
+     blocked as well (even a file with no extension).
+
+ I typed the name and nothing happened / client prints Client Error: ...
+     Client Error: Connection reset / EOF means the server stopped. Restart both.
+
+ After &#x27;stop&#x27; the server closes by itself
+     Normal: this server serves ONE client and exits when told &quot;stop&quot;. Start it again for
+     another run.
+
+ Wireshark shows no packets
+     Use &quot;Adapter for loopback traffic capture&quot;, start capture BEFORE the programs, and
+     use the filter  tcp.port == 3333  (two equals signs).
+
+-------------------------------------------------------------------------------------
+6. EXPLANATION (BEGINNER FRIENDLY)
+-------------------------------------------------------------------------------------
+6.1 What the question means
+  File transfer using TCP sockets: a client asks a server for a file by name; the server
+  reads the file from its disk and sends the bytes over a TCP connection; the client
+  writes the received bytes into a new file. &quot;Berkeley sockets&quot; = the standard socket API.
+
+6.2 Sockets and TCP in simple words
+  - IP address 127.0.0.1 = &quot;this computer&quot;. Port 3333 = which program on it (like a
+    flat number in a building).
+  - ServerSocket = a phone that is switched on, waiting for calls. accept() = pick up
+    when it rings; it BLOCKS (waits) until a client calls and returns a Socket (the call).
+  - new Socket(&quot;localhost&quot;, 3333) = dial. The TCP three-way handshake happens here.
+    &quot;localhost&quot; is just another name for 127.0.0.1.
+  - Each socket has an InputStream (bytes coming in) and an OutputStream (bytes going
+    out). DataInputStream/DataOutputStream add readUTF/writeUTF (Strings), readLong/
+    writeLong (numbers) and plain write/read for raw bytes.
+  - TCP is a byte STREAM: it has no idea where one message ends. That is why the program
+    sends the file size first, so the client knows exactly how many bytes to read.
+  - TCP is reliable: lost data is re-sent, order is kept. UDP is not.
+
+6.3 The protocol of this program (agreed by both sides)
+    client -&gt; server :  file name (writeUTF)
+    server -&gt; client :  one of three status words (writeUTF)
+         &quot;UNSUPPORTED_TYPE&quot;  -&gt; extension is not allowed. Nothing else follows.
+         &quot;FILE_NOT_FOUND&quot;    -&gt; no such file. Nothing else follows.
+         &quot;FILE_FOUND&quot;        -&gt; then the file size as 8 bytes (writeLong),
+                                then exactly that many raw file bytes.
+    client -&gt; server :  &quot;stop&quot; ends the session.
+
+6.4 ServerTCP.java (readable names, split into small methods)
+  Constants:  PORT = 3333 (where the server listens), BUFFER_SIZE = 4096 (file piece size).
+  main(String[] args)  args = command-line arguments (unused). Variables inside main:
+    serverSocket  = ServerSocket on port 3333 (the &quot;listening phone&quot;).
+    clientSocket  = Socket returned by serverSocket.accept() : the connection with the client.
+    in            = DataInputStream  : reads what the client sends (the requests).
+    out           = DataOutputStream : sends data to the client (status, size, file bytes).
+    requestedName = String : the file name received with in.readUTF().
+    e             = the Exception caught by catch (prints &quot;Server Error: ...&quot;).
+  handleRequest(requestedName, out)  answers ONE request:
+    prints &quot;Client requested file: ...&quot;, checks the type, makes a File object for the
+    name (file), and either sends the file, or writes UNSUPPORTED_TYPE / FILE_NOT_FOUND.
+  sendFile(file, requestedName, out)  sends a file that exists:
+    fileSize    = long : size of the file in bytes (file.length()).
+    fileIn      = FileInputStream : reads the file from disk.
+    buffer      = byte[4096] : the file is cut into 4096-byte pieces.
+    bytesRead   = int : number of bytes read into the buffer in this round
+                  (-1 means end of file).
+    totalSent   = long : running total of bytes sent so far.
+  isDocumentOrTextFile(fileName)  fileName = the name asked for; lowerName = the name in
+    lower case and trimmed; blockedExtensions = array of BLOCKED extensions (.mp3 .mp4
+    .png .jpg .exe .zip ...); allowedExtensions = array of ALLOWED extensions (.txt .pdf
+    .docx .doc .rtf .odt .csv .tsv .md .log .json .xml .html); extension = the extension
+    being tested in the loop. It returns false if the name ends with a blocked extension,
+    true if it ends with an allowed one, and false for anything unknown.
+
+  Flow of the server:
+   1. serverSocket = new ServerSocket(3333); print the banner; clientSocket =
+      serverSocket.accept() (waits).
+   2. Create in and out from clientSocket&#x27;s streams.
+   3. while(true): requestedName = in.readUTF()   (wait for a request).
+   4. If requestedName is &quot;stop&quot;: close in, out, clientSocket, serverSocket, print
+      &quot;Server shut down&quot;, leave the loop (program ends).
+   5. Otherwise handleRequest(): if the type is not allowed:
+      out.writeUTF(&quot;UNSUPPORTED_TYPE&quot;); flush.
+   6. Else file = new File(requestedName). If it exists and is not a folder, sendFile():
+         out.writeUTF(&quot;FILE_FOUND&quot;); out.writeLong(fileSize); flush;
+         then the loop  while ((bytesRead = fileIn.read(buffer)) != -1)
+         out.write(buffer, 0, bytesRead);   (read up to 4096 bytes from disk, send them,
+         add to the total) until the file ends; flush; close the file; print byte count.
+      Else: out.writeUTF(&quot;FILE_NOT_FOUND&quot;); flush.
+   7. Go back to step 3 for the next request.
+  (The protocol, the bytes on the wire and the output text are exactly the same as in
+  the capture; only the variable names and the method structure were made readable.)
+
+6.5 ClientTCP.java (normal names)
+  SERVER_IP = &quot;localhost&quot;, PORT = 3333           where to connect.
+  Socket s = new Socket(SERVER_IP, PORT)         connect (handshake).
+  din / dout / br                                read from server / write to server /
+                                                 read keyboard.
+  fileName = br.readLine().trim()                what you typed.
+  dout.writeUTF(fileName); dout.flush();         send the request.
+  if &quot;stop&quot;: break out of the loop, then close the streams and the socket.
+  status = din.readUTF()                         the server&#x27;s status word.
+  UNSUPPORTED_TYPE / FILE_NOT_FOUND              print an error message.
+  FILE_FOUND:
+     fileSize = din.readLong()                   read the 8 size bytes.
+     saveFileName = &quot;received_&quot; + fileName       so the original is not overwritten.
+     FileOutputStream fos                        writes the new file.
+     byte[] buffer = new byte[4096]              receive buffer (4 KB).
+     while (totalRead &lt; fileSize) {              keep reading until all bytes arrived:
+         toRead = min(4096, fileSize - totalRead)   never read past the end of this file,
+                                                    otherwise we would swallow the next reply;
+         bytesRead = din.read(buffer, 0, toRead)    blocks; returns what has arrived;
+         fos.write(buffer, 0, bytesRead);           save it;
+         totalRead += bytesRead; }
+     close the file, print &quot;[SUCCESS] ...&quot; and the counts, then displayFileSummary()
+     shows a preview: first 25 lines for .txt/.csv/.log/.md; for .docx it unzips the file
+     (a .docx is a zip) and prints the text inside word/document.xml; for .pdf it only
+     says the PDF was received intact.
+  formatBytes() turns 11092 into &quot;10.83 KB&quot; (11092 / 1024 = 10.83).
+
+6.6 What the output means
+  &quot;Transferring &#x27;notes.txt&#x27; (10.83 KB)&quot; = size learned from the 8-byte header.
+  &quot;Total Bytes Received: 11092 / 11092&quot; = received equals expected -&gt; complete copy.
+  The server&#x27;s &quot;transferred successfully (11092 bytes sent)&quot; matches the client count.
+
+6.7 What the Wireshark packets mean
+  Handshake (1-3), then four request/response pairs, then close (26-29). The three big
+  packets 10, 12, 14 are the file: the server sends 4096-byte blocks (our buffer size)
+  and the last block is the remainder 2900. The ACKs from the client (11, 13, 15) confirm
+  each block; Seq/ACK numbers are byte counters.
+
+6.8 What we did
+  Created a sample text file, compiled the programs, started the server then the client,
+  downloaded notes.txt (saved as received_notes.txt, identical), tested a blocked file
+  type and a missing file, quit with &quot;stop&quot;, and used Wireshark on the loopback adapter
+  to see the handshake, the request/status words, the 4096-byte data segments and the close.
+
+-------------------------------------------------------------------------------------
+7. VIVA QUESTIONS AND ANSWERS
+-------------------------------------------------------------------------------------
+Q1. What is a socket?
+A1. One end of a two-way link between programs, identified by IP address + port number.
+
+Q2. What are Berkeley sockets?
+A2. The standard socket API (socket, bind, listen, accept, connect, send, recv) from BSD
+    Unix at UC Berkeley; Java&#x27;s Socket / ServerSocket use the same model.
+
+Q3. ServerSocket vs Socket?
+A3. ServerSocket listens and accepts; Socket is a live connection for sending/receiving.
+
+Q4. What does accept() do? What is a blocking call?
+A4. accept() waits until a client connects. A blocking call stops the program until the
+    event happens. Other blocking calls here: readUTF(), read(), readLine().
+
+Q5. Why start the server first?
+A5. Otherwise the client gets &quot;Connection refused&quot; because nobody listens on port 3333.
+
+Q6. TCP vs UDP?
+A6. TCP: connection oriented, reliable, ordered, flow/congestion control. UDP:
+    connectionless, no guarantee, faster. File transfer needs TCP because every byte matters.
+
+Q7. Why is TCP used for file transfer?
+A7. It guarantees complete, in-order, error-checked delivery; a lost byte would corrupt
+    the file.
+
+Q8. Explain the three-way handshake.
+A8. SYN (client) -&gt; SYN+ACK (server) -&gt; ACK (client). Packets 1, 2, 3 of the capture.
+
+Q9. How is the connection closed?
+A9. FIN/ACK in each direction (four segments): packets 26-29.
+
+Q10. What is a port? Which ones did we use?
+A10. A 16-bit number (0-65535) selecting the program on a host. Server 3333 (fixed),
+     client 63217 (ephemeral, given by the OS).
+
+Q11. What is 127.0.0.1 / localhost?
+A11. The loopback address - the computer itself. Traffic never leaves the PC.
+
+Q12. Why use the loopback adapter in Wireshark and why no Ethernet header?
+A12. Packets only travel inside the PC. Loopback frames have just a 4-byte Null/Loopback
+     header, no MAC addresses.
+
+Q13. What are the input and output streams?
+A13. Byte flows attached to the socket: getInputStream() for receiving, getOutputStream()
+     for sending.
+
+Q14. Why DataInputStream/DataOutputStream?
+A14. For readUTF/writeUTF and readLong/writeLong so we can send strings and numbers with
+     a defined format, plus read/write for raw bytes.
+
+Q15. What does writeUTF send?
+A15. A 2-byte length followed by the text bytes. &quot;notes.txt&quot; -&gt; 00 09 + 9 bytes = 11 bytes.
+
+Q16. Why send the file size first?
+A16. TCP is a byte stream with no message boundaries. The size tells the client exactly
+     how many bytes belong to the file so it knows when to stop reading.
+
+Q17. How is the file size sent and how many bytes is it?
+A17. With writeLong: 8 bytes, big-endian. 00 00 00 00 00 00 2b 54 = 0x2b54 = 11092.
+
+Q18. Why a buffer of 4096 bytes?
+A18. Reading/sending in blocks is much faster than byte by byte, and does not need the
+     whole file in memory. 4096 (4 KB) is a common disk/memory block size.
+
+Q19. Why did the file go in three packets 4096 + 4096 + 2900?
+A19. The server writes in 4096-byte chunks; 11092 = 2 x 4096 + 2900. (TCP could split or
+     merge differently; on loopback it kept our chunk sizes.)
+
+Q20. Why does the client use min(buffer.length, fileSize - totalRead)?
+A20. So it never reads bytes that belong to the next server reply. read() may also return
+     fewer bytes than asked, hence the while loop with a running total.
+
+Q21. What does flush() do?
+A21. Forces buffered output onto the network. Without it the receiver might wait forever.
+
+Q22. How are errors reported to the client?
+A22. Status words: UNSUPPORTED_TYPE for blocked/unknown file types, FILE_NOT_FOUND for
+     missing files, FILE_FOUND for success.
+
+Q23. Why are images etc. blocked?
+A23. It is a design rule of this program: only documents and text are allowed; the server
+     checks the extension against a blocked list and an allowed list.
+
+Q24. Why is the saved file called received_notes.txt?
+A24. So that the copy does not overwrite the original when client and server run in the
+     same folder.
+
+Q25. How do you check the copy is correct?
+A25. &quot;Total Bytes Received: 11092 / 11092&quot; and fc.exe /b notes.txt received_notes.txt
+     reports no differences.
+
+Q26. What are sequence and ACK numbers? Show an example.
+A26. Byte counters. Server data segments have Seq 21, 4117, 8213; client ACKs 4117, 8213,
+     11113 = next byte expected. 21 + 4096 = 4117.
+
+Q27. What is the TCP window size?
+A27. Number of bytes the receiver can still buffer (flow control). Client window shrank
+     61184 -&gt; 57088 -&gt; 54272 while the file arrived.
+
+Q28. What does the PSH flag mean?
+A28. &quot;Deliver this data to the application now&quot;. Set on our data packets because of flush.
+
+Q29. Can the data be read in Wireshark? Is it secure?
+A29. Yes, Follow &gt; TCP Stream shows the text; it is not encrypted. Use TLS for security.
+
+Q30. How would you serve many clients?
+A30. accept() in a loop, one Thread per Socket. This server accepts only one client.
+
+Q31. How would you send a binary file such as a PDF? Does it work?
+A31. Yes, the program sends raw bytes, so .pdf and .docx work (the client prints a
+     summary). The bytes are copied unchanged.
+
+Q32. What happens if the server dies during the transfer?
+A32. The client&#x27;s read() returns -1 or throws an exception; the file would be incomplete
+     (the client prints Total Bytes Received less than the expected size).
+
+Q33. How does the server program keep its code readable?
+A33. Meaningful names (serverSocket, clientSocket, in, out, requestedName, fileSize,
+     buffer ...) and three small methods: handleRequest() answers one request,
+     sendFile() sends the file, isDocumentOrTextFile() checks the extension.
+
+Q34. How do you run it on two different PCs?
+A34. Replace &quot;localhost&quot; in ClientTCP by the server PC&#x27;s IP address; both on the same
+     network; allow port 3333 in the firewall.
+=====================================================================================
+END OF GUIDE
+=====================================================================================
+</pre></div>
+<div class="pane" id="q"><pre>Experiment 10b: TCP Berkeley Sockets for Hello Message and File Transfer
+========================================================================
+
+PROBLEM STATEMENT
+-----------------
+To implement client-server communication using TCP Berkeley sockets for exchanging b. File Transfer
+
+HOW TO RUN
+----------
+Open TWO terminal windows (PowerShell or Command Prompt). In BOTH, go to this folder:
+    cd &quot;&lt;path to&gt;\CN_Final_Submission\Experiment_10b&quot;
+
+Step 1 - compile once (any one window):
+    javac *.java
+
+Step 2 - Window 1: start the SERVER FIRST (it must be running before the CLIENT):
+    java ServerTCP
+
+Step 3 - Window 2: start the CLIENT:
+    java ClientTCP
+
+Before starting, put a text/document file (e.g. test.txt) in this folder. In the CLIENT type its name (e.g. test.txt);
+it is saved as received_test.txt. Images/audio/video are rejected. Type stop to end.
+Close the programs with Ctrl+C if they do not stop by themselves.
+
+Source files in this folder: ClientTCP.java, ServerTCP.java
+(Wireshark_Steps.txt and the .pcapng capture, if present, show how the traffic was captured.)
+</pre></div>
+<div class="pane" id="c"><div class="file"><h3>ClientTCP.java <a class="btn alt" href="../Experiment_10b/ClientTCP.java" download>Download</a></h3><pre>// Experiment 10b: TCP Berkeley Sockets for Hello Message and File Transfer
+//
+// Problem Statement:
+// To implement client-server communication using TCP Berkeley sockets for exchanging
+// b. File Transfer
+// File: ClientTCP.java
+//
+// BEGINNER NOTES:
+// TCP file download client. Run ServerTCP FIRST, then this ClientTCP.
+// Type the name of a file that exists in the server&#x27;s folder (e.g. test.txt). It is saved here as received_&lt;name&gt;.
+
+// Input/output classes (streams, files).
+import java.io.*;
+// Networking classes (Socket).
+import java.net.*;
+// Zip classes: a .docx file is really a zip file, used later to preview its text.
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+
+// TCP file download client.
+public class ClientTCP {
+
+    public static void main(String[] args) {
+        // Server address: localhost = this same PC.
+        final String SERVER_IP = &quot;localhost&quot;;
+        // Server port (must match the server&#x27;s 3333).
+        final int PORT = 3333;
+
+        // try/catch around all network code.
+        try {
+            System.out.println(&quot;=================================================&quot;);
+            System.out.println(&quot;    DOCUMENT &amp; TEXT FILE TRANSFER CLIENT (TCP)&quot;);
+            System.out.println(&quot;=================================================&quot;);
+            System.out.println(&quot;Connecting to server at &quot; + SERVER_IP + &quot;:&quot; + PORT + &quot;...&quot;);
+
+            // Connect to the server (TCP 3-way handshake).
+            Socket s = new Socket(SERVER_IP, PORT);
+            System.out.println(&quot;Connected to server successfully!\n&quot;);
+
+            // &#x27;din&#x27; reads data coming from the server.
+            DataInputStream din = new DataInputStream(s.getInputStream());
+            // &#x27;dout&#x27; sends requests to the server.
+            DataOutputStream dout = new DataOutputStream(s.getOutputStream());
+            // &#x27;br&#x27; reads what you type.
+            BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+
+            System.out.println(&quot;Supported: .txt, .pdf, .docx, .doc, .csv, .md, .log, .rtf&quot;);
+            System.out.println(&quot;Blocked  : Images (.png, .jpg), Videos (.mp4), Audio (.mp3)&quot;);
+            System.out.println(&quot;Type &#x27;stop&#x27; to exit.\n&quot;);
+
+            // Loop: ask for one file per iteration until you type &#x27;stop&#x27;.
+            while (true) {
+                System.out.print(&quot;Enter file name to download: &quot;);
+                // Read the file name typed by the user.
+                String fileName = br.readLine();
+
+                // Ignore empty input and ask again.
+                if (fileName == null || fileName.trim().isEmpty()) {
+                    continue;
+                }
+
+                fileName = fileName.trim();
+                // Send the requested file name to the server.
+                dout.writeUTF(fileName);
+                dout.flush();
+
+                // &#x27;stop&#x27; ends the session (the server was told as well).
+                if (fileName.equalsIgnoreCase(&quot;stop&quot;)) {
+                    System.out.println(&quot;\nExiting file transfer client...&quot;);
+                    break;
+                }
+
+                // Wait for the server&#x27;s answer: UNSUPPORTED_TYPE, FILE_NOT_FOUND or FILE_FOUND.
+                String status = din.readUTF();
+
+                // The server refused this file type.
+                if (status.equals(&quot;UNSUPPORTED_TYPE&quot;)) {
+                    System.out.println(&quot;\n[SERVER REJECTION] File format not allowed!&quot;);
+
+                    System.out.println(&quot;Only text &amp; document files (.txt, .pdf, .docx, .csv, etc.) can be transferred.&quot;);
+                    System.out.println(&quot;Multimedia (images, videos, audio) and executable binaries are blocked.\n&quot;);
+                // No such file on the server.
+                } else if (status.equals(&quot;FILE_NOT_FOUND&quot;)) {
+                    System.out.println(&quot;\n[SERVER ERROR] File &#x27;&quot; + fileName + &quot;&#x27; does not exist on the server!\n&quot;);
+                // File exists: the data follows.
+                } else if (status.equals(&quot;FILE_FOUND&quot;)) {
+                    // First the server sends the file size in bytes.
+                    long fileSize = din.readLong();
+                    // The copy is saved locally with the prefix &#x27;received_&#x27; so it does not overwrite the original.
+                    String saveFileName = &quot;received_&quot; + fileName;
+                    File outputFile = new File(saveFileName);
+                    // Output stream that writes the received bytes into the new file.
+                    FileOutputStream fos = new FileOutputStream(outputFile);
+
+                    System.out.println(&quot;\nTransferring &#x27;&quot; + fileName + &quot;&#x27; (&quot; + formatBytes(fileSize) + &quot;)...&quot;);
+
+                    // Receive in chunks of 4096 bytes.
+                    byte[] buffer = new byte[4096];
+                    long totalRead = 0;
+                    int bytesRead;
+
+                    // Keep reading until exactly fileSize bytes have arrived.
+                    while (totalRead &lt; fileSize) {
+                        // Do not read more than what is left of the file.
+                        int toRead = (int) Math.min(buffer.length, fileSize - totalRead);
+                        // Read a chunk from the socket (blocks until data comes).
+                        bytesRead = din.read(buffer, 0, toRead);
+                        if (bytesRead == -1) {
+                            break;
+                        }
+                        // Write that chunk into the local file.
+                        fos.write(buffer, 0, bytesRead);
+                        totalRead += bytesRead;
+                    }
+                    // Make sure everything is saved, then close the file.
+                    fos.flush();
+                    fos.close();
+
+                    System.out.println(&quot;[SUCCESS] File saved locally as: &quot; + saveFileName);
+                    System.out.println(&quot;Total Bytes Received: &quot; + totalRead + &quot; / &quot; + fileSize + &quot; bytes&quot;);
+
+                    // Show content / preview depending on file type
+                    // Show a short preview of the received file.
+                    displayFileSummary(saveFileName, fileName);
+                    System.out.println();
+                }
+            }
+
+            // Close the connection.
+            dout.close();
+            din.close();
+            s.close();
+            System.out.println(&quot;Connection closed.&quot;);
+
+        // The server is not running.
+        } catch (ConnectException e) {
+            System.out.println(&quot;Could not connect to server. Make sure ServerTCP is running on port &quot; + PORT +
+&quot;.&quot;);
+
+        // Any other error.
+        } catch (Exception e) {
+            System.out.println(&quot;Client Error: &quot; + e.getMessage());
+        }
+    }
+
+    /**
+     * Displays preview/summary for text and document files without corrupting the console.
+     */
+    // Helper: prints a preview depending on the file type (text, docx or pdf).
+    private static void displayFileSummary(String localPath, String originalName) {
+        // Lower-case the name to check its extension.
+        String lower = originalName.toLowerCase().trim();
+
+        // Plain text files: print the first 25 lines.
+        if (lower.endsWith(&quot;.txt&quot;) || lower.endsWith(&quot;.csv&quot;) || lower.endsWith(&quot;.log&quot;) || lower.endsWith(&quot;.md&quot;)) {
+            System.out.println(&quot;\n--- [PREVIEW: Text Content] ---&quot;);
+            try (BufferedReader reader = new BufferedReader(new FileReader(localPath))) {
+                String line;
+                int lines = 0;
+                while ((line = reader.readLine()) != null &amp;&amp; lines &lt; 25) {
+                    System.out.println(line);
+                    lines++;
+                }
+                if (reader.readLine() != null) {
+                    System.out.println(&quot;... (preview truncated to first 25 lines) ...&quot;);
+                }
+            } catch (Exception e) {
+                System.out.println(&quot;Could not display preview: &quot; + e.getMessage());
+            }
+            System.out.println(&quot;--- [END OF PREVIEW] ---&quot;);
+        // Word file: extract and show its text.
+        } else if (lower.endsWith(&quot;.docx&quot;)) {
+            System.out.println(&quot;\n--- [DOCX DOCUMENT DETECTED] ---&quot;);
+            System.out.println(&quot;Document received in binary format. Ready to open in Microsoft Word / LibreOffice.&quot;);
+            previewDocxText(localPath);
+            System.out.println(&quot;--- [END OF DOCX INFO] ---&quot;);
+        // PDF: just confirm it was received intact.
+        } else if (lower.endsWith(&quot;.pdf&quot;)) {
+            System.out.println(&quot;\n--- [PDF DOCUMENT DETECTED] ---&quot;);
+            System.out.println(&quot;PDF transferred with 100% binary integrity.&quot;);
+            System.out.println(&quot;File is ready to open in Adobe Acrobat / PDF Reader / Web Browser.&quot;);
+            System.out.println(&quot;--- [END OF PDF INFO] ---&quot;);
+        }
+    }
+
+    /**
+     * Extracts text paragraphs from a DOCX (which is a zipped XML structure) using standard Java Zip.
+     */
+    // Helper: a .docx is a zip file; the text lives in word/document.xml. This reads it and prints the text.
+    private static void previewDocxText(String filePath) {
+
+        // Open the .docx as a zip file.
+        try (ZipInputStream zis = new ZipInputStream(new FileInputStream(filePath))) {
+            ZipEntry entry;
+            while ((entry = zis.getNextEntry()) != null) {
+                // Find the entry that contains the document text.
+                if (&quot;word/document.xml&quot;.equals(entry.getName())) {
+                    BufferedReader br = new BufferedReader(new InputStreamReader(zis, &quot;UTF-8&quot;));
+                    StringBuilder sb = new StringBuilder();
+                    String line;
+                    while ((line = br.readLine()) != null) {
+                        sb.append(line);
+                    }
+
+                    // Extract text between &lt;w:t&gt;...&lt;/w:t&gt; tags
+                    String xml = sb.toString();
+                    // Regular expression that picks out the text between &lt;w:t&gt; ... &lt;/w:t&gt; tags.
+                    String regex = &quot;&lt;w:t[^&gt;]*&gt;(.*?)&lt;/w:t&gt;&quot;;
+                    java.util.regex.Pattern pattern = java.util.regex.Pattern.compile(regex);
+                    java.util.regex.Matcher matcher = pattern.matcher(xml);
+
+                    System.out.println(&quot;Extracted Document Text:&quot;);
+                    int count = 0;
+                    StringBuilder text = new StringBuilder();
+                    while (matcher.find()) {
+                        text.append(matcher.group(1)).append(&quot; &quot;);
+                        count++;
+                    }
+                    if (count &gt; 0) {
+                        System.out.println(text.toString().trim());
+                    } else {
+                        System.out.println(&quot;(No text elements found in document)&quot;);
+                    }
+                    break;
+                }
+            }
+        } catch (Exception e) {
+            // DOCX preview is optional, silent fallback if non-standard
+        }
+    }
+
+    // Helper: turns a byte count into a readable size (KB, MB...).
+    private static String formatBytes(long bytes) {
+        if (bytes &lt; 1024) return bytes + &quot; B&quot;;
+        int exp = (int) (Math.log(bytes) / Math.log(1024));
+        char unit = &quot;KMGTPE&quot;.charAt(exp - 1);
+        return String.format(&quot;%.2f %sB&quot;, bytes / Math.pow(1024, exp), unit);
+    }
+}
+</pre></div><div class="file"><h3>Experiment_10b_capture.pcapng <small>Open in Wireshark</small> <a class="btn alt" href="../Experiment_10b/Experiment_10b_capture.pcapng" download>Download</a></h3></div><div class="file"><h3>ServerTCP.java <a class="btn alt" href="../Experiment_10b/ServerTCP.java" download>Download</a></h3><pre>// Experiment 10b: TCP Berkeley Sockets for Hello Message and File Transfer
+//
+// Problem Statement:
+// To implement client-server communication using TCP Berkeley sockets for exchanging
+// b. File Transfer
+// File: ServerTCP.java
+//
+// BEGINNER NOTES:
+// TCP file transfer server. Protocol: client sends a file name -&gt; server answers UNSUPPORTED_TYPE, FILE_NOT_FOUND,
+// or FILE_FOUND followed by the file size (8 bytes) and the file bytes.
+// Run order: 1) put the file you want to send (e.g. test.txt) in the SAME folder you start the server from
+// 2) start ServerTCP FIRST  3) start ClientTCP in a second window and type the file name.
+
+// Classes for reading/writing data over the socket and for reading files.
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+// Socket classes: ServerSocket (waits for clients) and Socket (one connection).
+import java.net.ServerSocket;
+import java.net.Socket;
+
+// TCP file server: the client asks for a file name, the server sends that file if it exists and is a document/text type.
+public class ServerTCP {
+
+    // The port the server listens on (the client connects to the same number).
+    private static final int PORT = 3333;
+    // The file is read from disk and sent in pieces of this many bytes (4 KB).
+    private static final int BUFFER_SIZE = 4096;
+
+    // Program starts here.
+    public static void main(String[] args) {
+        try {
+            // The server socket &quot;listens&quot; for clients on the port.
+            ServerSocket serverSocket = new ServerSocket(PORT);
+            System.out.println(&quot;=================================================&quot;);
+            System.out.println(&quot;    DOCUMENT &amp; TEXT FILE TRANSFER SERVER (TCP)&quot;);
+            System.out.println(&quot;=================================================&quot;);
+            // Tell the user the server is up.
+            System.out.println(&quot;Server listening on port &quot; + PORT + &quot;...&quot;);
+
+            System.out.println(&quot;Allowed formats: .txt, .pdf, .docx, .doc, .csv, .md, .log, .rtf&quot;);
+            System.out.println(&quot;Blocked formats: Images, Videos, Audio, Executables&quot;);
+            System.out.println(&quot;Waiting for client connection...\n&quot;);
+
+            // accept() BLOCKS (waits) until a client connects. clientSocket is the connection to that client.
+            Socket clientSocket = serverSocket.accept();
+            System.out.println(&quot;Client connected from: &quot; + clientSocket.getInetAddress() + &quot;\n&quot;);
+
+            // &#x27;in&#x27; reads requests from the client, &#x27;out&#x27; sends data to the client.
+            DataInputStream in = new DataInputStream(clientSocket.getInputStream());
+            DataOutputStream out = new DataOutputStream(clientSocket.getOutputStream());
+
+            // Loop: handle one file request per iteration until the client sends &#x27;stop&#x27;.
+            while (true) {
+                // The file name the client asked for (readUTF waits for the text).
+                String requestedName = in.readUTF();
+
+                // &#x27;stop&#x27; (or no data) means the client wants to end: close everything and leave the loop.
+                if (requestedName == null || requestedName.trim().equalsIgnoreCase(&quot;stop&quot;)) {
+                    System.out.println(&quot;\nClient requested termination (&#x27;stop&#x27;). Closing connection...&quot;);
+                    in.close();
+                    out.close();
+                    clientSocket.close();
+                    serverSocket.close();
+                    System.out.println(&quot;Server shut down successfully.&quot;);
+                    break;
+                }
+
+                // Answer this one request (error word, or status + size + file bytes).
+                handleRequest(requestedName, out);
+            }
+
+        // Any error is printed here.
+        } catch (Exception e) {
+            System.out.println(&quot;Server Error: &quot; + e.getMessage());
+        }
+    }
+
+    // Handles ONE request: checks the file type, checks the file exists, then replies.
+    private static void handleRequest(String requestedName, DataOutputStream out) throws IOException {
+        // Show which file was asked for.
+        System.out.println(&quot;Client requested file: &quot; + requestedName);
+
+        // Check the file type. Images, audio, video and executables are refused.
+        if (!isDocumentOrTextFile(requestedName)) {
+            System.out.println(&quot;[REJECTED] &#x27;&quot; + requestedName + &quot;&#x27; is not a supported document/text format.&quot;);
+            System.out.println(&quot;           (Images, audio, video, and executable binaries are blocked)&quot;);
+            // Tell the client the type is not allowed.
+            out.writeUTF(&quot;UNSUPPORTED_TYPE&quot;);
+            out.flush();
+            return;
+        }
+
+        // The file on the server&#x27;s disk (looked up in the folder where the server was started).
+        File file = new File(requestedName);
+
+        // Does the file exist and is it a normal file (not a folder)?
+        if (file.exists() &amp;&amp; !file.isDirectory()) {
+            sendFile(file, requestedName, out);
+        } else {
+            System.out.println(&quot;File &#x27;&quot; + requestedName + &quot;&#x27; not found on server.&quot;);
+            // The file does not exist: tell the client.
+            out.writeUTF(&quot;FILE_NOT_FOUND&quot;);
+            out.flush();
+        }
+    }
+
+    // Sends: &quot;FILE_FOUND&quot;, the file size (8 bytes), then the file bytes in 4096-byte pieces.
+    private static void sendFile(File file, String requestedName, DataOutputStream out) throws IOException {
+        // Size of the file in bytes.
+        long fileSize = file.length();
+        System.out.println(&quot;File found (&quot; + fileSize + &quot; bytes). Sending metadata to client...&quot;);
+
+        // Protocol step 1: tell the client the file exists...
+        out.writeUTF(&quot;FILE_FOUND&quot;);
+        // ...step 2: send the file size (writeLong = 8 bytes) so the client knows how many bytes to expect...
+        out.writeLong(fileSize);
+        out.flush();
+
+        // ...step 3: send the file bytes. fileIn reads the file from disk.
+        FileInputStream fileIn = new FileInputStream(file);
+        // The file is cut into pieces of BUFFER_SIZE (4096) bytes.
+        byte[] buffer = new byte[BUFFER_SIZE];
+        long totalSent = 0;
+        int bytesRead;
+
+        // Read a piece from the file (bytesRead = how many bytes) and send it; stops at end of file (-1).
+        while ((bytesRead = fileIn.read(buffer)) != -1) {
+            out.write(buffer, 0, bytesRead);
+            totalSent += bytesRead;
+        }
+
+        // ...push all data out onto the network.
+        out.flush();
+        // Close the file.
+        fileIn.close();
+
+        // Report that the transfer finished.
+        System.out.println(&quot;File &#x27;&quot; + requestedName + &quot;&#x27; transferred successfully (&quot; + totalSent + &quot; bytes sent).\n&quot;);
+    }
+
+    // Helper: returns true only for allowed document/text file types, based on the file extension.
+    private static boolean isDocumentOrTextFile(String fileName) {
+        // Make the name lower case so &#x27;.TXT&#x27; and &#x27;.txt&#x27; are treated the same.
+        String lowerName = fileName.toLowerCase().trim();
+
+        // List of BLOCKED extensions (audio, video, images, executables, archives).
+        String[] blockedExtensions = new String[]{&quot;.mp3&quot;, &quot;.wav&quot;, &quot;.aac&quot;, &quot;.flac&quot;, &quot;.ogg&quot;, &quot;.wma&quot;, &quot;.m4a&quot;, &quot;.mp4&quot;, &quot;.mkv&quot;, &quot;.avi&quot;,
+            &quot;.mov&quot;, &quot;.wmv&quot;, &quot;.flv&quot;, &quot;.webm&quot;, &quot;.3gp&quot;, &quot;.jpg&quot;, &quot;.jpeg&quot;, &quot;.png&quot;, &quot;.gif&quot;, &quot;.bmp&quot;, &quot;.webp&quot;, &quot;.svg&quot;, &quot;.tiff&quot;, &quot;.ico&quot;,
+            &quot;.exe&quot;, &quot;.bin&quot;, &quot;.iso&quot;, &quot;.dll&quot;, &quot;.zip&quot;, &quot;.rar&quot;, &quot;.7z&quot;, &quot;.tar&quot;, &quot;.gz&quot;, &quot;.apk&quot;};
+
+        // If the file name ends with any blocked extension, reject it.
+        for (String extension : blockedExtensions) {
+            if (lowerName.endsWith(extension)) {
+                return false;
+            }
+        }
+
+        // List of ALLOWED extensions (documents and text).
+        String[] allowedExtensions = new String[]{&quot;.txt&quot;, &quot;.pdf&quot;, &quot;.docx&quot;, &quot;.doc&quot;, &quot;.rtf&quot;, &quot;.odt&quot;, &quot;.csv&quot;, &quot;.tsv&quot;, &quot;.md&quot;, &quot;.log&quot;, &quot;.json&quot;,
+            &quot;.xml&quot;, &quot;.html&quot;};
+
+        // If the name ends with an allowed extension, accept it.
+        for (String extension : allowedExtensions) {
+            if (lowerName.endsWith(extension)) {
+                return true;
+            }
+        }
+
+        // Unknown type: reject.
+        return false;
+    }
+}
+</pre></div></div>
+<script>document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.pane').forEach(e=>e.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on')});</script></main><footer>Free for students. Every experiment folder is self-contained: question, guide, code and the Packet Tracer / Wireshark file.</footer></body></html>

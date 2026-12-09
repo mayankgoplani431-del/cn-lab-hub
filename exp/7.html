@@ -1,0 +1,982 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Experiment 7: Selective Repeat Sliding Window Protocol</title><meta name="description" content="Selective Repeat Sliding Window Protocol"><link rel="stylesheet" href="../style.css"></head><body><header class="top"><b><a href="../index.html" style="color:inherit">CN LAB</a></b><span>Computer Networks - all 23 experiments, exam ready</span></header><main><p><a href="../index.html">&larr; All experiments</a></p>
+<h1>Experiment 7: Selective Repeat Sliding Window Protocol</h1><p><span class="tag">Wireshark + code</span></p>
+<div class="row"><a class="btn" href="../zips/Experiment_7.zip">Download whole folder (.zip)</a>
+<a class="btn alt" href="../Experiment_7/Guide.txt" download>Guide.txt</a>
+<a class="btn alt" href="../Experiment_7/Question.txt" download>Question.txt</a></div>
+<div class="tabs"><button class="on" data-p="g">Guide</button><button data-p="q">Question</button><button data-p="c">Code / files</button></div>
+<div class="pane on" id="g"><pre>==============================================================================================
+ EXPERIMENT 7 - GUIDE
+ Selective Repeat Sliding Window Protocol
+==============================================================================================
+
+CONTENTS
+  1. Title and question
+  2. What you need
+  3. Step-by-step (compile, run, sample input, real output)
+  4. Wireshark part (open the given capture / capture it yourself)
+  5. Common errors and fixes
+  6. Explanation (beginner friendly)
+  7. Viva questions and answers
+
+----------------------------------------------------------------------------------------------
+1. TITLE AND QUESTION
+----------------------------------------------------------------------------------------------
+Experiment 7: Selective Repeat Sliding Window Protocol
+
+QUESTION (exactly as given):
+  Write a program to simulate the Selective Repeat mode of the Sliding Window Protocol in
+  peer-to-peer mode and demonstrate the captured packet traces using Wireshark.
+
+----------------------------------------------------------------------------------------------
+2. WHAT YOU NEED
+----------------------------------------------------------------------------------------------
+Software (already installed on this PC):
+  - Java JDK 23 (javac and java).  Check with:   javac -version
+  - Wireshark (with the &quot;Adapter for loopback traffic capture&quot;, i.e. Npcap loopback).
+  - Windows PowerShell (or Command Prompt).
+
+Files in this folder (Experiment_7):
+  Client_SR.java               the SENDER   (window of frames, one timer per frame)
+  Server_SR.java               the RECEIVER (buffers out-of-order frames, loses some on purpose)
+  Experiment_7_capture.pcapng  ready-made Wireshark capture of a run (52 packets, m = 2, 6 frames)
+  Question.txt                 the question
+  Guide.txt                    this file
+
+Both programs run on the same PC over TCP on 127.0.0.1 (loopback), port 5000.
+You need TWO windows: one for the server, one for the client.
+
+----------------------------------------------------------------------------------------------
+3. STEP-BY-STEP
+----------------------------------------------------------------------------------------------
+STEP 1 - Open the first PowerShell window and go into this folder.
+  (Tip: open the folder in File Explorer, click the address bar, type powershell, press Enter.
+   Or type this:)
+
+    cd &quot;C:\path\to\Experiment_7&quot;
+
+STEP 2 - Compile both programs (once, in any one window):
+
+    javac *.java
+
+  Nothing is printed when it works. Client_SR.class and Server_SR.class appear.
+
+STEP 3 - In this SAME first window start the SERVER FIRST:
+
+    java Server_SR
+
+  You should SEE (then the cursor waits - normal):
+
+    =================================================
+          SELECTIVE REPEAT (SR) ARQ SERVER
+    =================================================
+    Server started... Listening on port: 5000
+    Waiting for client connection...
+
+STEP 4 - Open a SECOND PowerShell window, cd into the same folder (as in step 1) and start
+  the CLIENT:
+
+    java Client_SR
+
+  You should SEE:
+
+    =================================================
+          SELECTIVE REPEAT (SR) ARQ CLIENT
+    =================================================
+    Enter number of sequence bits (m):
+
+STEP 5 - Type the inputs in the CLIENT window (Enter after each):
+
+    2          &lt;- m = number of sequence bits  (window W = 2^(2-1) = 2, numbers 0..3)
+    6          &lt;- total number of frames to send
+
+  (You can also try 3 and 10: W = 4, numbers 0..7. m = 2 and 6 frames matches the provided
+   capture and is easier to explain.)
+
+  The client prints:
+
+    Sequence Bits (m)      : 2
+    Sequence Number Space  : 0 to 3 (Total 4)
+    Sender Window Size (W) : 2 [Formula: 2^(m-1)]
+    Receiver Window Size   : 2 [Formula: 2^(m-1)]
+
+  The server prints the same CONFIGURATION block. The run ends by itself when all frames
+  are individually acknowledged. (Ctrl+C if a window ever hangs.)
+
+STEP 6 - Read the output. The server randomly loses 25 percent of frames and 15 percent of
+  ACKs (simulated), so EVERY RUN LOOKS DIFFERENT. A REAL run with m=2, 6 frames follows.
+  (The sample run below was recorded on port 5600 instead of 5000 only to avoid a clash with
+   another program; on your PC the &quot;Connecting to server&quot; line shows 5000.)
+
+  CLIENT window:
+    [SENDER] Sending Frame 1 (Seq No: 0)
+    [SENDER] Sending Frame 2 (Seq No: 1)
+
+    [ACK RECEIVED] Frame 2 (Seq No: 1)ACKNOWLEDGED individually.      &lt;- ACK for 2, not for 1!
+
+    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+           TIMEOUT for Frame 1 (Seq No: 0)!
+    Selective Retransmission: Retransmitting ONLY Frame 1...
+    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+    [ACK RECEIVED] Frame 1 (Seq No: 0)ACKNOWLEDGED individually.
+    &gt;&gt;&gt; Window SLID: Base 1 -&gt; 3 | Window: [3 to 4]                    &lt;- jumps over 1 AND 2
+    [SENDER] Sending Frame 3 (Seq No: 2)
+    [SENDER] Sending Frame 4 (Seq No: 3)
+    [ACK RECEIVED] Frame 4 (Seq No: 3)ACKNOWLEDGED individually.
+    TIMEOUT for Frame 3 (Seq No: 2)!  Retransmitting ONLY Frame 3...
+    [ACK RECEIVED] Frame 3 (Seq No: 2)ACKNOWLEDGED individually.
+    &gt;&gt;&gt; Window SLID: Base 3 -&gt; 5 | Window: [5 to 6]
+    [SENDER] Sending Frame 5 (Seq No: 0)       &lt;- sequence number wrapped to 0
+    [SENDER] Sending Frame 6 (Seq No: 1)
+    [ACK RECEIVED] Frame 5 (Seq No: 0)ACKNOWLEDGED individually.
+    &gt;&gt;&gt; Window SLID: Base 5 -&gt; 6 | Window: [6 to 6]
+    [ACK RECEIVED] Frame 6 (Seq No: 1)ACKNOWLEDGED individually.
+    &gt;&gt;&gt; Window SLID: Base 6 -&gt; 7 | Window: [7 to 6]
+    =================================================
+    All 6 frames transmitted and individually acknowledged successfully.
+    =================================================
+
+  SERVER window (same run):
+    Received: Frame 1 (Seq No: 0)
+    Current Receiver Window: [1 to 2]
+    !!! [SIMULATION] Frame 1 LOST in transit !!!
+    No ACK sent. Sender will timeout for this specific frame.
+    -------------------------------------------------
+    Received: Frame 2 (Seq No: 1)
+    Current Receiver Window: [1 to 2]
+    -&gt; Frame 2 accepted and buffered in receive window.       &lt;- out of order, but KEPT
+    Sending: Individual ACK for Frame 2 (Seq: 1)
+    -------------------------------------------------
+    Received: Frame 1 (Seq No: 0)                             &lt;- the retransmission
+    -&gt; Frame 1 accepted and buffered in receive window.
+    Sending: Individual ACK for Frame 1 (Seq: 0)
+       [DELIVERED] Frame 1 delivered to Application Layer.
+       [DELIVERED] Frame 2 delivered to Application Layer.    &lt;- both handed up in order
+    &gt;&gt;&gt; Receiver Window SLID: [1 to 2] -&gt; [3 to 4]
+    ... (frames 3 and 4 behave the same way) ...
+    =================================================
+    Transmission completed. All frames delivered to application layer!
+    =================================================
+
+  Things to notice: only the LOST frame is resent (frame 1, then frame 3), never the good ones;
+  every frame has its own ACK; frame 2 was acknowledged before frame 1.
+  If a run shows no TIMEOUT at all, nothing was lost; run again.
+  (A lost ACK shows on the server as &quot;Individual ACK for Frame N LOST&quot;, and the client then
+   resends that frame; the server answers a duplicate with &quot;Duplicate Frame ... already
+   delivered&quot; and re-sends the ACK.)
+
+----------------------------------------------------------------------------------------------
+4. WIRESHARK PART
+----------------------------------------------------------------------------------------------
+(a) OPEN THE PROVIDED CAPTURE
+  1. Open Wireshark.
+  2. File &gt; Open ... choose  Experiment_7_capture.pcapng  from this folder &gt; Open.
+  3. Click in the green display-filter bar and type exactly:
+
+       tcp.port == 5000
+
+     press Enter. You should see 52 packets.
+  4. For only the messages (22 packets) use:
+
+       tcp.port == 5000 &amp;&amp; tcp.len &gt; 0
+
+  5. Other filters:
+       tcp.payload contains &quot;FRAME&quot;      -&gt; the 14 frames (including retransmissions)
+       tcp.payload contains &quot;ACK&quot;        -&gt; the 6 ACKs
+  6. Right-click a data packet &gt; Follow &gt; TCP Stream (Ctrl+Alt+Shift+T) = whole conversation.
+
+(b) CAPTURE IT YOURSELF
+  1. Open Wireshark, double-click &quot;Adapter for loopback traffic capture&quot; (client and server
+     run on the same PC at 127.0.0.1, so Wi-Fi/Ethernet would show nothing). Optional capture
+     filter typed before starting:  tcp port 5000
+  2. The capture is now running. Capture BEFORE the programs: now start the server, then the
+     client and enter 2 and 6 (section 3 steps 3 to 5).
+  3. When the client prints &quot;All 6 frames ... acknowledged successfully&quot;, press the red
+     square (Stop).
+  4. Display filter  tcp.port == 5000  (+ tcp.len &gt; 0 to hide bare TCP ACKs).
+  (Ports/timings will differ. In the provided file the client port is 53398.)
+
+PACKETS IN THE PROVIDED CAPTURE (client 53398 &lt;-&gt; server 5000; m = 2, window W = 2, 6 frames)
+  Format:  SR:FRAME:&lt;frame no&gt;:&lt;seq no&gt;     SR:ACK:&lt;seq no&gt;:&lt;frame no&gt;   (individual ACK)
+  Pkt   Time    Dir   What
+  1-3   0.000   both  TCP handshake [SYN], [SYN, ACK], [ACK]
+   4    0.003   C-&gt;S  SR:CONFIG:2:6
+   6    0.003   C-&gt;S  SR:FRAME:1:0     first window of 2 frames: frames 1 and 2
+   8    0.154   C-&gt;S  SR:FRAME:2:1     (both dropped by the server, no ACK comes back)
+  10    2.060   C-&gt;S  SR:FRAME:1:0     TIMEOUT of frame 1 (about 2.06 s after pkt 6): RESEND frame 1 only
+  12    2.320   C-&gt;S  SR:FRAME:2:1     TIMEOUT of frame 2 (about 2.17 s after pkt 8): RESEND frame 2 only
+  14    2.588   S-&gt;C  SR:ACK:1:2       ACK for FRAME 2 (seq 1) although frame 1 is still missing:
+                                      the receiver BUFFERED frame 2
+  16    4.121   C-&gt;S  SR:FRAME:1:0     frame 1 timed out again (lost again) and is resent
+  18    6.127   C-&gt;S  SR:FRAME:1:0     and again, 2 s later
+  20    6.380   S-&gt;C  SR:ACK:0:1       ACK for frame 1 finally -&gt; window slides from [1,2] to [3,4]
+  22    6.392   C-&gt;S  SR:FRAME:3:2     new window: frame 3 (seq 2)
+  24    6.549   C-&gt;S  SR:FRAME:4:3     and frame 4 (seq 3); both get lost
+  26    8.445   C-&gt;S  SR:FRAME:3:2     resend frame 3 only
+  28    8.710   C-&gt;S  SR:FRAME:4:3     resend frame 4 only
+  30    8.710   S-&gt;C  SR:ACK:2:3       ACK for frame 3 (frame 4&#x27;s copy from pkt 28 was lost again)
+  32    8.867   C-&gt;S  SR:FRAME:5:0     frame 5, seq 0: sequence number WRAPPED (4 numbers: 0..3)
+  34    9.227   S-&gt;C  SR:ACK:0:5       ACK for frame 5
+  36   10.750   C-&gt;S  SR:FRAME:4:3     frame 4 resent alone (its own timer)
+  38   11.015   S-&gt;C  SR:ACK:3:4       ACK for frame 4 -&gt; window slides
+  40   11.015   C-&gt;S  SR:FRAME:6:1     frame 6, seq 1 (lost)
+  42   13.032   C-&gt;S  SR:FRAME:6:1     resend frame 6 only
+  44   13.284   S-&gt;C  SR:ACK:1:6       ACK for frame 6
+  46   13.284   C-&gt;S  END
+  48-52 13.286  both  close: [FIN, ACK] from the client, [FIN, ACK] from the server, ACKs
+  Packets with Len=0 (5, 7, 9, 11, ...) are plain TCP ACKs, not part of our protocol.
+
+WHAT TO CLICK AND EXPAND
+  - Click packet 6 (SR:FRAME:1:0). In the middle pane expand:
+      Frame 6      : frame length, arrival time, &quot;Time since reference&quot; 0.003 s.
+      Null/Loopback: Family IP. No Ethernet/MAC on loopback - that is normal.
+      Internet Protocol Version 4: Source = Destination = 127.0.0.1, Header Length 20,
+                      Protocol TCP.
+      Transmission Control Protocol: Source Port 53398, Destination Port 5000, flags PSH, ACK,
+                      Sequence Number, Next Sequence Number, Len = 14, Window size.
+      Data         : the text SR:FRAME:1:0 (also in the bytes pane).
+  - Click packets 6, 10, 16, 18 in turn: the SAME frame 1 four times (original + 3 resends),
+    each about 2 s after the last. Use View &gt; Time Display Format &gt; Seconds Since Previous
+    Displayed Packet after applying the filter  tcp.payload contains &quot;SR:FRAME:1:&quot;  to see it.
+  - Click packet 14 (SR:ACK:1:2): ACK for frame 2 arrives BEFORE the ACK for frame 1
+    (packet 20): this is the receiver buffering an out-of-order frame.
+  - Compare packet 26 and 28: only the lost frames (3 and 4) are resent, frames 1 and 2 never
+    again. This is the difference from Go-Back-N.
+  - Packet 36: frame 4 resent ALONE - the sender does not resend frame 5 (it had been ACKed).
+
+NOTE for the viva: Wireshark marks only ONE packet &quot;[TCP Retransmission]&quot; in this file, and it
+is packet 51, a TCP FIN. The ARQ resends (packets 10, 12, 16, 18, 26, 28, 36, 42) are done by our
+Java program on top of TCP: for TCP they are new data. The proof is the identical SR:FRAME
+payload sent again.
+
+----------------------------------------------------------------------------------------------
+5. COMMON ERRORS AND FIXES
+----------------------------------------------------------------------------------------------
+ &#x27;javac&#x27; is not recognized ...
+     Open a new PowerShell window, or use &quot;C:\Program Files\Java\jdk-23\bin\javac.exe&quot; *.java.
+
+ Error: Could not find or load main class Client_SR
+     Not compiled, or wrong folder. cd into Experiment_7, javac *.java, then java Client_SR
+     (without .java / .class).
+
+ &quot;Could not connect to server. Make sure Server_SR is running first on port 5000.&quot;
+     Wrong order. Start java Server_SR first and wait for &quot;Waiting for client connection...&quot;.
+
+ &quot;Server Error: Address already in use: bind&quot;
+     Old server (or another program) is still using port 5000. Close the old window (Ctrl+C)
+     or end java.exe in Task Manager and start again.
+
+ &quot;[ERROR] Window size is 0 (or non-positive)&quot;
+     You entered m = 0. Selective Repeat needs m &gt;= 1 (W = 2^(m-1) = 1 for m = 1).
+
+ java.util.InputMismatchException
+     You typed text where a number was expected (m or number of frames).
+
+ The run takes a long time
+     Normal if many frames are lost: each lost frame waits 2 s (timeout) before being resent.
+     Use m = 2 and 6 frames for the demo.
+
+ Wireshark shows no packets
+     Wrong adapter (use &quot;Adapter for loopback traffic capture&quot;), or capture started after the
+     programs. Display filter must be  tcp.port == 5000.
+
+----------------------------------------------------------------------------------------------
+6. EXPLANATION (BEGINNER FRIENDLY)
+----------------------------------------------------------------------------------------------
+THE PROBLEM IN PLAIN WORDS
+  Go-Back-N throws away good frames that come after a lost frame and makes the sender resend
+  them. Selective Repeat (SR) is smarter, like a teacher who, when one page of an assignment
+  is missing, asks only for that page instead of the whole bundle:
+    - the receiver ACCEPTS and BUFFERS frames that arrive out of order,
+    - it sends an INDIVIDUAL ACK for each frame it received,
+    - the sender keeps ONE TIMER PER FRAME and resends ONLY the frame whose timer expires,
+    - the receiver delivers frames to the upper layer IN ORDER once the gap is filled.
+
+WINDOW AND SEQUENCE NUMBERS
+  m = number of bits for the sequence number. Numbers: 0 .. 2^m - 1 (wrap around).
+  Sender window W = 2^(m-1) and receiver window W = 2^(m-1)  (half of the number space).
+  Example m = 2: numbers 0,1,2,3; W = 2. Our frame 5 carries seq 0 (wrapped).
+  WHY HALF? Both windows move independently. If the windows were bigger than half, the new
+  window at the receiver could overlap with the old one, and a retransmitted OLD frame with
+  seq 0 could be mistaken for a NEW frame with seq 0 (the receiver cannot tell the two cycles
+  apart). With W &lt;= 2^(m-1) the old and new windows never share numbers.
+  (Go-Back-N can use 2^m - 1 because its receiver window is only 1.)
+
+  In our program frames also have a plain frame number 1,2,3,... for printing. The number in
+  the message is the sequence number = (frame number - 1) mod 2^m.
+
+INDIVIDUAL ACK
+  SR:ACK:&lt;seq no&gt;:&lt;frame no&gt; acknowledges exactly one frame (unlike GBN&#x27;s cumulative ACK).
+
+MESSAGE FORMATS (plain text lines over TCP)
+     SR:CONFIG:&lt;m&gt;:&lt;total frames&gt;      sent once at the start
+     SR:FRAME:&lt;frame no&gt;:&lt;seq no&gt;      data frame
+     SR:ACK:&lt;seq no&gt;:&lt;frame no&gt;        individual ACK
+     END                                all done
+
+CLIENT_SR.JAVA (THE SENDER) - BLOCK BY BLOCK
+  - asks m and totalFrames; seqSpace = 1 &lt;&lt; m (2^m); windowSize = 1 &lt;&lt; (m - 1) (2^(m-1)).
+    m &lt;= 0 gives a window of 0, so it prints an error and stops.
+  - socket.setSoTimeout(100): readLine() waits at most 100 ms, so the program can keep checking
+    the per-frame timers (the 2 s timeout itself is TIMEOUT = 2000 and uses sentTime[]).
+  - arrays: sent[] (frame already sent?), acked[] (frame acknowledged?), sentTime[] (when it
+    was last sent). base = 1 is the oldest unacknowledged frame.
+  - main loop  while (base &lt;= totalFrames):
+      1) SEND LOOP: for frame = base .. base + windowSize - 1: if (!sent[frame] &amp;&amp; !acked[frame])
+         send &quot;SR:FRAME:&quot; + frame + &quot;:&quot; + seqNo, set sent[frame] = true and sentTime[frame].
+      2) TIMEOUT LOOP: for each frame in the window that is sent but not acked: if
+         now - sentTime[frame] &gt;= TIMEOUT, print TIMEOUT, resend ONLY that frame, reset its
+         sentTime. (This is the &quot;timer per frame&quot;.)
+      3) ACK: in.readLine(); if &quot;SR:ACK:s:f&quot; arrives, acked[f] = true and print &quot;ACKNOWLEDGED
+         individually&quot;. A SocketTimeoutException after 100 ms is simply ignored (nothing
+         arrived yet).
+      4) if the ACK was for base: while (acked[base]) base++  -&gt; the window SLIDES over every
+         consecutively acknowledged frame (this is how 1 -&gt; 3 happens when 2 was ACKed first).
+  - at the end: out.println(&quot;END&quot;) and close.
+
+SERVER_SR.JAVA (THE RECEIVER) - BLOCK BY BLOCK
+  - ServerSocket(5000), accept(); reads &quot;SR:CONFIG&quot; to learn m and totalFrames; creates
+    receivedBuffer[] (boolean per frame = the receive buffer).
+  - rcvBase = 1 is the first frame not yet delivered. Receiver window = [rcvBase, rcvBase + W - 1]
+    (printed as &quot;Current Receiver Window&quot;).
+  - for each &quot;SR:FRAME:f:s&quot;: Thread.sleep(250); random loss: random.nextInt(100) &lt; 25 -&gt; frame
+    &quot;LOST&quot;, no ACK.
+       if rcvBase &lt;= f &lt;= rcvEnd : receivedBuffer[f] = true (&quot;accepted and buffered&quot;); then
+          (85 percent) send &quot;SR:ACK:&quot; + seqNo + &quot;:&quot; + frameNumber, (15 percent) the ACK is lost.
+          if f == rcvBase: deliver frames rcvBase, rcvBase+1, ... while receivedBuffer[] is
+          true (&quot;[DELIVERED] ... delivered to Application Layer&quot;) and slide the window:
+          &quot;Receiver Window SLID&quot;.
+       else if f &lt; rcvBase : &quot;Duplicate Frame ... (already delivered)&quot;: re-send its ACK.
+       else : &quot;outside receiver window! Discarded.&quot;
+  - &quot;END&quot; or null: print &quot;Transmission completed&quot; and close.
+
+HOW TO READ THE OUTPUT
+  &quot;TIMEOUT for Frame 1 ... Retransmitting ONLY Frame 1&quot; = that frame&#x27;s own timer expired.
+  &quot;ACKNOWLEDGED individually&quot; = an ACK for one specific frame (not cumulative).
+  &quot;Window SLID: Base 1 -&gt; 3&quot; = frames 1 and 2 are both acknowledged, the window moves past both.
+  Server &quot;accepted and buffered&quot; = in-order or out-of-order frame stored in the receive window.
+  Server &quot;[DELIVERED]&quot; = frames handed to the application in the correct order.
+
+WHAT THE WIRESHARK PACKETS MEAN
+  See the packet table in section 4: frames sent in pairs (window 2); lost frames each resent
+  alone after about 2 s; ACK for frame 2 before ACK for frame 1 (buffering); frame 1 needed
+  three resends; sequence number wrap at frame 5 (seq 0); finally END and the connection close.
+
+WHAT WE DID
+  We wrote a Selective Repeat sender (window 2^(m-1), a timer per frame, selective resend) and
+  receiver (window 2^(m-1), buffer, individual ACKs, in-order delivery, random loss), ran them
+  with m = 2 and 6 frames, and captured the loopback traffic in Wireshark to show that only the
+  missing frames are retransmitted and that each frame is acknowledged separately.
+
+----------------------------------------------------------------------------------------------
+7. VIVA QUESTIONS AND ANSWERS
+----------------------------------------------------------------------------------------------
+Q1. What is Selective Repeat ARQ?
+A1. A sliding window protocol where the receiver accepts and buffers out-of-order frames,
+    acknowledges each frame individually, and the sender retransmits only the frames that
+    were lost (each has its own timer).
+
+Q2. What are the sender and receiver window sizes? Why?
+A2. Both 2^(m-1) (half of the sequence number space 2^m). This keeps old and new windows from
+    overlapping, so a retransmitted old frame is never mistaken for a new one.
+
+Q3. Why can&#x27;t the SR window be 2^m - 1 like Go-Back-N?
+A3. Because the SR receiver also has a window. With a window bigger than half the numbers, a
+    new window would contain numbers that also belong to the old window: a duplicate of an old
+    frame could be accepted as new data. GBN&#x27;s receiver window is 1, so it can use 2^m - 1.
+
+Q4. With m = 3 what is the SR window size and the GBN window size?
+A4. SR: 2^(3-1) = 4. GBN: 2^3 - 1 = 7. Sequence numbers 0 to 7 in both.
+
+Q5. With m = 2 (our experiment)?
+A5. Numbers 0,1,2,3; SR window 2 (GBN would be 3).
+
+Q6. What is the difference between Go-Back-N and Selective Repeat?
+A6. GBN: receiver window 1, discards out-of-order frames, on timeout resends the lost frame
+    AND all later ones, cumulative ACK. SR: receiver window &gt; 1, buffers out-of-order frames,
+    resends ONLY the lost frame, individual ACK, one timer per frame.
+
+Q7. Difference from Stop-and-Wait?
+A7. Stop-and-wait has window 1 (one frame per RTT). SR pipelines W frames, so utilisation is
+    W / (1 + 2a), up to 100 percent.
+
+Q8. What is an individual (selective) ACK?
+A8. An ACK for exactly one frame, SR:ACK:&lt;seq&gt;:&lt;frame&gt;. It does not say anything about earlier
+    frames, unlike a cumulative ACK.
+
+Q9. What is a cumulative ACK and who uses it?
+A9. An ACK meaning &quot;all frames up to N received&quot;. Go-Back-N (and TCP) use it.
+
+Q10. How many timers does the SR sender need?
+A10. One per outstanding frame, since each frame is retransmitted independently. In our code:
+     sentTime[frame] checked against TIMEOUT = 2000 ms.
+
+Q11. How does your client keep a timer for each frame?
+A11. The sentTime[] array stores the last send time of each frame. In every loop pass it checks
+     now - sentTime[frame] &gt;= 2000 for sent, un-acked frames in the window and resends only those.
+
+Q12. Why does the client use setSoTimeout(100) in Selective Repeat?
+A12. So readLine() does not block for long; it returns every 100 ms and the loop can check all
+     the frame timers. (In Experiment 6 the readLine timeout itself was the timer.)
+
+Q13. What does the receiver do with an out-of-order frame in SR?
+A13. If it is inside the receive window it is stored (receivedBuffer[frame] = true) and
+     ACKed; it is delivered to the application only after all earlier frames have arrived.
+
+Q14. What happens to a frame that arrives again after it was already delivered?
+A14. It is a duplicate (frame &lt; rcvBase): the data is not delivered again, but its ACK is sent
+     again so the sender can stop resending.
+
+Q15. What happens when an ACK is lost?
+A15. The receiver has the frame, but the sender&#x27;s timer for that frame expires and it resends
+     it; the receiver recognises the duplicate and re-sends the ACK.
+
+Q16. What if a frame outside the receive window arrives?
+A16. It is discarded (printed as &quot;outside receiver window! Discarded&quot;).
+
+Q17. How do the windows slide?
+A17. Sender: when the ACK for base arrives, base moves forward over all consecutive
+     acknowledged frames (while acked[base]) base++). Receiver: when frame rcvBase arrives,
+     rcvBase moves forward over all buffered frames, delivering them in order.
+
+Q18. In your capture which packets show selective retransmission?
+A18. Packet 10 (frame 1 only), 12 (frame 2 only), 16 and 18 (frame 1 again), 26 (frame 3),
+     28 (frame 4), 36 (frame 4), 42 (frame 6). Each resend is a single frame, never a group.
+
+Q19. How do you see the receiver buffering in the capture?
+A19. Packet 14, SR:ACK:1:2, acknowledges frame 2 although frame 1 is still missing (frame 1 is
+     only ACKed in packet 20, SR:ACK:0:1). The receiver stored frame 2 out of order.
+
+Q20. Where does the sequence number wrap in the capture?
+A20. Packet 32: SR:FRAME:5:0 - frame 5 carries seq 0 because m = 2 gives numbers 0..3. Frame 6
+     carries seq 1 (packet 40).
+
+Q21. Why does frame 1 appear four times (packets 6, 10, 16, 18)?
+A21. It was lost three times (random 25 percent loss at the server) and each time its own
+     2 s timer expired and it was resent alone.
+
+Q22. How can you tell data from ACK in Wireshark?
+A22. Data: client port -&gt; 5000, payload SR:FRAME:... ACK: 5000 -&gt; client port, payload
+     SR:ACK:... Packets with Len=0 are only TCP-level ACKs.
+
+Q23. Why does Wireshark not label the ARQ resends as [TCP Retransmission]?
+A23. The resends are done by our program at the application layer: TCP sees new data. The one
+     packet labelled [TCP Retransmission] in this file is a FIN (packet 51).
+
+Q24. Why is there no Ethernet header?
+A24. It is a loopback capture: Null/Loopback header, IPv4 (127.0.0.1) and TCP only.
+
+Q25. What display filter did you use?
+A25. tcp.port == 5000, and tcp.port == 5000 &amp;&amp; tcp.len &gt; 0 to see just the messages.
+
+Q26. Why use TCP for a simulation of a link-layer protocol?
+A26. TCP is just a convenient pipe between two programs on one PC; the loss and the ARQ logic
+     are simulated by our code, and the frames can be seen in Wireshark.
+
+Q27. How is the loss simulated?
+A27. Server_SR: random.nextInt(100) &lt; 25 drops an incoming frame (no ACK), and a second roll
+     &lt; 15 drops an ACK. So every run looks different.
+
+Q28. What is the efficiency of Selective Repeat?
+A28. W / (1 + 2a) where a = Tp / Tt, capped at 1. With good frames never resent, the useful
+     throughput under loss is higher than GBN&#x27;s.
+
+Q29. What are the disadvantages of Selective Repeat?
+A29. More complex: the receiver needs a buffer and sorting logic, the sender needs a timer
+     per frame, and the windows must be limited to 2^(m-1).
+
+Q30. When is SR better than GBN?
+A30. On links with high error rate or long delay (big windows), where resending a whole window
+     would waste a lot of bandwidth.
+
+Q31. What happens if m = 1 in SR?
+A31. W = 2^0 = 1: Selective Repeat degenerates into stop-and-wait with 1-bit numbers (0, 1).
+
+Q32. What happens when the window can&#x27;t slide because frame 1 is lost but frames 2.. were ACKed?
+A32. The sender window stays at base 1 (it can send only frames within [base, base+W-1]) until
+     frame 1 is acknowledged; then it jumps past all the acknowledged frames (1 -&gt; 3).
+
+Q33. What is the maximum frames outstanding in our run?
+A33. W = 2 for m = 2 (frames 1 and 2 at the start, 3 and 4 next, 5 and 6 last).
+</pre></div>
+<div class="pane" id="q"><pre>Experiment 7: Selective Repeat Sliding Window Protocol
+======================================================
+
+PROBLEM STATEMENT
+-----------------
+Write a program to simulate the Selective Repeat mode of the Sliding Window Protocol in peer-to-peer mode and demonstrate the captured packet traces using Wireshark.
+
+HOW TO RUN
+----------
+Open TWO terminal windows (PowerShell or Command Prompt). In BOTH, go to this folder:
+    cd &quot;&lt;path to&gt;\CN_Final_Submission\Experiment_7&quot;
+
+Step 1 - compile once (any one window):
+    javac *.java
+
+Step 2 - Window 1: start the SERVER FIRST (it must be running before the CLIENT):
+    java Server_SR
+
+Step 3 - Window 2: start the CLIENT:
+    java Client_SR
+
+In the client enter m (number of sequence bits, e.g. 3), then the total number of frames (e.g. 10).
+(The server randomly loses some frames/ACKs on purpose, so you will see selective retransmission.)
+Close the programs with Ctrl+C if they do not stop by themselves.
+
+Source files in this folder: Client_SR.java, Server_SR.java
+(Wireshark_Steps.txt and the .pcapng capture, if present, show how the traffic was captured.)
+</pre></div>
+<div class="pane" id="c"><div class="file"><h3>Client_SR.java <a class="btn alt" href="../Experiment_7/Client_SR.java" download>Download</a></h3><pre>// Experiment 7: Selective Repeat Sliding Window Protocol
+//
+// Problem Statement:
+// Write a program to simulate the Selective Repeat mode of the Sliding Window Protocol in peer-to-peer mode
+// and demonstrate the captured packet traces using Wireshark.
+// File: Client_SR.java
+//
+// BEGINNER NOTES:
+// This is the Selective Repeat SENDER: sends a window of frames, keeps a separate timer for every frame,
+// and re-sends only the frame whose timer expired. ACKs are individual (one per frame).
+// Run order: start Server_SR FIRST, then run this Client_SR. Enter m (e.g. 3) and total frames (e.g. 10).
+
+// Input/output classes.
+import java.io.*;
+// Networking classes (Socket, SocketTimeoutException).
+import java.net.*;
+// Scanner for keyboard input.
+import java.util.*;
+
+// The Selective Repeat sender.
+public class Client_SR {
+
+    public static void main(String[] args) {
+
+        // Server address: 127.0.0.1 = this same PC.
+        final String SERVER_IP = &quot;127.0.0.1&quot;;
+        // Server TCP port.
+        final int PORT = 5000;
+        // Retransmission timeout per frame (ms).
+        final int TIMEOUT = 2000; // Timeout per frame in ms
+
+        // Reads keyboard input.
+        Scanner sc = new Scanner(System.in);
+
+        try {
+            System.out.println(&quot;=================================================&quot;);
+            System.out.println(&quot;      SELECTIVE REPEAT (SR) ARQ CLIENT&quot;);
+            System.out.println(&quot;=================================================&quot;);
+
+            System.out.print(&quot;Enter number of sequence bits (m): &quot;);
+            // Ask the user for m, the number of sequence-number bits.
+            int m = sc.nextInt();
+
+            // m must be at least 1 for Selective Repeat (window 2^(m-1) would be 0). Explain and quit.
+            if (m &lt;= 0) {
+                System.out.println(&quot;\n-------------------------------------------------&quot;);
+                System.out.println(&quot;Sequence Bits (m)       : &quot; + m);
+                System.out.println(&quot;Sender Window Size (W)  : 0 [Formula: 2^(m-1)]&quot;);
+                System.out.println(&quot;Receiver Window Size (W): 0 [Formula: 2^(m-1)]&quot;);
+                System.out.println(&quot;-------------------------------------------------&quot;);
+                System.out.println(&quot;\n[ERROR] Window size is 0 (or non-positive).&quot;);
+                System.out.println(&quot;In Selective Repeat ARQ, Window Size W = 2^(m-1).&quot;);
+                System.out.println(&quot;When m = 0 (or m &lt; 1), Window Size is 0. No frames can be transmitted with a window size of 0.&quot;);
+                System.out.println(&quot;Selective Repeat requires m &gt;= 1 (Window Size &gt;= 1). Transmission aborted.&quot;);
+                sc.close();
+                return;
+            }
+
+            // Dynamic calculation of sequence space and window size for Selective Repeat
+            // Number of different sequence numbers = 2^m.
+            int seqSpace = 1 &lt;&lt; m;          // 2^m
+            // Selective Repeat window size = 2^(m-1).
+            int windowSize = 1 &lt;&lt; (m - 1);  // 2^(m-1)
+
+            System.out.println(&quot;\n-------------------------------------------------&quot;);
+            System.out.println(&quot;Sequence Bits (m)      : &quot; + m);
+            System.out.println(&quot;Sequence Number Space  : 0 to &quot; + (seqSpace - 1) + &quot; (Total &quot; + seqSpace + &quot;)&quot;);
+            System.out.println(&quot;Sender Window Size (W) : &quot; + windowSize + &quot; [Formula: 2^(m-1)]&quot;);
+            System.out.println(&quot;Receiver Window Size   : &quot; + windowSize + &quot; [Formula: 2^(m-1)]&quot;);
+            System.out.println(&quot;-------------------------------------------------&quot;);
+
+            // Safety check.
+            if (windowSize &lt;= 0) {
+                System.out.println(&quot;\n[ERROR] Sender Window Size is 0. Cannot transmit frames with window size 0.&quot;);
+                System.out.println(&quot;Transmission aborted.&quot;);
+                sc.close();
+                return;
+            }
+
+            System.out.print(&quot;\nEnter total number of frames to transmit: &quot;);
+            // Ask how many frames to send.
+            int totalFrames = sc.nextInt();
+
+            // Need at least one frame.
+            if (totalFrames &lt;= 0) {
+                System.out.println(&quot;\n[ERROR] Total number of frames must be greater than 0. Transmission aborted.&quot;);
+                sc.close();
+                return;
+            }
+
+            System.out.println(&quot;\nConnecting to server at &quot; + SERVER_IP + &quot;:&quot; + PORT + &quot;...&quot;);
+            // Connect to the server over TCP (3-way handshake).
+            Socket socket = new Socket(SERVER_IP, PORT);
+            // Short socket timeout so we can poll both incoming ACKs and check per-frame timeouts
+            // Reads wait at most 100 ms, so the loop keeps running and can check per-frame timers (non-blocking style).
+            socket.setSoTimeout(100);
+
+            System.out.println(&quot;Connected to server successfully!\n&quot;);
+
+            // &#x27;in&#x27; reads ACKs from the server.
+            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+            // &#x27;out&#x27; sends frames to the server.
+            PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+
+            // Handshake configuration
+            // Send the settings (m, number of frames) to the server first.
+            out.println(&quot;SR:CONFIG:&quot; + m + &quot;:&quot; + totalFrames);
+
+            // Frame tracking state
+            // acked[n] = true once frame n was acknowledged.
+            boolean[] acked = new boolean[totalFrames + 1];
+
+            // sent[n] = true once frame n was sent at least once.
+            boolean[] sent = new boolean[totalFrames + 1];
+            // sentTime[n] = time frame n was last sent (used for its own timer).
+            long[] sentTime = new long[totalFrames + 1];
+
+            // Oldest unacknowledged frame = left edge of the sender window.
+            int base = 1;
+
+            // Repeat until all frames are acknowledged.
+            while (base &lt;= totalFrames) {
+
+                // Current time, used for timeout checks.
+                long now = System.currentTimeMillis();
+
+                // Send all new unsent frames within sender window
+                // Step 1: send every frame in the window that has not been sent yet.
+                for (int frame = base; frame &lt; base + windowSize &amp;&amp; frame &lt;= totalFrames; frame++) {
+                    if (!sent[frame] &amp;&amp; !acked[frame]) {
+                        // Sequence number = (frame number - 1) mod 2^m.
+                        int seqNo = (frame - 1) % seqSpace;
+                        // Frame text: SR:FRAME:&lt;frameNo&gt;:&lt;seqNo&gt;.
+                        String msg = &quot;SR:FRAME:&quot; + frame + &quot;:&quot; + seqNo;
+
+                        System.out.println(&quot;[SENDER] Sending Frame &quot; + frame + &quot; (Seq No: &quot; + seqNo + &quot;)&quot;);
+                        // Send the frame.
+                        out.println(msg);
+
+                        // Remember it has been sent.
+                        sent[frame] = true;
+                        sentTime[frame] = System.currentTimeMillis();
+                        // Small gap so the output/trace is readable.
+                        Thread.sleep(150);
+                    }
+                }
+
+                // Check for individual timeouts in the window
+                // Step 2: check each outstanding frame for its OWN timeout.
+                for (int frame = base; frame &lt; base + windowSize &amp;&amp; frame &lt;= totalFrames; frame++) {
+                    if (sent[frame] &amp;&amp; !acked[frame]) {
+                        // This frame waited too long without an ACK.
+                        if (now - sentTime[frame] &gt;= TIMEOUT) {
+                            int seqNo = (frame - 1) % seqSpace;
+                            System.out.println(&quot;\n!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!&quot;);
+                            System.out.println(&quot;       TIMEOUT for Frame &quot; + frame + &quot; (Seq No: &quot; + seqNo + &quot;)!&quot;);
+                            System.out.println(&quot;Selective Retransmission: Retransmitting ONLY Frame &quot; + frame + &quot;...&quot;);
+                            System.out.println(&quot;!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!&quot;);
+
+                            // Selective retransmission: re-send ONLY this frame.
+                            String msg = &quot;SR:FRAME:&quot; + frame + &quot;:&quot; + seqNo;
+                            out.println(msg);
+                            sentTime[frame] = System.currentTimeMillis();
+                            Thread.sleep(150);
+                        }
+                    }
+                }
+
+                // Receive incoming individual ACKs
+                // Step 3: look for an incoming ACK (waits at most 100 ms).
+                try {
+                    // Read one ACK line, or time out after 100 ms.
+                    String response = in.readLine();
+
+                    // An individual ACK: SR:ACK:&lt;seqNo&gt;:&lt;frameNumber&gt;.
+                    if (response != null &amp;&amp; response.startsWith(&quot;SR:ACK:&quot;)) {
+                        // Format: SR:ACK:&lt;seqNo&gt;:&lt;frameNumber&gt;
+                        // Split the ACK into fields.
+                        String[] parts = response.split(&quot;:&quot;);
+                        int ackSeq = Integer.parseInt(parts[2]);
+                        int ackFrame = Integer.parseInt(parts[3]);
+
+                        // A valid ACK for a frame we had not yet marked as acknowledged.
+                        if (ackFrame &gt;= 1 &amp;&amp; ackFrame &lt;= totalFrames &amp;&amp; !acked[ackFrame]) {
+                            // Mark this one frame as acknowledged.
+                            acked[ackFrame] = true;
+                            System.out.println(&quot;\n[ACK RECEIVED] Frame &quot; + ackFrame + &quot; (Seq No: &quot; + ackSeq + &quot;)ACKNOWLEDGED individually.&quot;);
+
+                            // Slide sender base if the base frame itself is acknowledged
+                            // The oldest frame was acknowledged: slide the window past all consecutive acknowledged frames.
+                            if (ackFrame == base) {
+                                int oldBase = base;
+                                // Move base forward over every acknowledged frame.
+                                while (base &lt;= totalFrames &amp;&amp; acked[base]) {
+                                    base++;
+                                }
+                                int winEnd = Math.min(base + windowSize - 1, totalFrames);
+                                System.out.println(&quot;&gt;&gt;&gt; Window SLID: Base &quot; + oldBase + &quot; -&gt; &quot; + base + &quot; | Window: [&quot;
++ base + &quot; to &quot; + winEnd + &quot;]\n&quot;);
+                            }
+                        }
+                    }
+                // No ACK in 100 ms: that is fine, just go round the loop again.
+                } catch (SocketTimeoutException e) {
+                    // Non-blocking loop iteration to continuously check timeouts &amp; handle new frames
+                }
+            }
+
+            // Finished transmission
+            // All frames acknowledged: tell the server we are finished.
+            out.println(&quot;END&quot;);
+
+            System.out.println(&quot;\n=================================================&quot;);
+            System.out.println(&quot;All &quot; + totalFrames + &quot; frames transmitted and individually acknowledged successfully.&quot;);
+            System.out.println(&quot;=================================================&quot;);
+
+            // Close the TCP connection.
+            socket.close();
+            sc.close();
+
+        // Server is not running.
+        } catch (ConnectException e) {
+            System.out.println(&quot;\nCould not connect to server.&quot;);
+            System.out.println(&quot;Make sure Server_SR is running first on port &quot; + PORT + &quot;.&quot;);
+        // Any other error.
+        } catch (Exception e) {
+            System.out.println(&quot;Client Error: &quot; + e.getMessage());
+            e.printStackTrace();
+
+        }
+    }
+}
+</pre></div><div class="file"><h3>Experiment_7_capture.pcapng <small>Open in Wireshark</small> <a class="btn alt" href="../Experiment_7/Experiment_7_capture.pcapng" download>Download</a></h3></div><div class="file"><h3>Server_SR.java <a class="btn alt" href="../Experiment_7/Server_SR.java" download>Download</a></h3><pre>// Experiment 7: Selective Repeat Sliding Window Protocol
+//
+// Problem Statement:
+// Write a program to simulate the Selective Repeat mode of the Sliding Window Protocol in peer-to-peer mode
+// and demonstrate the captured packet traces using Wireshark.
+// File: Server_SR.java
+//
+// BEGINNER NOTES:
+// Selective Repeat (SR): like Go-Back-N the sender sends a WINDOW of frames (W = 2^(m-1), m = sequence bits),
+// but each frame is acknowledged INDIVIDUALLY and the receiver BUFFERS out-of-order frames.
+// On a timeout only the ONE missing frame is re-sent (not everything after it).
+// Message formats over TCP:  SR:CONFIG:&lt;m&gt;:&lt;totalFrames&gt;   SR:FRAME:&lt;frameNo&gt;:&lt;seqNo&gt;   SR:ACK:&lt;seqNo&gt;:&lt;frameNo&gt;
+// Run order: start Server_SR first, then Client_SR in a second window and enter m (e.g. 3) and the number of frames (e.g. 10).
+
+// Input/output classes (BufferedReader, PrintWriter).
+import java.io.*;
+// Networking classes (Socket, ServerSocket).
+import java.net.*;
+// Random is used to SIMULATE lost frames and lost ACKs.
+import java.util.Random;
+
+// The Selective Repeat receiver.
+public class Server_SR {
+
+    public static void main(String[] args) {
+
+        // TCP port the server listens on (the client uses the same port).
+        final int PORT = 5000;
+
+        try {
+            // Create the TCP server socket: opens the port so a client can connect.
+            ServerSocket serverSocket = new ServerSocket(PORT);
+
+            System.out.println(&quot;=================================================&quot;);
+            System.out.println(&quot;      SELECTIVE REPEAT (SR) ARQ SERVER&quot;);
+            System.out.println(&quot;=================================================&quot;);
+            System.out.println(&quot;Server started... Listening on port: &quot; + PORT);
+            System.out.println(&quot;Waiting for client connection...\n&quot;);
+
+            // accept() waits (blocks) until the client connects.
+            Socket socket = serverSocket.accept();
+            System.out.println(&quot;Client connected: &quot; + socket.getInetAddress() + &quot;\n&quot;);
+
+            // &#x27;in&#x27; reads text lines from the client.
+            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+            // &#x27;out&#x27; sends text lines (ACKs) to the client; true = auto flush.
+            PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+
+            // Random number generator for the loss simulation.
+            Random random = new Random();
+
+            // Settings filled in when the client&#x27;s CONFIG message arrives.
+            int m = 0;
+            int totalFrames = 0;
+            int seqSpace = 0;
+            int windowSize = 0;
+
+            // Left edge of the receiver window = the next frame that must be delivered in order.
+            int rcvBase = 1; // 1-based index of receiver base
+            // receivedBuffer[n] = true when frame n has arrived (even if out of order).
+            boolean[] receivedBuffer = null;
+
+            // Main loop: read one message at a time.
+            while (true) {
+                // Wait for a line from the client (null means the connection closed).
+                String message = in.readLine();
+
+                // END message or closed connection: transmission finished.
+                if (message == null || message.equals(&quot;END&quot;)) {
+                    System.out.println(&quot;\n=================================================&quot;);
+                    System.out.println(&quot;Transmission completed. All frames delivered to application layer!&quot;);
+                    System.out.println(&quot;=================================================&quot;);
+                    break;
+                }
+
+                // Handle configuration handshake
+                // First message: the client sends m and the total frame count.
+                if (message.startsWith(&quot;SR:CONFIG:&quot;)) {
+                    // Split &#x27;SR:CONFIG:m:total&#x27; at &#x27;:&#x27;.
+                    String[] parts = message.split(&quot;:&quot;);
+                    m = Integer.parseInt(parts[2]);
+                    totalFrames = Integer.parseInt(parts[3]);
+
+                    if (m &lt;= 0) {
+                        seqSpace = 1;
+                        windowSize = 0;
+                    } else {
+                        // Sequence numbers run 0 .. 2^m - 1.
+                        seqSpace = 1 &lt;&lt; m;
+                        // Selective Repeat window size is 2^(m-1) for both sender and receiver.
+                        windowSize = 1 &lt;&lt; (m - 1);
+                    }
+
+                    // Show the settings received.
+                    System.out.println(&quot;----------------- CONFIGURATION -----------------&quot;);
+                    System.out.println(&quot;Sequence Bits (m)       : &quot; + m);
+                    System.out.println(&quot;Sequence Number Space   : &quot; + (seqSpace &lt;= 1 ? &quot;0&quot; : (&quot;0 to &quot; + (seqSpace - 1)
++ &quot; (Total &quot; + seqSpace + &quot;)&quot;)));
+                    System.out.println(&quot;Sender Window Size (W)  : &quot; + windowSize + &quot; [Formula: 2^(m-1)]&quot;);
+                    System.out.println(&quot;Receiver Window Size (W): &quot; + windowSize + &quot; [Formula: 2^(m-1)]&quot;);
+                    System.out.println(&quot;Total Expected Frames   : &quot; + totalFrames);
+                    System.out.println(&quot;-------------------------------------------------\n&quot;);
+
+                    // Invalid settings: nothing can be sent, stop.
+                    if (windowSize &lt;= 0 || totalFrames &lt;= 0) {
+                        System.out.println(&quot;[ERROR] Window Size is 0 (m = &quot; + m + &quot;) or total frames is invalid! No frames can be transmitted.&quot;);
+                        System.out.println(&quot;Closing session for this connection.\n&quot;);
+                        break;
+                    }
+
+                    // Create the &#x27;frame received&#x27; table (index 1..totalFrames).
+                    receivedBuffer = new boolean[totalFrames + 1];
+                    continue;
+                }
+
+                /*
+                 * Frame message format:
+                 * SR:FRAME:frameNumber:sequenceNumber
+                 */
+                // A data frame: SR:FRAME:&lt;frameNumber&gt;:&lt;sequenceNumber&gt;.
+                if (message.startsWith(&quot;SR:FRAME:&quot;)) {
+                    // Split the frame text into its fields.
+                    String[] parts = message.split(&quot;:&quot;);
+                    if (parts.length != 4) {
+                        System.out.println(&quot;Invalid format: &quot; + message);
+                        continue;
+                    }
+
+                    // Which frame this is (1, 2, 3 ...).
+                    int frameNumber = Integer.parseInt(parts[2]);
+                    // Its sequence number = (frame number - 1) mod 2^m.
+                    int seqNo = Integer.parseInt(parts[3]);
+
+                    System.out.println(&quot;-------------------------------------------------&quot;);
+                    System.out.println(&quot;Received: Frame &quot; + frameNumber + &quot; (Seq No: &quot; + seqNo + &quot;)&quot;);
+                    // Right edge of the receiver window.
+                    int rcvEnd = Math.min(rcvBase + windowSize - 1, totalFrames);
+                    System.out.println(&quot;Current Receiver Window: [&quot; + rcvBase + &quot; to &quot; + rcvEnd + &quot;]&quot;);
+
+                    // Simulate processing delay
+                    // Pretend processing takes a little time.
+                    Thread.sleep(250);
+
+                    // Simulate frame loss (25% chance)
+                    // Roll 0-99; below 25 = 25% chance this frame is &#x27;lost&#x27;.
+                    int chance = random.nextInt(100);
+                    // Frame lost: no ACK is sent, the client will time out for this frame only.
+                    if (chance &lt; 25) {
+                        System.out.println(&quot;!!! [SIMULATION] Frame &quot; + frameNumber + &quot; LOST in transit !!!&quot;);
+                        System.out.println(&quot;No ACK sent. Sender will timeout for this specific frame.&quot;);
+                        continue;
+                    }
+
+                    // Case 1: Frame falls within current receiver window [rcvBase, rcvBase + windowSize - 1]
+                    // Case 1: the frame lies inside the receiver window, so accept and buffer it (even if out of order).
+                    if (frameNumber &gt;= rcvBase &amp;&amp; frameNumber &lt;= rcvEnd) {
+                        // Mark this frame as received.
+                        receivedBuffer[frameNumber] = true;
+
+                        System.out.println(&quot;-&gt; Frame &quot; + frameNumber + &quot; accepted and buffered in receive window.&quot;);
+
+                        // Simulate ACK loss (15% chance)
+                        // Roll again: 15% chance the ACK is lost.
+                        int ackChance = random.nextInt(100);
+                        // ACK lost: the client will resend this frame after its timeout.
+                        if (ackChance &lt; 15) {
+                            System.out.println(&quot;!!! [SIMULATION] Individual ACK for Frame &quot; + frameNumber + &quot;LOST in transit !!!&quot;);
+                        } else {
+                            // Build an INDIVIDUAL ACK for exactly this frame.
+                            String ackMsg = &quot;SR:ACK:&quot; + seqNo + &quot;:&quot; + frameNumber;
+                            System.out.println(&quot;Sending: Individual ACK for Frame &quot; + frameNumber + &quot; (Seq: &quot; +
+seqNo + &quot;)&quot;);
+                            // Send the ACK to the client.
+                            out.println(ackMsg);
+                        }
+
+                        // If frame received is the rcvBase, deliver contiguous buffered frames &amp; slide window
+                        // The frame at the left edge arrived: deliver it and all following buffered frames, then slide the window.
+                        if (frameNumber == rcvBase) {
+                            int oldBase = rcvBase;
+                            // Deliver consecutive received frames to the application and move rcvBase forward.
+                            while (rcvBase &lt;= totalFrames &amp;&amp; receivedBuffer[rcvBase]) {
+                                System.out.println(&quot;   [DELIVERED] Frame &quot; + rcvBase + &quot; delivered to Application Layer.&quot;);
+                                rcvBase++;
+                            }
+                            int newEnd = Math.min(rcvBase + windowSize - 1, totalFrames);
+                            System.out.println(&quot;&gt;&gt;&gt; Receiver Window SLID: [&quot; + oldBase + &quot; to &quot; + rcvEnd + &quot;] -&gt; [&quot; +
+rcvBase + &quot; to &quot; + newEnd + &quot;]&quot;);
+                        }
+
+                    }
+                    // Case 2: Frame is already delivered (duplicate frame due to lost ACK previously)
+                    // Case 2: already delivered earlier, so it is a duplicate (our ACK was probably lost).
+                    else if (frameNumber &lt; rcvBase &amp;&amp; frameNumber &gt;= 1) {
+                        System.out.println(&quot;-&gt; Duplicate Frame &quot; + frameNumber + &quot; (already delivered).&quot;);
+                        System.out.println(&quot;Re-sending individual ACK for Frame &quot; + frameNumber + &quot; (Seq: &quot; +
+seqNo + &quot;)&quot;);
+                        // Re-send the ACK for the duplicate.
+                        out.println(&quot;SR:ACK:&quot; + seqNo + &quot;:&quot; + frameNumber);
+                    }
+                    // Case 3: Outside receiver window
+                    // Case 3: frame is outside the receiver window, so it is ignored.
+                    else {
+                        System.out.println(&quot;-&gt; Frame &quot; + frameNumber + &quot; outside receiver window! Discarded.&quot;);
+                    }
+                }
+            }
+
+            // Close the connection when finished.
+            socket.close();
+            serverSocket.close();
+
+        // Print any error.
+        } catch (Exception e) {
+            System.out.println(&quot;Server Error: &quot; + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+}
+</pre></div></div>
+<script>document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.pane').forEach(e=>e.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on')});</script></main><footer>Free for students. Every experiment folder is self-contained: question, guide, code and the Packet Tracer / Wireshark file.</footer></body></html>

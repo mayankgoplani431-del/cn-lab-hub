@@ -1,0 +1,540 @@
+==============================================================================================
+ EXPERIMENT 5 - GUIDE
+ One-Bit Sliding Window Protocol (Stop-and-Wait ARQ)
+==============================================================================================
+
+CONTENTS
+  1. Title and question
+  2. What you need
+  3. Step-by-step (compile, run, sample input, real output)
+  4. Wireshark part (open the given capture / capture it yourself)
+  5. Common errors and fixes
+  6. Explanation (beginner friendly)
+  7. Viva questions and answers
+
+----------------------------------------------------------------------------------------------
+1. TITLE AND QUESTION
+----------------------------------------------------------------------------------------------
+Experiment 5: One-Bit Sliding Window Protocol (Stop-and-Wait ARQ)
+
+QUESTION (exactly as given):
+  Write a program to simulate the One-Bit ARQ mode of the Sliding Window Protocol in
+  peer-to-peer mode and demonstrate the captured packet traces using Wireshark.
+
+----------------------------------------------------------------------------------------------
+2. WHAT YOU NEED
+----------------------------------------------------------------------------------------------
+Software (already installed on this PC):
+  - Java JDK 23 (javac and java).  Check with:   javac -version
+  - Wireshark (with the "Adapter for loopback traffic capture", i.e. Npcap loopback).
+  - Windows PowerShell (or Command Prompt).
+
+Files in this folder (Experiment_5):
+  Client_ARQ.java              the SENDER   (sends frames, waits for ACK, retransmits on timeout)
+  Server_ARQ.java              the RECEIVER (checks the sequence bit, sends ACK)
+  Experiment_5_capture.pcapng  a ready-made Wireshark capture of a run (28 packets)
+  Question.txt                 the question
+  Guide.txt                    this file
+
+Both programs run on the same PC and talk over TCP on 127.0.0.1 (loopback), port 5000.
+You need TWO windows: one for the server, one for the client.
+
+----------------------------------------------------------------------------------------------
+3. STEP-BY-STEP
+----------------------------------------------------------------------------------------------
+STEP 1 - Open the first PowerShell window and go into this folder.
+  (Tip: open the folder in File Explorer, click the address bar, type powershell, press Enter.
+   Or type this, using your real path:)
+
+    cd "C:\path\to\Experiment_5"
+
+  You should see the prompt end with ...\Experiment_5>
+
+STEP 2 - Compile both programs (only once, in any one window):
+
+    javac *.java
+
+  Nothing is printed when it works. Two new files appear: Client_ARQ.class and
+  Server_ARQ.class. (If you see "error:" read section 5.)
+
+STEP 3 - In this SAME first window start the SERVER. It must be started FIRST:
+
+    java Server_ARQ
+
+  You should SEE (and the cursor then waits - this is normal, it is waiting for a client):
+
+    =================================
+            1-BIT ARQ SERVER
+    =================================
+    Server is listening on port 5000...
+    Waiting for client connection...
+
+STEP 4 - Open a SECOND PowerShell window, cd into the same folder (as in step 1), and start
+  the CLIENT:
+
+    java Client_ARQ
+
+  You should SEE:
+
+    =================================
+            1-BIT ARQ CLIENT
+    =================================
+    Connecting to server...
+    Connected to server: 127.0.0.1:5000
+
+    Enter any text to send, or type '/stop' to exit.
+
+    Enter data:
+
+  The server window now also prints:  Client connected: /127.0.0.1
+
+STEP 5 - In the CLIENT window type these three lines, pressing Enter after each one
+  (each line you type is ONE frame):
+
+    hello
+    world
+    bye
+
+  Then type this to finish (it sends END to the server and closes the connection):
+
+    /stop
+
+STEP 6 - Read the output. REAL output of a normal run (typing hello, world, bye, /stop):
+
+  CLIENT window:
+    Enter data:
+    ---------------------------------
+    Sending data: hello
+    Sequence Bit = 0
+    Starting timer...
+    Sent: ARQ:FRAME:0:hello
+    Waiting for ACK 0...
+    Response received after 9 ms
+    Received: ARQ:ACK:0
+    ACK 0 received.
+    Data successfully delivered.
+
+    Enter data:
+    ---------------------------------
+    Sending data: world
+    Sequence Bit = 1
+    Starting timer...
+    Sent: ARQ:FRAME:1:world
+    Waiting for ACK 1...
+    Response received after 1 ms
+    Received: ARQ:ACK:1
+    ACK 1 received.
+    Data successfully delivered.
+    ... (same for "bye" with Sequence Bit = 0) ...
+    =================================
+    All data transmitted successfully.
+    =================================
+
+  SERVER window:
+    ---------------------------------
+    Received: ARQ:FRAME:0:hello
+    Data = hello
+    Sequence Bit = 0
+    Correct frame received. Delivering data: hello
+    Sending ACK: ARQ:ACK:0
+    ---------------------------------
+    ... (same for ARQ:FRAME:1:world with ACK 1, and ARQ:FRAME:0:bye with ACK 0) ...
+    All frames received.
+
+  Notice: the sequence bit goes 0, 1, 0 (it flips after every acknowledged frame). The times
+  (9 ms, 1 ms) will differ on your PC.
+  Both programs end by themselves. (If not, press Ctrl+C in that window.)
+
+STEP 7 - (Optional but this is the interesting part) SEE A TIMEOUT AND A RETRANSMISSION.
+  This server never drops frames by itself, so you must make the server "go silent" for a
+  few seconds while the client is waiting. That is exactly how the provided capture was made.
+  How to freeze the server (two ways; use whichever works on your PC):
+   Way 1 - Resource Monitor (works everywhere, recommended):
+    a) Run the server and client as in steps 3-4 and send "hello" normally.
+    b) Press the Windows key, type  Resource Monitor , press Enter. Open the CPU tab, find
+       java.exe in the list. Only two java.exe should be running now (the server and the
+       client). The SERVER's is the one that was started first, i.e. usually has the smaller PID
+       number. Right-click it > Suspend Process. The server is now frozen.
+    c) Go to the CLIENT window and type  world  + Enter. Wait about 3 to 4 seconds
+       (you will see the TIMEOUT message appear in the client).
+    d) Back in Resource Monitor right-click the same java.exe > Resume Process.
+    e) Type  bye  and then  /stop  in the client.
+   Way 2 - the old console "QuickEdit" pause (only in the classic blue/black console
+   window, NOT in the new Windows Terminal that Windows 11 opens by default):
+    a) as above;  b) click ONCE with the mouse inside the SERVER window (the text gets
+       highlighted). This pauses the server program the next time it tries to print;
+    c) as above;  d) un-freeze the server by pressing Enter (or Esc) in the SERVER window;
+    e) as above.
+  (Suspending the server process for about 3.4 seconds was tested and gives exactly the
+  behaviour shown below.)
+
+  REAL output seen in the CLIENT window while the server was frozen:
+    Sending data: world
+    Sequence Bit = 1
+    Starting timer...
+    Sent: ARQ:FRAME:1:world
+    Waiting for ACK 1...
+
+    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+              TIMEOUT!
+    ACK 1 not received within 2000 ms.
+    Retransmitting data...
+    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+    ---------------------------------
+    Sending data: world
+    Sequence Bit = 1
+    Starting timer...
+    Sent: ARQ:FRAME:1:world
+    Waiting for ACK 1...
+    Response received after 1388 ms
+    Received: ARQ:ACK:1
+    ACK 1 received.
+    Data successfully delivered.
+
+  REAL output in the SERVER window after it was un-frozen (it received BOTH copies):
+    Received: ARQ:FRAME:1:world
+    Correct frame received. Delivering data: world
+    Sending ACK: ARQ:ACK:1
+    ---------------------------------
+    Received: ARQ:FRAME:1:world
+    Data = world
+    Sequence Bit = 1
+    Duplicate frame received. Discarding data: world
+    Re-sending ACK: ARQ:ACK:1
+
+  The second copy has the SAME sequence bit (1) but the server now expects 0, so it knows it
+  is a duplicate: it does not deliver the data again, it only repeats the ACK.
+  Then you also see the client send "bye" TWICE: the extra ARQ:ACK:1 (left over from the
+  duplicate) arrives while the client waits for ARQ:ACK:0, so the client treats it as a wrong
+  ACK and resends; that is normal and shown in the capture (packets 16 and 18).
+
+----------------------------------------------------------------------------------------------
+4. WIRESHARK PART
+----------------------------------------------------------------------------------------------
+(a) OPEN THE PROVIDED CAPTURE (easiest, no programs needed)
+  1. Open Wireshark.
+  2. Menu File > Open ... choose  Experiment_5_capture.pcapng  from this folder > Open.
+  3. Click in the green display-filter bar (just under the toolbar), type exactly:
+
+       tcp.port == 5000
+
+     and press Enter. You should see 28 packets.
+  4. To see only the packets that carry the protocol messages (11 packets), use:
+
+       tcp.port == 5000 && tcp.len > 0
+
+  5. Other handy filters (type them in the same bar):
+       tcp.payload contains "FRAME"      -> only the 5 data frames  (packets 4, 8, 10, 16, 18)
+       tcp.payload contains "ACK"        -> only the 5 ACKs         (packets 6, 12, 14, 20, 22)
+  6. To read the data as text: click a packet with Len>0, then in the bottom pane (bytes)
+     you can read ARQ:FRAME:0:hello; or right-click > Follow > TCP Stream (Ctrl+Alt+Shift+T)
+     to see the whole chat in one window (client text in one colour, server text in the other).
+     Close that window and clear the filter afterwards if you want to go back to the list.
+
+(b) CAPTURE IT YOURSELF
+  1. Open Wireshark. On the home screen double-click
+       "Adapter for loopback traffic capture"
+     (both programs run on this PC at 127.0.0.1, so Wi-Fi/Ethernet would show nothing).
+     Optional: before starting, type the capture filter  tcp port 5000  in the box above the list.
+  2. Capture is now running. Do it BEFORE the programs: now start the server, then the client
+     (section 3 steps 3 to 7).
+  3. When the client has finished, go back to Wireshark and press the red square (Stop).
+  4. Type the display filter  tcp.port == 5000  and Enter.
+  5. File > Save As... (optional) to keep your capture.
+  (The provided .pcapng was recorded exactly this way. Your port numbers and times will
+   differ: the client's port is random, e.g. 56784 here; the server's is always 5000.)
+
+PACKETS IN THE PROVIDED CAPTURE (client 56784 <-> server 5000; times in seconds)
+  Pkt  Time    Direction          What it is
+   1   0.000   client -> server   [SYN]                       TCP handshake, step 1
+   2   0.000   server -> client   [SYN, ACK]                  step 2
+   3   0.000   client -> server   [ACK]                       step 3 (connection open)
+   4   0.913   client -> server   DATA frame 0:  ARQ:FRAME:0:hello   (Len=19)
+   5   0.913   server -> client   plain TCP ACK (Len=0)  - TCP's own, NOT the ARQ ACK
+   6   0.921   server -> client   ARQ ACK 0:     ARQ:ACK:0           (Len=11)
+   7   0.921   client -> server   plain TCP ACK (Len=0)
+   8   3.401   client -> server   DATA frame 1:  ARQ:FRAME:1:world   (Len=19)
+   9   3.401   server -> client   plain TCP ACK. But NO ARQ:ACK follows: server was frozen.
+  10   5.416   client -> server   RETRANSMISSION of ARQ:FRAME:1:world (same bit 1) - about
+                                  2.0 s after packet 8 = the client's 2000 ms timer expired
+  11   5.416   server -> client   plain TCP ACK
+  12   6.002   server -> client   ARQ:ACK:1   (reply to the first copy; server unfrozen)
+  13   6.002   client -> server   plain TCP ACK
+  14   6.006   server -> client   ARQ:ACK:1 AGAIN (reply to the duplicate: "Re-sending ACK")
+  15   6.006   client -> server   plain TCP ACK
+  16   9.504   client -> server   DATA frame 0:  ARQ:FRAME:0:bye     (Len=17)
+  17   9.504   server -> client   plain TCP ACK
+  18   9.504   client -> server   second copy of ARQ:FRAME:0:bye, sent at once, because the
+                                  stale ARQ:ACK:1 (pkt 14) was read instead of ARQ:ACK:0
+  19   9.504   server -> client   plain TCP ACK
+  20   9.505   server -> client   ARQ:ACK:0
+  21   9.505   client -> server   plain TCP ACK
+  22   9.505   server -> client   ARQ:ACK:0 again (reply to the duplicate bye)
+  23   9.505   client -> server   plain TCP ACK
+  24  12.003   client -> server   END  (Len=5)  - sent when /stop was typed
+  25  12.003   server -> client   plain TCP ACK
+  26  12.004   client -> server   [FIN, ACK]   connection closing
+  27  12.004   server -> client   [ACK]
+  28  12.004   client -> server   [RST, ACK]   reset (server program had already exited)
+
+WHAT TO CLICK AND EXPAND
+  - Click packet 4 (data frame). In the middle pane expand these layers with the small triangle:
+      Frame 4: 63 bytes, "Arrival Time" and "Time since reference or first frame" = 0.913 s.
+      Null/Loopback: Family = IP (2). Loopback has NO Ethernet header and NO MAC addresses,
+                     that is normal on 127.0.0.1.
+      Internet Protocol Version 4: Source and Destination = 127.0.0.1, Header Length 20 bytes,
+                     Total Length 59, Time to Live 128, Protocol TCP.
+      Transmission Control Protocol: Source Port 56784, Destination Port 5000,
+                     Flags 0x018 (PSH, ACK), Sequence Number 1, Next Sequence Number 20,
+                     TCP payload (19 bytes).
+      Data: the last line shows the text ARQ:FRAME:0:hello (and in the bytes pane at bottom).
+  - Click packet 6: payload ARQ:ACK:0 (11 bytes), direction server (5000) -> client.
+  - Click packets 8 and 10 one after the other: same payload ARQ:FRAME:1:world, same sequence
+    bit 1. Look at the Time column: 3.401 and 5.416 -> difference 2.015 s (the 2 s timer).
+  - Click packets 12 and 14: both ARQ:ACK:1 -> the duplicate ACK.
+  - To measure time easily: View > Time Display Format > Seconds Since Previous Displayed Packet.
+  The Info column of a data packet shows e.g.  56784 -> 5000 [PSH, ACK] Seq=1 Ack=1 Win=65280 Len=19.
+  The packets with Len=0 are only TCP's own acknowledgements; the ones with Len>0 carry the
+  frames and ACKs of OUR protocol.
+
+NOTE for the viva: Wireshark does NOT mark packet 10 as "[TCP Retransmission]". Our
+retransmission is done by the Java program (application layer): it writes the same text again,
+so TCP sees it as NEW data with a new TCP sequence number (39 instead of 20). The proof of the
+retransmission is the identical payload and bit.
+
+----------------------------------------------------------------------------------------------
+5. COMMON ERRORS AND FIXES
+----------------------------------------------------------------------------------------------
+ 'javac' is not recognized ...
+     Java JDK is not on PATH. Open a new PowerShell window; or use the full path
+     "C:\Program Files\Java\jdk-23\bin\javac.exe" *.java. Check:  javac -version
+
+ error: class Server_ARQ is public, should be declared in a file named ...
+     You renamed a file. File name must equal the class name (Client_ARQ.java, Server_ARQ.java).
+
+ Error: Could not find or load main class Client_ARQ
+     You have not compiled, or you are in the wrong folder. Run  cd ...\Experiment_5  then
+     javac *.java. Also type the class name WITHOUT .java or .class:  java Client_ARQ
+
+ Client prints "Could not connect to server."
+     You started the client before the server (wrong order), or the server stopped. Start
+     java Server_ARQ first, wait for "Waiting for client connection...", then the client.
+
+ Server prints "Server Error: Address already in use: bind"
+     An old server (or another program) is still using port 5000. Close the old server window
+     (Ctrl+C) or end java.exe in Task Manager, then start again.
+
+ Wireshark shows 0 packets / empty list
+     You captured on Wi-Fi/Ethernet instead of "Adapter for loopback traffic capture", or you
+     started the capture AFTER the programs. Also check the display filter is  tcp.port == 5000.
+     (Port 5000 is used by other programs too; make sure only these two programs are running.)
+
+ No "Adapter for loopback traffic capture" in the list
+     Npcap was installed without loopback support. Re-run the Wireshark/Npcap installer and
+     tick "Support loopback traffic".
+
+ Window shows no new text after a mouse click
+     You clicked inside the console (QuickEdit pause). Press Enter or Esc in that window.
+
+ Client seems stuck at "Enter data:"
+     It is waiting for YOU to type a line. Type text and press Enter.
+
+----------------------------------------------------------------------------------------------
+6. EXPLANATION (BEGINNER FRIENDLY)
+----------------------------------------------------------------------------------------------
+THE PROBLEM IN PLAIN WORDS
+  Imagine you send a letter to a friend and you will not send the next letter until your friend
+  posts a card saying "got it". If no card comes back in 2 days you assume the letter was lost
+  and send the SAME letter again. That is ARQ (Automatic Repeat reQuest). The sender sends ONE
+  frame, waits for ONE acknowledgement (ACK), and only then sends the next one. This is also
+  called STOP-AND-WAIT.
+
+  "Sliding window" is the family of protocols that decide how many frames may be on the way
+  before an ACK comes back (the WINDOW SIZE). "One-bit" sliding window means the sequence
+  number has only 1 bit (0 or 1) and the window size is 1. So the 1-bit sliding window protocol
+  IS stop-and-wait ARQ. The window "slides" by one each time an ACK arrives.
+
+WHY A SEQUENCE NUMBER (EVEN ONE BIT)?
+  Suppose the frame arrives but its ACK is lost. The sender times out and sends the frame
+  again. The receiver must know "I already have this one, throw it away" - otherwise the same
+  data would be delivered twice. Sequence bits 0,1,0,1... let the receiver recognise a
+  duplicate: a frame with the bit it is NOT expecting is a duplicate. One bit is enough
+  because only one frame is outstanding at any moment.
+
+MESSAGE FORMATS USED IN OUR PROGRAMS (plain text lines over TCP)
+     Frame : ARQ:FRAME:<seq bit>:<data>     e.g. ARQ:FRAME:0:hello
+     ACK   : ARQ:ACK:<seq bit>              e.g. ARQ:ACK:0
+     End   : END
+  Why TCP? Our program simulates the ARQ logic at the application level on top of TCP sockets
+  so Wireshark can show the messages. (Real ARQ lives in the data-link layer.)
+
+CLIENT_ARQ.JAVA (THE SENDER) - BLOCK BY BLOCK
+  - constants: SERVER_IP 127.0.0.1 (this PC), PORT 5000, TIMEOUT 2000 ms.
+  - new Socket(SERVER_IP, PORT): connects to the server (TCP 3-way handshake = packets 1-3).
+  - socket.setSoTimeout(TIMEOUT): the key trick. After this, in.readLine() waits at most
+    2000 ms and then throws SocketTimeoutException. That exception IS the retransmission timer.
+  - sequenceBit starts at 0.
+  - outer while(true): reads a line with sc.nextLine() (the data). "/stop" breaks the loop.
+  - inner while(!acknowledged): the retransmission loop.
+       builds frameMessage = "ARQ:FRAME:" + sequenceBit + ":" + data
+       out.println(frameMessage)            -> SEND the frame
+       response = in.readLine()             -> WAIT for the ACK (max 2 s)
+       expectedACK = "ARQ:ACK:" + sequenceBit
+       if response equals expectedACK -> acknowledged = true (frame delivered)
+       catch SocketTimeoutException       -> prints TIMEOUT; acknowledged stays false so the
+                                              loop runs again and sends the SAME frame again
+       if a WRONG ACK arrives (stale ACK) nothing is set, so the frame is sent again too.
+  - after success: sequenceBit = 1 - sequenceBit  (toggle 0->1->0), Thread.sleep(500).
+  - after /stop: out.println("END") and socket.close().
+
+SERVER_ARQ.JAVA (THE RECEIVER) - BLOCK BY BLOCK
+  - new ServerSocket(PORT) opens port 5000; serverSocket.accept() waits for the client.
+  - expectedBit = 0: the bit the server is waiting for.
+  - loop: message = in.readLine(); null or "END" ends the loop.
+  - message.split(":", 4) cuts "ARQ:FRAME:0:hello" into ARQ / FRAME / 0 / hello.
+  - if sequenceBit == expectedBit : NEW frame -> print "Correct frame received", send
+        "ARQ:ACK:" + sequenceBit, then expectedBit = 1 - expectedBit.
+  - else : DUPLICATE -> print "Duplicate frame received. Discarding data", send the ACK again
+        (the earlier ACK was probably lost), do NOT deliver the data again.
+
+HOW TO READ THE OUTPUT
+  "Response received after 9 ms"   = round-trip time from sending the frame to getting its ACK.
+  "TIMEOUT! ACK 1 not received within 2000 ms. Retransmitting data..." = no ACK in 2 s, resend.
+  Server "Duplicate frame received" = it saw the same sequence bit twice.
+
+WHAT THE WIRESHARK PACKETS MEAN (summary)
+  Frames in the capture: SYN/SYN-ACK/ACK (open), FRAME 0 -> ACK 0 (normal exchange),
+  FRAME 1 sent, no ACK for 2 s, FRAME 1 again (retransmission), ACK 1 twice (the second is the
+  reply to the duplicate), FRAME 0 "bye" twice because of the stale ACK, END, FIN/RST (close).
+
+WHAT WE DID
+  We wrote a sender and receiver that exchange ARQ frames/ACKs over a TCP socket on loopback,
+  ran them, forced one timeout by freezing the server, and captured the traffic in Wireshark
+  on the loopback adapter to show the data frames, ACKs, the 2 s timer and the retransmission.
+
+----------------------------------------------------------------------------------------------
+7. VIVA QUESTIONS AND ANSWERS
+----------------------------------------------------------------------------------------------
+Q1. What is ARQ?
+A1. Automatic Repeat reQuest: error control where lost/damaged frames are detected (by
+    missing ACK/timeout) and the sender automatically retransmits them.
+
+Q2. What is the one-bit sliding window protocol?
+A2. A sliding window protocol with a 1-bit sequence number and window size 1. It is the same
+    as stop-and-wait ARQ: send one frame, wait for its ACK, then send the next.
+
+Q3. What are the three sliding window / ARQ protocols?
+A3. Stop-and-Wait (window 1), Go-Back-N (sender window 2^m - 1, receiver window 1) and
+    Selective Repeat (sender and receiver window 2^(m-1)). Experiments 5, 6 and 7.
+
+Q4. What is the sender and receiver window size in this experiment?
+A4. Both are 1. Only one frame can be outstanding at a time.
+
+Q5. Why only sequence numbers 0 and 1?
+A5. Only one frame is outstanding, so the receiver only has to tell "new" from "duplicate".
+    A repeat of the previous bit is a duplicate, the other bit is new. 1 bit is enough.
+
+Q6. What is the sequence number range for m bits and the window size for stop-and-wait?
+A6. Numbers 0 to 2^m - 1. For stop-and-wait m = 1 and window = 1 (2^m - 1 = 1 fits both).
+
+Q7. What happens if the frame is lost?
+A7. The receiver sends no ACK, the sender's timer (2000 ms) expires and it resends the same frame.
+
+Q8. What happens if the ACK is lost?
+A8. The receiver already has the frame. The sender times out and resends it. The receiver sees
+    the old sequence bit, discards the duplicate data and re-sends the ACK.
+
+Q9. What happens if the ACK is delayed longer than the timeout?
+A9. Same as a lost ACK: duplicate frame, duplicate ACK. This happened in our capture
+    (ARQ:ACK:1 came twice, packets 12 and 14).
+
+Q10. Why is the timeout needed? How is it chosen?
+A10. Without it the sender would wait forever for a lost frame. It must be a little longer than
+     the round-trip time (RTT). Too short = needless retransmissions; too long = idle time.
+     Ours is 2000 ms, long for loopback, so the demo is easy to see.
+
+Q11. How is the timer implemented in your code?
+A11. socket.setSoTimeout(2000). in.readLine() then throws SocketTimeoutException after 2 s,
+     which we catch and treat as a timeout.
+
+Q12. How does the receiver detect a duplicate frame?
+A12. It keeps expectedBit. If the received bit differs from expectedBit it is a duplicate.
+
+Q13. What does the receiver do with a duplicate?
+A13. Does not deliver the data again, but sends the ACK again.
+
+Q14. What is the efficiency (utilisation) of stop-and-wait?
+A14. U = Tt / (Tt + 2 Tp) = 1 / (1 + 2a) where a = Tp / Tt (propagation time / transmission time).
+     It is low when the link is long or fast (a large) because the line is idle waiting for ACKs.
+
+Q15. How does Go-Back-N or Selective Repeat improve on this?
+A15. They keep several frames in flight (pipelining): efficiency becomes N/(1+2a) (up to 1),
+     so the line is not idle while waiting for the ACK.
+
+Q16. Difference between stop-and-wait, Go-Back-N and Selective Repeat?
+A16. Stop-and-wait: 1 frame at a time. GBN: many frames, receiver accepts only in order, on loss
+     the sender resends the lost frame and all after it, cumulative ACK. SR: many frames,
+     receiver buffers out-of-order frames, only the lost frame is resent, individual ACKs.
+
+Q17. Why do we need the data-link layer to do ARQ? Which layer does ARQ?
+A17. Data-link layer for point-to-point links (flow + error control); TCP does a similar
+     thing at the transport layer.
+
+Q18. Is this program flow control or error control?
+A18. Both. Waiting for the ACK limits the sender speed (flow control) and retransmission on
+     timeout fixes lost frames (error control).
+
+Q19. Why does your program use TCP when TCP already guarantees delivery?
+A19. It is a simulation. We use TCP sockets only as a convenient pipe on one PC so that the
+     ARQ messages are visible in Wireshark. In real life the ARQ runs over an unreliable link.
+
+Q20. What are SYN, SYN-ACK, ACK in the capture?
+A20. Packets 1-3: TCP three-way handshake that opens the connection before our data is sent.
+
+Q21. How can you tell a data frame from an ACK in Wireshark?
+A21. Data frame: client port -> server port 5000 with payload ARQ:FRAME:... ACK: server port
+     5000 -> client, payload ARQ:ACK:... Packets with Len=0 are only TCP acknowledgements.
+
+Q22. Which packets show the retransmission in your capture?
+A22. Packet 8 (ARQ:FRAME:1:world at 3.40 s) and packet 10 (the same frame at 5.416 s, 2.0 s
+     later). Same payload, same sequence bit.
+
+Q23. Why does Wireshark not say [TCP Retransmission] for packet 10?
+A23. The resend is done by our Java program, not by TCP. TCP sends new data with a new TCP
+     sequence number, so for TCP it is a normal segment.
+
+Q24. Why does the "bye" frame appear twice in the capture?
+A24. The duplicate ACK (ARQ:ACK:1) from the earlier timeout was still waiting in the socket;
+     when the client sent bye (bit 0) it read that stale ARQ:ACK:1 first, saw it was not the
+     expected ARQ:ACK:0, and sent bye again. The server discarded the second copy as duplicate.
+
+Q25. Why is there no Ethernet / MAC address in the capture?
+A25. We captured on the loopback adapter; the packets start with a 4-byte Null/Loopback
+     header, then IP (127.0.0.1) then TCP.
+
+Q26. Why did you capture on the "Adapter for loopback traffic capture"?
+A26. Client and server run on the same PC, so traffic never leaves through Wi-Fi/Ethernet.
+
+Q27. What display filter did you use?
+A27. tcp.port == 5000. For only the message packets: tcp.port == 5000 && tcp.len > 0.
+
+Q28. What is piggybacking?
+A28. Putting the ACK inside a data frame going the other way instead of sending a separate ACK
+     frame. Our program uses separate ACK messages.
+
+Q29. What if the sender uses a timeout shorter than the round trip time?
+A29. The sender retransmits before the ACK arrives, causing duplicates and wasted bandwidth;
+     the sequence bit makes the receiver discard the extra copies, so data is still correct.
+
+Q30. Why is the sequence bit toggled only after the ACK is received?
+A30. Because the frame is not "done" until it is acknowledged. A retransmission must carry
+     the same bit as the original so the receiver can recognise the duplicate.
+
+Q31. Name some limitations of stop-and-wait.
+A31. Low link utilisation on long/fast links, one frame per RTT, throughput = frame size / RTT.
+
+Q32. How many frames/ACKs are outstanding at any time? What happens if the frame is damaged
+     rather than lost?
+A32. One. A damaged frame is detected (checksum) and discarded by the receiver, so it behaves
+     like a lost frame: no ACK, timeout, retransmission.

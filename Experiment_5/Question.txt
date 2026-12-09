@@ -1,0 +1,27 @@
+Experiment 5: One-Bit Sliding Window Protocol (Stop-and-Wait ARQ)
+=================================================================
+
+PROBLEM STATEMENT
+-----------------
+Write a program to simulate the One-Bit ARQ mode of the Sliding Window Protocol in peer-to-peer mode and demonstrate the captured packet traces using Wireshark.
+
+HOW TO RUN
+----------
+Open TWO terminal windows (PowerShell or Command Prompt). In BOTH, go to this folder:
+    cd "<path to>\CN_Final_Submission\Experiment_5"
+
+Step 1 - compile once (any one window):
+    javac *.java
+
+Step 2 - Window 1: start the SERVER FIRST (it must be running before the CLIENT):
+    java Server_ARQ
+
+Step 3 - Window 2: start the CLIENT:
+    java Client_ARQ
+
+In the client type any text lines (each is one frame). Type /stop to finish.
+(To see a timeout/retransmission, stop the server while the client waits.)
+Close the programs with Ctrl+C if they do not stop by themselves.
+
+Source files in this folder: Client_ARQ.java, Server_ARQ.java
+(Wireshark_Steps.txt and the .pcapng capture, if present, show how the traffic was captured.)

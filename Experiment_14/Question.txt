@@ -1,0 +1,27 @@
+Experiment 14: Analysis of Ethernet, IP, TCP, and UDP Packet Formats
+====================================================================
+
+PROBLEM STATEMENT
+-----------------
+To capture and analyze Ethernet, IP, TCP, and UDP packet formats using Wireshark or Fiddler in wired or wireless networks.
+
+HOW TO RUN
+----------
+Open TWO terminal windows (PowerShell or Command Prompt). In BOTH, go to this folder:
+    cd "<path to>\CN_Final_Submission\Experiment_14"
+
+Step 1 - compile once (any one window):
+    javac *.java
+
+Step 2 - Window 1: start the SERVER FIRST (it must be running before the CLIENT):
+    java TrafficServer
+
+Step 3 - Window 2: start the CLIENT:
+    java TrafficClient
+
+The client sends one TCP message and one UDP message and both programs finish by themselves.
+Start the Wireshark capture (loopback adapter) BEFORE running them and use the filter: tcp.port == 65432 || udp.port == 65433
+Close the programs with Ctrl+C if they do not stop by themselves.
+
+Source files in this folder: TrafficClient.java, TrafficServer.java
+(Wireshark_Steps.txt and the .pcapng capture, if present, show how the traffic was captured.)

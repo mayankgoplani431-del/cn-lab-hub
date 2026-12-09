@@ -1,0 +1,111 @@
+// Experiment 15: Subnetting and IP Addressing Using Cisco Packet Tracer
+//
+// Problem Statement:
+// To design and configure an IP addressing scheme using subnetting in Cisco Packet Tracer and verify
+// communication between devices.
+//
+// Note: the PDF only has Packet Tracer screenshots for this experiment (no code).
+// The commands below are the working configuration from my own Packet Tracer lab files.
+// Network 192.168.10.0/24 split with VLSM: LAN-A 100 hosts /25, LAN-B 50 hosts /26, LAN-C 25 hosts /27, links /30.
+// LAN-A 192.168.10.0/25  LAN-B 192.168.10.128/26  LAN-C 192.168.10.192/27  R1-R2 192.168.10.224/30  R2-R3 192.168.10.228/30
+// PCs: A1 .10 A2 .11 (gw .1, /25) | B1 .138 B2 .139 (gw .129, /26) | C1 .202 C2 .203 (gw .193, /27)
+//
+// BEGINNER NOTES:
+// Paste each router's block into the CLI tab of that router in Packet Tracer. Lines after "//" are explanations.
+// Subnetting = cutting one big network into smaller ones. VLSM = the pieces have different sizes,
+// so no addresses are wasted: /25 gives 126 usable hosts, /26 gives 62, /27 gives 30, /30 gives 2 (router links).
+// Masks: /25 = 255.255.255.128, /26 = 255.255.255.192, /27 = 255.255.255.224, /30 = 255.255.255.252.
+// There is no routing protocol here: static routes ("ip route") tell each router where other subnets are.
+// Layout is a line: LAN-A -- R1 -- R2 -- R3 -- LAN-C, with LAN-B hanging off R2.
+
+// ---------------- R1 ----------------
+// Enter privileged mode, then global configuration mode; name the router; no DNS lookups.
+enable
+configure terminal
+hostname R1
+no ip domain-lookup
+// G0/0 = LAN-A, the gateway of the 100-host network.
+interface GigabitEthernet0/0
+ description LAN-A 100 hosts /25
+ ip address 192.168.10.1 255.255.255.128
+ no shutdown
+ exit
+// G0/1 = point-to-point link to R2 (only 2 usable addresses needed, so /30).
+interface GigabitEthernet0/1
+ description Link R1-R2 /30
+ ip address 192.168.10.225 255.255.255.252
+ no shutdown
+ exit
+// Static routes: "to reach <network> <mask>, send to next hop 192.168.10.226 (R2)".
+// LAN-B:
+ip route 192.168.10.128 255.255.255.192 192.168.10.226
+// LAN-C:
+ip route 192.168.10.192 255.255.255.224 192.168.10.226
+// The R2-R3 link network:
+ip route 192.168.10.228 255.255.255.252 192.168.10.226
+// Leave config mode and save the configuration.
+end
+write memory
+
+// ---------------- R2 ----------------
+enable
+configure terminal
+hostname R2
+no ip domain-lookup
+// G0/0 = LAN-B, the gateway of the 50-host network.
+interface GigabitEthernet0/0
+ description LAN-B 50 hosts /26
+ ip address 192.168.10.129 255.255.255.192
+ no shutdown
+ exit
+// G0/1 = link to R1.
+interface GigabitEthernet0/1
+ description Link R1-R2 /30
+ ip address 192.168.10.226 255.255.255.252
+ no shutdown
+ exit
+// G0/2 = link to R3.
+interface GigabitEthernet0/2
+ description Link R2-R3 /30
+ ip address 192.168.10.229 255.255.255.252
+ no shutdown
+ exit
+// Static routes: LAN-A is reached via R1 (192.168.10.225), LAN-C via R3 (192.168.10.230).
+ip route 192.168.10.0 255.255.255.128 192.168.10.225
+ip route 192.168.10.192 255.255.255.224 192.168.10.230
+end
+write memory
+
+// ---------------- R3 ----------------
+enable
+configure terminal
+hostname R3
+no ip domain-lookup
+// G0/0 = LAN-C, the gateway of the 25-host network.
+interface GigabitEthernet0/0
+ description LAN-C 25 hosts /27
+ ip address 192.168.10.193 255.255.255.224
+ no shutdown
+ exit
+// G0/1 = link to R2.
+interface GigabitEthernet0/1
+ description Link R2-R3 /30
+ ip address 192.168.10.230 255.255.255.252
+ no shutdown
+ exit
+// Static routes: everything else (LAN-A, LAN-B, the R1-R2 link) is reached via R2 (192.168.10.229).
+ip route 192.168.10.0 255.255.255.128 192.168.10.229
+ip route 192.168.10.128 255.255.255.192 192.168.10.229
+ip route 192.168.10.224 255.255.255.252 192.168.10.229
+end
+write memory
+
+// ---------------- verify ----------------
+// Routing table: C = connected, S = static routes.
+show ip route
+// Each interface with its IP and up/up status.
+show ip interface brief
+// End-to-end test: from PC-A1 ping PC-C1 across all three routers. Replies mean the subnetting + routes are right.
+ping 192.168.10.202        // from PC-A1
+// Shows every router hop on the path.
+tracert 192.168.10.202

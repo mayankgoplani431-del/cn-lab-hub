@@ -1,0 +1,765 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Experiment 19: Multithreaded UDP Chat Application</title><meta name="description" content="Multithreaded UDP Chat Application"><link rel="stylesheet" href="../style.css"></head><body><header class="top"><b><a href="../index.html" style="color:inherit">CN LAB</a></b><span>Computer Networks - all 23 experiments, exam ready</span></header><main><p><a href="../index.html">&larr; All experiments</a></p>
+<h1>Experiment 19: Multithreaded UDP Chat Application</h1><p><span class="tag">Wireshark + code</span></p>
+<div class="row"><a class="btn" href="../zips/Experiment_19.zip">Download whole folder (.zip)</a>
+<a class="btn alt" href="../Experiment_19/Guide.txt" download>Guide.txt</a>
+<a class="btn alt" href="../Experiment_19/Question.txt" download>Question.txt</a></div>
+<div class="tabs"><button class="on" data-p="g">Guide</button><button data-p="q">Question</button><button data-p="c">Code / files</button></div>
+<div class="pane on" id="g"><pre>==================================================================================
+EXPERIMENT 19 : MULTITHREADED UDP CHAT APPLICATION            (GUIDE FOR BEGINNERS)
+==================================================================================
+Read this one file top to bottom and you can redo the whole experiment in the exam.
+
+----------------------------------------------------------------------------------
+1. TITLE AND QUESTION
+----------------------------------------------------------------------------------
+Title    : Experiment 19 - Multithreaded UDP Chat Application
+
+Question : To develop a multithreaded chat application using UDP sockets for message
+           exchange between multiple clients and a server.
+
+Files in this folder:
+    Server.java                    the chat server (UDP port 5001)
+    Client.java                    the chat client (start 2 or more copies)
+    Experiment_19_capture.pcapng   ready-made Wireshark capture (12 packets)
+    Question.txt                   the question
+    Guide.txt                      this file
+
+----------------------------------------------------------------------------------
+2. WHAT YOU NEED
+----------------------------------------------------------------------------------
+ * Java JDK (we used JDK 23). Check: open PowerShell and type   javac -version
+   Expected:  javac 23   (any version is fine).
+ * Wireshark with Npcap (for &quot;Adapter for loopback traffic capture&quot;).
+ * THREE PowerShell windows: one for the server, two for the two chat clients.
+ * No sample files are needed (it is a text chat).
+ * Everything runs on one PC using 127.0.0.1 (this PC talking to itself).
+
+----------------------------------------------------------------------------------
+3. STEP-BY-STEP (RUNNING THE PROGRAMS)
+----------------------------------------------------------------------------------
+STEP 1  Open PowerShell (Window 1). Go into this folder. Type exactly (with quotes):
+
+            cd &quot;C:\path\to\Experiment_19&quot;
+
+STEP 2  Compile (one time):
+
+            javac *.java
+
+        Nothing is printed when it works. Server.class and Client.class appear.
+
+STEP 3  If you also want the Wireshark capture (part (b) of section 4), start the
+        capture now, BEFORE Step 4.
+
+STEP 4  START THE SERVER FIRST. In Window 1 type:
+
+            java Server
+
+        You SEE:
+
+            UDP Chat Server started on port 5001
+            Waiting for clients...
+
+        Leave this window open. It prints one line for every event from now on.
+
+STEP 5  Open Window 2 (PowerShell). cd into the same folder (same command as Step 1).
+        Start the first client:
+
+            java Client
+
+        It asks:   Enter client name:
+        Type   Alice   and press Enter. You SEE:
+
+            Enter client name: Alice
+            Type messages. Enter exit to leave.
+            You: Connected to UDP chat as Alice
+            You:
+
+        &quot;Connected to UDP chat as Alice&quot; is printed because the server answered with
+        WELCOME|Alice. The server window now shows:
+
+            Alice joined the chat.
+
+STEP 6  Open Window 3 (PowerShell). cd into the folder again. Start the second client:
+
+            java Client
+
+        At &quot;Enter client name:&quot; type   Bob   and press Enter. You SEE
+        &quot;Connected to UDP chat as Bob&quot;. Server window shows:
+
+            Bob joined the chat.
+
+STEP 7  In ALICE&#x27;s window (Window 2) type   Hello Bob   and press Enter.
+        BOB&#x27;s window (Window 3) immediately shows (real output):
+
+            [Alice]: Hello Bob
+            You:
+
+        Server window shows:   Alice: Hello Bob
+
+STEP 8  In BOB&#x27;s window type   Hi Alice   and press Enter.
+        ALICE&#x27;s window shows:
+
+            [Bob]: Hi Alice
+            You:
+
+        Server shows:   Bob: Hi Alice
+
+STEP 9  In ALICE&#x27;s window type   How are you?   and press Enter. Bob&#x27;s window shows
+        [Alice]: How are you?    Server shows: Alice: How are you?
+        (The extra &quot;You:&quot; prompts can look a little mixed up when a message arrives
+        while you are typing - that is only the display; just keep typing.)
+
+STEP 10 Leave: in Alice&#x27;s window type   exit   and Enter, then in Bob&#x27;s window type
+        exit   and Enter. Both clients end. Server window prints:
+
+            Alice left the chat.
+            Bob left the chat.
+
+STEP 11 The server never ends by itself. Click on Window 1 and press Ctrl+C. (Stop the
+        Wireshark capture too if you are capturing.)
+
+Real server window output of our run (for comparison):
+
+            UDP Chat Server started on port 5001
+            Waiting for clients...
+            Alice joined the chat.
+            Bob joined the chat.
+            Alice: Hello Bob
+            Bob: Hi Alice
+            Alice: How are you?
+            Alice left the chat.
+            Bob left the chat.
+
+You can start a third client (Window 4, name Carol) - every message is forwarded to all
+other clients (that is the &quot;chat room&quot; idea).
+
+----------------------------------------------------------------------------------
+4. WIRESHARK PART
+----------------------------------------------------------------------------------
+Port to filter on: UDP 5001 (the server&#x27;s port).     Display filter:   udp.port == 5001
+
+(a) OPEN THE PROVIDED CAPTURE
+    1. Start Wireshark.  2. File &gt; Open &gt; Experiment_19_capture.pcapng (this folder).
+    3. In the green display-filter bar type   udp.port == 5001   and press Enter.
+    You see 12 packets. Two clients: Alice = UDP port 58933, Bob = UDP port 58934,
+    server = 5001. (Your own capture will have different random client ports.)
+
+    Pkt  Time(s)  Direction                UDP Length  Data
+    ---  -------  -----------------------  ----------  --------------------------
+     1   0.000    Alice -&gt; server (5001)       19      HELLO|Alice
+     2   0.004    server -&gt; Alice (58933)      21      WELCOME|Alice
+     3   1.514    Bob   -&gt; server               17      HELLO|Bob
+     4   1.514    server -&gt; Bob (58934)         19      WELCOME|Bob
+     5   2.504    Alice -&gt; server               27      MSG|Alice|Hello Bob
+     6   2.516    server -&gt; Bob (58934)         27      MSG|Alice|Hello Bob
+     7   3.990    Bob   -&gt; server               24      MSG|Bob|Hi Alice
+     8   3.991    server -&gt; Alice (58933)       24      MSG|Bob|Hi Alice
+     9   5.490    Alice -&gt; server               30      MSG|Alice|How are you?
+    10   5.491    server -&gt; Bob (58934)         30      MSG|Alice|How are you?
+    11   6.991    Alice -&gt; server               18      EXIT|Alice
+    12   7.492    Bob   -&gt; server               16      EXIT|Bob
+
+    (UDP Length = 8-byte UDP header + data; e.g. &quot;HELLO|Alice&quot; is 11 bytes -&gt; 19.)
+    Handy filters: only Alice&#x27;s conversation   udp.port == 58933
+                   only Bob&#x27;s conversation     udp.port == 58934
+
+    WHAT TO CLICK / EXPAND
+     * Click packet 5. Middle pane: expand &quot;User Datagram Protocol&quot; -&gt; Source Port
+       58933, Destination Port 5001, Length 27, Checksum. Only 4 fields (8 bytes).
+       No sequence numbers, no flags, no handshake.
+     * Expand &quot;Internet Protocol Version 4&quot; -&gt; 127.0.0.1 to 127.0.0.1, Protocol UDP (17).
+     * &quot;Null/Loopback&quot; is just a 4-byte header (no Ethernet/MAC on loopback).
+     * Expand &quot;Data&quot; (or look at the bottom hex pane / ASCII column): you can read
+       MSG|Alice|Hello Bob in plain text. Nothing is encrypted.
+     * Compare packet 5 and packet 6: the SAME data, but 5 goes client -&gt; server and
+       6 goes server -&gt; Bob. This is what &quot;the server relays (forwards) the message&quot;
+       looks like on the wire: 1 datagram in, 1 datagram out per receiver.
+     * Notice: there are NO ACK packets and NO SYN/FIN. Packet 11 and 12 (EXIT) are
+       single datagrams; there is no connection to close.
+     * Optional: Statistics &gt; Conversations &gt; UDP tab: 2 conversations (Alice-server,
+       Bob-server). Statistics &gt; Flow Graph shows the arrows.
+     * &quot;Follow TCP Stream&quot; does not apply (it is UDP). You may use right-click &gt;
+       Follow &gt; UDP Stream to see the text of one conversation.
+
+(b) CAPTURE IT YOURSELF
+    1. Open Wireshark. On the start screen double-click
+           Adapter for loopback traffic capture
+       (client and server are on the same PC, so Wi-Fi/Ethernet would show nothing).
+       Optional capture filter typed in the box above the list:   udp port 5001
+    2. With the capture RUNNING do Steps 4 to 10 of section 3 (start server, two
+       clients, the three messages, exit).
+    3. Click the red square (Stop).
+    4. Type   udp.port == 5001   in the display filter bar and press Enter.
+    5. Inspect the packets as in (a). If the list is empty: wrong adapter, or the
+       capture was started after the chat.
+
+----------------------------------------------------------------------------------
+5. COMMON ERRORS AND FIXES
+----------------------------------------------------------------------------------
+ * &#x27;javac&#x27; is not recognized...   JDK is not installed / not on PATH. Install a JDK and
+   open a NEW PowerShell window. Check with javac -version.
+ * Error: Could not find or load main class Server (or Client)
+   You are not in the folder or did not compile. Run Step 1 and Step 2 again.
+   Type   java Server   (no .java, no .class).
+ * Server: java.net.BindException: Address already in use: Cannot bind
+   An old Server (or another program) already uses UDP port 5001. Press Ctrl+C in the
+   old server window, or end java.exe in Task Manager, then start again.
+ * Typed a message but the other client sees nothing:
+   - The sender never joined (server ignores MSG from unknown clients). The client
+     must be started AFTER the server, because the HELLO at start-up is sent only once.
+     If you started the client before the server: close the client, start the server,
+     start the client again.
+   - Only one client is running: a message is forwarded to OTHER clients only (you
+     never see your own message back).
+ * No &quot;Connected to UDP chat as ...&quot; line: the server was not running when the client
+   started (UDP gives no error message - the HELLO just disappears).
+ * Both clients show the same name: that is allowed; use different names to tell them
+   apart.
+ * Strange &quot;You:&quot; prompts: just display; the receiver thread prints while you type.
+ * Capture empty: use the loopback adapter, filter udp.port == 5001, start capture first.
+ * A message is lost (rare on loopback): that is normal UDP behaviour; nothing resends it.
+
+----------------------------------------------------------------------------------
+6. EXPLANATION (BEGINNER FRIENDLY)
+----------------------------------------------------------------------------------
+THE QUESTION IN PLAIN WORDS
+Build a chat room. Several people (clients) type messages; a central program (server)
+passes each message to everybody else. It must use UDP, and it must be &quot;multithreaded&quot;
+(several things running at the same time).
+
+IMPORTANT, HONEST NOTE: &quot;PEER-TO-PEER&quot; VS CLIENT-SERVER
+Some versions of this question call it peer-to-peer. Our program is CLIENT-SERVER, not
+true peer-to-peer: clients never send to each other directly. Every message goes to the
+server (port 5001) and the server forwards it. In real peer-to-peer each program
+would talk straight to the other programs without a central server. We use the server
+because it gives one fixed address that everyone knows and it keeps the list of who is
+online. The question text itself says &quot;between multiple clients and a server&quot;, which
+is exactly what we built.
+
+UDP IN ONE PICTURE
+UDP is like posting postcards. No phone call is set up (no handshake). Every postcard
+(datagram) carries the destination address + port, may arrive late or not at all, and
+the post office never confirms delivery. So the chat gives NO guarantee and our code does
+NOT wait for ACKs. (Compare Experiment 18, TCP chat, where there are connections.)
+
+THE MESSAGES (our tiny protocol, all plain text)
+  Client -&gt; server :  HELLO|&lt;name&gt;          &quot;I am here&quot;
+  Server -&gt; client :  WELCOME|&lt;name&gt;        &quot;registered&quot;
+  Client -&gt; server :  MSG|&lt;name&gt;|&lt;text&gt;     chat text
+  Server -&gt; others :  MSG|&lt;name&gt;|&lt;text&gt;     the forwarded text
+  Client -&gt; server :  EXIT|&lt;name&gt;           &quot;I am leaving&quot;
+The &quot;|&quot; is just a separator; the code splits the text at it.
+
+HOW THE SERVER WORKS (Server.java)
+  * PORT = 5001. DatagramSocket serverSocket = new DatagramSocket(PORT) opens the port.
+  * clients = a LinkedHashMap&lt;SocketAddress,String&gt;: the &quot;address book&quot; mapping
+    (IP + port) -&gt; name. UDP has no connection list, so the server must remember who
+    joined. SocketAddress = IP address + port number of the client.
+  * main(): endless loop. serverSocket.receive(packet) waits (blocks) for a datagram
+    into a 4096-byte buffer. It copies the bytes out (so the buffer can be reused),
+    notes the sender&#x27;s SocketAddress, converts the bytes to a String (UTF-8).
+  * THREADS: for every datagram it creates a new Thread (handler) that calls
+    processMessage(). Many datagrams can therefore be handled at the same time, and
+    one slow job does not block the receiving loop. Inside the thread the code is
+    wrapped in synchronized(clients) so two threads never change the address book at the
+    same moment (thread safety).
+  * processMessage(): HELLO| -&gt; clients.put(sender, name) and reply WELCOME|name.
+    EXIT| -&gt; clients.remove(sender). MSG| -&gt; if the sender is known: loop over all
+    entries of clients and send &quot;MSG|name|text&quot; to every entry that is NOT the sender.
+  * send(): getBytes(UTF_8), new DatagramPacket(data, length, destination),
+    socket.send().
+
+HOW THE CLIENT WORKS (Client.java)
+  * Asks the name. new DatagramSocket() = one UDP socket for both sending and receiving;
+    the OS picks a free random port (e.g. 58933). HOST = 127.0.0.1, PORT = 5001.
+  * Two threads: (1) the main thread reads the keyboard with Scanner and sends the
+    text; (2) the &quot;receiver&quot; thread (daemon thread) loops on socket.receive() and prints
+    &quot;[name]: text&quot; when a MSG arrives. Two threads are needed because reading the
+    keyboard blocks - without a second thread you could not see incoming messages while
+    waiting for the user to type. setDaemon(true) means the receiver thread will not keep
+    the program alive after main ends.
+  * First action: send HELLO|&lt;name&gt;. Typing &quot;exit&quot; sends EXIT|&lt;name&gt; and ends.
+
+WHAT THE OUTPUT MEANS
+  &quot;[Alice]: Hello Bob&quot; in Bob&#x27;s window = the server received Alice&#x27;s datagram and
+  forwarded it to Bob&#x27;s address. The server&#x27;s line &quot;Alice: Hello Bob&quot; = it received it.
+
+WHAT THE WIRESHARK PICTURE MEANS
+  12 packets only: HELLO/WELCOME x2, then each chat line shows as a pair (client -&gt;
+  server, server -&gt; other client), then two EXIT datagrams. No handshake, no ACKs, no
+  FIN: UDP is connectionless. Different client ports (58933, 58934) = different
+  clients; the server always uses 5001.
+
+WHAT WE DID
+  Wrote a UDP server that keeps a client list and forwards messages using one thread per
+  datagram, and a UDP client with a sender (main) thread and a receiver thread. Ran a
+  server with two clients (Alice, Bob), exchanged three messages, and captured the traffic
+  on the loopback adapter.
+
+----------------------------------------------------------------------------------
+7. VIVA QUESTIONS AND ANSWERS
+----------------------------------------------------------------------------------
+Q1. What is UDP?
+A1. User Datagram Protocol: connectionless, unreliable, no ordering, small 8-byte header.
+
+Q2. TCP vs UDP?
+A2. TCP: connection (3-way handshake), reliable, ordered, flow/congestion control.
+    UDP: no connection, no guarantee, no ordering, faster and lighter.
+
+Q3. Why did you use UDP for chat? Is that a good idea?
+A3. The question demands UDP. It is fast and simple; chat text is small. The price: a
+    message can be lost or arrive out of order and nobody is told.
+
+Q4. Is your chat peer-to-peer?
+A4. No. It is client-server: all messages go through the server which forwards them.
+    In peer-to-peer the clients would send directly to each other.
+
+Q5. Why is the server needed?
+A5. It has a fixed known address/port, keeps the list of clients (UDP has no
+    connections to remember them) and relays the messages.
+
+Q6. What does &quot;multithreaded&quot; mean here?
+A6. Several threads run at the same time. Server: one new thread per received datagram.
+    Client: one thread for typing/sending, another for receiving/printing.
+
+Q7. Why does the client need two threads?
+A7. Scanner.nextLine() blocks until you press Enter, and socket.receive() also blocks.
+    One thread cannot wait for both, so the receiver runs in its own thread.
+
+Q8. What is a daemon thread?
+A8. A background thread that does not stop the JVM from exiting; when main ends the
+    receiver thread is killed automatically.
+
+Q9. What is synchronized(clients) for?
+A9. Mutual exclusion: only one thread at a time may modify/read the clients map
+    (LinkedHashMap is not thread-safe). Without it we could get corrupted data.
+
+Q10. Which classes are used?
+A10. DatagramSocket, DatagramPacket, InetAddress, SocketAddress, Thread, Scanner,
+     LinkedHashMap, StandardCharsets.
+
+Q11. What is a DatagramPacket? What does it contain?
+A11. One UDP datagram: a byte array, its length, and (for sending) the destination IP and
+     port; after receive() it also tells the sender&#x27;s IP/port.
+
+Q12. What is the difference between DatagramSocket and Socket?
+A12. DatagramSocket = UDP (no connection, send/receive datagrams). Socket = TCP
+     (connected byte stream).
+
+Q13. How does the server know the client&#x27;s address?
+A13. packet.getSocketAddress() of every received datagram gives the client&#x27;s IP+port; the
+     server stores it in the map when it receives HELLO.
+
+Q14. Which port does the client use?
+A14. A random free port chosen by the OS when new DatagramSocket() is created (58933 and
+     58934 in our capture). The server&#x27;s port 5001 is fixed.
+
+Q15. Does the server send an ACK for messages?
+A15. No. UDP chat has no ACKs; the client just sends and does not wait. (Contrast
+     Experiment 18.)
+
+Q16. What are HELLO, WELCOME, MSG and EXIT?
+A16. Our own application-layer messages: join request, join confirmation, chat text,
+     leave notice.
+
+Q17. What happens if a datagram is lost?
+A17. The message is lost for good; nothing retransmits it. UDP does not tell anyone.
+
+Q18. What happens if a client does not send EXIT (crashes)?
+A18. The server keeps it in the map and keeps sending datagrams to that address;
+     there is no connection to detect the failure. (A real system would add timeouts.)
+
+Q19. What happens if the client is started before the server?
+A19. The HELLO is lost, the server never learns the client, so the client&#x27;s messages
+     are ignored. Restart the client after the server.
+
+Q20. Why is the sender excluded when forwarding?
+A20. The condition !entry.getKey().equals(sender): the sender already knows what it wrote;
+     so only the other clients get a copy.
+
+Q21. How many packets does one chat message produce with 2 clients?
+A21. Two datagrams: client -&gt; server and server -&gt; the other client (packets 5 and 6).
+     With N clients: 1 + (N-1).
+
+Q22. What is in the UDP header?
+A22. Source port, destination port, length, checksum (2 bytes each = 8 bytes).
+
+Q23. How do you calculate the UDP length of &quot;MSG|Alice|Hello Bob&quot;?
+A23. The text is 19 characters; 19 + 8 = 27 (packet 5 shows Length 27).
+
+Q24. Why no handshake or FIN in the capture?
+A24. UDP is connectionless: nothing to establish or close.
+
+Q25. Which Wireshark filter did you use?
+A25. udp.port == 5001 (or udp.port == 58933 for Alice only).
+
+Q26. Why capture on the loopback adapter?
+A26. Both ends are on the same PC using 127.0.0.1, so the traffic never reaches Wi-Fi or
+     Ethernet.
+
+Q27. Where is the Ethernet/MAC header?
+A27. Not present on loopback; Wireshark shows a 4-byte Null/Loopback header, then IPv4,
+     then UDP.
+
+Q28. Can the data be read in Wireshark?
+A28. Yes, plain text (e.g. MSG|Alice|Hello Bob). No encryption is used.
+
+Q29. How would you make it reliable?
+A29. Add sequence numbers + ACK + retransmission (like Experiment 13) or simply use TCP.
+
+Q30. Can this server handle many clients?
+A30. Yes, any number joins via HELLO. But it has no authentication, no limit, no
+     timeout, and no message ordering guarantee.
+
+Q31. How would you make it truly peer-to-peer?
+A31. Each client would open its own port and send datagrams directly to the other clients&#x27;
+     IP:port (they must learn each other&#x27;s addresses, e.g. from a directory server).
+
+Q32. What is broadcast / multicast? Is this one of them?
+A32. Broadcast sends to all hosts on a LAN, multicast to a group address. Ours is neither:
+     the server sends one separate unicast datagram to every other client.
+
+Q33. What is the maximum datagram size? What buffer do you use?
+A33. Maximum 65507 data bytes. Our buffers are 4096 bytes; longer messages would be cut.
+
+Q34. What is the difference between this and Experiment 18?
+A34. 18 uses TCP (connection per client, one thread per client, ACK|n/BUSY protocol,
+     handshake and FIN). 19 uses UDP (no connection, one thread per datagram, no ACKs).
+
+Q35. What is the role of UTF-8 in the code?
+A35. Converts text to bytes and back in a defined encoding so every machine reads the same
+     characters.
+==================================================================================
+</pre></div>
+<div class="pane" id="q"><pre>Experiment 19: Multithreaded UDP Chat Application
+=================================================
+
+PROBLEM STATEMENT
+-----------------
+To develop a multithreaded chat application using UDP sockets for message exchange between multiple clients and a server.
+
+HOW TO RUN
+----------
+Open TWO terminal windows (PowerShell or Command Prompt). In BOTH, go to this folder:
+    cd &quot;&lt;path to&gt;\CN_Final_Submission\Experiment_19&quot;
+
+Step 1 - compile once (any one window):
+    javac *.java
+
+Step 2 - Window 1: start the SERVER FIRST (it must be running before the CLIENT):
+    java Server
+
+Step 3 - Window 2: start the CLIENT:
+    java Client
+
+Start the CLIENT in TWO (or more) separate windows (Window 2 and Window 3), enter a different name in each and chat. Type exit to leave.
+Close the programs with Ctrl+C if they do not stop by themselves.
+
+Source files in this folder: Client.java, Server.java
+(Wireshark_Steps.txt and the .pcapng capture, if present, show how the traffic was captured.)
+</pre></div>
+<div class="pane" id="c"><div class="file"><h3>Client.java <a class="btn alt" href="../Experiment_19/Client.java" download>Download</a></h3><pre>// Experiment 19: Multithreaded UDP Chat Application
+//
+// Problem Statement:
+// To develop a multithreaded chat application using UDP sockets for message exchange between multiple clients
+// and a server.
+// File: Client.java
+//
+// BEGINNER NOTES:
+// UDP chat client. Run the Server FIRST, then start this Client (you can start several, each in its own window).
+// Messages are sent at once; UDP gives no acknowledgement or delivery guarantee. Type &#x27;exit&#x27; to leave.
+
+// Networking classes: DatagramSocket, DatagramPacket (UDP).
+import java.net.*;
+// Used to convert text to bytes and back as UTF-8.
+import java.nio.charset.StandardCharsets;
+// Scanner reads keyboard input.
+import java.util.Scanner;
+
+// UDP chat client: a receiver thread shows incoming messages while the main thread sends what you type.
+public class Client {
+
+    // Server address: 127.0.0.1 = this same PC.
+    private static final String HOST = &quot;127.0.0.1&quot;;
+    // Server UDP port (must match the server&#x27;s 5001).
+    private static final int PORT = 5001;
+
+    // Program starts here.
+    public static void main(String[] args) throws Exception {
+        // Keyboard reader.
+        Scanner scanner = new Scanner(System.in);
+
+        System.out.print(&quot;Enter client name: &quot;);
+        // Ask for your chat name.
+        String name = scanner.nextLine();
+
+        // Turn the host text into an address object.
+        InetAddress serverAddress = InetAddress.getByName(HOST);
+
+        // One UDP socket for sending and receiving
+        // One UDP socket for both sending and receiving; the OS assigns a free local port. No connection is made.
+        DatagramSocket socket = new DatagramSocket();
+
+        // Receiver thread
+        // Receiver thread: waits for datagrams so messages appear even while you are typing.
+        Thread receiver = new Thread(() -&gt; {
+            // Memory for incoming datagrams.
+            byte[] buffer = new byte[4096];
+
+            try {
+                // Keep receiving until the socket is closed.
+                while (!socket.isClosed()) {
+                    // Packet object that will hold the datagram.
+                    DatagramPacket packet =
+                            new DatagramPacket(buffer, buffer.length);
+
+                    // BLOCKS until a datagram arrives.
+                    socket.receive(packet);
+
+                    // Convert the received bytes to text.
+                    String message = new String(
+                            packet.getData(),
+                            packet.getOffset(),
+
+                            packet.getLength(),
+                            StandardCharsets.UTF_8);
+
+                    // The server confirmed our registration.
+                    if (message.startsWith(&quot;WELCOME|&quot;)) {
+                        System.out.println(
+                                &quot;Connected to UDP chat as &quot; + name);
+                    // A chat message from another user: MSG|&lt;name&gt;|&lt;text&gt;.
+                    } else if (message.startsWith(&quot;MSG|&quot;)) {
+                        String[] parts = message.split(&quot;\\|&quot;, 3);
+
+                        if (parts.length == 3) {
+                            System.out.println(
+                                    &quot;\n[&quot; + parts[1] + &quot;]: &quot; + parts[2]);
+                            System.out.print(&quot;You: &quot;);
+                        }
+                    }
+                }
+            // Receiver stops when the socket is closed (normal at exit).
+            } catch (Exception e) {
+                if (!socket.isClosed()) {
+                    System.out.println(
+                            &quot;Receiver stopped: &quot; + e.getMessage());
+                }
+            }
+        });
+
+        // Daemon thread: does not keep the program alive after main ends.
+        receiver.setDaemon(true);
+        // Start the receiver thread.
+        receiver.start();
+
+        // Register this client with the server
+        // Register with the server by sending HELLO|&lt;name&gt;.
+        send(socket, serverAddress, &quot;HELLO|&quot; + name);
+
+        System.out.println(&quot;Type messages. Enter exit to leave.&quot;);
+
+        // Main thread: read a line from the keyboard and send it.
+        while (true) {
+            System.out.print(&quot;You: &quot;);
+            // Read what the user typed.
+            String message = scanner.nextLine();
+
+            // Typing exit tells the server and leaves.
+            if (message.equalsIgnoreCase(&quot;exit&quot;)) {
+                send(socket, serverAddress, &quot;EXIT|&quot; + name);
+                break;
+            }
+
+            // Send immediately; no application-level ACK wait
+            // Send the chat message immediately. UDP gives no ACK, so we do not wait.
+            send(socket, serverAddress, &quot;MSG|&quot; + name + &quot;|&quot; + message);
+        }
+
+        // Close the socket.
+        socket.close();
+        scanner.close();
+    }
+
+    // Helper: sends a text message as one UDP datagram to the server.
+    private static void send(
+            DatagramSocket socket,
+            InetAddress address,
+            String message) throws Exception {
+
+        // Convert the text to bytes.
+        byte[] data = message.getBytes(StandardCharsets.UTF_8);
+
+        // Build the datagram with the server&#x27;s address and port.
+        DatagramPacket packet = new DatagramPacket(
+                data, data.length, address, PORT);
+
+        // Send it.
+        socket.send(packet);
+    }
+}
+</pre></div><div class="file"><h3>Experiment_19_capture.pcapng <small>Open in Wireshark</small> <a class="btn alt" href="../Experiment_19/Experiment_19_capture.pcapng" download>Download</a></h3></div><div class="file"><h3>Server.java <a class="btn alt" href="../Experiment_19/Server.java" download>Download</a></h3><pre>// Experiment 19: Multithreaded UDP Chat Application
+//
+// Problem Statement:
+// To develop a multithreaded chat application using UDP sockets for message exchange between multiple clients
+// and a server.
+// File: Server.java
+//
+// BEGINNER NOTES:
+// UDP chat server. UDP is connectionless: there is no handshake and no delivery guarantee, so the server keeps its own list of clients.
+// Protocol (text datagrams): HELLO|name, MSG|name|text, EXIT|name from clients; WELCOME|name and MSG|name|text to clients.
+// Run order: 1) start Server FIRST  2) start Client in two or more separate windows  3) type messages.
+
+// Networking classes: DatagramSocket, DatagramPacket (UDP).
+import java.net.*;
+// Used to convert text to bytes and back as UTF-8.
+import java.nio.charset.StandardCharsets;
+// Map type that remembers insertion order.
+import java.util.LinkedHashMap;
+// Map interface.
+import java.util.Map;
+
+// Multithreaded UDP chat server: keeps a list of clients and forwards each message to all the other clients.
+public class Server {
+
+    // UDP port the server listens on (clients send to this).
+    private static final int PORT = 5001;
+
+    // Stores each client&#x27;s address and name
+    // Address book: each client&#x27;s address (IP + port) mapped to its name. UDP has no connections, so the server must remember who joined.
+    private static final Map&lt;SocketAddress, String&gt; clients =
+            new LinkedHashMap&lt;&gt;();
+
+    // Program starts here.
+    public static void main(String[] args) throws Exception {
+        // Create a UDP socket on PORT.
+        DatagramSocket serverSocket = new DatagramSocket(PORT);
+
+        System.out.println(&quot;UDP Chat Server started on port &quot; + PORT);
+        System.out.println(&quot;Waiting for clients...&quot;);
+
+        // Memory where each incoming datagram is stored.
+        byte[] buffer = new byte[4096];
+
+        // Receive datagrams forever.
+        while (true) {
+            // Packet object that will hold the next datagram.
+            DatagramPacket packet =
+                    new DatagramPacket(buffer, buffer.length);
+
+            // BLOCKS until a datagram arrives from any client.
+            serverSocket.receive(packet);
+
+            // Copy the received bytes before reusing the buffer
+            // Copy the bytes out of the shared buffer so the next datagram can reuse the buffer safely.
+            byte[] data = new byte[packet.getLength()];
+            System.arraycopy(packet.getData(), packet.getOffset(),
+                    data, 0, packet.getLength());
+
+            // Who sent it (IP + port); needed to identify the client and to reply.
+            SocketAddress sender = packet.getSocketAddress();
+
+            // Convert the bytes to text.
+            String message = new String(
+                    data, StandardCharsets.UTF_8);
+
+            // Process each datagram in its own thread
+            // Process each datagram in its own thread so one slow message cannot block the others.
+            Thread handler = new Thread(() -&gt; {
+                // Only one thread at a time may change the client list.
+                synchronized (clients) {
+                    processMessage(
+                            serverSocket, sender, message);
+                }
+            });
+
+            // Start the thread.
+            handler.start();
+        }
+    }
+
+    // Decides what to do with a message: HELLO (join), EXIT (leave) or MSG (chat text).
+    private static void processMessage(
+            DatagramSocket socket,
+            SocketAddress sender,
+            String message) {
+
+        try {
+            // A new client registers: HELLO|&lt;name&gt;.
+            if (message.startsWith(&quot;HELLO|&quot;)) {
+                String name = message.substring(6);
+                // Add the client to the address book.
+                clients.put(sender, name);
+
+                // Confirm with a WELCOME datagram.
+                send(socket, sender, &quot;WELCOME|&quot; + name);
+
+                System.out.println(name + &quot; joined the chat.&quot;);
+                return;
+
+            }
+
+            // A client leaves: remove it from the address book.
+            if (message.startsWith(&quot;EXIT|&quot;)) {
+                String name = clients.remove(sender);
+
+                if (name != null) {
+                    System.out.println(name + &quot; left the chat.&quot;);
+                }
+                return;
+            }
+
+            // A chat message: MSG|&lt;name&gt;|&lt;text&gt;.
+            if (message.startsWith(&quot;MSG|&quot;)) {
+                String[] parts = message.split(&quot;\\|&quot;, 3);
+
+                // Ignore malformed messages and messages from clients that never joined.
+                if (parts.length &lt; 3 ||
+                        !clients.containsKey(sender)) {
+                    return;
+                }
+
+                String name = clients.get(sender);
+                String text = parts[2];
+
+                System.out.println(name + &quot;: &quot; + text);
+
+                // Forward to all other clients
+                // Forward the message to every client except the sender.
+                for (Map.Entry&lt;SocketAddress, String&gt; entry
+                        : clients.entrySet()) {
+
+                    if (!entry.getKey().equals(sender)) {
+                        // Send one UDP datagram to that client.
+                        send(socket, entry.getKey(),
+                                &quot;MSG|&quot; + name + &quot;|&quot; + text);
+                    }
+                }
+            }
+
+        // Report errors without stopping the server.
+        } catch (Exception e) {
+            System.out.println(
+                    &quot;Could not process datagram: &quot; + e.getMessage());
+        }
+    }
+
+    // Helper: sends a text message as one UDP datagram to the given address.
+    private static void send(
+            DatagramSocket socket,
+            SocketAddress destination,
+            String message) throws Exception {
+
+        // Convert text to bytes.
+        byte[] data = message.getBytes(StandardCharsets.UTF_8);
+
+        // Build the datagram with its destination.
+        DatagramPacket packet = new DatagramPacket(
+                data, data.length, destination);
+
+        // Send it.
+        socket.send(packet);
+    }
+}
+</pre></div></div>
+<script>document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.pane').forEach(e=>e.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on')});</script></main><footer>Free for students. Every experiment folder is self-contained: question, guide, code and the Packet Tracer / Wireshark file.</footer></body></html>

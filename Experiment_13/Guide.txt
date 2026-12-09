@@ -1,0 +1,539 @@
+==================================================================================
+EXPERIMENT 13 : UDP SOCKET PROGRAMMING FOR FILE TRANSFER      (GUIDE FOR BEGINNERS)
+==================================================================================
+Read this one file top to bottom and you can redo the whole experiment in the exam.
+
+----------------------------------------------------------------------------------
+1. TITLE AND QUESTION
+----------------------------------------------------------------------------------
+Title    : Experiment 13 - UDP Socket Programming for File Transfer
+
+Question : To implement client-server communication using UDP sockets to transfer
+           text, script, audio, and video files.
+
+Files in this folder:
+    ServerUDP.java                 the server (holds the files, sends them)
+    ClientUDP.java                 the client (asks for a file, saves a copy)
+    Experiment_13_capture.pcapng   ready-made Wireshark capture (UDP port 9876)
+    Question.txt                   the question
+    Guide.txt                      this file
+
+----------------------------------------------------------------------------------
+2. WHAT YOU NEED
+----------------------------------------------------------------------------------
+ * Java JDK (we used JDK 23). Check it: open PowerShell and type
+       javac -version
+   You should see:  javac 23   (any version number is fine).
+   If you see "javac is not recognized", see section 5 (COMMON ERRORS).
+ * Wireshark (with Npcap, so the "Adapter for loopback traffic capture" exists).
+ * Two PowerShell windows.
+ * Sample files that the SERVER can find. The server looks in the folder in which
+   you start it (this folder). Put these four files next to ServerUDP.java:
+
+     sample_text.txt     5760 bytes (the capture used exactly this file)
+     sample_script.py    any tiny python/script file
+     sample_audio.wav    any wav/mp3 file (made below from a Windows sound)
+     sample_video.mp4    any mp4 file (see below; a dummy copy is fine for the demo)
+
+   How to make them quickly (type in PowerShell, inside this folder):
+
+     1..120 | % { "UDP file transfer line {0:000} - Computer Networks" -f $_ } | Set-Content sample_text.txt
+
+   (this makes a text file of exactly 5760 bytes = 120 lines x 48 bytes)
+
+     Set-Content sample_script.py 'print("Hello from UDP transfer")'
+
+     Copy-Item C:\Windows\Media\Alarm01.wav sample_audio.wav
+
+   For the video use any small .mp4 you have (phone clip, download) and rename it
+   sample_video.mp4. (If you have no mp4 at all, type this to make a dummy one:
+       Copy-Item sample_script.py sample_video.mp4
+   It still transfers - the server only looks at the extension - but it will not play.)
+   Tip: keep audio/video small (under 1 MB) - every 1 KB needs its own ACK, so a
+   100 MB file would take very long.
+
+----------------------------------------------------------------------------------
+3. STEP-BY-STEP (RUNNING THE PROGRAMS)
+----------------------------------------------------------------------------------
+STEP 1  Open PowerShell (Window 1). Go into this folder. Type exactly (keep the quotes):
+
+            cd "C:\path\to\Experiment_13"
+
+        The prompt now ends with ...\Experiment_13>
+
+STEP 2  Compile both programs (one time). In the same window type:
+
+            javac *.java
+
+        Nothing is printed if it worked. Two new files appear: ServerUDP.class and
+        ClientUDP.class.
+
+STEP 3  (Optional but needed for the Wireshark part (b): start the capture NOW. See
+        section 4 before doing Step 4.)
+
+STEP 4  START THE SERVER FIRST. In Window 1 type:
+
+            java ServerUDP
+
+        You should SEE:
+
+            ===============================================================
+                   UDP BERKELEY SOCKET FILE TRANSFER SERVER
+                     (Supports: Script, Text, Audio, Video)
+            ===============================================================
+            Server listening on UDP Port: 9876
+            Supported Categories:
+              1. SCRIPT : .py, .sh, .js, .bat, .rb, .pl
+              2. TEXT   : .txt, .csv, .md, .log, .json, .xml, .html
+              3. AUDIO  : .wav, .mp3, .aac, .flac, .ogg, .m4a
+              4. VIDEO  : .mp4, .mkv, .avi, .mov, .wmv, .flv, .webm
+            ===============================================================
+
+            >> Waiting for file request from client...
+
+        The cursor just sits there. That is correct: the server is waiting. Do not
+        close this window.
+
+STEP 5  Open a SECOND PowerShell window (Window 2). cd into the same folder (Step 1
+        command again), then start the client:
+
+            java ClientUDP
+
+        You should SEE:
+
+            ===============================================================
+                   UDP BERKELEY SOCKET FILE TRANSFER CLIENT
+              (Supports Wired/Wireless LAN: Script, Text, Audio, Video)
+            ===============================================================
+            Enter Server IP address [Default: 127.0.0.1]:
+
+STEP 6  Press the Enter key (nothing typed) -> default IP 127.0.0.1 (this same PC).
+        Next line is:  Enter Server UDP Port [Default: 9876]:
+        Press Enter again -> port 9876. You SEE:
+
+            Client UDP Socket created. Target Server: 127.0.0.1:9876
+
+            ---------------------------------------------------------------
+                                   FILE TRANSFER MENU
+            ---------------------------------------------------------------
+              1. Transfer SCRIPT file  (sample_script.py)
+              2. Transfer TEXT file    (sample_text.txt)
+              3. Transfer AUDIO file   (sample_audio.wav / sample_audio.mp3)
+              4. Transfer VIDEO file   (sample_video.mp4)
+              5. Transfer Custom file  (Enter any custom filename)
+              6. Exit
+            ---------------------------------------------------------------
+            Choose an option (1-6):
+
+STEP 7  TEXT FILE. Type  2  and press Enter. Client window SEES (real output):
+
+            [SENDING REQUEST] Requesting 'sample_text.txt' from server...
+
+            ===============================================================
+                              INCOMING FILE METADATA
+            ===============================================================
+              File Name        : sample_text.txt
+              Category         : [TEXT]
+              File Size        : 5760 bytes (5.63 KB)
+              Total Datagrams  : 6 chunks
+            ===============================================================
+            Receiving UDP datagrams...
+              -> Progress: 100% | Chunk [6/6] | 5760/5760 bytes received
+
+            [SUCCESS] File saved locally to: received_text_sample_text.txt
+            ...  CATEGORY DIFFERENTIATION & VERIFICATION  ...
+            [CATEGORY: TEXT FILE]
+              * Text Content Preview:
+                1 | UDP file transfer line 001 - Computer Networks
+                2 | UDP file transfer line 002 - Computer Networks
+                ... (first 15 lines) ...
+                  | ... (remaining lines truncated for display)
+
+        (The progress line is redrawn in place for chunks 1..6: 17%, 35%, 53%, 71%,
+        88%, 100%.) The menu then appears again.
+        SERVER window (Window 1) SEES:
+
+            [REQUEST RECEIVED] from 127.0.0.1:64162        <- the port number differs on your PC
+            Message: "REQ:FILE:sample_text.txt"
+            ---------------------------------------------------------------
+            File Identified      : sample_text.txt
+            File Category        : [TEXT]
+            File Size            : 5760 bytes (5.63 KB)
+            Total UDP Chunks     : 6 chunks (1024bytes/chunk)
+            ---------------------------------------------------------------
+            Client ready. Starting reliable datagram stream...
+              -> Progress: 100% | Chunk [6/6] | 5760/5760 bytes sent
+            All 6 chunks sent successfully. Sending END marker...
+            [COMPLETED] TEXT file 'sample_text.txt' transferred successfully!
+
+            >> Waiting for file request from client...
+
+STEP 8  SCRIPT FILE. At the menu type  1  and Enter. Result: Category [SCRIPT],
+        1 chunk, saved as received_script_sample_script.py, and the script's lines are
+        shown as "Script Code Preview".
+
+STEP 9  AUDIO FILE. Type  3  and Enter. It asks:
+            Enter audio filename [sample_audio.wav / sample_audio.mp3]:
+        Press Enter (default sample_audio.wav) or type your file name. Result (with the
+        Alarm01.wav copy made above, 491516 bytes): Category [AUDIO], 480 chunks, saved as
+        received_audio_sample_audio.wav. (A different audio file gives a different size and
+        chunk count: chunks = size / 1024, rounded up.) Audio files are not previewed as text; you
+        simply play the received file to prove it works.
+
+STEP 10 VIDEO FILE. Type  4  and Enter. Result: Category [VIDEO], saved as
+        received_video_sample_video.mp4. With the 34-byte dummy file made above it is 1
+        chunk; a real 7684-byte mp4 would be 8 chunks. A real mp4 can be played in VLC or
+        Movies & TV; the dummy cannot.
+
+STEP 11 (Extra) FILE THAT DOES NOT EXIST. Type  5  and Enter, then at
+        "Enter filename on server:" type  nosuch.txt  and Enter. You SEE:
+
+            [SERVER RESPONSE] [ERROR] File 'nosuch.txt' was NOT FOUND on the server!
+
+        (Server window shows: [ERROR] File 'nosuch.txt' not found on server.)
+
+STEP 12 Leave. Type  6  and Enter in the client. It prints:
+            Exiting UDP Client. Goodbye!
+        The client ends. The SERVER never ends by itself (it loops forever) - click on
+        Window 1 and press Ctrl+C to stop it. Server prints: Client notified termination.
+
+STEP 13 CHECK THE COPY IS PERFECT (optional, in PowerShell inside the folder):
+
+            Get-FileHash sample_text.txt, received_text_sample_text.txt
+
+        Both Hash values must be identical (the real run produced identical files).
+        The "received_..." files are the copies the client made. Delete them and the
+        .class files after the demo if you want a clean folder.
+
+----------------------------------------------------------------------------------
+4. WIRESHARK PART
+----------------------------------------------------------------------------------
+Port to filter on: UDP 9876 (the server's port).  Display filter:   udp.port == 9876
+
+(a) OPEN THE PROVIDED CAPTURE (no programs needed)
+    1. Start Wireshark.  2. File > Open > choose Experiment_13_capture.pcapng from this folder.
+    3. In the green bar above the packet list type   udp.port == 9876   and press Enter.
+    You see 18 packets (client port 58932 <-> server port 9876). It is the transfer of
+    sample_text.txt (5760 bytes). The "Info" column is short ("58932 -> 9876 Len=24"), so
+    read the meaning from the table below, or click a packet and look at the bottom pane
+    (hex + text) / "Data" line.
+
+    Packet  Direction          UDP Len  Data (what the program says)
+    ------  -----------------  -------  ------------------------------------------------
+      1     client -> server      32    "REQ:FILE:sample_text.txt"        (request)
+      2     server -> client      46    "RESP:FOUND:TEXT:5760:6:sample_text.txt" (file info)
+      3     client -> server      17    "ACK:READY"                       (client is ready)
+      4     server -> client    1038    chunk 0: 6-byte header + 1024 bytes of file
+      5     client -> server      13    "ACK:0"
+      6     server -> client    1038    chunk 1 (header 00 00 00 01 04 00 ...)
+      7     client -> server      13    "ACK:1"
+      8     server -> client    1038    chunk 2
+      9     client -> server      13    "ACK:2"
+     10     server -> client    1038    chunk 3
+     11     client -> server      13    "ACK:3"
+     12     server -> client    1038    chunk 4
+     13     client -> server      13    "ACK:4"
+     14     server -> client     654    chunk 5 (LAST: 6 + 640 bytes)
+     15     client -> server      13    "ACK:5"
+     16     server -> client      34    "END:TEXT:sample_text.txt:6"     (end marker)
+     17     client -> server      15    "ACK:END"
+     18     client -> server      12    "EXIT"   (about 6 s later: user chose option 6)
+
+    (Wireshark's "Len" in the Info column is the data only: 24, 38, 9, 1030, 5 ... and
+    the "Length" field of the UDP header is data + 8: 32, 46, 17, 1038, 13 ...)
+    Useful second filter that hides the tiny ACKs:   udp.port == 9876 && udp.length > 20
+
+    WHAT TO CLICK / EXPAND (click packet, then the small triangles in the middle pane)
+     * Packet 1: expand "User Datagram Protocol": Source Port 58932, Destination Port
+       9876, Length 32, Checksum. That is ALL a UDP header has: only 4 fields, 8 bytes.
+       No sequence number, no flags, no window (unlike TCP).
+     * Expand "Internet Protocol Version 4": Source 127.0.0.1, Destination 127.0.0.1,
+       Protocol: UDP (17).
+     * Expand "Null/Loopback": only a 4-byte header (Family: IP). There is no Ethernet
+       and no MAC address on loopback. That is normal.
+     * Expand "Data": click packet 1 -> "Data: 5245513a46494c453a73616d706c655f..." which
+       is the ASCII text REQ:FILE:sample_text.txt. Click packet 4 to see the first
+       bytes 00 00 00 00 04 00 = chunk number 0, length 0x0400 = 1024, followed by the
+       file text "UDP file transfer line 001 ...".
+     * Packet 14: bytes 00 00 00 05 02 80 = chunk number 5, length 0x0280 = 640.
+       (5 x 1024 + 640 = 5760 = the file size.)
+    Timing: packet 1 at 0.000 s, last chunk ACK at 0.065 s, EXIT at 5.99 s.
+    There is NO SYN, NO FIN, NO "Follow TCP stream" for UDP (the option is greyed
+    out). If the examiner asks for "Follow UDP Stream": right-click packet 1 >
+    Follow > UDP Stream, it shows the whole conversation as text.
+
+    Handy extras: Statistics > Conversations > "UDP" tab (one conversation, 18 packets),
+    Statistics > Flow Graph (arrows request/ACK/chunk/ACK - shows stop-and-wait).
+
+(b) CAPTURE IT YOURSELF
+    1. Open Wireshark. On the start screen double-click
+          Adapter for loopback traffic capture
+       (Because client and server are on the SAME PC and use 127.0.0.1, Wi-Fi/Ethernet
+       adapters would show nothing.) Optional: before double-clicking, type
+       the capture filter   udp port 9876   in the box above the adapter list.
+       Capture starts (the packet list is empty until traffic arrives).
+    2. NOW (capture already running) do STEP 4 to STEP 7 and STEP 12 of section 3:
+       java ServerUDP, java ClientUDP, Enter, Enter, 2, then 6.
+    3. After "Exiting UDP Client" click the RED SQUARE (Stop) button.
+    4. In the display filter bar type   udp.port == 9876   and press Enter.
+    5. Click packets one by one as in part (a). Your port numbers differ (the client
+       port is random). Save with File > Save As (e.g. my_capture.pcapng) if asked.
+    If you see nothing: you picked the wrong adapter, or you started the capture AFTER
+    the transfer. Start again.
+
+----------------------------------------------------------------------------------
+5. COMMON ERRORS AND FIXES
+----------------------------------------------------------------------------------
+ * 'javac' is not recognized as the name of a cmdlet...
+     JDK is not installed or not on PATH. Install a JDK (Temurin / Oracle) and open a
+     NEW PowerShell window. Check with: javac -version
+ * Error: Could not find or load main class ServerUDP   (or ClientUDP)
+     You are not in the folder, or you forgot  javac *.java.  Do Step 1 and 2 again.
+     Also type  java ServerUDP  NOT  java ServerUDP.java and without .class.
+ * Server: "Address already in use: Cannot bind" (BindException)
+     Another ServerUDP is still running (old window). Close it / press Ctrl+C in it, or
+     end java.exe in Task Manager, then start again.
+ * Client prints:
+     [ERROR] Server did not respond within timeout. Make sure ServerUDP is running at
+     127.0.0.1:9876
+     The server was not started first (or the IP/port you typed is wrong). UDP does not
+     say "connection refused" - it simply gets no answer, so the client waits 3 s and
+     gives up. Start the server, then try again.
+ * [ERROR] File '...' was NOT FOUND on the server!
+     The file is not in the folder where the SERVER was started. Copy it there (the
+     client does NOT need the file; the server does).
+ * "Invalid option. Please choose between 1 and 6."  You typed something else.
+ * NumberFormatException at start: you typed letters in the port question. Press Enter
+   for the default 9876.
+ * Capture is empty: wrong adapter (use the loopback adapter) or the display filter is
+   wrong (use udp.port == 9876). Make sure capture started BEFORE the client request.
+ * "[TIMEOUT] Retrying chunk ..." lines on the server: an ACK was lost or late. The
+   server re-sends the chunk (stop-and-wait). On loopback it is normally not needed.
+ * A 100 MB file seems frozen: each 1 KB chunk waits for an ACK, so it is slow. Use small
+   files.
+
+----------------------------------------------------------------------------------
+6. EXPLANATION (BEGINNER FRIENDLY)
+----------------------------------------------------------------------------------
+THE QUESTION IN PLAIN WORDS
+We must make two programs on two (or the same) computers. The CLIENT asks "please give
+me file X". The SERVER finds file X and sends it. The client saves it. The files can be
+of 4 types: text, script, audio, video. Everything must travel using UDP.
+
+TCP VS UDP (the heart of this experiment)
+ * TCP is like a phone call: you first dial and connect (3-way handshake), the line
+   keeps your words in order, and lost words are repeated automatically. Reliable.
+ * UDP is like posting separate postcards: no connection, each card (datagram) is
+   independent, cards can arrive late, out of order, twice or never, and nobody tells
+   you. Fast and light, but NOT reliable by itself.
+ So when we move a file over UDP, the file arrives correctly only if OUR PROGRAM adds
+ its own safety rules. That is what this code does.
+
+HOW THE FILE IS TRANSFERRED (the protocol invented in the code)
+ 1. File is cut into pieces ("chunks") of 1024 bytes. A 5760-byte file = 5 full chunks
+    + 1 chunk of 640 bytes = 6 chunks. (A datagram must be small; we do not put the whole
+    file in one.)
+ 2. Each chunk is sent with a 6-byte header: [4 bytes chunk number][2 bytes data length],
+    then the data. Chunk numbers let the receiver check order and spot duplicates.
+ 3. STOP-AND-WAIT: server sends ONE chunk, then waits for the reply "ACK:<number>". Only
+    after the ACK it sends the next chunk. If no ACK in 1.5 s (TIMEOUT_MS = 1500) it
+    sends the same chunk again, up to 5 times (MAX_RETRIES), then gives up.
+ 4. Messages in plain text: REQ:FILE:<name> -> RESP:FOUND:<category>:<size>:<chunks>:<name>
+    -> ACK:READY -> chunk0 / ACK:0 -> chunk1 / ACK:1 ... -> END:... -> ACK:END.
+    "ACK" means "I got it" (acknowledgement). These are NOT UDP features; they are rules
+    of our own application protocol, carried inside UDP datagrams.
+
+HOW THE CODE WORKS, BLOCK BY BLOCK
+ ServerUDP.java
+  * PORT = 9876, CHUNK_SIZE = 1024, TIMEOUT_MS = 1500, MAX_RETRIES = 5: the constants.
+  * main(): creates  new DatagramSocket(PORT)  -> opens UDP port 9876. Then an endless
+    loop: socket.receive(requestPacket) BLOCKS (waits) until some datagram arrives.
+    From the packet it reads the sender's IP and port (getAddress, getPort) - needed
+    because UDP has no connection that remembers who is who. If the text is EXIT/STOP it
+    ignores it; if it starts with "REQ:FILE:" it cuts off the file name and calls
+    handleFileTransfer; otherwise replies RESP:INVALID_REQUEST.
+  * handleFileTransfer(): opens File; if missing, sends RESP:NOT_FOUND. Otherwise finds
+    the category with getFileCategory() (looks at the extension: .py -> SCRIPT, .txt ->
+    TEXT, .wav -> AUDIO, .mp4 -> VIDEO), computes the number of chunks with Math.ceil,
+    sends "RESP:FOUND:...", waits for ACK:READY (3 s), then the loop: read up to 1024
+    bytes from the file (FileInputStream), build a ByteBuffer packet (putInt chunk
+    number, putShort length, put data), wrap it in a DatagramPacket(data, length, client
+    IP, client port), socket.send(), then waitForAck(). After the last chunk it sends
+    "END:..." until ACK:END arrives.
+  * waitForAck(): socket.setSoTimeout(ms) makes receive() give up after ms milliseconds
+    (SocketTimeoutException = "no ACK in time" -> returns false -> chunk is re-sent).
+  * sendString(): turns a text into bytes and sends it as one DatagramPacket.
+ ClientUDP.java
+  * Asks the IP and port (defaults 127.0.0.1 and 9876), creates  new DatagramSocket()
+    (the system chooses a free random local port, e.g. 58932), setSoTimeout(3000).
+  * Menu switch: chooses targetFile (option 1..5) or sends EXIT (option 6).
+  * requestAndReceiveFile(): sends REQ:FILE:<name>, receives RESP, splits it by ':' to
+    get category, size, chunk count; sends ACK:READY; opens FileOutputStream with the
+    name received_<category>_<name>. Loop: receive datagram, unpack header with
+    ByteBuffer (getInt = chunk number, getShort = length). If chunk number ==
+    expectedChunk: write the payload to the file and send ACK:<n>. If not (duplicate or
+    out of order): send ACK of the previous chunk again, don't write. When all chunks
+    are in, it receives END, sends ACK:END, closes the file, prints a preview by
+    category (displayCategoryDetails).
+ Buffer = a byte[] array in which received bytes are stored: 2048 on the client, 4096
+ for requests on the server.
+
+WHAT THE OUTPUT MEANS
+ "Chunk [3/6] ... 3072/5760 bytes" = 3 of 6 chunks done, 3072 of 5760 bytes. File
+ saved as received_<category>_<name>. The hash check (Get-FileHash) proves the copy is
+ bit-for-bit the same file, even for audio and video.
+
+WHAT THE WIRESHARK PICTURE MEANS
+ No SYN/SYN-ACK/ACK at the start and no FIN at the end: UDP has no connection. You see
+ request, answer, ready, then strictly alternating "chunk (1038) / tiny ACK (13)". The
+ big packets are 1038 = 8 (UDP header) + 6 (our header) + 1024 (file data); the last
+ chunk is smaller (654). The tiny 13-byte packets are our own ACK:n messages. A file
+ that is 5760 bytes became 6 separate datagrams (this is "chunking"), unlike TCP where
+ Java just writes bytes and TCP decides the packet sizes itself.
+
+WHAT WE DID
+ Wrote server + client with DatagramSocket/DatagramPacket, added chunk numbers, ACKs
+ and timeout-retransmission on top of UDP, tested all four file types, verified the
+ copies with file hashes, and captured the traffic with Wireshark on the loopback
+ adapter to show that it is plain UDP with no connection set-up.
+
+----------------------------------------------------------------------------------
+7. VIVA QUESTIONS AND ANSWERS
+----------------------------------------------------------------------------------
+Q1. What does UDP stand for?
+A1. User Datagram Protocol - a connectionless transport-layer protocol.
+
+Q2. Difference between TCP and UDP?
+A2. TCP: connection-oriented (3-way handshake), reliable, ordered, flow/congestion
+    control, byte stream, 20+ byte header. UDP: connectionless, no guarantee, no
+    ordering, no flow control, datagrams, 8-byte header, faster.
+
+Q3. Is UDP reliable? Then how does your file arrive correctly?
+A3. UDP itself is not. Our application adds reliability: chunk numbers, an ACK for
+    every chunk, timeout and retransmission (stop-and-wait).
+
+Q4. What is a datagram?
+A4. One self-contained packet of UDP data. It is sent and received as a whole; message
+    boundaries are preserved (one send = one receive).
+
+Q5. Which classes are used for UDP in Java?
+A5. DatagramSocket (the socket for sending/receiving) and DatagramPacket (one datagram:
+    data bytes + length + address + port). Also InetAddress for the IP address.
+
+Q6. Which classes for TCP?
+A6. Socket and ServerSocket (not used in this experiment).
+
+Q7. Why is there no accept() or connect() here?
+A7. No connection exists in UDP. The server just does receive() on its socket.
+
+Q8. Which port does the server use? And the client?
+A8. Server: 9876 (fixed, known to the client). Client: a random free port chosen by the
+    OS when we write new DatagramSocket() (e.g. 58932 in our capture).
+
+Q9. How does the server know where to send the reply?
+A9. From the received packet: getAddress() and getPort() give the client's IP and port;
+    they are put into the reply DatagramPacket.
+
+Q10. What is the UDP header? How big?
+A10. 8 bytes: source port, destination port, length, checksum (2 bytes each).
+
+Q11. Is the UDP length field the data length?
+A11. No, it is header + data. For "ACK:0" (5 bytes) it is 13. For a chunk it is
+     8 + 6 + 1024 = 1038.
+
+Q12. What is stop-and-wait?
+A12. Send one packet, wait for its ACK, only then send the next. Simple but slow
+     (only one packet "in flight").
+
+Q13. What happens if a chunk or its ACK is lost?
+A13. The server's receive times out after TIMEOUT_MS = 1500 ms and sends the same chunk
+     again (up to MAX_RETRIES = 5). If the ACK was lost, the client gets the chunk twice;
+     it notices the chunk number is old, does not write it again, and re-sends the ACK.
+
+Q14. How are duplicates and wrong order detected?
+A14. Every chunk has a 4-byte chunk number. The client accepts only expectedChunk.
+
+Q15. What is the 6-byte header in each data packet?
+A15. 4 bytes chunk number (int) + 2 bytes data length (short). The data follows.
+
+Q16. Why chunks of 1024 bytes? Could it be bigger?
+A16. Keeps each datagram small enough to avoid IP fragmentation on a normal network
+     (MTU about 1500). Max UDP payload is 65507 bytes but large datagrams get fragmented
+     and are more likely to be lost.
+
+Q17. How many chunks for your 5760-byte file? Why is the last one smaller?
+A17. 6 chunks: 5 x 1024 + 640 = 5760. The last chunk holds the remainder (654 = 8 + 6 +
+     640 in the UDP length).
+
+Q18. Why do audio/video files work although the code never "plays" them?
+A18. The program moves raw bytes; a file is just bytes. File category only changes the
+     message shown. We check with Get-FileHash that the copy equals the original.
+
+Q19. How does the server decide the category?
+A19. getFileCategory(): checks the file extension (.py script, .txt text, .wav/.mp3
+     audio, .mp4 video, else OTHER).
+
+Q20. What is setSoTimeout() ?
+A20. Sets a time limit on receive(). Without it receive() waits forever. After the limit
+     a SocketTimeoutException is thrown.
+
+Q21. What happens if the server is not running?
+A21. UDP gives no error: the client's request vanishes, after 3 s it prints "Server did
+     not respond within timeout". With TCP you would get "Connection refused".
+
+Q22. What is ByteBuffer used for?
+A22. To pack/unpack numbers (chunk number, length) into raw bytes (big-endian) for the
+     packet header.
+
+Q23. What is the difference between a socket and a port?
+A23. A port is a 16-bit number that identifies an application on a host; a socket is the
+     programming endpoint = IP address + port (+ protocol).
+
+Q24. Why Wireshark adapter "loopback"?
+A24. Client and server are on the same PC (127.0.0.1); that traffic never leaves
+     through Wi-Fi/Ethernet, so only the loopback adapter can see it.
+
+Q25. What filter did you use and why that port?
+A25. udp.port == 9876: matches the packets whose source or destination UDP port is the
+     server's 9876. (tcp.port is for TCP.)
+
+Q26. Which packets in the capture are the data packets, which are ACKs?
+A26. Packets 4,6,8,10,12,14 are chunks 0-5 (server -> client). Packets 5,7,9,11,13,15 are
+     ACK:0..ACK:5 (client -> server). 1 = request, 2 = file info, 3 = ACK:READY, 16 = END,
+     17 = ACK:END, 18 = EXIT.
+
+Q27. Why are there no SYN/FIN packets?
+A27. UDP has no connection set-up or tear-down.
+
+Q28. Where is the Ethernet header / MAC address in the capture?
+A28. There is none: on the loopback adapter Wireshark shows only a 4-byte "Null/Loopback"
+     header, then IPv4 (127.0.0.1 -> 127.0.0.1), then UDP.
+
+Q29. Can you see the file content in Wireshark? Is it secure?
+A29. Yes - click a data packet and look at Data/bytes: the text of the file is readable.
+     Nothing is encrypted.
+
+Q30. What are the disadvantages of your design?
+A30. Slow (stop-and-wait, one chunk at a time), only one client at a time (the server
+     serves requests one after another), no encryption, no checksum of the whole file
+     (only the UDP checksum).
+
+Q31. How can it be improved?
+A31. Sliding window (Go-Back-N / Selective Repeat), a thread per client, a file checksum
+     such as CRC/MD5, larger window and adaptive timeout.
+
+Q32. When do real applications use UDP?
+A32. DNS, DHCP, TFTP, video/voice calls, online games, streaming - where speed matters
+     more than perfect delivery (or reliability is handled by the application).
+
+Q33. Why does the server start first?
+A33. The client sends a request to an already-listening port. If the server is not up,
+     the datagram is lost and the client times out.
+
+Q34. What is the maximum size of a UDP datagram?
+A34. 65535 bytes total (65507 data bytes with IPv4 and an 8-byte UDP header).
+
+Q35. TFTP is a real protocol with this same idea - which?
+A35. TFTP (Trivial File Transfer Protocol) sends files over UDP in fixed-size blocks with
+     an ACK for each block - exactly like our stop-and-wait.
+==================================================================================

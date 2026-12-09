@@ -1,0 +1,617 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Experiment 14: Analysis of Ethernet, IP, TCP, and UDP Packet Formats</title><meta name="description" content="Analysis of Ethernet, IP, TCP, and UDP Packet Formats"><link rel="stylesheet" href="../style.css"></head><body><header class="top"><b><a href="../index.html" style="color:inherit">CN LAB</a></b><span>Computer Networks - all 23 experiments, exam ready</span></header><main><p><a href="../index.html">&larr; All experiments</a></p>
+<h1>Experiment 14: Analysis of Ethernet, IP, TCP, and UDP Packet Formats</h1><p><span class="tag">Wireshark + code</span></p>
+<div class="row"><a class="btn" href="../zips/Experiment_14.zip">Download whole folder (.zip)</a>
+<a class="btn alt" href="../Experiment_14/Guide.txt" download>Guide.txt</a>
+<a class="btn alt" href="../Experiment_14/Question.txt" download>Question.txt</a></div>
+<div class="tabs"><button class="on" data-p="g">Guide</button><button data-p="q">Question</button><button data-p="c">Code / files</button></div>
+<div class="pane on" id="g"><pre>=====================================================================================
+EXPERIMENT 14 - ANALYSIS OF ETHERNET, IP, TCP AND UDP PACKET FORMATS (WIRESHARK)
+Beginner guide: reproduce everything in the exam from this one file
+=====================================================================================
+
+1. QUESTION
+-----------
+To capture and analyze Ethernet, IP, TCP, and UDP packet formats using Wireshark or
+Fiddler in wired or wireless networks.
+
+(Part A below uses two small Java programs on the loopback adapter. Part B uses the
+real Wi-Fi adapter, where the Ethernet II header is visible.)
+
+
+2. WHAT YOU NEED
+----------------
+Software:
+  - Wireshark (with Npcap, which the Wireshark installer offers; tick &quot;Support loopback&quot;).
+  - JDK (Java) so that the commands  javac  and  java  work.  Check with:  javac -version
+  - VS Code (or PowerShell / Command Prompt). You need TWO terminal windows.
+Files in this folder (Experiment_14):
+  - TrafficServer.java       the server (listens on TCP 65432 and UDP 65433)
+  - TrafficClient.java       the client (sends 1 TCP message and 1 UDP message)
+  - Experiment_14_capture.pcapng   saved loopback capture (10 packets)
+  - exp14_wifi.pcapng        saved Wi-Fi capture (1 ping + 1 curl, Ethernet II visible)
+  - exp14_wifi_dns.pcapng    saved Wi-Fi capture (nslookup / DNS, Ethernet II visible)
+  - Question.txt             the question
+You can also just OPEN the saved .pcapng files in Wireshark (File &gt; Open) and do the
+&quot;read the packets&quot; steps without capturing anything.
+
+
+3. STEP-BY-STEP  -  PART A: LOOPBACK (TrafficServer / TrafficClient)
+--------------------------------------------------------------------
+Why loopback? Server and client run on the same PC (address 127.0.0.1), so the packets
+never leave the PC and Wi-Fi/Ethernet adapters would show NOTHING. Wireshark has a special
+adapter for this.
+
+RULE OF THUMB (remember this for every Wireshark task):
+   1) START the capture   2) RUN the command/program   3) STOP the capture
+   4) type a display FILTER   5) click ONE packet and expand it.
+   The filter only HIDES packets; it does not capture anything. If you forgot to start
+   the capture before running the program, the packets are gone - run it again.
+
+Step 1. Open a terminal in the folder.
+   In VS Code: File &gt; Open Folder &gt; Experiment_14, then Terminal &gt; New Terminal.
+   Or in PowerShell type (use your own path):
+       cd &quot;C:\path\to\Experiment_14&quot;
+   You should see the prompt end with ...\Experiment_14&gt;
+
+Step 2. Compile both programs (type, press Enter):
+       javac *.java
+   You should see NOTHING printed and the prompt returns (silence = success). Two new
+   files appear: TrafficServer.class and TrafficClient.class.
+   If you see &quot;error:&quot; read the line number it gives; see section 5.
+
+Step 3. Start Wireshark FIRST (before the programs).
+   On the Wireshark home screen, double-click:  Adapter for loopback traffic capture
+   Packets will start scrolling (or the list stays empty - both are fine). The blue shark
+   fin at top-left is now greyed and the red square (Stop) is active = capturing.
+
+Step 4. Type the display filter in the green bar at the top and press Enter:
+       tcp.port == 65432 || udp.port == 65433
+   The bar turns green when the filter is valid (red = typo).
+
+Step 5. Window 1 - start the server (it must run BEFORE the client):
+       java TrafficServer
+   You should see:
+       [Server] Initializing background listener sockets...
+       [Server] TCP Socket bound to port 65432. Awaiting handshake...
+       [Server] UDP Socket bound to port 65433. Awaiting datagram...
+   The cursor then sits there waiting. That is correct: it is waiting for the client.
+
+Step 6. Window 2 (a second terminal: in VS Code click the + icon next to the terminal
+   tab, make sure it is in the same folder) - start the client:
+       java TrafficClient
+   You should see:
+       [Client] Initializing packet generation sequence...
+       [Client] Establishing connection stream to port 65432
+       [Client] Dispatching datagram envelope to port 65433
+       [Client] Traffic generation pipeline completed execution.
+   and in window 1 the server prints:
+       [Server] TCP transaction completed successfully.
+       [Server] UDP packet received cleanly.
+   Both programs end by themselves. (If one hangs, press Ctrl+C.)
+   The client waits 0.8 second between the TCP and the UDP message - that is on purpose.
+
+Step 7. Back in Wireshark press the red Stop square. (File &gt; Save As to keep it.)
+
+Step 8. Read the 10 packets (ports differ on every run; yours will be similar). The saved
+   capture Experiment_14_capture.pcapng shows exactly this:
+
+   No. Source port -&gt; Dest port  Flags           Len  Meaning
+   1   56778 -&gt; 65432            [SYN]           0    handshake step 1 (client asks to connect)
+   2   65432 -&gt; 56778            [SYN, ACK]      0    handshake step 2 (server agrees)
+   3   56778 -&gt; 65432            [ACK]           0    handshake step 3 (connection open)
+   4   56778 -&gt; 65432            [PSH, ACK]      31   the data: ANALYSIS_OF_TCP_PACKET_FORMAT
+   5   65432 -&gt; 56778            [ACK]           0    server acknowledges the 31 bytes (Ack=32)
+   6   65432 -&gt; 56778            [FIN, ACK]      0    server closes its side
+   7   56778 -&gt; 65432            [ACK]           0    client acknowledges
+   8   56778 -&gt; 65432            [FIN, ACK]      0    client closes its side
+   9   65432 -&gt; 56778            [ACK]           0    last acknowledgement, connection closed
+   10  54711 -&gt; 65433 (UDP)      -               29   ANALYSIS_OF_UDP_PACKET_FORMAT (data bytes)
+
+   Why Len = 31, not 29 for TCP? The message is 29 letters plus a newline (println adds
+   CR+LF = 2 bytes). 29 + 2 = 31. The UDP message is sent with no newline: exactly 29.
+   Packets 1-3 = three-way handshake, 6-9 = four-packet close. UDP = ONE packet only,
+   no handshake, no ACK, no close.
+   To see the text: click packet 4, look at the bottom pane (hex + ASCII) - the right
+   side shows ANALYSIS_OF_TCP_PACKET_FORMAT. Or right-click &gt; Follow &gt; TCP Stream.
+
+Step 9. Expand the layers. Click packet 4 (or 1 for the handshake). In the MIDDLE pane click
+   the small triangle (or press Ctrl+Right) on each line:  Frame, Null/Loopback,
+   Internet Protocol Version 4, Transmission Control Protocol. Click the field and look
+   at the bottom pane - the bytes of that field are highlighted. (Section 6 explains every
+   field. The real numbers from our capture are given there.)
+
+
+   PART B: WI-FI (REAL ETHERNET II HEADER)
+   ---------------------------------------
+Why? On loopback Wireshark shows &quot;Null/Loopback&quot; (a 4-byte fake header) instead of
+Ethernet II, because no network card is used. To see MAC addresses we must capture on the
+real adapter. (Wi-Fi frames are shown by Wireshark as &quot;Ethernet II&quot; too - it converts them.)
+
+Step B1. Find your default gateway (the router). In PowerShell / Command Prompt type:
+       ipconfig
+   Look under &quot;Wireless LAN adapter Wi-Fi&quot; for the line:
+       Default Gateway . . . . . . . . . : 192.168.88.1
+   Write the number down (ours was 192.168.88.1; yours may differ, e.g. 192.168.1.1).
+
+Step B2. In Wireshark home screen double-click  Wi-Fi  (the adapter with a moving graph).
+   (If your lab PC uses a cable, choose Ethernet instead.)
+
+Step B3. In the filter bar type:
+       icmp || tcp.port == 80
+   Press Enter. (Capture is running; the filter just hides unrelated traffic. A Wi-Fi
+   network has plenty of background traffic, so the filter is important.)
+
+Step B4. In a terminal type the three commands one after another (replace the gateway):
+       ping 192.168.88.1
+   Expected: four lines  Reply from 192.168.88.1: bytes=32 time=3ms TTL=64  and
+   &quot;Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)&quot;.
+       curl.exe http://example.com
+   Expected: a page of HTML text starting with &lt;!doctype html&gt; ... &quot;Example Domain&quot;.
+   (Type curl.exe, not curl, in PowerShell - plain &quot;curl&quot; there is a different command.)
+       nslookup example.com
+   Expected:
+       Server:  router.lan          (or your router&#x27;s name / IP)
+       Address:  192.168.88.1
+       Non-authoritative answer:
+       Name:    example.com
+       Addresses:  2606:4700:10::6814:179a
+                   104.20.23.154   (your addresses may differ)
+
+Step B5. Stop the capture (red square). Then try each filter:
+       icmp                 -&gt; ping packets only
+       tcp.port == 80       -&gt; the curl (HTTP) conversation
+       dns                  -&gt; nslookup packets (type this and press Enter)
+
+Step B6. Read what you captured. From our saved files:
+   (The saved files were recorded on the author&#x27;s own Wi-Fi network and trimmed to only the
+   lab packets (1 ping, 1 curl, 1 nslookup), so the addresses below - 192.168.88.x and the
+   MAC addresses - are theirs. On your own capture the frame numbers and addresses will be
+   different - read the same fields, not the same numbers. To follow along with the saved
+   files, File &gt; Open them in Wireshark and use the filters.)
+
+   exp14_wifi.pcapng (filter icmp):
+     Frame 1  192.168.88.136 -&gt; 192.168.88.1  Echo (ping) request, ttl=128
+     Frame 2  192.168.88.1 -&gt; 192.168.88.136  Echo (ping) reply,   ttl=64
+     (Our PC 192.168.88.136, MAC e8:b0:c5:16:9f:45; router MAC dc:2c:6e:5b:96:8f.)
+     Each ping frame is 74 bytes = 14 (Ethernet) + 20 (IP) + 8 (ICMP) + 32 (data).
+     IP Total Length 60 = 20 + 8 + 32.
+     The request has Ethernet Destination = router MAC, Source = our MAC; the reply has
+     them swapped. Type = IPv4 (0x0800).
+     TTL: Windows starts at 128, the router (Linux-based) starts at 64. That is why the
+     request shows 128 and the reply 64. (Same machine type would give the same start value.)
+
+   exp14_wifi.pcapng (filter tcp.port == 80): the curl command
+     Frame 3  [SYN]  61991 -&gt; 80  to 104.20.23.154 (example.com), frame length 66
+     Frame 4  [SYN, ACK]    Frame 5  [ACK]    (handshake)
+     Frame 6  HTTP &quot;GET / HTTP/1.1&quot; Len=75 (Host: example.com, User-Agent: curl/8.18.0)
+     Frame 8/9  HTTP/1.1 200 OK (the page)
+     Look at the Ethernet II line of frame 3: Destination = dc:2c:6e:5b:96:8f which is
+     the ROUTER, not the web server. MAC addresses change at every hop, IP addresses stay
+     the same end-to-end.
+
+   exp14_wifi_dns.pcapng (filter dns): the nslookup command
+     Frame 1  PTR query  1.88.168.192.in-addr.arpa  (nslookup asks &quot;who is 192.168.88.1?&quot;)
+     Frame 2  response   router.lan, wifi.com
+     Frame 3  A query    example.com   (A = IPv4 address)
+     Frame 4  response   104.20.23.154, 172.66.147.243
+     Frame 5  AAAA query example.com   (AAAA = IPv6 address)
+     Frame 6  response   2606:4700:10::6814:179a, 2606:4700:10::ac42:93f3
+     Frame 3 details: UDP source port 60124 (random), destination port 53 (DNS),
+     frame length 71, UDP Length 37, IP Total Length 57. Arithmetic you can show:
+        Frame 71 = 14 (Ethernet) + 20 (IP) + 8 (UDP) + 29 (DNS message)
+        71 - 14 = 57   = IP Total Length
+        57 - 20 = 37   = UDP Length  (8 + 29)
+
+Step B7. Expand Ethernet II on any packet: Destination (6 bytes), Source (6 bytes),
+   Type: IPv4 (0x0800). The three lines add up to 14 bytes. Click &quot;Destination&quot; and see
+   6 bytes highlighted at the very start of the bottom pane.
+
+
+4. WIRESHARK PART - QUICK REFERENCE
+------------------------------------
+Adapters   : loopback -&gt; &quot;Adapter for loopback traffic capture&quot; (same-PC traffic only)
+             Wi-Fi / Ethernet -&gt; real traffic leaving the PC
+Capture    : double-click adapter (or blue shark fin); stop = red square
+Display filters (type in the green bar, Enter):
+   tcp.port == 65432 || udp.port == 65433    this experiment, loopback
+   icmp || tcp.port == 80                    ping + curl on Wi-Fi
+   dns                                       nslookup
+   tcp.flags.syn == 1                        only SYN packets
+   ip.addr == 192.168.88.1                   anything to/from the router
+Optional CAPTURE filter (box above the adapter list, before starting):
+   tcp port 65432 or udp port 65433
+Three panes: top = packet list, middle = layers (Frame, Ethernet, IP, TCP/UDP, data),
+bottom = raw bytes. Click a field in the middle and its bytes light up at the bottom.
+Follow stream: right-click a TCP packet &gt; Follow &gt; TCP Stream.
+Open saved file: File &gt; Open &gt; Experiment_14_capture.pcapng.
+Relative numbers: Wireshark shows Seq=0 / Seq=1 as &quot;relative sequence numbers&quot;; the
+   real value is a big random number (Edit &gt; Preferences &gt; Protocols &gt; TCP, untick
+   &quot;Relative sequence numbers&quot; to see it).
+
+
+5. COMMON ERRORS AND FIXES
+--------------------------
+- &quot;javac is not recognized&quot;: JDK not installed or not on PATH. Install a JDK, close and
+  reopen the terminal.
+- &quot;Could not find or load main class TrafficServer&quot;: you are in the wrong folder (run cd
+  to Experiment_14) or you forgot javac *.java. Type dir to confirm the .class files exist.
+- Client prints &quot;Client Execution Failure: Connection refused&quot;: the server was not
+  running yet. Start the server FIRST, wait until it prints &quot;Awaiting&quot;, then the client.
+- Server prints &quot;Address already in use&quot;: an old server is still running. Close that
+  window (Ctrl+C) and start again.
+- No &quot;Adapter for loopback traffic capture&quot; in Wireshark: Npcap installed without loopback
+  support. Reinstall Npcap from the Wireshark installer and tick &quot;Support loopback traffic&quot;.
+- Wireshark list is empty after the run: capture was started AFTER the program, or the
+  wrong adapter (Wi-Fi) was chosen for loopback traffic, or the filter has a typo (red bar).
+- Wireshark shows 0 packets on the loopback adapter yet the programs worked: you started
+  capture on Wi-Fi. Loopback must be captured on the loopback adapter.
+- Filter bar is red: check spelling, use == (two equal signs), and || for &quot;or&quot;.
+- Seeing &quot;Null/Loopback&quot; and no MAC addresses: that is normal on loopback (see Part B).
+- ping shows &quot;Request timed out&quot;: wrong gateway address or Wi-Fi off. Re-read ipconfig.
+- curl in PowerShell prints a security warning or odd output: use curl.exe.
+- Port numbers or IDs differ from this guide: normal. Ephemeral (random) client ports and
+  IP Identification change every run; fixed ones are 65432 and 65433.
+- Do not leave the .class files in your submission folder if the teacher says so; delete
+  them after the demo.
+
+
+6. EXPLANATION (PLAIN WORDS)
+----------------------------
+What the question means
+  Every message on a network is wrapped in several envelopes, one inside another:
+  Ethernet (the local street delivery) -&gt; IP (the city-to-city address) -&gt; TCP or UDP
+  (the delivery rules and the apartment/port number) -&gt; the data. Wireshark is a tool that
+  photographs these packets and opens the envelopes. &quot;Analyze the formats&quot; means we
+  identify the fields in each envelope and explain what each is for.
+
+Analogy: posting a letter. Ethernet = the local postman&#x27;s tag (which house on THIS
+  street); IP = the full postal address (city, street); TCP = registered post with
+  acknowledgement and tracking; UDP = an ordinary postcard (no guarantee, no reply);
+  port = flat number inside the building (which program should get the letter).
+
+What the programs do
+  TrafficServer opens two doors on the PC: a TCP door (port 65432) and a UDP door
+  (port 65433) and waits (accept() / receive() block until something arrives).
+  TrafficClient knocks on the TCP door (creating a socket automatically does the 3-way
+  handshake), writes one line (ANALYSIS_OF_TCP_PACKET_FORMAT), and closes (the 4 FIN/ACK
+  packets). It waits 0.8 s, then drops one UDP datagram ANALYSIS_OF_UDP_PACKET_FORMAT into
+  the UDP door. Their only purpose is to create known traffic for Wireshark to capture.
+
+Loopback vs Wi-Fi
+  Loopback never touches a network card, so there is no Ethernet header; Windows adds a
+  4-byte &quot;Null/Loopback&quot; tag saying &quot;IPv4 follows&quot; (family = 2). So a loopback frame is
+  10 bytes shorter than the same packet on Ethernet (4 instead of 14). Source and
+  destination are both 127.0.0.1. A Wi-Fi capture contains the real Ethernet II header with the real
+  MAC addresses of your PC and the router.
+
+FIELD-BY-FIELD (values from Experiment_14_capture.pcapng, packet 4, unless noted)
+
+ Frame (Wireshark&#x27;s own line, not part of the packet)
+   Frame Length 75 bytes = 4 (Null/Loopback) + 20 (IP) + 20 (TCP) + 31 (data).
+   For the SYN (packet 1): 56 = 4 + 20 + 32 (the TCP header has 12 bytes of options).
+   For a bare ACK: 44 = 4 + 20 + 20. For UDP (packet 10): 61 = 4 + 20 + 8 + 29.
+
+ Null/Loopback (4 bytes, loopback only)
+   Family: IPv4 (2). Replaces the 14-byte Ethernet header.
+
+ Ethernet II (14 bytes, Wi-Fi/wired captures)
+   Destination MAC 6 bytes | Source MAC 6 bytes | Type 2 bytes
+   Type 0x0800 = IPv4, 0x86DD = IPv6, 0x0806 = ARP. First 3 bytes of a MAC = vendor
+   (OUI; Wireshark prints e.g. Intel_16:9f:45). Bits: the &quot;IG&quot; bit tells unicast vs
+   broadcast (ff:ff:ff:ff:ff:ff); the &quot;LG&quot; bit tells factory vs locally set address.
+   The frame also has a 4-byte FCS (checksum) at the end, but the network card removes it
+   before Wireshark sees it, so it is not displayed.
+
+ Internet Protocol Version 4 (20 bytes, no options)
+   Version = 4 (first 4 bits of the first byte: 0100)
+   Header Length = 20 bytes (5) (next 4 bits: 0101, counted in 4-byte words, so 5 x 4 = 20)
+   Differentiated Services (DSCP/ECN) = 0x00 (priority tag, unused here)
+   Total Length = 71 (header + TCP + data = 20 + 20 + 31); for the SYN it is 52.
+   Identification = 0xc5aa (a counter; packet 1 had 0xc5a7, 2 had 0xc5a8 ... it goes up by
+     one per packet; it matters only when a packet is fragmented.)
+   Flags = Don&#x27;t fragment (DF) set; More-fragments = 0. Fragment offset = 0.
+   Time to Live = 128 (Windows default; each router subtracts 1; at 0 packet is dropped)
+   Protocol = 6 (TCP) or 17 (UDP): says what is inside. 1 = ICMP.
+   Header Checksum = e.g. 0x3704 for packet 4 (checks the IP header only). On loopback
+     Wireshark may say &quot;validation disabled&quot;: the sender did not fill it in the usual way
+     because the PC knows it never leaves the machine (&quot;checksum offload&quot;).
+   Source = 127.0.0.1, Destination = 127.0.0.1 (the loopback address).
+
+ Transmission Control Protocol (20 bytes, or 32 with options in SYN)
+   Source Port = 56778 (random, chosen by Windows); Destination Port = 65432 (server).
+   Sequence number (packet 4): relative 1, raw = a large random number. Counts BYTES.
+   Acknowledgment number: relative 1 = &quot;I have received everything up to byte 0, send
+     byte 1 next&quot;. Packet 5 (server) acks 32 = 1 + 31 data bytes.
+   Header Length = 20 bytes (the 4-bit value 5 x 4); the SYN has 32 (value 8).
+   Flags: SYN (start), ACK (acknowledges), PSH (push data to the program now), FIN
+     (I am finished), RST (reset), URG (urgent). Packet 4 is [PSH, ACK]; 3-way handshake
+     = SYN, SYN+ACK, ACK.
+   Window size = 255 (x256 scaling) = how much data I can receive; for the SYN 65535.
+   Checksum = covers header + data + a pseudo-header with the IP addresses.
+   Urgent pointer = 0 (unused). Options (SYN only): MSS 65495 (max segment size on
+     loopback), Window Scale 256 (WS=256), SACK permitted.
+   Payload Len = 31.
+
+ User Datagram Protocol (8 bytes, packet 10)
+   Source Port 54711, Destination Port 65433, Length = 37 (= 8 header + 29 data),
+   Checksum. Only four fields - that is why UDP is lightweight but unreliable. There is
+   no sequence number, no ACK, no flags, no window.
+
+What the output means / what we did
+   We started the capture, ran the server and client, and stopped. The filter showed only
+   our ports. TCP showed 3 + (data + ack) + 4 packets = connection set-up, transfer and
+   tear-down; UDP showed just one datagram. Then on Wi-Fi we generated ping, HTTP and DNS
+   traffic and saw how the Ethernet II header (MAC addresses) sits in front of IP.
+
+
+7. VIVA QUESTIONS AND ANSWERS
+-----------------------------
+Q1. What is Wireshark?
+A1. A free packet analyzer (sniffer): it captures packets from a network adapter and
+    shows every header field layer by layer.
+Q2. What is a packet and a frame?
+A2. A packet is the IP-level unit; a frame is the data-link unit (packet plus Ethernet
+    header and trailer). People often use both words loosely.
+Q3. What is the structure of a frame in this experiment?
+A3. Ethernet II (14) + IPv4 (20) + TCP (20-32) or UDP (8) + data.
+Q4. Why did you use the loopback adapter?
+A4. Client and server ran on the same PC (127.0.0.1); that traffic never reaches Wi-Fi.
+Q5. Why does loopback show Null/Loopback and no Ethernet II?
+A5. No physical NIC is involved, so there are no MAC addresses; Windows adds a 4-byte
+    family header instead.
+Q6. How do you capture MAC addresses then?
+A6. Capture on the real Wi-Fi/Ethernet adapter (ping the gateway, browse etc.).
+Q7. Capture filter vs display filter?
+A7. Capture filter (e.g. tcp port 65432) decides what is recorded; display filter (e.g.
+    tcp.port == 65432) only hides packets already captured and can be changed any time.
+Q8. Which filter did you use and what does || mean?
+A8. tcp.port == 65432 || udp.port == 65433; || = logical OR (&amp;&amp; = AND).
+Q9. Explain the three-way handshake.
+A9. SYN (client), SYN+ACK (server), ACK (client); now both agree on initial sequence
+    numbers and the connection is established. Packets 1-3.
+Q10. How is a TCP connection closed?
+A10. Each side sends FIN and the other ACKs it: four packets (6-9). A reset uses RST.
+Q11. What does PSH mean?
+A11. Push: deliver this data to the application immediately. Packet 4 is PSH,ACK.
+Q12. Why was the TCP payload 31 bytes?
+A12. 29 characters of text plus the CR LF added by println.
+Q13. What is the UDP payload and why 29 and not 31?
+A13. ANALYSIS_OF_UDP_PACKET_FORMAT = 29 bytes; no newline is sent.
+Q14. What is the UDP Length value and why?
+A14. 37 = 8 byte UDP header + 29 data bytes (it includes the header).
+Q15. What are the fields of the UDP header?
+A15. Source port, destination port, length, checksum - 2 bytes each = 8 bytes.
+Q16. What are the main TCP header fields?
+A16. Ports, sequence number, ack number, header length, flags, window, checksum, urgent
+    pointer, options. Minimum size 20 bytes.
+Q17. Why is TCP header 32 bytes in the SYN?
+A17. It carries 12 bytes of options: MSS, window scale, SACK-permitted (+ padding).
+Q18. What are sequence and acknowledgement numbers?
+A18. Seq = number of the first data byte in this segment; Ack = next byte expected from
+    the other side. Packet 5 has Ack = 32 after 31 bytes.
+Q19. What are &quot;relative&quot; sequence numbers?
+A19. Wireshark subtracts the random initial number so you see 0, 1, 32...; the real value
+    is a 32-bit random number. Can be switched off in TCP preferences.
+Q20. Which IP field tells TCP from UDP?
+A20. Protocol: 6 = TCP, 17 = UDP (1 = ICMP).
+Q21. What is TTL and what values did you see?
+A21. Time To Live, a hop counter reduced by each router to avoid endless loops. 128 for
+    Windows; 64 for the router&#x27;s reply.
+Q22. Why was the ping request TTL 128 but the reply 64?
+A22. Different operating systems start with different TTLs (Windows 128, Linux/routers
+    64). The router sent the reply and it did not cross any router.
+Q23. What is the IP header length field and why x4?
+A23. 4 bits counting 32-bit words: value 5 means 5 x 4 = 20 bytes.
+Q24. What is IP Total Length? Give an example.
+A24. Size of IP header + data. Packet 4: 20 + 20 + 31 = 71. DNS query: 71 - 14 = 57.
+Q25. What is the Identification field and the DF flag?
+A25. ID labels fragments of the same datagram; DF = Don&#x27;t Fragment, set by Windows.
+Q26. What does protocol type 0x0800 mean? Others?
+A26. EtherType: IPv4. 0x86DD = IPv6, 0x0806 = ARP.
+Q27. How long are MAC addresses and what is in them?
+A27. 48 bits (6 bytes) as 6 hex pairs; first 3 bytes = manufacturer (OUI), last 3 =
+    serial number.
+Q28. In curl&#x27;s packets, why is the Ethernet destination the router&#x27;s MAC and not the
+    web server&#x27;s?
+A28. MAC addresses work only on one LAN hop; the frame goes to the router (next hop) while
+    the IP destination stays the web server. The MAC is rewritten at each hop.
+Q29. What does ping use and what are the ICMP types?
+A29. ICMP: type 8 = echo request, type 0 = echo reply. ICMP sits directly on IP (protocol
+    1) with no ports.
+Q30. Explain the DNS packets in the capture.
+A30. UDP to destination port 53: query for A (IPv4), AAAA (IPv6), PTR (reverse lookup
+    from IP to name); responses come from port 53 back to our random port.
+Q31. Why does DNS usually use UDP?
+A31. Small request-reply, one packet each way, so no handshake overhead. (TCP is used for
+    big responses/zone transfers.)
+Q32. What is a checksum for?
+A32. Detects accidental corruption of the header (IP) or header plus data (TCP/UDP).
+    Wireshark may say &quot;unverified/validation disabled&quot; because the NIC fills it in later
+    (checksum offload).
+Q33. TCP vs UDP differences?
+A33. TCP: connection-oriented, reliable, ordered, flow/congestion control, 20+ byte
+    header. UDP: connectionless, no guarantee, 8 byte header, faster. Examples: HTTP/TCP,
+    DNS/UDP.
+Q34. What is a socket and port?
+A34. Socket = IP address + port + protocol, the end-point of a conversation. Port = 16-bit
+    number (0-65535) selecting the program. Our server ports: 65432 (TCP), 65433 (UDP).
+Q35. Is it legal to sniff the network?
+A35. Only on your own network or with permission; Wireshark can show private data of
+    unencrypted protocols such as HTTP.
+Q36. Name another tool for this.
+A36. Fiddler (HTTP/HTTPS proxy debugger), tcpdump, tshark (Wireshark&#x27;s command line).
+</pre></div>
+<div class="pane" id="q"><pre>Experiment 14: Analysis of Ethernet, IP, TCP, and UDP Packet Formats
+====================================================================
+
+PROBLEM STATEMENT
+-----------------
+To capture and analyze Ethernet, IP, TCP, and UDP packet formats using Wireshark or Fiddler in wired or wireless networks.
+
+HOW TO RUN
+----------
+Open TWO terminal windows (PowerShell or Command Prompt). In BOTH, go to this folder:
+    cd &quot;&lt;path to&gt;\CN_Final_Submission\Experiment_14&quot;
+
+Step 1 - compile once (any one window):
+    javac *.java
+
+Step 2 - Window 1: start the SERVER FIRST (it must be running before the CLIENT):
+    java TrafficServer
+
+Step 3 - Window 2: start the CLIENT:
+    java TrafficClient
+
+The client sends one TCP message and one UDP message and both programs finish by themselves.
+Start the Wireshark capture (loopback adapter) BEFORE running them and use the filter: tcp.port == 65432 || udp.port == 65433
+Close the programs with Ctrl+C if they do not stop by themselves.
+
+Source files in this folder: TrafficClient.java, TrafficServer.java
+(Wireshark_Steps.txt and the .pcapng capture, if present, show how the traffic was captured.)
+</pre></div>
+<div class="pane" id="c"><div class="file"><h3>Experiment_14_capture.pcapng <small>Open in Wireshark</small> <a class="btn alt" href="../Experiment_14/Experiment_14_capture.pcapng" download>Download</a></h3></div><div class="file"><h3>TrafficClient.java <a class="btn alt" href="../Experiment_14/TrafficClient.java" download>Download</a></h3><pre>// Experiment 14: Analysis of Ethernet, IP, TCP, and UDP Packet Formats
+//
+// Problem Statement:
+// To capture and analyze Ethernet, IP, TCP, and UDP packet formats using Wireshark or Fiddler in wired or
+// wireless networks.
+// File: TrafficClient.java
+//
+// BEGINNER NOTES:
+// This is the CLIENT half. It sends one TCP message (port 65432) and one UDP message (port 65433) to TrafficServer
+// so that Wireshark can capture them. Run TrafficServer FIRST, then this TrafficClient.
+
+// Input/output classes (PrintWriter).
+import java.io.*;
+// Networking classes (Socket, DatagramSocket, DatagramPacket).
+import java.net.*;
+
+// Client that sends one TCP message and one UDP message to TrafficServer.
+public class TrafficClient {
+    // Where to send: 127.0.0.1 = this same PC (loopback).
+    private static final String TARGET_HOST = &quot;127.0.0.1&quot;; // Loopback Target IP
+    // TCP port of the server (must match TrafficServer).
+    private static final int TCP_TARGET_PORT = 65432;
+    // UDP port of the server (must match TrafficServer).
+    private static final int UDP_TARGET_PORT = 65433;
+
+    // Program starts here.
+    public static void main(String[] args) {
+        System.out.println(&quot;[Client] Initializing packet generation sequence...&quot;);
+        try {
+            // STEP A: Fire TCP Connection Packets
+            System.out.println(&quot;[Client] Establishing connection stream to port &quot; + TCP_TARGET_PORT);
+            // STEP A (TCP): connecting performs the 3-way handshake: SYN, SYN-ACK, ACK. The streams are closed automatically at the end.
+            try (Socket tcpSocket = new Socket(TARGET_HOST, TCP_TARGET_PORT);
+                 PrintWriter nativeWriter = new PrintWriter(tcpSocket.getOutputStream(), true)) {
+                // Send one line of text: this is the TCP data packet ([PSH, ACK]). Leaving the block closes the connection (FIN).
+                nativeWriter.println(&quot;ANALYSIS_OF_TCP_PACKET_FORMAT&quot;);
+            }
+
+            // Standardize timing separation between protocols
+            // Wait 0.8 s so the TCP and UDP packets are easy to tell apart in Wireshark.
+            Thread.sleep(800);
+
+            // STEP B: Fire UDP Connectionless Datagram Packets
+            System.out.println(&quot;[Client] Dispatching datagram envelope to port &quot; + UDP_TARGET_PORT);
+            // STEP B (UDP): create a UDP socket. No handshake, no connection.
+            try (DatagramSocket udpSocket = new DatagramSocket()) {
+                // The text that will be sent in the UDP datagram.
+                String dynamicPayload = &quot;ANALYSIS_OF_UDP_PACKET_FORMAT&quot;;
+                // Convert the text to bytes.
+                byte[] rawPayloadBytes = dynamicPayload.getBytes();
+                // Turn the IP text into an address object.
+                InetAddress destinationIP = InetAddress.getByName(TARGET_HOST);
+
+                // Build the datagram: data, length, destination IP and port.
+                DatagramPacket outboundPacket = new DatagramPacket(
+                    rawPayloadBytes, rawPayloadBytes.length, destinationIP, UDP_TARGET_PORT
+                );
+                // SEND the single UDP datagram.
+                udpSocket.send(outboundPacket);
+            }
+
+            System.out.println(&quot;[Client] Traffic generation pipeline completed execution.&quot;);
+        // Print any error (for example if the server is not running).
+        } catch (Exception exception) {
+            System.err.println(&quot;Client Execution Failure: &quot; + exception.getMessage());
+        }
+    }
+}
+</pre></div><div class="file"><h3>TrafficServer.java <a class="btn alt" href="../Experiment_14/TrafficServer.java" download>Download</a></h3><pre>// Experiment 14: Analysis of Ethernet, IP, TCP, and UDP Packet Formats
+//
+// Problem Statement:
+// To capture and analyze Ethernet, IP, TCP, and UDP packet formats using Wireshark or Fiddler in wired or
+// wireless networks.
+// File: TrafficServer.java
+//
+// BEGINNER NOTES:
+// Purpose: generate one TCP conversation and one UDP datagram on the loopback (127.0.0.1) so you can capture them in Wireshark
+// and study the Ethernet, IP, TCP and UDP headers. This is the SERVER half; TrafficClient is the other half.
+// Run order: 1) start Wireshark capture (loopback adapter)  2) run TrafficServer FIRST  3) run TrafficClient in a second window.
+
+// Input/output classes (BufferedReader, IOException).
+import java.io.*;
+// Networking classes (ServerSocket, Socket, DatagramSocket, DatagramPacket).
+import java.net.*;
+
+// A tiny server that listens on one TCP port AND one UDP port, so Wireshark can capture both protocols.
+public class TrafficServer {
+    // TCP port number the server listens on.
+    private static final int TCP_PORT = 65432;
+    // UDP port number the server listens on.
+    private static final int UDP_PORT = 65433;
+
+    // Program starts here.
+    public static void main(String[] args) {
+        System.out.println(&quot;[Server] Initializing background listener sockets...&quot;);
+
+        // 1. Thread for TCP Server Engine
+        // Thread 1 handles TCP. A thread lets the TCP and UDP parts wait at the same time.
+        Thread tcpEngine = new Thread(() -&gt; {
+            // Open a TCP server socket on TCP_PORT (closed automatically at the end).
+            try (ServerSocket serverSocket = new ServerSocket(TCP_PORT)) {
+                System.out.println(&quot;[Server] TCP Socket bound to port &quot; + TCP_PORT + &quot;. Awaiting handshake...&quot;);
+                // accept() BLOCKS until the client connects. The TCP 3-way handshake (SYN, SYN-ACK, ACK) appears in Wireshark here.
+                Socket connectionSocket = serverSocket.accept(); // Blocks until client connects
+
+                // Reader for the text the client sends.
+                BufferedReader inputReader = new BufferedReader(new
+InputStreamReader(connectionSocket.getInputStream()));
+                // Read the client&#x27;s message line (the TCP data packet in Wireshark).
+                inputReader.readLine(); // Process incoming stream payload
+                // Close the connection (FIN packets in Wireshark).
+                connectionSocket.close();
+
+                System.out.println(&quot;[Server] TCP transaction completed successfully.&quot;);
+            // Print any TCP error.
+            } catch (IOException e) {
+                System.err.println(&quot;TCP Server Exception: &quot; + e.getMessage());
+            }
+        });
+        // Start the TCP thread.
+        tcpEngine.start();
+
+        // 2. Thread for UDP Server Engine
+        // Thread 2 handles UDP.
+        Thread udpEngine = new Thread(() -&gt; {
+            // Open a UDP socket on UDP_PORT. UDP has no handshake.
+            try (DatagramSocket udpSocket = new DatagramSocket(UDP_PORT)) {
+                System.out.println(&quot;[Server] UDP Socket bound to port &quot; + UDP_PORT + &quot;. Awaiting datagram...&quot;);
+                // Buffer where the incoming datagram will be stored.
+                byte[] incomingBuffer = new byte[1024];
+                // Packet object that will hold the datagram.
+                DatagramPacket incomingPacket = new DatagramPacket(incomingBuffer, incomingBuffer.length);
+                // BLOCKS until one UDP datagram arrives.
+                udpSocket.receive(incomingPacket); // Blocks until a packet arrives
+                System.out.println(&quot;[Server] UDP packet received cleanly.&quot;);
+            // Print any UDP error.
+            } catch (IOException e) {
+                System.err.println(&quot;UDP Server Exception: &quot; + e.getMessage());
+            }
+        });
+        // Start the UDP thread.
+        udpEngine.start();
+    }
+}
+</pre></div><div class="file"><h3>exp14_wifi.pcapng <small>Open in Wireshark</small> <a class="btn alt" href="../Experiment_14/exp14_wifi.pcapng" download>Download</a></h3></div><div class="file"><h3>exp14_wifi_dns.pcapng <small>Open in Wireshark</small> <a class="btn alt" href="../Experiment_14/exp14_wifi_dns.pcapng" download>Download</a></h3></div></div>
+<script>document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.pane').forEach(e=>e.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on')});</script></main><footer>Free for students. Every experiment folder is self-contained: question, guide, code and the Packet Tracer / Wireshark file.</footer></body></html>

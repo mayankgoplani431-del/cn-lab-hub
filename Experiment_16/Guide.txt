@@ -1,0 +1,385 @@
+=====================================================================================
+GUIDE - EXPERIMENT 16 : DNS LOOKUP PROGRAM (forward and reverse lookup, in Java)
+=====================================================================================
+
+1. QUESTION (copied from Question.txt)
+-------------------------------------------------------------------------------------
+To develop a program that resolves a domain name to its IP address and performs
+reverse lookup from an IP address to a hostname.
+
+
+2. WHAT YOU NEED
+-------------------------------------------------------------------------------------
+ - Java JDK (javac and java). Already installed here: java version "23" 2024-09-17.
+   Check with:   javac -version        and        java -version
+ - An INTERNET connection (the program asks the DNS server).
+ - Wireshark (installed in C:\Program Files\Wireshark).
+ - Files in this folder:
+     DnsLookup.java                 the program (the only source file)
+     Experiment_16_capture.pcapng   saved Wireshark capture (Wi-Fi) of the DNS lookups
+     Question.txt                   the problem statement
+
+
+3. STEP-BY-STEP
+-------------------------------------------------------------------------------------
+Step 1. Open PowerShell and go to this folder. Type:
+
+    cd "C:\path\to\Experiment_16"
+
+   (Or open the folder in File Explorer, click the address bar, type powershell, Enter.)
+
+Step 2. Compile. Type:
+
+    javac DnsLookup.java
+
+   Nothing is printed when it works; DnsLookup.class appears. (Delete it afterwards
+   if you want the folder clean.)
+
+Step 3. Run. Type:
+
+    java DnsLookup
+
+   (no ".class", no ".java" after "java"). You see:
+
+        =============================================
+                  DOMAIN NAME SYSTEM (DNS) UTILITY
+        =============================================
+
+        Select an option:
+        1. Forward Lookup (Domain Name -> IP Address)
+        2. Reverse Lookup (IP Address -> Domain Name)
+        3. Exit
+        Enter choice (1-3):
+
+Step 4. Forward lookup. Type 1 and Enter, then a domain, e.g.:
+
+    1
+    www.wikipedia.org
+
+        Resolving...
+        [Result] IP Addresses associated with 'www.wikipedia.org':
+         -> 103.102.166.224
+
+   Try also  example.com  ->  172.66.147.243 and 104.20.23.154  (two addresses).
+   And google.com -> several addresses, e.g. 142.250.146.113 ... (the list and order
+   change with time and place).
+
+Step 5. Reverse lookup. Type 2 and Enter, then an IP:
+
+    2
+    8.8.8.8
+
+        Resolving...
+        [Result] Canonical Domain Name for IP '8.8.8.8':
+         -> dns.google
+
+Step 6. Error cases (each is a real output):
+    1 then nosuchhost.invalid :
+        [Error] Unable to resolve host domain: nosuchhost.invalid
+        Please check if the URL is correct or if you are connected to the Internet.
+    2 then abc :
+        [Error] Invalid IP address format provided: abc
+    2 then 127.0.0.1 :
+        [Result] No registered domain name found for IP: 127.0.0.1
+    typing 9 at the menu :
+        Invalid selection. Please enter 1, 2, or 3.
+
+Step 7. Type 3 to quit:  "Exiting DNS Utility. Goodbye!"
+
+Real session used for the capture (same order as in the pcapng):
+    1 -> www.wikipedia.org ,  1 -> example.com ,  2 -> 8.8.8.8 ,
+    1 -> nosuchhost.invalid ,  3
+
+
+4. WIRESHARK PART
+-------------------------------------------------------------------------------------
+This capture was taken on the REAL adapter (Wi-Fi), NOT loopback: DNS queries leave
+the PC for the router/DNS server (192.168.88.1); loopback would show nothing.
+
+(a) OPEN THE PROVIDED CAPTURE
+  1. Start Wireshark.
+  2. Menu File > Open, choose  Experiment_16_capture.pcapng  from this folder, Open.
+  3. Click the green display-filter bar at the top, type:
+
+    dns
+
+     and press Enter. You see 13 packets (PC 192.168.88.136 <-> DNS server 192.168.88.1):
+
+      No.  Time      Source -> Destination    Info
+       1   0.000000  .136 -> .1               Standard query 0xaee6 A www.wikipedia.org
+       2   0.033221  .136 -> .1               Standard query 0xaee6 A www.wikipedia.org  (resend)
+       3   0.072134  .1 -> .136               Standard query response 0xaee6 A www.wikipedia.org
+                                              CNAME dyna.wikimedia.org A 103.102.166.224
+       4   5.989378  .136 -> .1               Standard query 0xa28c A example.com
+       5   6.003759  .1 -> .136               Standard query response 0xa28c A example.com
+                                              A 104.20.23.154 A 172.66.147.243
+       6  11.990154  .136 -> .1               Standard query 0xffbe PTR 8.8.8.8.in-addr.arpa
+       7  11.997962  .1 -> .136               Standard query response 0xffbe PTR 8.8.8.8.in-addr.arpa
+                                              PTR dns.google A 8.8.4.4 A 8.8.8.8
+       8  11.998857  .136 -> .1               Standard query 0x6980 A dns.google
+       9  12.003950  .1 -> .136               Standard query response 0x6980 A dns.google
+                                              A 8.8.8.8 A 8.8.4.4
+      10  17.992227  .136 -> .1               Standard query 0x898d A nosuchhost.invalid
+      11  18.038561  .136 -> .1               Standard query 0x898d A nosuchhost.invalid (resend)
+      12  18.063082  .1 -> .136               Standard query response 0x898d No such name
+      13  18.063082  .1 -> .136               Standard query response 0x898d No such name (duplicate)
+
+  4. Useful filters (type in the filter bar, press Enter):
+       dns.qry.name == "example.com"        only that name
+       dns.qry.type == 12                   only PTR (reverse lookup) packets
+       dns.flags.rcode == 3                 only "No such name" (NXDOMAIN) replies
+       udp.port == 53                       all DNS traffic by port
+
+  5. Click packet 6 (reverse query). In the middle pane open the triangles:
+       Frame 6          : 80 bytes.
+       Ethernet II      : Src e8:b0:c5:16:9f:45 (your PC), Dst dc:2c:6e:5b:96:8f (router).
+       Internet Protocol Version 4 : Src 192.168.88.136, Dst 192.168.88.1, Protocol UDP (17),
+                          Time to live 128.
+       User Datagram Protocol : Src Port 53817 (random), Dst Port 53,
+       Domain Name System (query) : Transaction ID 0xffbe;
+                          Flags 0x0100 Standard query (Recursion desired = 1);
+                          Questions 1; Answer RRs 0;
+                          Queries > 8.8.8.8.in-addr.arpa : type PTR (12), class IN.
+     Click packet 7 (the response):
+       UDP Src Port 53 -> Dst Port 53817; IP TTL 64.
+       Domain Name System (response) : Transaction ID 0xffbe (same as query);
+                          Flags 0x8180 Standard query response, No error
+                          (Response = 1, Recursion desired = 1, Recursion available = 1,
+                          Reply code 0);  Questions 1, Answer RRs 1, Authority RRs 0,
+                          Additional RRs 2;
+                          Answers > 8.8.8.8.in-addr.arpa : type PTR, Time to live 7844,
+                          Domain Name: dns.google;
+                          Additional records > dns.google A 8.8.4.4 and A 8.8.8.8 (TTL 12931).
+                          [Request In: 6]   [Time: 7.8079 ms].
+     Click packet 3 (wikipedia): Answers show a CNAME  www.wikipedia.org -> dyna.wikimedia.org
+       (TTL 4945) and A 103.102.166.224 (TTL 180).
+     Click packet 5 (example.com): two A records, TTL 300 each.
+     Click packet 12: Flags 0x8183, Reply code: No such name (3), Answer RRs 0.
+
+(b) CAPTURE IT YOURSELF
+  1. Open PowerShell and flush the DNS cache so the queries really go out. This needs
+     an Administrator PowerShell (right-click PowerShell > Run as administrator):
+
+    ipconfig /flushdns
+
+     You see: Successfully flushed the DNS Resolver Cache.
+  2. Start Wireshark. On the home screen double-click your real adapter ("Wi-Fi", or
+     "Ethernet" if plugged in) - NOT "Adapter for loopback traffic capture", because
+     DNS goes to the router. Capture starts (the blue shark fin is active).
+     Optional: in the capture-filter box before starting type   port 53   .
+  3. In the display-filter bar type   dns   and press Enter.
+  4. NOW (capture already running) open another PowerShell in the experiment folder and
+     run:
+
+    java DnsLookup
+
+     Type  1  Enter  www.wikipedia.org  Enter;  1 / example.com;  2 / 8.8.8.8;
+     1 / nosuchhost.invalid;  3 to exit.
+  5. Stop the capture (red square button), File > Save As to keep it.
+  6. Click the packets and expand the layers as listed in (a) step 5.
+     If you see no packets: the answer came from the Windows cache - flush it again or
+     use a name you have not visited. If you see other DNS packets (from the browser,
+     Windows), look at the Info column for your names or use the filters in (a) 4.
+     Your IP addresses and ports will differ from the capture; addresses of big sites
+     can also differ between runs.
+
+
+5. COMMON ERRORS AND FIXES
+-------------------------------------------------------------------------------------
+ - 'javac' is not recognized -> JDK not on PATH. Use the full path, e.g.
+       "C:\Program Files\Java\jdk-17\bin\javac.exe" DnsLookup.java
+   (this PC also has jdk-17 in C:\Program Files\Java). Check with:  javac -version
+ - "Error: Could not find or load main class DnsLookup" -> you did not compile, or you
+   are in the wrong folder, or you typed java DnsLookup.java / java DnsLookup.class.
+   Type exactly:   java DnsLookup   inside the folder that has DnsLookup.class.
+ - "class DnsLookup is public, should be declared in a file named DnsLookup.java" ->
+   the file was renamed; the name must match the class.
+ - [Error] Unable to resolve host domain: ... -> misspelled name, no internet, or the
+   name does not exist (this is correct for nosuchhost.invalid).
+ - Reverse lookup prints "No registered domain name found" -> that IP has no PTR record
+   (normal for private IPs like 192.168.x.x and for 127.0.0.1). The program compares
+   the answer with the input IP: if getHostName() returns the same text, no PTR exists.
+ - No DNS packets in Wireshark -> wrong adapter (loopback), capture started after
+   running the program, answer was cached (run ipconfig /flushdns), or the display
+   filter is wrong (use  dns , lower case).
+ - Results look different from the guide -> big sites return different IPs by region
+   and time; that is normal.
+ - Windows firewall / VPN / proxy blocks UDP 53 -> lookups time out; disconnect VPN.
+
+
+6. EXPLANATION
+-------------------------------------------------------------------------------------
+What does the question mean?
+   People remember names (www.wikipedia.org), computers route using IP addresses
+   (103.102.166.224). The Domain Name System (DNS) is the internet's phone book:
+     FORWARD lookup  : name -> IP address  (like looking up a person's number),
+     REVERSE lookup  : IP address -> name  (like finding who owns a number).
+   The program offers both through a menu.
+
+How DNS works (simple):
+   1. Your PC sends a DNS QUERY (a UDP datagram, destination port 53) to its DNS
+      server (here the router 192.168.88.1).
+   2. The server answers from its cache or asks other servers (recursion: root ->
+      .org -> wikipedia.org) and sends back a DNS RESPONSE with the same Transaction ID.
+   3. The PC remembers the answer for the TTL (time to live) seconds.
+   UDP is used because a query and an answer each fit in one small packet - no
+   connection set-up needed (TCP port 53 is used for big answers and zone transfers).
+
+Record types you will see:
+   A     IPv4 address of a name (4 bytes).               - forward lookup in this lab
+   AAAA  IPv6 address of a name (16 bytes).              - not seen in this capture (the
+         program asked only for A, Java prefers IPv4 here); the same query with type
+         28 would return an IPv6 address.
+   PTR   name belonging to an IP (reverse lookup). The IP is written BACKWARDS with
+         .in-addr.arpa: 8.8.8.8 -> 8.8.8.8.in-addr.arpa (for 1.2.3.4 it is
+         4.3.2.1.in-addr.arpa) because DNS names are read from right to left and the
+         most important part of an IP is on the left.
+   CNAME alias: www.wikipedia.org is an alias of dyna.wikimedia.org (packet 3).
+   Rcode 0 = No error, Rcode 3 = NXDOMAIN (No such name).
+
+How the code works (DnsLookup.java):
+ - import java.net.InetAddress : the Java class that holds an IP and can ask DNS.
+   UnknownHostException is thrown when a lookup fails; Scanner reads the keyboard.
+ - main(): prints a banner, then  while (true)  shows the menu, reads choice with
+   scanner.nextLine().trim(); "3" breaks the loop; a switch runs "1" -> resolveDomainToIp
+   or "2" -> resolveIpToDomain; anything else prints "Invalid selection".
+ - resolveDomainToIp(domain): InetAddress.getAllByName(domain) sends a DNS query and
+   returns ALL addresses (an array), printed with getHostAddress(). A failure is
+   caught as UnknownHostException -> "Unable to resolve host domain".
+ - resolveIpToDomain(ipStr): InetAddress.getByName(ipStr) turns the text into an
+   address object (no DNS needed for a literal IP, but a wrong format throws
+   UnknownHostException -> "Invalid IP address format"); addr.getHostName() performs
+   the REVERSE query (PTR). If the returned name equals the typed IP, no PTR was found
+   -> "No registered domain name found".
+ - No server/client sockets are written: the Java library and the Windows resolver
+   do the real network work. That is why the program has no port number of its own.
+
+What the output means: a list of "-> x.x.x.x" lines is the answer (A) records; "->
+   dns.google" is the PTR answer; [Error] lines are exceptions caught by the program.
+
+What the Wireshark packets mean:
+   Packets 1-3  : query for A www.wikipedia.org (sent twice by the Windows resolver, the
+                  same Transaction ID 0xaee6), answer = alias + IPv4 address.
+   Packets 4-5  : example.com -> two IPv4 addresses (load sharing, round robin).
+   Packets 6-7  : reverse lookup of 8.8.8.8 (PTR) -> dns.google.
+   Packets 8-9  : Java then does a forward check query for the name dns.google (this
+                  is Java verifying the name it got) -> 8.8.8.8, 8.8.4.4.
+   Packets 10-13: nonexistent name -> Rcode 3 "No such name" (arrives twice).
+   Always: UDP, destination port 53 for queries; source port 53 for answers; the
+   response repeats the query's Transaction ID.
+
+What we did: compiled and ran DnsLookup, used option 1 and 2 plus error inputs, and
+   captured the DNS traffic on the Wi-Fi adapter with the filter  dns  to see the
+   queries and responses.
+
+
+7. VIVA QUESTIONS AND ANSWERS
+-------------------------------------------------------------------------------------
+Q1. What is DNS?
+A1. Domain Name System - a distributed database that maps domain names to IP addresses
+    and back.
+
+Q2. Why do we need DNS?
+A2. Humans remember names, routers use IP addresses.
+
+Q3. What is forward lookup? Reverse lookup?
+A3. Forward: name -> IP (A/AAAA record). Reverse: IP -> name (PTR record).
+
+Q4. Which port and protocol does DNS use?
+A4. UDP port 53 normally; TCP port 53 for large responses (over 512 bytes without
+    EDNS), zone transfers.
+
+Q5. Why UDP and not TCP?
+A5. Small request/response, no handshake, faster and lighter.
+
+Q6. What are A, AAAA, PTR, CNAME, MX, NS records?
+A6. A: IPv4 address; AAAA: IPv6 address; PTR: IP -> name; CNAME: alias; MX: mail
+    server; NS: authoritative name server.
+
+Q7. How is the PTR name for 8.8.8.8 formed?
+A7. Reverse the octets and add .in-addr.arpa: 8.8.8.8.in-addr.arpa (IPv6 uses
+    ip6.arpa).
+
+Q8. Which Java class do you use? Which methods?
+A8. java.net.InetAddress: getAllByName(name) for forward lookup, getByName(ip) to build
+    an address, getHostName() for reverse lookup, getHostAddress() to print the IP.
+
+Q9. Difference between getByName and getAllByName?
+A9. getByName returns one address; getAllByName returns every address of the name.
+
+Q10. When is UnknownHostException thrown?
+A10. When the name cannot be resolved (NXDOMAIN, no network) or the IP text is badly
+     formatted.
+
+Q11. How does the program know there is no reverse record?
+A11. getHostName() returns the IP string itself when no PTR is found; the program
+     compares it with the input.
+
+Q12. Which port does the program itself use?
+A12. None is chosen by us: the JVM/Windows resolver opens a random source port (e.g.
+     53817) and sends to destination port 53.
+
+Q13. What do the Wireshark flags 0x0100 and 0x8180 mean?
+A13. 0x0100: standard query, recursion desired. 0x8180: response, recursion desired
+     and available, no error. 0x8183: response with Rcode 3 (name does not exist).
+
+Q14. What is the Transaction ID?
+A14. A 16-bit number copied from query to response so the client matches them
+     (e.g. 0xffbe in packets 6 and 7).
+
+Q15. What is TTL in a DNS answer?
+A15. The number of seconds the answer may be cached (e.g. 7844 s for the PTR record, 300 s
+     for example.com).
+
+Q16. What is a recursive vs iterative query?
+A16. Recursive: the client asks the server to do the whole job (flag RD). Iterative: the
+     server answers with a referral to another server.
+
+Q17. Name the DNS server hierarchy.
+A17. Root servers -> TLD servers (.com, .org) -> authoritative servers of the domain;
+     plus local resolvers/caches.
+
+Q18. What is NXDOMAIN?
+A18. Reply code 3: the domain does not exist (packets 12-13 for nosuchhost.invalid).
+
+Q19. Why was a name queried twice (packets 1 and 2)?
+A19. The Windows resolver sends the query again (a retransmission/second attempt)
+     with the same ID; only one answer is needed.
+
+Q20. Why does the capture show dns.google being looked up after the PTR answer?
+A20. Java's getHostName() verifies the name by resolving it forward again (packets 8-9).
+
+Q21. Why a CNAME for www.wikipedia.org?
+A21. The www name is an alias to dyna.wikimedia.org, which owns the A record.
+
+Q22. Why does example.com have two IP addresses?
+A22. Several servers for load balancing / redundancy (round robin).
+
+Q23. Why did we capture on Wi-Fi and not loopback?
+A23. The DNS server (192.168.88.1) is outside the PC; loopback only shows traffic that
+     stays inside the PC.
+
+Q24. What is a DNS cache and what does ipconfig /flushdns do?
+A24. The OS keeps recent answers for their TTL; flushdns clears it so a fresh query
+     appears in Wireshark.
+
+Q25. What is the difference between this program and nslookup?
+A25. nslookup talks to DNS directly and shows raw records; DnsLookup uses the Java API
+     (which asks the OS resolver) and prints only addresses/names.
+
+Q26. What are the layers of a DNS packet in Wireshark?
+A26. Ethernet II, IPv4 (UDP = protocol 17), UDP (dst port 53), DNS.
+
+Q27. Why is the IP TTL 128 in queries and 64 in responses?
+A27. Different operating systems start with different TTLs: Windows PC 128, the router
+     64.
+
+Q28. Is DNS secure? What are DoT/DoH/DNSSEC?
+A28. Plain DNS is unencrypted and spoofable. DoT/DoH encrypt it; DNSSEC signs the
+     answers.
+
+Q29. What is a hosts file?
+A29. A local file (C:\Windows\System32\drivers\etc\hosts) checked before DNS.
+
+Q30. What would a lookup for an IPv6 address use?
+A30. AAAA records for names, PTR under ip6.arpa for reverse.

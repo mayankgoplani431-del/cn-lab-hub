@@ -1,0 +1,24 @@
+Experiment 2(a): Setting Up Small Computer Networks and Hands-on Networking
+===========================================================================
+
+PROBLEM STATEMENT
+-----------------
+Set up a small wired and wireless network of 2 to 4 computers using a Hub/Switch/Access Point. This includes installation of LAN cards, preparation of cables, installation and configuration of an access point, assigning unique IP addresses and use of the ping utility. Practise the network commands ping, pathping, ipconfig/ifconfig, arp, netstat, nbtstat, nslookup, route, traceroute/tracert and nmap. 
+
+HOW TO RUN
+----------
+Open the .pkt file in this folder in Cisco Packet Tracer.
+
+Devices: 1 switch (Switch0), 1 hub (Hub0), 4 PCs (PC0, PC1 on the switch; PC2, PC3 on the hub), 1 wireless Access Point, 2 laptops (Laptop0, Laptop1, fitted with the wireless card WPC300N).
+Wi-Fi: Access Point SSID CN-LAB-62, WPA2-PSK, AES, passphrase cnlab@62, channel 6 (laptops use the same SSID and passphrase).
+Cables: copper straight-through from PC0, PC1 and the Access Point to the switch; PC2 and PC3 to the hub; a cross-over cable from the hub to the switch.
+IP table (mask 255.255.255.0):
+    PC0 192.168.10.11   PC1 192.168.10.12   PC2 192.168.10.13   PC3 192.168.10.14   Laptop0 192.168.10.21   Laptop1 192.168.10.22   (gateway 192.168.10.1)
+Test: on PC0 open Desktop > Command Prompt and run
+    ping 192.168.10.12    (wired, PC1)
+    ping 192.168.10.13    (through the hub, PC2)
+    ping 192.168.10.21    (wireless, Laptop0)
+The first ping after opening the file may lose a packet while ARP and the wireless link come up; run it twice.
+Replies mean the wired and wireless LAN work. The Windows commands to practise (ping, pathping, ipconfig /all, arp -a, netstat, nbtstat, nslookup, route print, tracert, nmap) are listed in Commands.txt.
+
+Files in this folder: Commands.txt (commands to type / paste), the .pkt Packet Tracer file.

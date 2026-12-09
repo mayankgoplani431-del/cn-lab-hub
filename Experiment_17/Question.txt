@@ -1,0 +1,21 @@
+Experiment 17: Analysis of Ethernet, IP, TCP, and UDP Packet Formats Using Wireshark
+====================================================================================
+
+PROBLEM STATEMENT
+-----------------
+To capture and analyze Ethernet, IP, TCP, and UDP packet formats using Wireshark and identify important protocol header fields.
+
+HOW TO RUN
+----------
+This is a single Java program (no server/client).
+
+Step 1 - compile:
+    javac PacketAnalyzer.java
+
+Step 2 - run with the built-in sample packet:
+    java PacketAnalyzer
+
+Or analyse a packet captured in Wireshark: right-click a packet > Copy > ...as a Hex Stream, then
+    java PacketAnalyzer <paste-hex-here>
+
+Source files in this folder: PacketAnalyzer.java

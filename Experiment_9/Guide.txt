@@ -1,0 +1,444 @@
+=====================================================================================
+EXPERIMENT 9 GUIDE - DYNAMIC ROUTING USING RIP (VERSION 2)
+Cisco Packet Tracer 9 - rebuild it from scratch using only this file
+=====================================================================================
+
+1. TITLE AND QUESTION
+---------------------
+Experiment 9: Dynamic Routing Using RIP
+
+Question: To configure and implement dynamic routing using the Routing Information
+Protocol (RIP) in Cisco Packet Tracer and verify connectivity between different
+networks.
+
+What we build: 3 routers in a triangle (R1, R2, R3), one PC per router. All routers run
+RIP version 2 and learn each other's networks automatically.
+
+
+2. WHAT YOU NEED
+----------------
+ - Cisco Packet Tracer 9 (File > New).
+ - For a quick check: Experiment_9_RIP.pkt in this folder.
+ - Commands.txt in this folder holds the same commands.
+
+
+3. STEP-BY-STEP BUILD
+---------------------
+
+STEP A - PLACE THE DEVICES
+ Device bar at the bottom-left: click a category icon, pick a model, click the workspace.
+   1) Routers category      -> 2911  -> drop 3 routers (R1 top-left, R2 top-right, R3 bottom)
+   2) End Devices category  -> PC    -> drop 3 PCs (PC1, PC2, PC3, one near each router)
+ No switch is needed; each PC connects directly to its router.
+
+STEP B - CABLES
+ Click CONNECTIONS (orange lightning bolt, bottom-left). Choose "Copper Cross-Over"
+ (dashed line) for all six cables: router-router and PC-router are similar-type links
+ which need cross-over. (The "Automatically Choose Connection Type" option also works.)
+
+   Cable  From device / port            To device / port
+   -----  ---------------------------   ---------------------------
+   1      R1 GigabitEthernet0/1         R2 GigabitEthernet0/1    (link 10.1.12.0/30)
+   2      R2 GigabitEthernet0/2         R3 GigabitEthernet0/1    (link 10.1.23.0/30)
+   3      R1 GigabitEthernet0/2         R3 GigabitEthernet0/2    (link 10.1.13.0/30)
+   4      PC1 FastEthernet0             R1 GigabitEthernet0/0    (LAN 172.16.1.0/24)
+   5      PC2 FastEthernet0             R2 GigabitEthernet0/0    (LAN 172.16.2.0/24)
+   6      PC3 FastEthernet0             R3 GigabitEthernet0/0    (LAN 172.16.3.0/24)
+
+ Link dots: orange first, then green after ~30 s (click Fast Forward Time at the
+ bottom). Router-side dots stay RED until 'no shutdown' is typed on that port.
+
+STEP C - CONFIGURE EACH ROUTER
+ Double-click the router > CLI tab > click inside the black window > press Enter.
+   "Would you like to enter the initial configuration dialog? [yes/no]:"  type  no
+ Press Enter until  Router>  appears. Check the title bar shows the router you want.
+
+ ---- C1. ROUTER R1 ----
+   Router> enable                        <- privileged mode (Router#)
+   Router# configure terminal            <- global configuration mode
+   Router(config)# hostname R1           <- name it
+   R1(config)# no ip domain-lookup       <- no DNS lookup on typos
+   R1(config)# interface GigabitEthernet0/0         <- LAN of PC1
+   R1(config-if)# ip address 172.16.1.1 255.255.255.0    <- PC1's gateway
+   R1(config-if)# no shutdown            <- turn the port on
+   R1(config-if)# exit
+   R1(config)# interface GigabitEthernet0/1         <- link to R2
+   R1(config-if)# ip address 10.1.12.1 255.255.255.252
+   R1(config-if)# no shutdown
+   R1(config-if)# exit
+   R1(config)# interface GigabitEthernet0/2         <- link to R3
+   R1(config-if)# ip address 10.1.13.1 255.255.255.252
+   R1(config-if)# no shutdown
+   R1(config-if)# exit
+   R1(config)# router rip                <- start RIP
+   R1(config-router)# version 2          <- use RIP v2 (carries masks)
+   R1(config-router)# no auto-summary    <- do not summarise to classful networks
+   R1(config-router)# network 172.16.0.0 <- advertise/run RIP on the 172.16.x.x ports
+   R1(config-router)# network 10.0.0.0   <- advertise/run RIP on the 10.x.x.x ports
+   R1(config-router)# passive-interface GigabitEthernet0/0   <- no updates to the PC LAN
+   R1(config-router)# exit
+   R1(config)# end                       <- back to privileged mode
+   R1# write memory                      <- save
+
+ ---- C2. ROUTER R2 ----
+   Router> enable
+   Router# configure terminal
+   Router(config)# hostname R2
+   R2(config)# no ip domain-lookup
+   R2(config)# interface GigabitEthernet0/0
+   R2(config-if)# ip address 172.16.2.1 255.255.255.0
+   R2(config-if)# no shutdown
+   R2(config-if)# exit
+   R2(config)# interface GigabitEthernet0/1
+   R2(config-if)# ip address 10.1.12.2 255.255.255.252
+   R2(config-if)# no shutdown
+   R2(config-if)# exit
+   R2(config)# interface GigabitEthernet0/2
+   R2(config-if)# ip address 10.1.23.1 255.255.255.252
+   R2(config-if)# no shutdown
+   R2(config-if)# exit
+   R2(config)# router rip
+   R2(config-router)# version 2
+   R2(config-router)# no auto-summary
+   R2(config-router)# network 172.16.0.0
+   R2(config-router)# network 10.0.0.0
+   R2(config-router)# passive-interface GigabitEthernet0/0
+   R2(config-router)# exit
+   R2(config)# end
+   R2# write memory
+
+ ---- C3. ROUTER R3 ----
+   Router> enable
+   Router# configure terminal
+   Router(config)# hostname R3
+   R3(config)# no ip domain-lookup
+   R3(config)# interface GigabitEthernet0/0
+   R3(config-if)# ip address 172.16.3.1 255.255.255.0
+   R3(config-if)# no shutdown
+   R3(config-if)# exit
+   R3(config)# interface GigabitEthernet0/1
+   R3(config-if)# ip address 10.1.23.2 255.255.255.252
+   R3(config-if)# no shutdown
+   R3(config-if)# exit
+   R3(config)# interface GigabitEthernet0/2
+   R3(config-if)# ip address 10.1.13.2 255.255.255.252
+   R3(config-if)# no shutdown
+   R3(config-if)# exit
+   R3(config)# router rip
+   R3(config-router)# version 2
+   R3(config-router)# no auto-summary
+   R3(config-router)# network 172.16.0.0
+   R3(config-router)# network 10.0.0.0
+   R3(config-router)# passive-interface GigabitEthernet0/0
+   R3(config-router)# exit
+   R3(config)# end
+   R3# write memory
+
+ Address summary:
+   Router  Gi0/0 (LAN)         Gi0/1               Gi0/2
+   R1      172.16.1.1/24       10.1.12.1/30 (R2)   10.1.13.1/30 (R3)
+   R2      172.16.2.1/24       10.1.12.2/30 (R1)   10.1.23.1/30 (R3)
+   R3      172.16.3.1/24       10.1.23.2/30 (R2)   10.1.13.2/30 (R1)
+ Note: RIP 'network' takes the classful network (172.16.0.0 and 10.0.0.0), no mask.
+
+STEP D - SET THE PC IP ADDRESSES
+ Double-click the PC > Desktop > IP Configuration > Static:
+
+   PC    IP Address      Subnet Mask      Default Gateway
+   ---   -------------   --------------   ---------------
+   PC1   172.16.1.10     255.255.255.0    172.16.1.1
+   PC2   172.16.2.10     255.255.255.0    172.16.2.1
+   PC3   172.16.3.10     255.255.255.0    172.16.3.1
+
+STEP E - TEST
+ Wait about 1 minute (RIP updates go out every 30 s; use Fast Forward Time).
+ 1) PC1 > Desktop > Command Prompt:
+      C:\> ping 172.16.3.10
+    Real Packet Tracer output (checked):
+      Pinging 172.16.3.10 with 32 bytes of data:
+      Request timed out.
+      Reply from 172.16.3.10: bytes=32 time<1ms TTL=126
+      Reply from 172.16.3.10: bytes=32 time<1ms TTL=126
+      Reply from 172.16.3.10: bytes=32 time<1ms TTL=126
+      Ping statistics for 172.16.3.10:
+          Packets: Sent = 4, Received = 3, Lost = 1 (25% loss)
+    The FIRST ping is lost ("Request timed out") because of ARP (sometimes 1-3 packets
+    are lost); ping again and all 4 reply. Normal, not an error. TTL 126 = 128 minus
+    2 routers. Pinging PC2 (172.16.2.10) behaves the same (TTL=126).
+      C:\> tracert 172.16.3.10
+        1   0 ms   0 ms   0 ms   172.16.1.1
+        2   0 ms   0 ms   0 ms   10.1.13.2
+        3   0 ms   0 ms   0 ms   172.16.3.10
+      Trace complete.
+    Hop 1 = R1, hop 2 = R3 (link address 10.1.13.2), hop 3 = PC3.
+ 2) R1 CLI:  show ip route rip
+    Real Packet Tracer output (checked; the times are just examples):
+          10.0.0.0/8 is variably subnetted, 5 subnets, 2 masks
+      R       10.1.23.0/30 [120/1] via 10.1.13.2, 00:00:03, GigabitEthernet0/2
+                           [120/1] via 10.1.12.2, 00:00:06, GigabitEthernet0/1
+          172.16.0.0/16 is variably subnetted, 4 subnets, 2 masks
+      R       172.16.2.0/24 [120/1] via 10.1.12.2, 00:00:06, GigabitEthernet0/1
+      R       172.16.3.0/24 [120/1] via 10.1.13.2, 00:00:03, GigabitEthernet0/2
+    R = learned by RIP, 120 = administrative distance, 1 = hop count.
+ 3) show ip protocols
+    Real output (checked):
+      Routing Protocol is "rip"
+      Sending updates every 30 seconds, next due in 20 seconds
+      Invalid after 180 seconds, hold down 180, flushed after 240
+      Redistributing: rip
+      Default version control: send version 2, receive 2
+        Interface             Send  Recv  Triggered RIP  Key-chain
+        GigabitEthernet0/1    22
+        GigabitEthernet0/2    22
+      Automatic network summarization is not in effect
+      Maximum path: 4
+      Routing for Networks:
+              10.0.0.0
+              172.16.0.0
+      Passive Interface(s):
+              GigabitEthernet0/0
+      Routing Information Sources:
+              Gateway      Distance   Last Update
+              10.1.13.2       120     00:00:05
+              10.1.12.2       120     00:00:08
+      Distance: (default is 120)
+ 4) show ip rip database -> real output (checked):
+      10.1.12.0/30    auto-summary
+      10.1.12.0/30    directly connected, GigabitEthernet0/1
+      10.1.13.0/30    auto-summary
+      10.1.13.0/30    directly connected, GigabitEthernet0/2
+      10.1.23.0/30    auto-summary
+      10.1.23.0/30
+          [1] via 10.1.13.2, 00:00:08, GigabitEthernet0/2   [1] via 10.1.12.2, ...Gi0/1
+      172.16.1.0/24   auto-summary
+      172.16.1.0/24   directly connected, GigabitEthernet0/0
+      172.16.2.0/24   auto-summary
+      172.16.2.0/24
+          [1] via 10.1.12.2, 00:00:11, GigabitEthernet0/1
+      172.16.3.0/24   auto-summary
+      172.16.3.0/24
+          [1] via 10.1.13.2, 00:00:08, GigabitEthernet0/2
+    (The word "auto-summary" in this PT list is just how PT prints its entries; the
+    routing table above shows exact /30 and /24 routes, so no auto-summary is in effect.)
+ 5) show ip interface brief -> real output (checked):
+      GigabitEthernet0/0  172.16.1.1  YES manual up                    up
+      GigabitEthernet0/1  10.1.12.1   YES manual up                    up
+      GigabitEthernet0/2  10.1.13.1   YES manual up                    up
+      Vlan1               unassigned  YES unset  administratively down down
+    The three used ports are up/up. Vlan1 down is normal.
+
+STEP F - SAVE
+ 'write memory' on each router, then File > Save.
+
+
+4. QUICK CHECK (using the provided .pkt)
+----------------------------------------
+ Open Experiment_9_RIP.pkt, wait about 1 minute.
+   PC1 > Command Prompt > ping 172.16.3.10      -> 1st packet timed out (ARP),
+                                                   then replies, TTL=126
+   PC1 > tracert 172.16.3.10                    -> 172.16.1.1, 10.1.13.2, 172.16.3.10
+   R1  > show ip route rip                      -> R routes for 172.16.2.0/24,
+                                                   172.16.3.0/24, 10.1.23.0/30
+   R1  > show ip protocols                      -> RIP v2, networks 10.0.0.0, 172.16.0.0
+
+
+5. COMMON ERRORS AND FIXES
+--------------------------
+ - Wrong router window: check the title bar before typing.
+ - "Invalid input detected at '^' marker": typo or wrong mode. 'version 2', 'network',
+   'no auto-summary' only work at the (config-router)# prompt. 'ip address' needs
+   (config-if)#.
+ - 'noo shutdown' typo: the port stays down; check show ip interface brief for
+   "administratively down", retype 'no shutdown'.
+ - hostname typed outside configure terminal: Invalid input.
+ - Links red: wrong cable type (use Cross-Over) or port still shut down.
+ - No R routes: RIP network statement wrong. Use classful networks without mask
+   (network 172.16.0.0, network 10.0.0.0). Typing network 172.16.1.0 gets converted
+   to 172.16.0.0 but a wrong first octet misses the interface.
+ - Routes appear as one summarised 10.0.0.0/8 or 172.16.0.0/16: 'no auto-summary'
+   is missing; add it under router rip. With version 1 (no 'version 2') masks are not
+   sent either.
+ - Routes appear then vanish / route marked possibly down: updates blocked.
+   Do not make the link ports passive; only Gi0/0 is passive.
+ - Ping fails but routes are present: PC gateway or mask wrong; re-check IP Config.
+ - Pings fail right after setup: wait 30-60 s for the first update. Use Fast Forward.
+ - Mask mismatch on a link (/30 on one side, /24 on the other): no route exchange.
+ - Typing router commands (router rip, interface Gi0/1 ...) into a SWITCH CLI, or into
+   the wrong router: look at the prompt (R1# / Switch#) and the window title first.
+   Once you renamed a device the prompt shows the new name, so check it matches.
+ - "hostname R1" must be typed in global config mode (Router(config)#), not at Router#.
+ - "no shtdown" (typo) is rejected and the port stays "administratively down"; retype
+   exactly  no shutdown  and check show ip interface brief (up/up).
+ - Router CLI: after you answer "no" to the initial configuration dialog, press Enter
+   and WAIT until the prompt Router> appears (a few seconds) before typing "enable".
+   If you type too early the first line is swallowed and every later command is
+   rejected with "Invalid input" at Router>. Also a word the router does not know in
+   user mode (e.g. "no shutdown" at Router>) makes it print "Translating ...domain
+   server" and hang for a minute: just wait (it comes back), then type  enable  first.
+   "no ip domain-lookup" (in config mode) prevents this hang.
+ - In Packet Tracer the devices are called Router0, Router1, PC0 ... on the screen and
+   in the window title; the hostname you type (R1, R2) changes only the CLI prompt.
+   Keep a note of which Router0/1/2 you made R1/R2/R3.
+ - First ping lost ("Request timed out"): normal (ARP); sometimes 1-3 packets are lost.
+   Ping again; all 4 must reply.
+
+
+6. EXPLANATION (BEGINNER FRIENDLY)
+----------------------------------
+THE PROBLEM
+ Three routers must know how to reach each other's LANs. Typing static routes works
+ but is slow and does not adapt. RIP lets routers exchange routing information
+ automatically.
+
+RIP IN PLAIN WORDS
+ RIP (Routing Information Protocol) is a distance-vector protocol. Every 30 seconds
+ each router shouts its whole routing table to its neighbours ("I can reach these
+ networks, this many routers away"). Neighbours add 1 and keep the best (lowest) route.
+ Analogy: asking directions by word of mouth: "the station is 2 streets away, ask the
+ next person". You trust the neighbour without seeing the map (unlike OSPF).
+
+HOP COUNT AND 16 = UNREACHABLE
+ The RIP metric is hop count = number of routers on the way. The maximum is 15; a
+ route with metric 16 is "infinity", i.e. unreachable. This stops endless loops but
+ limits RIP to small networks. A directly connected network is 0 hops; the LAN
+ behind the next router is 1 hop ([120/1]).
+
+RIP VERSION 2
+ - Sends the subnet mask with each route (supports VLSM and /30 links).
+ - Uses multicast 224.0.0.9 (v1 broadcasts).
+ - Supports authentication. Both RIP versions use UDP port 520.
+
+NO AUTO-SUMMARY
+ By default RIP summarises routes to the classful boundary (172.16.0.0/16, 10.0.0.0/8)
+ when it crosses a different major network. That can hide subnets and cause wrong
+ routing. 'no auto-summary' makes RIP advertise the exact subnets (/24 and /30).
+
+NETWORK STATEMENT
+ 'network 172.16.0.0' means: run RIP on every interface that is in the 172.16.0.0
+ classful network, advertise it, and send/receive RIP updates there. It takes the
+ classful network and NO mask or wildcard (unlike OSPF).
+
+PASSIVE INTERFACE
+ 'passive-interface Gi0/0': RIP does not send updates out of the PC LAN port (no one
+ there to listen), but the LAN network is still advertised to the other routers.
+
+SPLIT HORIZON
+ A loop-prevention rule: a router does not advertise a route back out of the interface
+ it learned it from. Together with route poisoning (metric 16) and hold-down timers it
+ prevents count-to-infinity loops. On by default.
+
+TIMERS
+ Update 30 s (send full table), Invalid 180 s (no update -> route marked unreachable),
+ Hold-down 180 s (ignore worse info for a while), Flush 240 s (remove the route).
+ That is why RIP converges slowly - give it up to a minute in the lab.
+
+WHAT EACH COMMAND DOES
+ enable / configure terminal      - privileged mode / configuration mode
+ hostname R1                       - names the router
+ no ip domain-lookup               - no DNS lookup on typos
+ interface Gi0/x                   - select the port
+ ip address ip mask                - set address
+ no shutdown                       - port on
+ router rip                        - start RIP
+ version 2                         - use RIPv2
+ no auto-summary                   - advertise exact subnets
+ network 172.16.0.0 / 10.0.0.0     - interfaces in these networks run RIP
+ passive-interface Gi0/0           - no RIP updates out of the LAN port
+ end / write memory                - back to #, save
+ show ip route rip                 - routes learned by RIP (R), with [120/hops]
+ show ip protocols                 - version, timers, networks, passive interfaces
+ show ip rip database              - RIP's own route table
+
+WHAT EACH TEST PROVES
+ - ping PC1 -> PC3: end-to-end connectivity across two routers.
+ - tracert: shows the path (R1, R3, PC3); fewest hops wins.
+ - show ip route rip: routers learned other LANs dynamically ([120/1]).
+ - show ip protocols: right version, networks and timers.
+
+
+7. VIVA QUESTIONS AND ANSWERS
+-----------------------------
+ Q1. What is RIP?
+ A. Routing Information Protocol, a distance-vector interior routing protocol.
+ Q2. What is distance-vector?
+ A. Routers share their routing tables with neighbours; routes are judged by distance
+    (hops) and direction (next hop), without knowing the whole map.
+ Q3. What metric does RIP use?
+ A. Hop count.
+ Q4. What is the maximum hop count? What does 16 mean?
+ A. 15; 16 means unreachable (infinity).
+ Q5. Why limit hops to 15?
+ A. To stop routing loops from counting forever (count to infinity).
+ Q6. RIP update interval?
+ A. 30 seconds (full table).
+ Q7. Other RIP timers?
+ A. Invalid 180 s, Hold-down 180 s, Flush 240 s.
+ Q8. Administrative distance of RIP?
+ A. 120.
+ Q9. What does [120/1] mean?
+ A. AD 120, hop count 1.
+ Q10. RIPv1 vs RIPv2?
+ A. v1: classful, broadcast, no masks, no auth. v2: classless, multicast 224.0.0.9,
+    masks sent, supports VLSM, authentication.
+ Q11. Which transport/port does RIP use?
+ A. UDP port 520.
+ Q12. What is auto-summary and why disable it?
+ A. Summarising to classful boundaries; disabled so exact subnets are advertised and
+    discontiguous networks work.
+ Q13. What does the network command do in RIP?
+ A. Enables RIP on interfaces in that classful network and advertises it. No mask.
+ Q14. Why network 10.0.0.0 although the links are /30?
+ A. RIP takes only classful networks; 10.0.0.0 covers every 10.x.x.x link.
+ Q15. What is a passive interface?
+ A. One that receives but does not send RIP updates; its network is still advertised.
+ Q16. Why make Gi0/0 passive?
+ A. It faces only PCs; saves bandwidth and avoids bogus routes.
+ Q17. What is split horizon?
+ A. Never advertise a route out of the interface it was learned from; prevents loops.
+ Q18. What is route poisoning?
+ A. Advertising a failed route with metric 16 so everybody removes it quickly.
+ Q19. What is hold-down?
+ A. A timer during which a router ignores updates about a recently failed route.
+ Q20. What is count to infinity?
+ A. Routers keep increasing a dead route's metric by exchanging it until 16.
+ Q21. What is convergence?
+ A. All routers agreeing on the same correct routes after a change.
+ Q22. Why is RIP slow to converge?
+ A. 30 s updates plus invalid/hold-down/flush timers.
+ Q23. RIP vs OSPF?
+ A. RIP: simple, hop count, max 15, slow. OSPF: link-state, cost, fast, scales large.
+ Q24. Which path does PC1 use to PC3 and why?
+ A. Via R3 directly: 2 routers/1 hop beats the 2-hop path through R2.
+ Q25. Why TTL 126?
+ A. 128 minus 2 routers.
+ Q26. What if the R1-R3 link fails?
+ A. After the timers, RIP learns the route via R2 (hop count 2) and traffic continues.
+ Q27. What does show ip route rip show?
+ A. Only the routes learned by RIP, marked R.
+ Q28. What does show ip protocols show?
+ A. RIP version, timers, networks advertised, passive interfaces, neighbours/sources.
+ Q29. What does show ip rip database show?
+ A. The RIP route database with hop counts.
+ Q30. What do you check if no R routes appear?
+ A. Interfaces up/up, same subnets on both link ends, network statements, version 2
+    on all routers, passive interface not on links, wait 30-60 s.
+ Q31. Why do all routers need version 2?
+ A. Mixing v1 and v2 gives masks problems and missing /30 routes.
+ Q32. Why two routes to 10.1.23.0/30 on R1?
+ A. Equal cost (1 hop each way); RIP load-balances across up to 4 equal paths.
+ Q33. What multicast address does RIPv2 use?
+ A. 224.0.0.9.
+ Q34. Static vs dynamic routing?
+ A. Static: manual, no overhead; dynamic: automatic, adapts to failures.
+ Q35. Why is the first ping lost?
+ A. ARP resolves the gateway's MAC first.
+ Q36. What is the default gateway of PC2?
+ A. 172.16.2.1 (R2 Gi0/0).
+ Q37. Why /30 for router links?
+ A. Two usable addresses are enough; no waste.
+ Q38. Is RIP an IGP or EGP?
+ A. IGP, used inside one organisation (autonomous system).
+ Q39. How do you save?
+ A. write memory on each router and File > Save in PT.
+ Q40. Why 'no ip domain-lookup'?
+ A. Stops the router trying DNS on mistyped commands (long delay).

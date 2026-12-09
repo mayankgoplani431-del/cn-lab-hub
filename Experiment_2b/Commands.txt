@@ -1,0 +1,117 @@
+// Experiment 2(b): Switch and Router Configuration Using Cisco Packet Tracer
+//
+// Problem Statement:
+// To configure switches and routers using Cisco Packet Tracer, assign IP addresses, configure switch ports, and
+// establish connectivity between different networks.
+//
+// Note: the PDF only has Packet Tracer screenshots for this experiment (no code).
+// The commands below are the working configuration from my own Packet Tracer lab files.
+// Topology: R1 (G0/0) -- SW1 (G0/1 trunk); PC0, PC1 on SW1 Fa0/1-2 (VLAN 10);
+//           PC2, PC3 on SW1 Fa0/11-12 (VLAN 20).
+// PCs: PC0 192.168.10.11, PC1 192.168.10.12 (gw 192.168.10.1); PC2 192.168.20.11, PC3 192.168.20.12 (gw 192.168.20.1); mask 255.255.255.0
+//
+// BEGINNER NOTES:
+// Paste each block into the CLI tab of that device in Packet Tracer. Lines after "//" are only explanations.
+// A VLAN splits one physical switch into separate logical LANs. A router cannot be plugged into two VLAN
+// ports at once, so "router on a stick" is used: one cable (trunk) carries both VLANs and the router
+// has one sub-interface per VLAN acting as that VLAN's default gateway.
+
+// ---------------- SW1 ----------------
+// Enter privileged mode, then global configuration mode.
+enable
+configure terminal
+// Name the switch and stop DNS lookups on mistyped commands.
+hostname SW1
+no ip domain-lookup
+// Password needed to enter privileged mode (stored encrypted as a secret).
+enable secret class62
+// Encrypt all plain-text passwords in the config.
+service password-encryption
+// Login banner message shown to anyone connecting.
+banner motd #Authorized access only#
+// Protect the console cable login with a password.
+line console 0
+ password cisco
+ login
+ exit
+// Protect remote (telnet/ssh) logins, lines 0 to 4, with a password.
+line vty 0 4
+ password cisco
+ login
+ exit
+// Create the two VLANs and name them.
+vlan 10
+ name CSE
+ exit
+vlan 20
+ name IT
+ exit
+// Put ports Fa0/1-2 in VLAN 10 as access ports (for the PCs, which are not VLAN-aware).
+interface range FastEthernet0/1 - 2
+ switchport mode access
+ switchport access vlan 10
+ exit
+// Put ports Fa0/11-12 in VLAN 20 the same way.
+interface range FastEthernet0/11 - 12
+ switchport mode access
+ switchport access vlan 20
+ exit
+// The port to the router is a trunk: it carries frames of all VLANs (tagged with 802.1Q).
+interface GigabitEthernet0/1
+ switchport mode trunk
+ exit
+// Management IP of the switch itself (so you can ping/telnet to it) in VLAN 10.
+interface vlan 10
+ ip address 192.168.10.2 255.255.255.0
+ no shutdown
+ exit
+// Where the switch sends traffic that is outside its own network.
+ip default-gateway 192.168.10.1
+// Leave config mode and save the configuration.
+end
+write memory
+
+// ---------------- R1 (router on a stick) ----------------
+enable
+configure terminal
+hostname R1
+no ip domain-lookup
+enable secret class62
+service password-encryption
+banner motd #Authorized access only#
+line console 0
+ password cisco
+ login
+ exit
+line vty 0 4
+ password cisco
+ login
+ exit
+// Turn on the physical port that is cabled to the switch trunk (it has no IP of its own).
+interface GigabitEthernet0/0
+ no shutdown
+ exit
+// Sub-interface for VLAN 10: dot1Q 10 means "handle frames tagged VLAN 10"; this IP is the gateway for VLAN 10 PCs.
+interface GigabitEthernet0/0.10
+ description CSE VLAN gateway
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+ exit
+// Sub-interface for VLAN 20: gateway for the VLAN 20 PCs.
+interface GigabitEthernet0/0.20
+ description IT VLAN gateway
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+ exit
+end
+write memory
+
+// ---------------- verify ----------------
+// Shows which ports belong to which VLAN.
+show vlan brief
+// Shows the trunk port and the VLANs it carries.
+show interfaces trunk
+// Shows each interface, its IP and whether it is up/up.
+show ip interface brief
+// Inter-VLAN routing test: from PC0 (VLAN 10) ping PC2 (VLAN 20). Replies prove the router connects the VLANs.
+ping 192.168.20.11        // from PC0 (inter-VLAN routing)

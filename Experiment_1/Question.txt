@@ -1,0 +1,22 @@
+Experiment 1: Line Coding – Unipolar NRZ, Polar NRZ, NRZ-Inverted and Bipolar Encoding
+======================================================================================
+
+PROBLEM STATEMENT
+-----------------
+To write a program in C++ or Java to implement the following line coding techniques: a) Unipolar NRZ and Polar NRZ b) NRZ-Inverted and Bipolar Encoding c) Manchester Encoding and Differential Manchester Encoding.
+
+HOW TO RUN
+----------
+This is a single C++ program (no server/client).
+
+Step 1 - compile (MinGW / g++):
+    g++ LineCoding.cpp -o LineCoding.exe
+
+Step 2 - run:
+    LineCoding.exe          (in PowerShell use:  .\LineCoding.exe)
+
+Menu: type 1 to 6 to pick a technique, then a bit string such as 10110010. Type 7 to exit.
+ 1 = Unipolar NRZ, 2 = Polar NRZ-I, 3 = Polar NRZ-L, 4 = Bipolar (AMI), 5 = Manchester, 6 = Differential Manchester.
+(Note: the Manchester and Differential Manchester options are in the program too, as menu choices 5 and 6.)
+
+Source files in this folder: LineCoding.cpp

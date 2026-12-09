@@ -1,0 +1,27 @@
+Experiment 7: Selective Repeat Sliding Window Protocol
+======================================================
+
+PROBLEM STATEMENT
+-----------------
+Write a program to simulate the Selective Repeat mode of the Sliding Window Protocol in peer-to-peer mode and demonstrate the captured packet traces using Wireshark.
+
+HOW TO RUN
+----------
+Open TWO terminal windows (PowerShell or Command Prompt). In BOTH, go to this folder:
+    cd "<path to>\CN_Final_Submission\Experiment_7"
+
+Step 1 - compile once (any one window):
+    javac *.java
+
+Step 2 - Window 1: start the SERVER FIRST (it must be running before the CLIENT):
+    java Server_SR
+
+Step 3 - Window 2: start the CLIENT:
+    java Client_SR
+
+In the client enter m (number of sequence bits, e.g. 3), then the total number of frames (e.g. 10).
+(The server randomly loses some frames/ACKs on purpose, so you will see selective retransmission.)
+Close the programs with Ctrl+C if they do not stop by themselves.
+
+Source files in this folder: Client_SR.java, Server_SR.java
+(Wireshark_Steps.txt and the .pcapng capture, if present, show how the traffic was captured.)

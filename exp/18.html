@@ -1,0 +1,925 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Experiment 18: Multithreaded TCP Chat Application</title><meta name="description" content="Multithreaded TCP Chat Application"><link rel="stylesheet" href="../style.css"></head><body><header class="top"><b><a href="../index.html" style="color:inherit">CN LAB</a></b><span>Computer Networks - all 23 experiments, exam ready</span></header><main><p><a href="../index.html">&larr; All experiments</a></p>
+<h1>Experiment 18: Multithreaded TCP Chat Application</h1><p><span class="tag">Wireshark + code</span></p>
+<div class="row"><a class="btn" href="../zips/Experiment_18.zip">Download whole folder (.zip)</a>
+<a class="btn alt" href="../Experiment_18/Guide.txt" download>Guide.txt</a>
+<a class="btn alt" href="../Experiment_18/Question.txt" download>Question.txt</a></div>
+<div class="tabs"><button class="on" data-p="g">Guide</button><button data-p="q">Question</button><button data-p="c">Code / files</button></div>
+<div class="pane on" id="g"><pre>==================================================================================
+EXPERIMENT 18 : MULTITHREADED TCP CHAT APPLICATION            (GUIDE FOR BEGINNERS)
+==================================================================================
+Read this one file top to bottom and you can redo the whole experiment in the exam.
+
+----------------------------------------------------------------------------------
+1. TITLE AND QUESTION
+----------------------------------------------------------------------------------
+Title    : Experiment 18 - Multithreaded TCP Chat Application
+
+Question : To develop a multithreaded chat application using TCP sockets that enables
+           clients to exchange messages through a server.
+
+Files in this folder:
+    Server.java                    the chat server (TCP port 5000)
+    Client.java                    the chat client (start 2 or more copies)
+    Experiment_18_capture.pcapng   ready-made Wireshark capture (38 packets)
+    Question.txt                   the question
+    Guide.txt                      this file
+
+----------------------------------------------------------------------------------
+2. WHAT YOU NEED
+----------------------------------------------------------------------------------
+ * Java JDK (we used JDK 23). Check: open PowerShell and type   javac -version
+   Expected:  javac 23   (any version is fine).
+ * Wireshark with Npcap (for &quot;Adapter for loopback traffic capture&quot;).
+ * THREE PowerShell windows: one for the server, two for the two clients.
+ * No sample files needed (text chat). Everything uses 127.0.0.1 (this same PC).
+ * Nothing else may be using TCP port 5000 (close other experiments&#x27; servers).
+
+----------------------------------------------------------------------------------
+3. STEP-BY-STEP (RUNNING THE PROGRAMS)
+----------------------------------------------------------------------------------
+STEP 1  Open PowerShell (Window 1). Go into this folder. Type exactly (with quotes):
+
+            cd &quot;C:\path\to\Experiment_18&quot;
+
+STEP 2  Compile (one time):
+
+            javac *.java
+
+        Nothing is printed if it worked. Server.class, Client.class and
+        Server$ClientHandler.class are created.
+
+STEP 3  For the Wireshark part (b) start the capture now, BEFORE Step 4 (see section 4).
+
+STEP 4  START THE SERVER FIRST. In Window 1 type:
+
+            java Server
+
+        You SEE:
+
+            TCP Chat Server started on port 5000
+            Waiting for clients...
+
+        Leave it open.
+
+STEP 5  Open Window 2. cd into the same folder (Step 1 command). Type:
+
+            java Client
+
+        It asks   Enter client name:   Type   Alice   and press Enter. You SEE:
+
+            Enter client name: Alice
+            Send a message. Type exit to quit.
+            You: Connected as Alice
+
+        Server window now shows:
+
+            New client connected.
+            Alice joined the chat.
+
+STEP 6  Open Window 3. cd into the folder. Type   java Client   , name:   Bob   . You SEE
+        &quot;Connected as Bob&quot;. Server window shows:
+
+            New client connected.
+            Bob joined the chat.
+
+STEP 7  NORMAL MESSAGE. In ALICE&#x27;s window (after the &quot;You:&quot; prompt) type   Hello Bob
+        and press Enter. Alice&#x27;s window prints:
+
+            Waiting for server response...
+
+        Bob&#x27;s window instantly prints:
+
+            [Alice]: Hello Bob
+
+        Server window prints:
+
+            Alice sent: Hello Bob
+            Global chat locked for 10 seconds.
+
+        The server now deliberately waits 10 seconds. After exactly 10 seconds Alice&#x27;s
+        window prints:
+
+            ACK received for message 1. You may send the next message.
+
+        and the server prints:
+
+            ACK sent to Alice for message 1
+            Global chat unlocked.
+
+STEP 8  BUSY DEMO (the interesting part). Send  Hello Bob  from Alice again (or do
+        Step 7 again), and WITHIN 10 SECONDS go to BOB&#x27;s window and type
+        Hi from Bob   and press Enter. Bob&#x27;s window prints:
+
+            Waiting for server response...
+            MESSAGE REJECTED: Server is busy waiting for another message&#x27;s ACK.
+            Please try sending again.
+
+        Server window prints:
+
+            Rejected message from Bob: another message awaits ACK.
+
+        (Real run: server printed it about 5 ms after Bob pressed Enter.) The
+        message was NOT forwarded to Alice. Wait until Alice&#x27;s ACK appears and the server
+        prints &quot;Global chat unlocked.&quot;.
+
+STEP 9  RETRY. In Bob&#x27;s window type   Hi again   and press Enter. Now it is accepted:
+        Alice&#x27;s window shows   [Bob]: Hi again   and Bob&#x27;s window shows, 10 s later,
+
+            ACK received for message 2. You may send the next message.
+
+        Server prints:
+            Bob sent: Hi again
+            Global chat locked for 10 seconds.
+            ACK sent to Bob for message 2
+            Global chat unlocked.
+        (Bob&#x27;s message number is 2 because the rejected one used number 1; each client
+        counts its own messages.)
+
+STEP 10 Leave. In Alice&#x27;s window type   exit   and Enter. Do the same in Bob&#x27;s window.
+        Both clients end. (The server prints nothing for a normal exit - it just forgets
+        the client. If a client is killed with Ctrl+C the server prints
+        &quot;&lt;name&gt; disconnected.&quot;)
+
+STEP 11 Stop the server: click Window 1 and press Ctrl+C. (If a client is still open it
+        prints &quot;Server connection closed.&quot;.)
+
+Real output of the server window in our test run:
+
+            TCP Chat Server started on port 5000
+            Waiting for clients...
+            New client connected.
+            Alice joined the chat.
+            New client connected.
+            Bob joined the chat.
+            Alice sent: Hello Bob
+            Global chat locked for 10 seconds.
+            Rejected message from Bob: another message awaits ACK.
+            ACK sent to Alice for message 1
+            Global chat unlocked.
+            Bob sent: Hi again
+            Global chat locked for 10 seconds.
+            ACK sent to Bob for message 2
+            Global chat unlocked.
+
+IMPORTANT: while a client shows &quot;Waiting for server response...&quot; its keyboard
+loop is blocked (about 10 s). Whatever you type then is kept and read after the ACK.
+
+----------------------------------------------------------------------------------
+4. WIRESHARK PART
+----------------------------------------------------------------------------------
+Port to filter on: TCP 5000 (the server&#x27;s port).     Display filter:   tcp.port == 5000
+Only the chat lines (hide handshakes and empty ACKs):  tcp.port == 5000 &amp;&amp; tcp.len &gt; 0
+
+(a) OPEN THE PROVIDED CAPTURE
+    1. Start Wireshark.  2. File &gt; Open &gt; Experiment_18_capture.pcapng (this folder).
+    3. Click the green display-filter bar, type   tcp.port == 5000   and press Enter.
+    38 packets. Two clients: Alice = TCP port 63235, Bob = TCP port 63236, server 5000.
+    (Your own capture will have other random client ports.)
+
+    Pkt  Time(s)  Direction           Flags      Len  What
+    ---  -------  ------------------  ---------  ---  -----------------------------------
+     1   0.000    Alice -&gt; server     SYN         0   handshake step 1
+     2   0.000    server -&gt; Alice     SYN,ACK     0   handshake step 2
+     3   0.000    Alice -&gt; server     ACK         0   handshake step 3 (connected)
+     4   0.004    Alice -&gt; server     PSH,ACK    13   &quot;HELLO|Alice&quot;
+     6   0.011    server -&gt; Alice     PSH,ACK    15   &quot;WELCOME|Alice&quot;
+     8-10 1.506    Bob  &lt;-&gt; server     SYN..ACK        Bob&#x27;s own, SECOND connection to port 5000
+    11   1.511    Bob  -&gt; server      PSH,ACK    11   &quot;HELLO|Bob&quot;
+    13   1.511    server -&gt; Bob       PSH,ACK    13   &quot;WELCOME|Bob&quot;
+    15   3.003    Alice -&gt; server     PSH,ACK    17   &quot;MSG|1|Hello Bob&quot;
+    17   3.016    server -&gt; Bob       PSH,ACK    21   &quot;MSG|Alice|Hello Bob&quot;  (forwarded)
+    19   5.003    Bob  -&gt; server      PSH,ACK    19   &quot;MSG|1|Hi from Bob&quot;
+    21   5.008    server -&gt; Bob       PSH,ACK     8   &quot;BUSY|1&quot;   (only 5 ms later: rejected)
+    23   13.029   server -&gt; Alice     PSH,ACK     7   &quot;ACK|1&quot;    (10.026 s after packet 15)
+    25   14.993   Bob  -&gt; server      PSH,ACK    16   &quot;MSG|2|Hi again&quot;
+    27   14.993   server -&gt; Alice     PSH,ACK    18   &quot;MSG|Bob|Hi again&quot;  (forwarded)
+    29   25.007   server -&gt; Bob       PSH,ACK     7   &quot;ACK|2&quot;    (10.014 s after packet 25)
+    31-34 25.99   Alice &lt;-&gt; server    FIN,ACK / ACK    Alice closes the connection
+    35-38 26.49   Bob   &lt;-&gt; server    FIN,ACK / ACK    Bob closes the connection
+    (The other packets - 5, 7, 9, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30 - are plain TCP
+    ACKs with Len=0 that confirm the data of the packet before.)
+
+    HOW TO READ IT
+     * Click packet 1 and expand &quot;Transmission Control Protocol&quot;: Source Port 63235,
+       Destination Port 5000, Flags: SYN. Packet 2 has SYN+ACK, packet 3 ACK = the
+       3-way handshake. Packets 8-10 are the same for Bob -&gt; two different client ports
+       but the same server port 5000. That proves the server accepts several clients at
+       once (one thread per client).
+     * Click packet 4, bottom pane (bytes/ASCII) or expand the last line &quot;Data&quot;:
+       48 45 4c 4c 4f 7c 41 6c 69 63 65 0d 0a = &quot;HELLO|Alice&quot; + CR LF (the line end;
+       that is why Len = 13: 11 characters + 2).
+     * Packets 15 and 17: the same text goes in (MSG|1|Hello Bob) and out to the other
+       client with the sender&#x27;s name instead of the number (MSG|Alice|Hello Bob).
+     * Packet 21: &quot;BUSY|1&quot; comes 5 ms after Bob&#x27;s packet 19 -&gt; the rejection.
+     * Packet 23: &quot;ACK|1&quot; arrives 10.0 s after packet 15 -&gt; the programmed 10 s delay.
+       In the packet list watch the &quot;Time&quot; column (View &gt; Time Display Format &gt; Seconds
+       Since Beginning of Capture) or open the Time details under &quot;Frame&quot;.
+     * Expand &quot;Internet Protocol Version 4&quot;: 127.0.0.1 -&gt; 127.0.0.1, Protocol TCP (6).
+       &quot;Null/Loopback&quot;: 4-byte header only, no Ethernet/MAC on loopback.
+     * In the TCP section also see: Sequence Number, Acknowledgment Number, Window size
+       and &quot;TCP payload&quot;. The ACK number of the reply = sequence number + payload
+       length (packet 4: seq 1, len 13 -&gt; packet 5 ack 14).
+
+    FOLLOW TCP STREAM: right-click packet 4 &gt; Follow &gt; TCP Stream (Ctrl+Alt+Shift+T).
+    You see Alice&#x27;s whole conversation as text (one side in red, the other in blue):
+
+        HELLO|Alice
+        WELCOME|Alice
+        MSG|1|Hello Bob
+        ACK|1
+        MSG|Bob|Hi again
+
+    Change &quot;Stream&quot; at the bottom (0 -&gt; 1) to see Bob&#x27;s connection:
+
+        HELLO|Bob
+        WELCOME|Bob
+        MSG|Alice|Hello Bob
+        MSG|1|Hi from Bob
+        BUSY|1
+        MSG|2|Hi again
+        ACK|2
+
+    Filters for a single client:  tcp.port == 63235 (Alice)   tcp.port == 63236 (Bob)
+    Nice extras: Statistics &gt; Flow Graph (arrows over time: shows the 10-second gaps),
+    Statistics &gt; Conversations &gt; TCP tab (2 TCP conversations).
+
+(b) CAPTURE IT YOURSELF
+    1. Open Wireshark. Double-click   Adapter for loopback traffic capture
+       (client and server are on the same PC; Wi-Fi/Ethernet would show nothing).
+       Optional capture filter in the box above the adapter list:   tcp port 5000
+    2. WITH THE CAPTURE RUNNING do Steps 4 to 10 of section 3 (server, Alice, Bob, the
+       messages including the BUSY demo, exit). The whole thing takes about 40 s.
+    3. Click the red square (Stop).
+    4. Type   tcp.port == 5000   in the display filter bar, press Enter.
+    5. Inspect and Follow TCP Stream as in (a). Your client ports will differ.
+    If nothing shows: wrong adapter, or capture started too late - start again.
+
+----------------------------------------------------------------------------------
+5. COMMON ERRORS AND FIXES
+----------------------------------------------------------------------------------
+ * &#x27;javac&#x27; is not recognized...   JDK missing or not on PATH. Install it, open a NEW
+   PowerShell, check with javac -version.
+ * Error: Could not find or load main class Server / Client   Wrong folder or not
+   compiled. Repeat Steps 1-2. Type  java Server  (not Server.java).
+ * Server: java.net.BindException: Address already in use: bind
+   Port 5000 is used by an old Server (or by another experiment, e.g. 12a/12b
+   Receiver also use 5000). Close that window with Ctrl+C, or end java.exe in Task
+   Manager, then start again.
+ * Client: Exception in thread &quot;main&quot; java.net.ConnectException: Connection refused:
+   connect
+   The server is not running (we saw exactly this). Start  java Server  first, then
+   the clients.
+ * The chat seems frozen after you send a message: normal. The client waits up to
+   10 s for ACK (the server delays it on purpose).
+ * &quot;MESSAGE REJECTED: Server is busy&quot;: a message from the other client is still waiting
+   for its ACK. Wait for the 10 seconds and type it again.
+ * You do not see your own message in your own window: messages are forwarded to the
+   OTHER clients only; your confirmation is the ACK line.
+ * Only one client connected: the message has no receiver; the sender still gets the ACK.
+ * Capture empty: use the loopback adapter, filter tcp.port == 5000, start capture first.
+
+----------------------------------------------------------------------------------
+6. EXPLANATION (BEGINNER FRIENDLY)
+----------------------------------------------------------------------------------
+THE QUESTION IN PLAIN WORDS
+Make a chat room. Many people (clients) connect to one central program (server).
+Whatever one person types, the server passes on to the others. &quot;Multithreaded&quot; means the
+server (and client) do several things at once. &quot;TCP&quot; means every client has a
+reliable connection to the server.
+
+HONEST NOTE: CLIENT-SERVER, NOT PEER-TO-PEER
+Sometimes this chat is described as peer-to-peer. Ours is CLIENT-SERVER: two clients
+never talk to each other directly. Each client has a TCP connection to the server, and
+the server passes messages on (&quot;through a server&quot;, as the question itself says). In
+real peer-to-peer there would be no central server.
+
+TCP IN ONE PICTURE
+TCP is a phone call: first dial (SYN, SYN-ACK, ACK = 3-way handshake), then talk, with
+the network guaranteeing that every word arrives once and in order; at the end both
+sides hang up (FIN). One server port (5000) but one separate connection (socket) per
+client.
+
+WHY THREADS?
+A server that handles only one thing at a time could not serve Bob while it is busy
+reading Alice. In Server.java the main thread only does accept() in a loop. Whenever a
+client connects, it starts a new Thread running a ClientHandler. So every client has its
+own thread reading its own messages. In Client.java there are also two threads: the main
+thread reads the keyboard and sends; a second &quot;receiver&quot; thread listens for lines from the
+server, so messages from others appear even while you are typing.
+
+OUR PROTOCOL (plain text lines, &quot;|&quot; separates the parts, each line ends with a new line)
+  HELLO|&lt;name&gt;        client -&gt; server   &quot;my name is ...&quot;
+  WELCOME|&lt;name&gt;      server -&gt; client   &quot;welcome&quot;
+  MSG|&lt;n&gt;|&lt;text&gt;      client -&gt; server   message number n
+  MSG|&lt;name&gt;|&lt;text&gt;   server -&gt; other clients (forwarded)
+  ACK|&lt;n&gt;             server -&gt; sender   &quot;message n delivered&quot; (after 10 s)
+  BUSY|&lt;n&gt;            server -&gt; sender   &quot;rejected, try again&quot; (someone else&#x27;s message is
+                                          still waiting for its ACK)
+The ACK/BUSY are not TCP ACKs; they are our own application-level acknowledgements.
+(TCP has its own ACK flags - the empty packets in Wireshark - which are separate.)
+
+HOW THE SERVER CODE WORKS (Server.java)
+  * PORT = 5000, ACK_DELAY_MS = 10000.
+  * clients = Collections.synchronizedList(new ArrayList&lt;&gt;()): list of connected
+    ClientHandlers. synchronized = safe when several threads use it.
+  * messagePending + globalLock: ONE flag for the whole chat. true while some message is
+    waiting for its ACK.
+  * main(): new ServerSocket(PORT); while(true) { Socket socket = serverSocket.accept();
+    new Thread(new ClientHandler(socket)).start(); }  accept() waits until a client
+    connects (the handshake completes) and gives a Socket for that client.
+  * broadcast(message, sender): sends the message to every client in the list except the
+    sender.
+  * ClientHandler.run() (runs in the client&#x27;s own thread): creates BufferedReader (read
+    lines) and PrintWriter (write lines, auto-flush). First line must be HELLO|name -&gt;
+    adds itself to the list, sends WELCOME. Then loops on in.readLine(): split MSG|n|text;
+    inside synchronized(globalLock) it checks messagePending: if true -&gt; sends BUSY|n and
+    continues; else sets messagePending = true. Then it broadcasts MSG|name|text to the
+    others, Thread.sleep(10000), sends ACK|n, and in finally{} sets messagePending=false
+    (&quot;Global chat unlocked.&quot;). When the client disconnects, it removes itself from the list
+    and closes its socket.
+HOW THE CLIENT CODE WORKS (Client.java)
+  * Reads the name, new Socket(&quot;127.0.0.1&quot;, 5000) (this is where the 3-way handshake
+    happens), sends HELLO|name.
+  * Receiver thread (daemon): reads lines. WELCOME -&gt; &quot;Connected as ...&quot;. MSG -&gt; prints
+    &quot;[sender]: text&quot;. ACK or BUSY -&gt; stores the type and number in shared variables and
+    calls notifyAll() on responseLock.
+  * Main thread: reads a line, sequence++, sends &quot;MSG|sequence|text&quot;, then
+    responseLock.wait() in a loop until the receiver thread reports a reply with the same
+    sequence number. It then prints &quot;ACK received...&quot; or &quot;MESSAGE REJECTED...&quot;.
+    wait()/notifyAll() is how two threads coordinate: &quot;sleep until the other thread
+    tells me the answer has arrived&quot;.
+  * &quot;exit&quot; breaks the loop and closes the socket (FIN packets).
+
+WHAT THE OUTPUT MEANS
+  &quot;Waiting for server response...&quot; = our message sent, ACK not yet there. &quot;ACK
+  received&quot; = the server finished its 10-second delivery step. &quot;MESSAGE REJECTED&quot; = the
+  server was locked by another message. This is a model of stop-and-wait: only one
+  message may be in flight in the whole chat.
+
+WHAT THE WIRESHARK PICTURE MEANS
+  Two handshakes -&gt; two TCP connections to the same server port 5000 (two client ports) =
+  two clients served at once. Readable text lines in the payload = our protocol. 10-second
+  gaps between MSG and ACK, instant BUSY. FIN/ACK at the end = connections closed
+  gracefully.
+
+WHAT WE DID
+  Built Server (thread per client, broadcast, global lock, delayed ACK/BUSY) and Client
+  (sender thread + receiver thread), ran it with two clients, demonstrated a normal
+  message, a rejected message (BUSY) and a retry, and captured it on the loopback adapter
+  to show the handshakes, the text protocol and the 10-second ACK gap.
+
+----------------------------------------------------------------------------------
+7. VIVA QUESTIONS AND ANSWERS
+----------------------------------------------------------------------------------
+Q1. What is TCP?
+A1. Transmission Control Protocol: connection-oriented, reliable, ordered byte stream with
+    flow and congestion control.
+
+Q2. TCP vs UDP?
+A2. TCP: handshake, reliable, ordered, slower, 20-byte header. UDP: connectionless, no
+    guarantee, faster, 8-byte header. (Exp 19 is the UDP version of this chat.)
+
+Q3. What is the 3-way handshake? Where in the capture?
+A3. SYN, SYN-ACK, ACK to open a connection. Packets 1-3 (Alice) and 8-10 (Bob).
+
+Q4. How is the connection closed?
+A4. FIN, ACK in both directions (packets 31-34 and 35-38 in the capture).
+
+Q5. What is a socket? What is a port?
+A5. A port (16-bit number) identifies an application; a socket is the endpoint IP + port.
+    A TCP connection is identified by the pair of sockets.
+
+Q6. Which classes are used?
+A6. ServerSocket (server listens), Socket (a connection), BufferedReader +
+    InputStreamReader (read lines), PrintWriter (write lines), Thread, Scanner.
+
+Q7. What does accept() do?
+A7. Blocks until a client connects and returns a new Socket for that client.
+
+Q8. What is multithreading and why is it used here?
+A8. Running several threads of execution at once. Server: one thread per client so all
+    clients are served simultaneously. Client: one thread sends, one receives.
+
+Q9. How does the server handle many clients on the same port?
+A9. Each connection is a different socket (client IP+port, server IP+port) so one server
+    port serves many clients. In the capture ports 63235 and 63236 both go to 5000.
+
+Q10. What is a Runnable / how is a thread started?
+A10. Runnable is an interface with run(). ClientHandler implements it;
+     new Thread(handler).start() runs run() in a new thread.
+
+Q11. Why is the client&#x27;s receiver thread a daemon thread?
+A11. So the JVM can exit when main ends, without waiting for the receiver thread.
+
+Q12. What is synchronized for? What is a race condition?
+A12. It lets only one thread at a time enter a block (mutual exclusion). A race
+     condition = results depend on thread timing, e.g. two clients both seeing
+     messagePending==false at the same time. synchronized(globalLock) makes
+     check-and-set atomic.
+
+Q13. What are wait() and notifyAll() doing in the client?
+A13. The main thread waits (sleeps) until the receiver thread gets the ACK/BUSY and calls
+     notifyAll() to wake it.
+
+Q14. What is the ACK|n message? Is it a TCP ACK?
+A14. No - our application-level acknowledgement that message n was delivered. TCP&#x27;s own
+     ACKs are the Len=0 packets in Wireshark.
+
+Q15. Why does the server wait 10 seconds before the ACK?
+A15. It is a demonstration of a slow delivery/stop-and-wait: it shows that only one
+     message can be pending, so another one gets BUSY.
+
+Q16. What does BUSY mean?
+A16. The server&#x27;s global lock is taken: another message is awaiting its ACK; the client
+     must resend later.
+
+Q17. What is stop-and-wait?
+A17. Send one message and wait for its ACK before sending the next.
+
+Q18. Why do we need a sequence number in MSG|n|text?
+A18. So the client can match the ACK/BUSY reply to the message it belongs to
+     (while (lastResponseSequence != sequence) wait()).
+
+Q19. Why do lines end with CR LF (0d 0a) in Wireshark?
+A19. println() adds a line ending; readLine() on the other side uses it to know where one
+     message ends. TCP is a byte stream with no message boundaries, so the protocol must
+     add its own (the line end).
+
+Q20. Is your chat peer-to-peer?
+A20. No, client-server. Messages go through the server; clients never connect to each
+     other.
+
+Q21. How does broadcast work?
+A21. Loops through the client list and calls sendMessage(...) for every handler except
+     the sender.
+
+Q22. What happens if a client disconnects without exit?
+A22. If the connection is reset, readLine throws IOException and the server prints
+     &quot;&lt;name&gt; disconnected.&quot;; on a normal close readLine returns null and the loop ends
+     silently. Either way the finally block removes the client from the list and
+     closes its socket.
+
+Q23. What happens if the server is not started first?
+A23. The client&#x27;s new Socket(...) throws ConnectException: Connection refused.
+
+Q24. What is &quot;Address already in use&quot;?
+A24. Another process already listens on that port; only one may bind a port.
+
+Q25. Which Wireshark filter and why?
+A25. tcp.port == 5000: shows packets whose source or destination TCP port is 5000.
+
+Q26. Why the loopback adapter?
+A26. Server and clients run on this PC (127.0.0.1); traffic never touches Wi-Fi/Ethernet.
+
+Q27. Why no Ethernet header/MAC in the capture?
+A27. The loopback adapter has no link layer; Wireshark shows a 4-byte Null/Loopback header.
+
+Q28. What are PSH, ACK, SYN, FIN flags?
+A28. SYN = start connection, ACK = acknowledgement field valid, PSH = push data to the
+     application now, FIN = sender has finished.
+
+Q29. What do the sequence and acknowledgment numbers mean? Example?
+A29. Sequence = number of the first byte this segment carries; ACK number = next byte the
+     receiver expects. Packet 4: seq 1, 13 bytes -&gt; reply ack 14.
+
+Q30. Why is the ACK|1 packet exactly 10 seconds after MSG|1?
+A30. Thread.sleep(ACK_DELAY_MS = 10000) in the server before out.println(&quot;ACK|...&quot;).
+
+Q31. Can the chat deliver messages in parallel? Why not?
+A31. No: one global messagePending flag allows only one message in flight in the whole
+     chat. That is a design choice for the demo, not a TCP limit.
+
+Q32. How does the server know which message belongs to which client?
+A32. Each connection has its own ClientHandler object (name, socket, reader, writer).
+
+Q33. What are the buffers/streams used (BufferedReader, PrintWriter)?
+A33. BufferedReader reads whole lines from the socket; PrintWriter(socket output, true)
+     sends lines and flushes automatically (true = autoflush).
+
+Q34. What improvements are possible?
+A34. Remove the artificial delay, allow many messages at once with a queue, private
+     messages, usernames check, authentication/encryption (TLS), thread pool instead of
+     a thread per client.
+
+Q35. What would be different with UDP (Experiment 19)?
+A35. No connections or handshake, server keeps a client address list, one datagram per
+     message, no ACK/BUSY, and no delivery guarantee.
+==================================================================================
+</pre></div>
+<div class="pane" id="q"><pre>Experiment 18: Multithreaded TCP Chat Application
+=================================================
+
+PROBLEM STATEMENT
+-----------------
+To develop a multithreaded chat application using TCP sockets that enables clients to exchange messages through a server.
+
+HOW TO RUN
+----------
+Open TWO terminal windows (PowerShell or Command Prompt). In BOTH, go to this folder:
+    cd &quot;&lt;path to&gt;\CN_Final_Submission\Experiment_18&quot;
+
+Step 1 - compile once (any one window):
+    javac *.java
+
+Step 2 - Window 1: start the SERVER FIRST (it must be running before the CLIENT):
+    java Server
+
+Step 3 - Window 2: start the CLIENT:
+    java Client
+
+Start the CLIENT in TWO (or more) separate windows (Window 2 and Window 3), enter a different name in each and chat.
+After a message is sent the server waits about 10 seconds before it ACKs it. Type exit to leave.
+Close the programs with Ctrl+C if they do not stop by themselves.
+
+Source files in this folder: Client.java, Server.java
+(Wireshark_Steps.txt and the .pcapng capture, if present, show how the traffic was captured.)
+</pre></div>
+<div class="pane" id="c"><div class="file"><h3>Client.java <a class="btn alt" href="../Experiment_18/Client.java" download>Download</a></h3><pre>// Experiment 18: Multithreaded TCP Chat Application
+//
+// Problem Statement:
+// To develop a multithreaded chat application using TCP sockets that enables clients to exchange messages
+// through a server.
+// File: Client.java
+//
+// BEGINNER NOTES:
+// Client side of the TCP chat. Run the Server FIRST, then start this Client (you can start several, each in its own window).
+// After sending a message, the client waits for an ACK from the server (about 10 s) before the next message can be sent.
+// Type &#x27;exit&#x27; to leave.
+
+// Input/output classes.
+import java.io.*;
+// Networking classes (Socket).
+import java.net.*;
+// Scanner reads keyboard input.
+import java.util.Scanner;
+
+// Multithreaded TCP chat client: one thread reads the keyboard and sends, another thread receives messages at the same time.
+public class Client {
+
+    // Server address: 127.0.0.1 = this same PC.
+    private static final String HOST = &quot;127.0.0.1&quot;;
+    // Server port (must match the server&#x27;s 5000).
+    private static final int PORT = 5000;
+
+    // Lock used so the sending part can wait until the receiving thread gets the ACK/BUSY reply.
+    private static final Object responseLock = new Object();
+
+    // Sequence number of the last ACK/BUSY reply received.
+    private static int lastResponseSequence = 0;
+    // Type of the last reply: ACK or BUSY.
+    private static String lastResponseType = &quot;&quot;;
+
+    // Program starts here.
+    public static void main(String[] args) throws Exception {
+        // Keyboard reader.
+        Scanner scanner = new Scanner(System.in);
+
+        System.out.print(&quot;Enter client name: &quot;);
+        // Ask for your chat name.
+        String name = scanner.nextLine();
+
+        // Connect to the server over TCP (3-way handshake).
+        Socket socket = new Socket(HOST, PORT);
+
+        // &#x27;in&#x27; reads lines from the server.
+        BufferedReader in = new BufferedReader(
+                new InputStreamReader(socket.getInputStream()));
+
+        // &#x27;out&#x27; sends lines to the server (true = auto flush).
+        PrintWriter out = new PrintWriter(
+                socket.getOutputStream(), true);
+
+        // Introduce ourselves to the server: HELLO|&lt;name&gt;.
+        out.println(&quot;HELLO|&quot; + name);
+
+        // Receiving thread works independently of keyboard input
+        // Create a separate RECEIVER thread, so incoming chat messages appear even while you are typing.
+        Thread receiver = new Thread(() -&gt; {
+            try {
+                String line;
+
+                // Keep reading lines the server sends.
+                while ((line = in.readLine()) != null) {
+
+                    // ACK = server accepted and delivered our message; BUSY = server was busy with another message.
+                    if (line.startsWith(&quot;ACK|&quot;) ||
+                            line.startsWith(&quot;BUSY|&quot;)) {
+
+                        // Split &#x27;ACK|&lt;number&gt;&#x27; into type and sequence number.
+                        String[] parts = line.split(&quot;\\|&quot;, 2);
+                        String type = parts[0];
+                        int sequence = Integer.parseInt(parts[1]);
+
+                        // Store the reply and wake up the sending code that is waiting.
+                        synchronized (responseLock) {
+                            lastResponseType = type;
+                            lastResponseSequence = sequence;
+                            responseLock.notifyAll();
+                        }
+
+                    // A chat message from another user: MSG|&lt;name&gt;|&lt;text&gt;.
+                    } else if (line.startsWith(&quot;MSG|&quot;)) {
+                        String[] parts = line.split(&quot;\\|&quot;, 3);
+
+                        if (parts.length == 3) {
+                            System.out.println(
+                                    &quot;\n[&quot; + parts[1] + &quot;]: &quot; +
+                                    parts[2]);
+                        }
+
+                    // The server confirmed our registration.
+                    } else if (line.startsWith(&quot;WELCOME|&quot;)) {
+                        System.out.println(
+                                &quot;Connected as &quot; + name);
+                    }
+                }
+
+            // The connection to the server was closed.
+            } catch (IOException e) {
+                System.out.println(&quot;Server connection closed.&quot;);
+            }
+        });
+
+        // Daemon thread: it will not keep the program alive after main ends.
+        receiver.setDaemon(true);
+        // Start the receiving thread.
+        receiver.start();
+
+        // Message counter; each message gets the next number so we can match its ACK.
+        int sequence = 0;
+
+        System.out.println(
+                &quot;Send a message. Type exit to quit.&quot;);
+
+        // Main thread: read a line from the keyboard and send it.
+        while (true) {
+            System.out.print(&quot;You: &quot;);
+            // Read what the user typed.
+            String message = scanner.nextLine();
+
+            // Typing exit leaves the chat.
+            if (message.equalsIgnoreCase(&quot;exit&quot;)) {
+                break;
+            }
+
+            // Next message number.
+            sequence++;
+
+            // Clear the previous reply before sending.
+            synchronized (responseLock) {
+                // Reset response state for this message
+                lastResponseSequence = 0;
+                lastResponseType = &quot;&quot;;
+            }
+
+            // Send the message as MSG|&lt;sequence&gt;|&lt;text&gt;.
+            out.println(&quot;MSG|&quot; + sequence + &quot;|&quot; + message);
+
+            System.out.println(
+                    &quot;Waiting for server response...&quot;);
+
+            // Now wait until the receiver thread gets the ACK/BUSY for THIS message number.
+            synchronized (responseLock) {
+                while (lastResponseSequence != sequence) {
+                    // Sleep until notifyAll() is called by the receiver thread (the server takes about 10 s to ACK).
+                    responseLock.wait();
+                }
+
+                // ACK: delivered, you may send the next message.
+                if (lastResponseType.equals(&quot;ACK&quot;)) {
+                    System.out.println(
+                            &quot;ACK received for message &quot; + sequence +
+                            &quot;. You may send the next message.&quot;);
+                } else {
+                    System.out.println(
+                            &quot;MESSAGE REJECTED: Server is busy &quot; +
+                            &quot;waiting for another message&#x27;s ACK.&quot;);
+                    System.out.println(
+                            &quot;Please try sending again.&quot;);
+                }
+            }
+        }
+
+        // Close the TCP connection.
+        socket.close();
+        scanner.close();
+    }
+}
+</pre></div><div class="file"><h3>Experiment_18_capture.pcapng <small>Open in Wireshark</small> <a class="btn alt" href="../Experiment_18/Experiment_18_capture.pcapng" download>Download</a></h3></div><div class="file"><h3>Server.java <a class="btn alt" href="../Experiment_18/Server.java" download>Download</a></h3><pre>// Experiment 18: Multithreaded TCP Chat Application
+//
+// Problem Statement:
+// To develop a multithreaded chat application using TCP sockets that enables clients to exchange messages
+// through a server.
+// File: Server.java
+//
+// BEGINNER NOTES:
+// Server side of a TCP chat. Each client is served by its own thread. Messages are relayed to all other clients.
+// Protocol (text lines): HELLO|name  -&gt;  WELCOME|name ;  MSG|seq|text  -&gt;  server sends ACK|seq (after 10 s) or BUSY|seq.
+// Only ONE message may be &#x27;in flight&#x27; at a time for the whole chat; others get BUSY.
+// Run order: 1) start Server FIRST  2) start Client in two or more separate windows  3) type messages.
+
+// Input/output classes (BufferedReader, PrintWriter).
+import java.io.*;
+// Networking classes (ServerSocket, Socket).
+import java.net.*;
+// Collections used to keep the list of connected clients.
+import java.util.*;
+
+// Multithreaded TCP chat server: every client gets its own thread, and messages are relayed to all other clients.
+public class Server {
+
+    // TCP port the server listens on (clients connect to this).
+    private static final int PORT = 5000;
+    // The server deliberately waits 10 seconds before it ACKs a message (a demo of an application-level ACK / stop-and-wait).
+    private static final int ACK_DELAY_MS = 10000; // 10 seconds
+
+    // List of all connected clients. synchronizedList makes it safe to use from several threads at once.
+    private static final List&lt;ClientHandler&gt; clients =
+            Collections.synchronizedList(new ArrayList&lt;&gt;());
+
+    // Shared state for ALL clients
+    // Lock object so that only one thread at a time can change &#x27;messagePending&#x27;.
+    private static final Object globalLock = new Object();
+    // true while one message is still waiting for its ACK; other clients are told BUSY meanwhile.
+    private static boolean messagePending = false;
+
+    // Program starts here.
+    public static void main(String[] args) throws IOException {
+        // Create the TCP server socket on PORT.
+        ServerSocket serverSocket = new ServerSocket(PORT);
+
+        System.out.println(&quot;TCP Chat Server started on port &quot; + PORT);
+        System.out.println(&quot;Waiting for clients...&quot;);
+
+        // Accept clients forever.
+        while (true) {
+            // accept() BLOCKS until a new client connects (TCP handshake).
+            Socket socket = serverSocket.accept();
+
+            System.out.println(&quot;New client connected.&quot;);
+
+            // One handler thread per client
+            // Start a NEW thread for this client, so the main thread can go back to accepting more clients. Threads = many chats handled at once.
+            new Thread(new ClientHandler(socket)).start();
+        }
+    }
+
+    // Sends a message to every connected client except the one who sent it.
+    static void broadcast(String message, ClientHandler sender) {
+        // &#x27;synchronized&#x27; = only one thread may use the list at a time, so nothing gets corrupted.
+        synchronized (clients) {
+            for (ClientHandler client : clients) {
+                if (client != sender) {
+                    client.sendMessage(message);
+                }
+            }
+        }
+    }
+
+    // One ClientHandler object serves ONE client in its own thread (Runnable = code a thread can run).
+    static class ClientHandler implements Runnable {
+        // This client&#x27;s connection.
+        private final Socket socket;
+        // Reads lines from this client.
+        private BufferedReader in;
+        // Writes lines to this client.
+        private PrintWriter out;
+        // The client&#x27;s chat name.
+        private String name = &quot;Unknown&quot;;
+
+        // Constructor: remember the client&#x27;s socket.
+        ClientHandler(Socket socket) {
+            this.socket = socket;
+        }
+
+        // This code runs in the client&#x27;s own thread.
+        public void run() {
+            try {
+                // Set up the reader for incoming lines.
+                in = new BufferedReader(
+                        new InputStreamReader(socket.getInputStream()));
+
+                // Set up the writer for outgoing lines (true = auto flush).
+                out = new PrintWriter(
+                        socket.getOutputStream(), true);
+
+                // The first line must be HELLO|&lt;name&gt; (the client introduces itself).
+                String hello = in.readLine();
+
+                // Anything else: ignore this client.
+                if (hello == null || !hello.startsWith(&quot;HELLO|&quot;)) {
+                    return;
+
+                }
+
+                // Take the name after &#x27;HELLO|&#x27;.
+                name = hello.substring(6);
+
+                synchronized (clients) {
+                    // Add this client to the shared list so it receives broadcast messages.
+                    clients.add(this);
+                }
+
+                // Greet the client.
+                out.println(&quot;WELCOME|&quot; + name);
+                System.out.println(name + &quot; joined the chat.&quot;);
+
+                String line;
+
+                // Read this client&#x27;s messages until it disconnects.
+                while ((line = in.readLine()) != null) {
+                    // Message format: MSG|&lt;sequenceNumber&gt;|&lt;text&gt;. Split at &#x27;|&#x27;.
+                    String[] parts = line.split(&quot;\\|&quot;, 3);
+
+                    if (parts.length != 3 ||
+                            !parts[0].equals(&quot;MSG&quot;)) {
+                        continue;
+                    }
+
+                    // The client&#x27;s message number; it is returned in the ACK so the client knows which message was acknowledged.
+                    int sequence = Integer.parseInt(parts[1]);
+                    String message = parts[2];
+
+                    // Atomically check and reserve the global chat
+                    // Atomically check-and-set the global &#x27;busy&#x27; flag.
+                    synchronized (globalLock) {
+                        // Another message is still waiting for its ACK: reject this one with BUSY.
+                        if (messagePending) {
+                            out.println(&quot;BUSY|&quot; + sequence);
+                            System.out.println(
+                                    &quot;Rejected message from &quot; + name +
+                                    &quot;: another message awaits ACK.&quot;);
+                            continue;
+                        }
+
+                        // Reserve the chat for this message.
+                        messagePending = true;
+                    }
+
+                    // This client owns the current pending message
+                    // This client owns the pending message now.
+                    try {
+                        System.out.println(
+                                name + &quot; sent: &quot; + message);
+
+                        // Forward the message to all OTHER clients as MSG|&lt;sender name&gt;|&lt;text&gt;.
+                        broadcast(
+                                &quot;MSG|&quot; + name + &quot;|&quot; + message,
+                                this);
+
+                        System.out.println(
+                                &quot;Global chat locked for 10 seconds.&quot;);
+
+                        // Wait 10 seconds (simulating slow delivery).
+                        Thread.sleep(ACK_DELAY_MS);
+
+                        // Application-level ACK to the sender
+                        // Send the application-level ACK to the sender.
+                        out.println(&quot;ACK|&quot; + sequence);
+
+                        System.out.println(
+                                &quot;ACK sent to &quot; + name +
+                                &quot; for message &quot; + sequence);
+
+                    // Always runs, even after an error: release the lock.
+                    } finally {
+                        // Always release the global lock
+                        synchronized (globalLock) {
+                            // Allow the next message.
+                            messagePending = false;
+                        }
+
+                        System.out.println(
+                                &quot;Global chat unlocked.&quot;);
+                    }
+                }
+
+            // The client closed its connection.
+            } catch (IOException e) {
+                System.out.println(name + &quot; disconnected.&quot;);
+            // The thread was interrupted while sleeping.
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            // Clean up when this client leaves.
+            } finally {
+                synchronized (clients) {
+                    // Remove it from the shared list.
+                    clients.remove(this);
+                }
+
+                try {
+                    // Close this client&#x27;s connection.
+                    socket.close();
+                } catch (IOException ignored) {
+                }
+            }
+        }
+
+        // Sends one line to this client (used by broadcast).
+        void sendMessage(String message) {
+            out.println(message);
+        }
+    }
+}
+</pre></div></div>
+<script>document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.pane').forEach(e=>e.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on')});</script></main><footer>Free for students. Every experiment folder is self-contained: question, guide, code and the Packet Tracer / Wireshark file.</footer></body></html>

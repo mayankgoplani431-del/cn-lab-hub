@@ -1,0 +1,26 @@
+Experiment 10a: TCP Berkeley Sockets for Hello Message and File Transfer
+========================================================================
+
+PROBLEM STATEMENT
+-----------------
+To implement client-server communication using TCP Berkeley sockets for exchanging a. Hello Message
+
+HOW TO RUN
+----------
+Open TWO terminal windows (PowerShell or Command Prompt). In BOTH, go to this folder:
+    cd "<path to>\CN_Final_Submission\Experiment_10a"
+
+Step 1 - compile once (any one window):
+    javac *.java
+
+Step 2 - Window 1: start the SERVER FIRST (it must be running before the CLIENT):
+    java ServerTCP
+
+Step 3 - Window 2: start the CLIENT:
+    java ClientTCP
+
+Type a message in the CLIENT (e.g. hello), press Enter, then type the reply in the SERVER window. Type stop in the client to end.
+Close the programs with Ctrl+C if they do not stop by themselves.
+
+Source files in this folder: ClientTCP.java, ServerTCP.java
+(Wireshark_Steps.txt and the .pcapng capture, if present, show how the traffic was captured.)

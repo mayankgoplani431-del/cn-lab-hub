@@ -1,0 +1,26 @@
+Experiment 11b: TCP Socket Programming for Arithmetic and Trigonometric Calculator
+==================================================================================
+
+PROBLEM STATEMENT
+-----------------
+To develop a client-server calculator using TCP sockets that performs arithmetic and trigonometric operations based on client requests. b. Trignometric Calculator
+
+HOW TO RUN
+----------
+Open TWO terminal windows (PowerShell or Command Prompt). In BOTH, go to this folder:
+    cd "<path to>\CN_Final_Submission\Experiment_11b"
+
+Step 1 - compile once (any one window):
+    javac *.java
+
+Step 2 - Window 1: start the SERVER FIRST (it must be running before the CLIENT):
+    java ServerTCP
+
+Step 3 - Window 2: start the CLIENT:
+    java ClientTCP
+
+In the CLIENT type requests such as: sin 30   cos 45   tan 60   sin 1.57 rad   (angles are degrees unless 'rad' is added). Type stop to end.
+Close the programs with Ctrl+C if they do not stop by themselves.
+
+Source files in this folder: ClientTCP.java, ServerTCP.java
+(Wireshark_Steps.txt and the .pcapng capture, if present, show how the traffic was captured.)

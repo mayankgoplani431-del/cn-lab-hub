@@ -1,0 +1,751 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Experiment 17: Analysis of Ethernet, IP, TCP, and UDP Packet Formats Using Wireshark</title><meta name="description" content="Analysis of Ethernet, IP, TCP, and UDP Packet Formats Using Wireshark"><link rel="stylesheet" href="../style.css"></head><body><header class="top"><b><a href="../index.html" style="color:inherit">CN LAB</a></b><span>Computer Networks - all 23 experiments, exam ready</span></header><main><p><a href="../index.html">&larr; All experiments</a></p>
+<h1>Experiment 17: Analysis of Ethernet, IP, TCP, and UDP Packet Formats Using Wireshark</h1><p><span class="tag">Wireshark + code</span></p>
+<div class="row"><a class="btn" href="../zips/Experiment_17.zip">Download whole folder (.zip)</a>
+<a class="btn alt" href="../Experiment_17/Guide.txt" download>Guide.txt</a>
+<a class="btn alt" href="../Experiment_17/Question.txt" download>Question.txt</a></div>
+<div class="tabs"><button class="on" data-p="g">Guide</button><button data-p="q">Question</button><button data-p="c">Code / files</button></div>
+<div class="pane on" id="g"><pre>=====================================================================================
+EXPERIMENT 17 - ANALYSIS OF ETHERNET, IP, TCP AND UDP PACKET FORMATS USING WIRESHARK
+(PacketAnalyzer.java decodes a captured packet by hand)
+Beginner guide: reproduce everything in the exam from this one file
+=====================================================================================
+
+1. QUESTION
+-----------
+To capture and analyze Ethernet, IP, TCP, and UDP packet formats using Wireshark and
+identify important protocol header fields.
+
+
+2. WHAT YOU NEED
+----------------
+  - Wireshark (with Npcap). Optional: tshark (comes with Wireshark).
+  - JDK so that  javac  and  java  work (check:  javac -version ).
+  - A terminal (VS Code terminal or PowerShell) opened in this folder (Experiment_17).
+Files in this folder:
+  - PacketAnalyzer.java               the Java program (one file, no server/client)
+  - Experiment_17_capture.pcapng      saved Wi-Fi capture, 21 packets (DNS + HTTP)
+  - Experiment_17_analyzer_output.txt the program&#x27;s output for packets 3, 11 and 14, and
+                                      the exact hex strings to paste (lines starting &quot;# hex:&quot;)
+  - Question.txt
+
+
+3. STEP-BY-STEP
+---------------
+What the program needs as input: ONE packet written as a HEX STRING (every 2 hex digits =
+1 byte), and it must be a whole ETHERNET frame starting with the destination MAC. You give
+it on the command line. If you give nothing, it uses a built-in sample packet. The program
+removes spaces, colons and + signs from the string for you.
+
+Step 1. Open a terminal in the folder. PowerShell:
+       cd &quot;C:\path\to\Experiment_17&quot;
+   (In VS Code: File &gt; Open Folder &gt; Experiment_17, Terminal &gt; New Terminal.)
+
+Step 2. Compile (type, Enter):
+       javac PacketAnalyzer.java
+   Nothing is printed when it works. A file PacketAnalyzer.class appears.
+
+Step 3. Run with the built-in sample first (checks the program works):
+       java PacketAnalyzer
+   You should see:
+       No terminal argument detected. Analyzing default sample packet...
+       =============================================
+               WIRESHARK PACKET ANALYSIS REPORT
+       =============================================
+        ETHERNET II LAYER DETAILS
+        -&gt; Destination MAC : 00:0c:29:6b:f4:23
+        -&gt; Source MAC      : 00:0c:29:3c:f2:11
+        -&gt; EtherType       : 0x0800 (IPv4 Protocol)
+        INTERNET PROTOCOL (IP) LAYER DETAILS
+        -&gt; IP Version      : IPv4
+        -&gt; Header Length   : 20 bytes
+        -&gt; Total Length    : 43 bytes
+        -&gt; Time To Live    : 64
+        -&gt; Next Protocol   : 17 (UDP)
+        -&gt; Source IP       : 127.0.0.1
+        -&gt; Destination IP  : 127.0.0.1
+       [3 &amp; 4] USER DATAGRAM PROTOCOL (UDP) LAYER DETAILS
+        -&gt; Source Port     : 5001
+        -&gt; Destination Port: 5001
+        -&gt; UDP Length      : 23 bytes
+   (That sample is a made-up teaching packet, not from our capture.)
+
+Step 4. Capture a real packet in Wireshark (or just open our saved capture).
+   Live capture:
+     a) Wireshark home &gt; double-click &quot;Wi-Fi&quot; (NOT the loopback adapter: loopback frames
+        have no Ethernet header and this program cannot read them; if you use a cable
+        choose Ethernet).
+     b) Optional capture filter before starting (box above the adapter list):
+            host 192.168.88.136 and (port 53 or port 80)
+        (replace the address with YOUR IP from ipconfig; or skip the capture filter.)
+     c) In a terminal run:   nslookup example.com     then:   curl.exe http://example.com
+     d) Stop the capture (red square).
+     e) Display filter (green bar):   dns || tcp.port == 80
+   Saved capture instead:  File &gt; Open &gt; Experiment_17_capture.pcapng, same display filter.
+   RULE OF THUMB: start capture, run the command, stop, filter, expand one packet. The
+   filter only hides; it does not capture.
+
+   What the saved capture contains (21 packets, our PC = 192.168.88.136, router
+   192.168.88.1, web server 104.20.23.154):
+     Packets 1-10   DNS (PTR, A and AAAA queries/answers for example.com), UDP port 53
+     Packet 3       DNS query example.com: UDP 63035 -&gt; 53
+     Packets 11-13  TCP handshake: [SYN], [SYN, ACK], [ACK]   (51597 -&gt; 80)
+     Packet 14      HTTP GET / HTTP/1.1  (Len=75)
+     Packets 16-17  HTTP/1.1 200 OK
+     Packets 19-21  [FIN, ACK], [FIN, ACK], [ACK]  (close)
+
+Step 5. Copy ONE packet as a hex string:
+     a) Click the packet in the top pane (for example packet 11, the SYN).
+     b) Right-click it &gt; Copy &gt; ...as a Hex Stream.
+   (The text is now in the clipboard. It starts with dc2c6e5b968f... in our capture.)
+   Alternative without the mouse (our file): in a terminal
+       &amp; &quot;C:\Program Files\Wireshark\tshark.exe&quot; -r Experiment_17_capture.pcapng -Y &quot;frame.number==11&quot; -x
+   This prints the hex dump; but copying the ready hex string from the file
+   Experiment_17_analyzer_output.txt (the &quot;# hex:&quot; lines) is easier.
+
+Step 6. Run the analyzer on that packet. Type  java PacketAnalyzer  then a space, a double
+   quote, paste (right-click in PowerShell / Ctrl+V in VS Code), a closing double quote:
+       java PacketAnalyzer &quot;dc2c6e5b968fe8b0c5169f450800450000341f7f400080060000c0a858886814179ac98d00500dab87e0000000008002ffff99050000020405b40103030801010402&quot;
+   You should see (this is packet 11, the TCP SYN):
+       Analyzing packet provided from terminal input...
+        ETHERNET II LAYER DETAILS
+        -&gt; Destination MAC : dc:2c:6e:5b:96:8f
+        -&gt; Source MAC      : e8:b0:c5:16:9f:45
+        -&gt; EtherType       : 0x0800 (IPv4 Protocol)
+        INTERNET PROTOCOL (IP) LAYER DETAILS
+        -&gt; IP Version      : IPv4
+        -&gt; Header Length   : 20 bytes
+        -&gt; Total Length    : 52 bytes
+        -&gt; Time To Live    : 128
+        -&gt; Next Protocol   : 6 (TCP)
+        -&gt; Source IP       : 192.168.88.136
+        -&gt; Destination IP  : 104.20.23.154
+       [3 &amp; 4] TRANSMISSION CONTROL PROTOCOL (TCP) LAYER DETAILS
+        -&gt; Source Port     : 51597
+        -&gt; Destination Port: 80
+        -&gt; Sequence Number : 229345248
+        -&gt; Ack Number      : 0
+        -&gt; Header Length   : 32 bytes
+   The other two examples (packet 3 = DNS over UDP, packet 14 = HTTP GET) are in
+   Experiment_17_analyzer_output.txt with their hex strings. Packet 3 prints UDP ports
+   63035 -&gt; 53, UDP Length 37, IP total length 57. Packet 14 prints total length 115,
+   sequence number 229345249, ack number 3071737892, header length 20.
+
+Step 7. Compare with Wireshark. Click the same packet and expand the middle pane:
+   Ethernet II        Destination / Source / Type          = the two MACs and 0x0800
+   Internet Protocol  Header Length, Total Length, Time to Live, Protocol, Source, Destination
+   TCP                Source Port, Destination Port, Sequence, Acknowledgment, Header Length
+   Every number the analyzer printed must be equal to Wireshark&#x27;s field. EXCEPT the
+   sequence number, see below.
+
+   RAW vs RELATIVE sequence numbers
+     Wireshark shows  Sequence Number: 0 (relative sequence number)  and also
+     &quot;Sequence Number (raw): 229345248&quot;. The analyzer prints the raw 32-bit value
+     229345248 because it reads the 4 bytes straight from the packet. Wireshark
+     subtracts the connection&#x27;s initial number to show easy numbers 0, 1, 76... To see
+     the raw numbers everywhere:
+        Edit &gt; Preferences &gt; Protocols &gt; TCP &gt; untick &quot;Relative sequence numbers&quot; &gt; OK.
+     Packet 14: relative Seq=1 Ack=1; raw 229345249 / 3071737892. The server&#x27;s reply
+     packet 15 has raw Seq=3071737892, Ack=229345324 (= 229345249 + 75 bytes sent).
+
+Step 8. (Optional) Try other packets: packet 12 (SYN,ACK) shows Ack = 229345249 (our
+   Seq+1); packet 3 or 5 for UDP/DNS. Packets not Ethernet+IPv4 (e.g. ARP, 0x0806) print
+   &quot;(Other / Unsupported Protocol Layer)&quot;.
+
+Step 9. Clean up: delete PacketAnalyzer.class if you do not need it.
+
+
+4. WIRESHARK PART - QUICK REFERENCE
+------------------------------------
+   Adapter: Wi-Fi / Ethernet (needs Ethernet II frames; not loopback).
+   Display filters:
+       dns || tcp.port == 80                                    whole capture
+       frame.number == 3 || frame.number == 11 || frame.number == 14    packets used here
+       tcp.flags.syn == 1                                       only SYN packets
+   Panes: top = list, middle = layers, bottom = bytes (click a field to see its bytes).
+   Copy hex: right-click packet &gt; Copy &gt; ...as a Hex Stream.
+   Follow: right-click &gt; Follow &gt; TCP Stream (shows the HTTP request and the page).
+   Layers to expand: Frame, Ethernet II, Internet Protocol Version 4, TCP or UDP.
+   Frame sizes you can check: packet 11 = 66 bytes = 14 + 20 + 32; packet 3 = 71 bytes
+   = 14 + 20 + 8 + 29; packet 14 = 129 bytes = 14 + 20 + 20 + 75.
+
+
+5. COMMON ERRORS AND FIXES
+--------------------------
+- &quot;javac is not recognized&quot;: install a JDK / fix PATH, reopen terminal.
+- &quot;Could not find or load main class PacketAnalyzer&quot;: wrong folder, or you did not run
+  javac first. Use  dir  to check the .class file exists.
+- &quot;Error parsing packet frame...&quot; with ArrayIndexOutOfBoundsException: the hex string is
+  incomplete (a part of it was not copied) or contains non-hex characters. Copy the
+  WHOLE string again. We tested: a shortened string gives exactly this error.
+- Nothing is pasted / wrong characters: put the hex in &quot;double quotes&quot;.
+- Output shows nonsense (IP version not 4, odd MACs): you copied from a loopback capture
+  (4-byte Null header instead of Ethernet) or copied &quot;...as Hex Dump / Printable text&quot;
+  instead of &quot;...as a Hex Stream&quot;. Capture on Wi-Fi and use Hex Stream.
+- Analyzer sequence number differs from Wireshark: relative vs raw (see Step 7).
+- &quot;(Other / Unsupported Protocol Layer)&quot;: the packet is ARP/other, not IPv4/IPv6.
+- UDP analysis prints only ports and length; no checksum is printed. TCP prints no flags
+  or window - the program only decodes the fields listed above. Read the rest in Wireshark.
+- No Wi-Fi adapter shown in Wireshark: run Wireshark as administrator / reinstall Npcap.
+- TTL differs from 128 on your PC: other operating systems use 64 (Linux/Android/router).
+- The IP checksum is 0000 in packet 11: the network card fills it in later (checksum
+  offload); Wireshark shows &quot;Unverified&quot;. Normal for packets captured on the sending PC.
+
+
+6. EXPLANATION (PLAIN WORDS)
+----------------------------
+What the question means
+  Every packet on a network is a set of envelopes, one inside the other. The task is to
+  capture a packet, open the envelopes and identify the important fields of each header.
+  Instead of trusting Wireshark, PacketAnalyzer opens the envelopes itself, byte by
+  byte, and we check that its numbers match Wireshark&#x27;s. That proves we understand the
+  header layouts.
+
+Analogy: a parcel inside a courier bag inside a delivery van. Ethernet = the van (local
+  hop), IP = the address label (end to end), TCP/UDP = the apartment number and delivery
+  conditions, data = the goods.
+
+How PacketAnalyzer works
+  1. main(): takes the hex text (from the command line or the built-in sample), strips
+     spaces/colons, and converts every two hex digits into one byte (hexStringToByteArray).
+  2. parsePacket(): keeps a variable offset = position of the next header.
+     Bytes 0-5 = destination MAC, 6-11 = source MAC, 12-13 = EtherType. Joining two
+     bytes uses (byte1 &lt;&lt; 8) | byte2. offset becomes 14.
+     If EtherType is 0x8100 (VLAN) it skips a 4-byte tag. 0x0800 -&gt; parseIPv4;
+     0x86DD -&gt; parseIPv6; anything else is &quot;unsupported&quot;.
+  3. parseIPv4(): first byte split into two 4-bit halves: version (high half) and header
+     length in 4-byte words (low half; x4 -&gt; bytes). Then total length (bytes 2-3),
+     TTL (byte 8), protocol (byte 9), source IP (bytes 12-15), destination IP (16-19).
+     The transport header starts at offset + header length.
+  4. parseTransportLayer(): protocol 17 = UDP: source port, destination port, length.
+     Protocol 6 = TCP: ports, sequence number (4 bytes), ack number (4 bytes), header
+     length (high 4 bits of byte 12, x4). &quot;&amp; 0xFF&quot; is used because Java bytes are signed
+     (-128..127) and we want 0..255.
+  The key decisions are made by two fields: EtherType (what is inside Ethernet) and the
+  IP Protocol (what is inside IP).
+
+THE LAYOUTS, BIT BY BIT (numbers = byte positions inside that header)
+We use packet 11 (TCP SYN) as the worked example. Its bytes are:
+   dc2c6e5b968f e8b0c5169f45 0800 | 4500 0034 1f7f 4000 8006 0000 c0a85888 6814179a |
+   c98d 0050 0dab87e0 00000000 8002 ffff 9905 0000 | 020405b4 01 030308 0101 0402
+
+ ETHERNET II = 14 bytes
+   bytes 0-5   Destination MAC     dc:2c:6e:5b:96:8f   (the router)
+   bytes 6-11  Source MAC          e8:b0:c5:16:9f:45   (our PC)
+   bytes 12-13 EtherType           0x0800 = IPv4 (0x86DD IPv6, 0x0806 ARP, 0x8100 VLAN)
+   (Followed on the wire by a 4-byte FCS/CRC that the card strips; Wireshark does not
+   show it.) Minimum Ethernet payload is 46 bytes (smaller packets are padded); the
+   maximum payload (MTU) is 1500 bytes. A MAC is 48 bits: 24-bit vendor (OUI) + 24-bit
+   serial. Bit 0 of the first byte = I/G (0 unicast, 1 multicast/broadcast); the next
+   bit = U/L (0 = factory-assigned).
+
+ IPv4 = 20 bytes (without options)       each row below is 32 bits = 4 bytes
+   byte 0      Version (4 bits) = 4 | IHL (4 bits) = 5      -&gt; 0x45   (5 x 4 = 20 bytes)
+   byte 1      DSCP (6 bits) + ECN (2 bits)                 -&gt; 0x00
+   bytes 2-3   Total Length (16 bits) = 0x0034 = 52 (header + data; max 65535)
+   bytes 4-5   Identification (16 bits) = 0x1f7f (labels fragments of a datagram)
+   bytes 6-7   Flags (3 bits) + Fragment Offset (13 bits) = 0x4000 =
+                 010 0 0000 0000 0000 -&gt; flags: Reserved 0, DF=1 (Don&#x27;t Fragment),
+                 MF=0 (More Fragments); offset 0
+   byte 8      TTL = 0x80 = 128
+   byte 9      Protocol = 0x06 = TCP (17 = 0x11 = UDP, 1 = ICMP)
+   bytes 10-11 Header Checksum = 0x0000 here (NIC offload; normally a 16-bit
+                 one&#x27;s-complement sum of the header)
+   bytes 12-15 Source IP      c0 a8 58 88 = 192.168.88.136
+   bytes 16-19 Destination IP 68 14 17 9a = 104.20.23.154
+   Options (only if IHL &gt; 5), up to 40 bytes.
+
+ TCP = 20 bytes minimum (32 here, because of options)
+   bytes 0-1   Source Port       0xc98d = 51597
+   bytes 2-3   Destination Port  0x0050 = 80 (HTTP)
+   bytes 4-7   Sequence Number   0x0dab87e0 = 229345248 (32 bits, counts bytes)
+   bytes 8-11  Acknowledgment Number 0 (SYN has no ack)
+   byte 12     Data Offset (4 bits) = 8 -&gt; 8 x 4 = 32 bytes | 3 reserved bits + NS
+   byte 13     Flags (CWR ECE URG ACK PSH RST SYN FIN, one bit each): 0x02 = 00000010 = SYN.
+                 [SYN,ACK] = 0x12, [ACK] = 0x10, [PSH,ACK] = 0x18, [FIN,ACK] = 0x11.
+   bytes 14-15 Window Size       0xffff = 65535
+   bytes 16-17 Checksum          0x9905 (covers header + data + pseudo-header)
+   bytes 18-19 Urgent Pointer    0
+   bytes 20-31 Options: 02 04 05b4 = MSS 1460; 01 = NOP; 03 03 08 = window scale 8
+                 (x256); 01 01 = NOP NOP; 04 02 = SACK permitted.
+   A 20-byte header has Data Offset 5 (packet 14: 5 x 4 = 20 bytes).
+
+ UDP = always 8 bytes (packet 3, DNS query: f63b 0035 0025 3211)
+   bytes 0-1   Source Port      0xf63b = 63035
+   bytes 2-3   Destination Port 0x0035 = 53 (DNS)
+   bytes 4-5   Length           0x0025 = 37 = 8 header + 29 data
+   bytes 6-7   Checksum         0x3211
+   Frame 71 = 14 + 20 + 8 + 29; IP total length 57 = 20 + 37.
+
+What the output means
+   Packet 11: our PC (MAC e8:b0..) sends to the router (MAC dc:2c..) an IPv4 packet,
+   TTL 128, protocol TCP, from 192.168.88.136 to the web server 104.20.23.154, a SYN from
+   port 51597 to port 80 with a random starting sequence number 229345248, header 32
+   bytes (options included). The destination MAC is the router, not the web server,
+   because MACs only work inside one LAN; the IPs stay the same end to end.
+
+
+7. VIVA QUESTIONS AND ANSWERS
+-----------------------------
+Q1. What does PacketAnalyzer do?
+A1. Takes a captured Ethernet frame as hex, decodes Ethernet, IP and TCP/UDP header fields
+    by byte position and prints them for comparison with Wireshark.
+Q2. What input does it need and how do you get it?
+A2. A hex string of the full frame; Wireshark: right-click packet &gt; Copy &gt; ...as a Hex
+    Stream; passed as a quoted command-line argument.
+Q3. Why can&#x27;t it analyse loopback captures?
+A3. Loopback frames have a 4-byte Null header instead of the 14-byte Ethernet header, so
+    every offset would be wrong.
+Q4. How does it know where the IP header starts?
+A4. After the 14-byte Ethernet header (offset 14); +4 if there is a VLAN tag.
+Q5. How does it know where the TCP/UDP header starts?
+A5. IP header start + header length (IHL x 4), usually 14 + 20 = 34.
+Q6. How does it know whether the payload is TCP or UDP?
+A6. IP Protocol field: 6 = TCP, 17 = UDP.
+Q7. How does it know the payload of Ethernet is IP?
+A7. EtherType 0x0800 (IPv4) or 0x86DD (IPv6).
+Q8. What is (b1 &lt;&lt; 8) | b2 and what is &amp; 0xFF?
+A8. Joins two bytes into a 16-bit number; &amp; 0xFF turns Java&#x27;s signed byte into 0-255.
+Q9. Why does the TCP sequence number differ from Wireshark&#x27;s?
+A9. Wireshark shows relative numbers (starting at 0) by default; the program prints the
+    raw number. They match if relative numbering is switched off.
+Q10. Why are TCP initial sequence numbers random?
+A10. Security (hard to guess/spoof) and to avoid confusion with old segments.
+Q11. What are the Ethernet II fields and sizes?
+A11. Dest MAC 6, Source MAC 6, EtherType 2 = 14 bytes; payload 46-1500; FCS 4.
+Q12. What is a MAC address?
+A12. A 48-bit hardware address of a NIC: 3 bytes vendor (OUI) + 3 bytes serial.
+Q13. What is ff:ff:ff:ff:ff:ff?
+A13. The broadcast MAC: all devices on the LAN receive it (ARP requests use it).
+Q14. What does EtherType 0x0800 mean? Others?
+A14. IPv4. 0x86DD IPv6; 0x0806 ARP; 0x8100 VLAN tag.
+Q15. List the IPv4 header fields.
+A15. Version, IHL, DSCP/ECN, Total Length, Identification, Flags, Fragment Offset, TTL,
+    Protocol, Header Checksum, Source IP, Destination IP, Options.
+Q16. What does header length 5 mean?
+A16. 5 words of 4 bytes = 20 bytes. The maximum is 15 x 4 = 60 bytes.
+Q17. What is TTL for?
+A17. Each router subtracts 1; at 0 the packet is dropped, which prevents endless loops.
+    Windows starts at 128, Linux at 64.
+Q18. What are the IP flags?
+A18. 3 bits: reserved, DF (don&#x27;t fragment), MF (more fragments). Packet 11 has DF = 1.
+Q19. What is fragmentation?
+A19. Splitting a datagram bigger than the link MTU into pieces; Identification,
+    MF flag and Fragment Offset let the receiver reassemble them.
+Q20. How long is an IPv4 and an IPv6 address; header sizes?
+A20. 32 bits / 128 bits; IPv4 header 20+ bytes, IPv6 fixed 40 bytes (the code handles both).
+Q21. What is the TCP header size and what decides it?
+A21. 20 to 60 bytes; the Data Offset field (4 bits x 4). SYN with options = 32.
+Q22. List the TCP flags and give 0x02 / 0x12 / 0x10 / 0x18 / 0x11.
+A22. CWR ECE URG ACK PSH RST SYN FIN. 0x02 SYN, 0x12 SYN+ACK, 0x10 ACK, 0x18 PSH+ACK,
+    0x11 FIN+ACK.
+Q23. What is the window size?
+A23. How many bytes the receiver can accept without acknowledging (flow control); scaled
+    by the window-scale option (x256 here).
+Q24. What are MSS, SACK, window scale?
+A24. TCP options: Maximum Segment Size 1460 = largest data per segment on Ethernet
+    (1500 - 20 - 20), Selective ACK, and a multiplier for the window.
+Q25. What is in the UDP header?
+A25. Source port, destination port, length, checksum: 8 bytes.
+Q26. What does UDP length 37 mean for the DNS query?
+A26. 8 header + 29 DNS bytes.
+Q27. Why does DNS use UDP port 53?
+A27. Short question and answer, no connection set-up needed.
+Q28. What is a checksum and why 0x0000 in the IP header of packet 11?
+A28. An error-detection value. The sending NIC computes it after the capture point
+    (checksum offload), so Wireshark sees 0 and shows &quot;unverified&quot;.
+Q29. What is the three-way handshake? Which packets in the capture?
+A29. SYN, SYN+ACK, ACK = packets 11, 12, 13.
+Q30. Which packet carries the HTTP request and how big?
+A30. Packet 14, GET / HTTP/1.1, 75 bytes of data; total IP length 115 = 20 + 20 + 75.
+Q31. Why is the destination MAC the router&#x27;s although the web server is far away?
+A31. The Ethernet header covers only the next hop; IP addresses identify the final
+    destination.
+Q32. What is a socket?
+A32. IP address + port + protocol - one end of a connection.
+Q33. How do you display the whole conversation as text?
+A33. Right-click a TCP packet &gt; Follow &gt; TCP Stream.
+Q34. Difference between capture and display filters? Which did you use?
+A34. A capture filter limits what is recorded (host 192.168.88.136 and (port 53 or port
+    80)); a display filter hides recorded packets (dns || tcp.port == 80).
+Q35. What would the program print for an ARP packet?
+A35. The Ethernet fields and &quot;(Other / Unsupported Protocol Layer)&quot;, since EtherType is
+    0x0806.
+</pre></div>
+<div class="pane" id="q"><pre>Experiment 17: Analysis of Ethernet, IP, TCP, and UDP Packet Formats Using Wireshark
+====================================================================================
+
+PROBLEM STATEMENT
+-----------------
+To capture and analyze Ethernet, IP, TCP, and UDP packet formats using Wireshark and identify important protocol header fields.
+
+HOW TO RUN
+----------
+This is a single Java program (no server/client).
+
+Step 1 - compile:
+    javac PacketAnalyzer.java
+
+Step 2 - run with the built-in sample packet:
+    java PacketAnalyzer
+
+Or analyse a packet captured in Wireshark: right-click a packet &gt; Copy &gt; ...as a Hex Stream, then
+    java PacketAnalyzer &lt;paste-hex-here&gt;
+
+Source files in this folder: PacketAnalyzer.java
+</pre></div>
+<div class="pane" id="c"><div class="file"><h3>Experiment_17_analyzer_output.txt <a class="btn alt" href="../Experiment_17/Experiment_17_analyzer_output.txt" download>Download</a></h3><pre>Experiment 17 - PacketAnalyzer output on frames taken from Experiment_17_capture.pcapng
+(frames exported from Wireshark with: tshark -r Experiment_17_capture.pcapng -Y &quot;frame.number==N&quot; -x ; the hex bytes are passed to PacketAnalyzer as its argument)
+
+######################################################################
+# Wireshark frame 3: DNS query for example.com (UDP)
+# hex: dc2c6e5b968fe8b0c5169f45080045000039dda0000080110000c0a85888c0a85801f63b003500253211000201000001000000000000076578616d706c6503636f6d0000010001
+# command: java PacketAnalyzer &lt;hex&gt;
+######################################################################
+Analyzing packet provided from terminal input...
+
+=============================================
+        WIRESHARK PACKET ANALYSIS REPORT     
+=============================================
+
+ ETHERNET II LAYER DETAILS
+ -&gt; Destination MAC : dc:2c:6e:5b:96:8f
+ -&gt; Source MAC      : e8:b0:c5:16:9f:45
+ -&gt; EtherType       : 0x0800 (IPv4 Protocol)
+
+ INTERNET PROTOCOL (IP) LAYER DETAILS
+ -&gt; IP Version      : IPv4
+ -&gt; Header Length   : 20 bytes
+ -&gt; Total Length    : 57 bytes
+ -&gt; Time To Live    : 128
+ -&gt; Next Protocol   : 17 (UDP)
+ -&gt; Source IP       : 192.168.88.136
+ -&gt; Destination IP  : 192.168.88.1
+
+[3 &amp; 4] USER DATAGRAM PROTOCOL (UDP) LAYER DETAILS
+ -&gt; Source Port     : 63035
+ -&gt; Destination Port: 53
+ -&gt; UDP Length      : 37 bytes
+=============================================
+
+
+
+######################################################################
+# Wireshark frame 11: TCP SYN to example.com port 80 (handshake packet 1)
+# hex: dc2c6e5b968fe8b0c5169f450800450000341f7f400080060000c0a858886814179ac98d00500dab87e0000000008002ffff99050000020405b40103030801010402
+# command: java PacketAnalyzer &lt;hex&gt;
+######################################################################
+Analyzing packet provided from terminal input...
+
+=============================================
+        WIRESHARK PACKET ANALYSIS REPORT     
+=============================================
+
+ ETHERNET II LAYER DETAILS
+ -&gt; Destination MAC : dc:2c:6e:5b:96:8f
+ -&gt; Source MAC      : e8:b0:c5:16:9f:45
+ -&gt; EtherType       : 0x0800 (IPv4 Protocol)
+
+ INTERNET PROTOCOL (IP) LAYER DETAILS
+ -&gt; IP Version      : IPv4
+ -&gt; Header Length   : 20 bytes
+ -&gt; Total Length    : 52 bytes
+ -&gt; Time To Live    : 128
+ -&gt; Next Protocol   : 6 (TCP)
+ -&gt; Source IP       : 192.168.88.136
+ -&gt; Destination IP  : 104.20.23.154
+
+[3 &amp; 4] TRANSMISSION CONTROL PROTOCOL (TCP) LAYER DETAILS
+ -&gt; Source Port     : 51597
+ -&gt; Destination Port: 80
+ -&gt; Sequence Number : 229345248
+ -&gt; Ack Number      : 0
+ -&gt; Header Length   : 32 bytes
+=============================================
+
+
+
+######################################################################
+# Wireshark frame 14: HTTP GET / (TCP data packet)
+# hex: dc2c6e5b968fe8b0c5169f450800450000731f81400080060000c0a858886814179ac98d00500dab87e1b7170024501800ff99440000474554202f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a557365722d4167656e743a206375726c2f382e32322e300d0a4163636570743a202a2f2a0d0a0d0a
+# command: java PacketAnalyzer &lt;hex&gt;
+######################################################################
+Analyzing packet provided from terminal input...
+
+=============================================
+        WIRESHARK PACKET ANALYSIS REPORT     
+=============================================
+
+ ETHERNET II LAYER DETAILS
+ -&gt; Destination MAC : dc:2c:6e:5b:96:8f
+ -&gt; Source MAC      : e8:b0:c5:16:9f:45
+ -&gt; EtherType       : 0x0800 (IPv4 Protocol)
+
+ INTERNET PROTOCOL (IP) LAYER DETAILS
+ -&gt; IP Version      : IPv4
+ -&gt; Header Length   : 20 bytes
+ -&gt; Total Length    : 115 bytes
+ -&gt; Time To Live    : 128
+ -&gt; Next Protocol   : 6 (TCP)
+ -&gt; Source IP       : 192.168.88.136
+ -&gt; Destination IP  : 104.20.23.154
+
+[3 &amp; 4] TRANSMISSION CONTROL PROTOCOL (TCP) LAYER DETAILS
+ -&gt; Source Port     : 51597
+ -&gt; Destination Port: 80
+ -&gt; Sequence Number : 229345249
+ -&gt; Ack Number      : 3071737892
+ -&gt; Header Length   : 20 bytes
+=============================================
+
+</pre></div><div class="file"><h3>Experiment_17_capture.pcapng <small>Open in Wireshark</small> <a class="btn alt" href="../Experiment_17/Experiment_17_capture.pcapng" download>Download</a></h3></div><div class="file"><h3>PacketAnalyzer.java <a class="btn alt" href="../Experiment_17/PacketAnalyzer.java" download>Download</a></h3><pre>// Experiment 17: Analysis of Ethernet, IP, TCP, and UDP Packet Formats Using Wireshark
+//
+// Problem Statement:
+// To capture and analyze Ethernet, IP, TCP, and UDP packet formats using Wireshark and identify important
+// protocol header fields.
+// File: PacketAnalyzer.java
+//
+// BEGINNER NOTES:
+// This program decodes a packet by hand. Packet layers (outside to inside): Ethernet (14 bytes) -&gt; IP (20 bytes IPv4) -&gt; TCP/UDP -&gt; data.
+// It prints the important header fields (MAC addresses, EtherType, IP addresses, TTL, ports, sequence numbers).
+// Run with the built-in sample packet:  java PacketAnalyzer
+// Or pass your own packet as a hex string copied from Wireshark:  java PacketAnalyzer 000c296bf423...
+
+// ByteBuffer helps read multi-byte numbers (like 4-byte TCP sequence numbers) from raw bytes.
+import java.nio.ByteBuffer;
+
+// Reads a captured packet written as a hex string and decodes its Ethernet, IP and TCP/UDP header fields by hand.
+public class PacketAnalyzer {
+
+    // Program starts here.
+    public static void main(String[] args) {
+        // The packet as hex text: every 2 hex characters = 1 byte.
+        String hexFrame;
+
+        // Check if the user passed a packet string via the terminal
+        // If you passed a hex string on the command line (copy it from Wireshark: right-click packet &gt; Copy &gt; ...as a Hex Stream), use it.
+        if (args.length &gt; 0) {
+            // Remove spaces, &#x27;:&#x27; and &#x27;+&#x27; characters so only hex digits remain.
+            hexFrame = args[0].replaceAll(&quot;[\\s+:]&quot;, &quot;&quot;);
+            System.out.println(&quot;Analyzing packet provided from terminal input...&quot;);
+        // No argument: use the built-in sample packet below.
+        } else {
+            // Fallback default sample if run empty
+
+            // Sample frame (a UDP packet). Start of the hex = Ethernet header, then IP header, then UDP header, then data.
+            hexFrame =
+&quot;000c296bf423000c293cf21108004500002b0001000040117cc47f0000017f000001138913890017aaaa48454c4c4f&quot;;
+            System.out.println(&quot;No terminal argument detected. Analyzing default sample packet...&quot;);
+        }
+
+        // Convert the hex text to bytes and decode it; show an error if the text is not valid hex.
+        try {
+            // Convert the hex text into a byte array.
+            byte[] packet = hexStringToByteArray(hexFrame);
+            // Decode and print all the layers.
+            parsePacket(packet);
+        } catch (Exception e) {
+            System.out.println(&quot;Error parsing packet frame. Ensure your hex string is a valid sequence.&quot;);
+            e.printStackTrace();
+        }
+    }
+
+    // Decodes layer by layer: Ethernet first, then IP, then TCP/UDP.
+    private static void parsePacket(byte[] packet) {
+        System.out.println(&quot;\n=============================================&quot;);
+        System.out.println(&quot;        WIRESHARK PACKET ANALYSIS REPORT     &quot;);
+        System.out.println(&quot;=============================================&quot;);
+
+        // &#x27;offset&#x27; = position (byte number) in the packet where the next header starts.
+        int offset = 0;
+
+        // 1. DATA LINK LAYER: ETHERNET II
+        System.out.println(&quot;\n ETHERNET II LAYER DETAILS&quot;);
+        // Ethernet header, bytes 0-5: destination MAC address.
+        String destMac = getMacAddress(packet, offset);
+        // Bytes 6-11: source MAC address.
+        String srcMac = getMacAddress(packet, offset + 6);
+        // Bytes 12-13: EtherType says which protocol is inside (0x0800 = IPv4, 0x86DD = IPv6, 0x8100 = VLAN tag). (x &lt;&lt; 8) | y joins two bytes into one number.
+        int etherType = ((packet[offset + 12] &amp; 0xFF) &lt;&lt; 8) | (packet[offset + 13] &amp; 0xFF);
+
+        System.out.println(&quot; -&gt; Destination MAC : &quot; + destMac);
+        System.out.println(&quot; -&gt; Source MAC      : &quot; + srcMac);
+        System.out.printf(&quot; -&gt; EtherType       : 0x%04X &quot;, etherType);
+
+        // The Ethernet header is 14 bytes long, so move forward by 14.
+        offset += 14; // Move past standard 14-byte Ethernet header
+
+        // Dynamic VLAN check (0x8100)
+        // VLAN-tagged frame: a 4-byte 802.1Q tag sits before the real EtherType.
+        if (etherType == 0x8100) {
+            System.out.println(&quot;(802.1Q VLAN Tagged)&quot;);
+            // Read the inner actual EtherType located after the 4-byte VLAN tag
+            // Read the real EtherType that follows the VLAN tag.
+            etherType = ((packet[offset + 2] &amp; 0xFF) &lt;&lt; 8) | (packet[offset + 3] &amp; 0xFF);
+            System.out.printf(&quot; -&gt; Real EtherType  : 0x%04X &quot;, etherType);
+            offset += 4; // Advance pointer over the 4-byte VLAN tag safely
+        }
+
+        // IPv4 packet inside: decode the IPv4 header.
+        if (etherType == 0x0800) {
+            System.out.println(&quot;(IPv4 Protocol)&quot;);
+
+            parseIPv4(packet, offset);
+        // IPv6 packet inside: decode the IPv6 header.
+        } else if (etherType == 0x86DD) {
+            System.out.println(&quot;(IPv6 Protocol)&quot;);
+            parseIPv6(packet, offset);
+        } else {
+            System.out.println(&quot;(Other / Unsupported Protocol Layer)&quot;);
+        }
+        System.out.println(&quot;=============================================\n&quot;);
+    }
+
+    // Decodes the IPv4 header (20 bytes or more).
+    private static void parseIPv4(byte[] packet, int offset) {
+        System.out.println(&quot;\n INTERNET PROTOCOL (IP) LAYER DETAILS&quot;);
+        // First 4 bits of the first byte = IP version (4).
+        int version = (packet[offset] &gt;&gt; 4) &amp; 0x0F;
+        // Next 4 bits = header length in 32-bit words, so multiply by 4 to get bytes (5 x 4 = 20).
+        int ipHeaderLength = (packet[offset] &amp; 0x0F) * 4;
+        // Bytes 2-3: total length of the IP packet (header + data).
+        int totalLength = ((packet[offset + 2] &amp; 0xFF) &lt;&lt; 8) | (packet[offset + 3] &amp; 0xFF);
+        // Byte 8: Time To Live, reduced by 1 at every router.
+        int ttl = packet[offset + 8] &amp; 0xFF;
+        // Byte 9: protocol number of the payload (6 = TCP, 17 = UDP).
+        int protocol = packet[offset + 9] &amp; 0xFF;
+
+        // Bytes 12-15: source IP address.
+        String srcIp = getIpAddressv4(packet, offset + 12);
+        // Bytes 16-19: destination IP address.
+        String destIp = getIpAddressv4(packet, offset + 16);
+
+        System.out.println(&quot; -&gt; IP Version      : IPv&quot; + version);
+        System.out.println(&quot; -&gt; Header Length   : &quot; + ipHeaderLength + &quot; bytes&quot;);
+        System.out.println(&quot; -&gt; Total Length    : &quot; + totalLength + &quot; bytes&quot;);
+        System.out.println(&quot; -&gt; Time To Live    : &quot; + ttl);
+        System.out.print(&quot; -&gt; Next Protocol   : &quot; + protocol + &quot; &quot;);
+
+        // Name the protocol for display.
+        if (protocol == 6) System.out.println(&quot;(TCP)&quot;);
+        else if (protocol == 17) System.out.println(&quot;(UDP)&quot;);
+        else System.out.println(&quot;(Other)&quot;);
+
+        System.out.println(&quot; -&gt; Source IP       : &quot; + srcIp);
+        System.out.println(&quot; -&gt; Destination IP  : &quot; + destIp);
+
+        // The TCP/UDP header starts right after the IP header.
+        parseTransportLayer(packet, offset + ipHeaderLength, protocol);
+    }
+
+    // Decodes the fixed 40-byte IPv6 header.
+    private static void parseIPv6(byte[] packet, int offset) {
+        System.out.println(&quot;\n INTERNET PROTOCOL (IP) LAYER DETAILS&quot;);
+        int version = (packet[offset] &gt;&gt; 4) &amp; 0x0F;
+        // Bytes 4-5: length of the data after the IPv6 header.
+        int payloadLength = ((packet[offset + 4] &amp; 0xFF) &lt;&lt; 8) | (packet[offset + 5] &amp; 0xFF);
+        // Byte 6: what comes next (6 = TCP, 17 = UDP). This is the IPv6 equivalent of &#x27;protocol&#x27;.
+        int nextHeader = packet[offset + 6] &amp; 0xFF;
+        // Byte 7: hop limit = the IPv6 version of TTL.
+        int hopLimit = packet[offset + 7] &amp; 0xFF;
+
+        // Bytes 8-23: source IPv6 address (16 bytes).
+        String srcIp = getIpAddressv6(packet, offset + 8);
+
+        // Bytes 24-39: destination IPv6 address.
+        String destIp = getIpAddressv6(packet, offset + 24);
+
+        System.out.println(&quot; -&gt; IP Version      : IPv&quot; + version);
+        System.out.println(&quot; -&gt; Payload Length  : &quot; + payloadLength + &quot; bytes&quot;);
+        System.out.print(&quot; -&gt; Next Header     : &quot; + nextHeader + &quot; &quot;);
+        if (nextHeader == 6) System.out.println(&quot;(TCP)&quot;);
+        else if (nextHeader == 17) System.out.println(&quot;(UDP)&quot;);
+        else System.out.println(&quot;(Other)&quot;);
+
+        System.out.println(&quot; -&gt; Hop Limit       : &quot; + hopLimit);
+        System.out.println(&quot; -&gt; Source IP       : &quot; + srcIp);
+        System.out.println(&quot; -&gt; Destination IP  : &quot; + destIp);
+
+        // The IPv6 header is always 40 bytes, so TCP/UDP starts 40 bytes later.
+        parseTransportLayer(packet, offset + 40, nextHeader);
+    }
+
+    // Decodes the TCP or UDP header.
+    private static void parseTransportLayer(byte[] packet, int offset, int protocol) {
+        // UDP: header is only 8 bytes (source port, destination port, length, checksum).
+        if (protocol == 17) {
+            System.out.println(&quot;\n[3 &amp; 4] USER DATAGRAM PROTOCOL (UDP) LAYER DETAILS&quot;);
+            // First 2 bytes: source port.
+            int srcPort = ((packet[offset] &amp; 0xFF) &lt;&lt; 8) | (packet[offset + 1] &amp; 0xFF);
+            // Next 2 bytes: destination port.
+            int destPort = ((packet[offset + 2] &amp; 0xFF) &lt;&lt; 8) | (packet[offset + 3] &amp; 0xFF);
+            // Next 2 bytes: UDP length (header + data).
+            int udpLength = ((packet[offset + 4] &amp; 0xFF) &lt;&lt; 8) | (packet[offset + 5] &amp; 0xFF);
+
+            System.out.println(&quot; -&gt; Source Port     : &quot; + srcPort);
+            System.out.println(&quot; -&gt; Destination Port: &quot; + destPort);
+            System.out.println(&quot; -&gt; UDP Length      : &quot; + udpLength + &quot; bytes&quot;);
+
+        // TCP header (20 bytes or more).
+        } else if (protocol == 6) {
+            System.out.println(&quot;\n[3 &amp; 4] TRANSMISSION CONTROL PROTOCOL (TCP) LAYER DETAILS&quot;);
+            // First 2 bytes: source port.
+            int srcPort = ((packet[offset] &amp; 0xFF) &lt;&lt; 8) | (packet[offset + 1] &amp; 0xFF);
+            // Next 2 bytes: destination port.
+            int destPort = ((packet[offset + 2] &amp; 0xFF) &lt;&lt; 8) | (packet[offset + 3] &amp; 0xFF);
+            // Bytes 4-7: TCP sequence number (4 bytes, read as an unsigned number).
+            long seqNumber = ByteBuffer.wrap(packet, offset + 4, 4).getInt() &amp; 0xFFFFFFFFL;
+            // Bytes 8-11: TCP acknowledgement number.
+            long ackNumber = ByteBuffer.wrap(packet, offset + 8, 4).getInt() &amp; 0xFFFFFFFFL;
+            // Upper 4 bits of byte 12 = TCP header length in 32-bit words (multiply by 4).
+            int tcpHeaderLength = ((packet[offset + 12] &gt;&gt; 4) &amp; 0x0F) * 4;
+
+            System.out.println(&quot; -&gt; Source Port     : &quot; + srcPort);
+            System.out.println(&quot; -&gt; Destination Port: &quot; + destPort);
+            System.out.println(&quot; -&gt; Sequence Number : &quot; + seqNumber);
+            System.out.println(&quot; -&gt; Ack Number      : &quot; + ackNumber);
+            System.out.println(&quot; -&gt; Header Length   : &quot; + tcpHeaderLength + &quot; bytes&quot;);
+        }
+    }
+
+    // Helper: turns 4 bytes into dotted text like 127.0.0.1. &#x27;&amp; 0xFF&#x27; makes Java&#x27;s signed byte a number 0-255.
+    private static String getIpAddressv4(byte[] bytes, int offset) {
+        return (bytes[offset] &amp; 0xFF) + &quot;.&quot; + (bytes[offset + 1] &amp; 0xFF) + &quot;.&quot; +
+
+               (bytes[offset + 2] &amp; 0xFF) + &quot;.&quot; + (bytes[offset + 3] &amp; 0xFF);
+    }
+
+    // Helper: turns 16 bytes into IPv6 text (groups of 4 hex digits).
+    private static String getIpAddressv6(byte[] bytes, int offset) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i &lt; 16; i += 2) {
+            int b1 = bytes[offset + i] &amp; 0xFF;
+            int b2 = bytes[offset + i + 1] &amp; 0xFF;
+            sb.append(String.format(&quot;%02x%02x&quot;, b1, b2));
+            if (i &lt; 14) sb.append(&quot;:&quot;);
+        }
+        return sb.toString();
+    }
+
+    // Helper: turns 6 bytes into a MAC address like 00:0c:29:6b:f4:23.
+    private static String getMacAddress(byte[] bytes, int offset) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i &lt; 6; i++) {
+            sb.append(String.format(&quot;%02x&quot;, bytes[offset + i]));
+            if (i &lt; 5) sb.append(&quot;:&quot;);
+        }
+        return sb.toString();
+    }
+
+    // Helper: converts hex text to bytes (two hex digits per byte).
+    private static byte[] hexStringToByteArray(String s) {
+        int len = s.length();
+        byte[] data = new byte[len / 2];
+        for (int i = 0; i &lt; len; i += 2) {
+            data[i / 2] = (byte) ((Character.digit(s.charAt(i), 16) &lt;&lt; 4)
+                                 + Character.digit(s.charAt(i+1), 16));
+        }
+        return data;
+    }
+}
+</pre></div></div>
+<script>document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.pane').forEach(e=>e.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on')});</script></main><footer>Free for students. Every experiment folder is self-contained: question, guide, code and the Packet Tracer / Wireshark file.</footer></body></html>

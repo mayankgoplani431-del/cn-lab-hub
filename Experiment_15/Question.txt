@@ -1,0 +1,26 @@
+Experiment 15: Subnetting and IP Addressing Using Cisco Packet Tracer
+=====================================================================
+
+PROBLEM STATEMENT
+-----------------
+To design and configure an IP addressing scheme using subnetting in Cisco Packet Tracer and verify communication between devices. 
+
+HOW TO RUN
+----------
+Open the .pkt file in this folder in Cisco Packet Tracer.
+
+Devices: 3 routers (R1, R2, R3), 6 PCs (A1, A2 on LAN-A; B1, B2 on LAN-B; C1, C2 on LAN-C), one switch for each LAN (SW-A, SW-B, SW-C).
+Addressing: 192.168.10.0/24 split with VLSM:
+    LAN-A 192.168.10.0/25    (100 hosts)  mask 255.255.255.128  gateway 192.168.10.1 (R1 G0/0)
+    LAN-B 192.168.10.128/26  (50 hosts)   mask 255.255.255.192  gateway 192.168.10.129 (R2 G0/0)
+    LAN-C 192.168.10.192/27  (25 hosts)   mask 255.255.255.224  gateway 192.168.10.193 (R3 G0/0)
+    R1-R2 link 192.168.10.224/30 (R1 .225, R2 .226)   R2-R3 link 192.168.10.228/30 (R2 .229, R3 .230)   mask 255.255.255.252
+PCs: A1 192.168.10.10, A2 192.168.10.11 | B1 192.168.10.138, B2 192.168.10.139 | C1 192.168.10.202, C2 192.168.10.203
+Static routes are configured as listed in Commands.txt.
+Test: on PC-A1 open Desktop > Command Prompt and run
+    ping 192.168.10.202
+    tracert 192.168.10.202
+
+Files in this folder: Commands.txt (commands to type / paste), the .pkt Packet Tracer file.
+
+NOTE: The first ping may lose a few packets while ARP warms up; run it again. Test: from PC-A1 ping 192.168.10.202, then tracert 192.168.10.202.

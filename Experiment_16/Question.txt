@@ -1,0 +1,20 @@
+Experiment 16: DNS Lookup Program
+=================================
+
+PROBLEM STATEMENT
+-----------------
+To develop a program that resolves a domain name to its IP address and performs reverse lookup from an IP address to a hostname.
+
+HOW TO RUN
+----------
+This is a single Java program (no server/client). An internet connection is needed.
+
+Step 1 - compile:
+    javac DnsLookup.java
+
+Step 2 - run:
+    java DnsLookup
+
+Choose 1 and type a domain (e.g. google.com) for forward lookup, or choose 2 and type an IP (e.g. 8.8.8.8) for reverse lookup. Choose 3 to exit.
+
+Source files in this folder: DnsLookup.java

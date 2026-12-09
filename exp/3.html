@@ -1,0 +1,566 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Experiment 3: Error Detection and Correction Using Hamming Code</title><meta name="description" content="Error Detection and Correction Using Hamming Code"><link rel="stylesheet" href="../style.css"></head><body><header class="top"><b><a href="../index.html" style="color:inherit">CN LAB</a></b><span>Computer Networks - all 23 experiments, exam ready</span></header><main><p><a href="../index.html">&larr; All experiments</a></p>
+<h1>Experiment 3: Error Detection and Correction Using Hamming Code</h1><p><span class="tag">Code</span></p>
+<div class="row"><a class="btn" href="../zips/Experiment_3.zip">Download whole folder (.zip)</a>
+<a class="btn alt" href="../Experiment_3/Guide.txt" download>Guide.txt</a>
+<a class="btn alt" href="../Experiment_3/Question.txt" download>Question.txt</a></div>
+<div class="tabs"><button class="on" data-p="g">Guide</button><button data-p="q">Question</button><button data-p="c">Code / files</button></div>
+<div class="pane on" id="g"><pre>=====================================================================================
+GUIDE - EXPERIMENT 3 : ERROR DETECTION AND CORRECTION USING HAMMING CODE
+=====================================================================================
+
+1. QUESTION (copied from Question.txt)
+-------------------------------------------------------------------------------------
+Write a program for error detection and correction for 7/8-bit ASCII codes using
+Hamming code.
+
+
+2. WHAT YOU NEED
+-------------------------------------------------------------------------------------
+ - Windows PC with MinGW g++ (already installed here: g++ MinGW.org GCC-6.3.0-1 6.3.0).
+   Check with:   g++ --version
+ - The file in this folder:  HammingCode.cpp
+ - No internet, no Wireshark.
+
+ *** No Wireshark for this experiment *** (standalone program, no network traffic).
+
+
+3. STEP-BY-STEP
+-------------------------------------------------------------------------------------
+Step 1. Open PowerShell and go to this folder. Type:
+
+    cd &quot;C:\path\to\Experiment_3&quot;
+
+   (Or open the folder in File Explorer, click the address bar, type powershell, Enter.)
+
+Step 2. Compile. Type:
+
+    g++ HammingCode.cpp -o HammingCode.exe
+
+   Nothing is printed when it works; HammingCode.exe appears in the folder.
+
+Step 3. Run. Type:
+
+    .\HammingCode.exe
+
+   You see:   ===== HAMMING ERROR CORRECTION =====
+              Enter 4-bit or 7-bit binary data:
+
+Step 4. Type the data bits and press Enter. For the question (7-bit ASCII) use the
+   letter A = 65 = 1000001:
+
+    1000001
+
+   You see the SENDER block:
+        Original Data : 1000001
+        Hamming Code  : 00100001001
+
+Step 5. At &quot;Enter received code:&quot; type the code the receiver gets.
+   (a) No error - type the same code:
+
+    00100001001
+
+        No error detected.
+        Corrected Code: 00100001001
+        Original Data : 1000001
+
+   (b) Make an error - run again (Step 3) with 1000001 and type the code with bit 7
+       flipped (the 7th digit from the left changed 0 -&gt; 1):
+
+    00100011001
+
+        Error detected at bit: 7
+        Error corrected.
+        Corrected Code: 00100001001
+        Original Data : 1000001
+
+   The program found WHICH bit (7) was wrong, flipped it back, and removed the
+   parity bits to give back the original data.
+
+REAL RUNS (copied from the real program)
+
+ Run A - 7-bit data, no error
+        Enter 4-bit or 7-bit binary data: 1000001
+        Original Data : 1000001
+        Hamming Code  : 00100001001
+        Enter received code: 00100001001
+        No error detected.
+        Corrected Code: 00100001001
+        Original Data : 1000001
+
+ Run B - 7-bit data, error in data bit (position 7)    received: 00100011001
+        Error detected at bit: 7
+        Error corrected.
+        Corrected Code: 00100001001
+        Original Data : 1000001
+
+ Run C - error in a PARITY bit (position 1 = p1), received: 10100001001
+        Error detected at bit: 1
+        Error corrected.
+        Corrected Code: 00100001001
+        Original Data : 1000001
+        Same for p8: received 00100000001 -&gt; Error detected at bit: 8.
+        A data bit at position 9: received 00100001101 -&gt; Error detected at bit: 9.
+
+ Run D - error in position 3, received: 00000001001
+        Error detected at bit: 3
+        Corrected Code: 00100001001   Original Data : 1000001
+
+ Run E - TWO wrong bits (positions 1 and 2), received: 11100001001
+        Error detected at bit: 3        &lt;- WRONG position (Hamming fixes only ONE bit)
+        Corrected Code: 11000001001
+        Original Data : 0000001         &lt;- wrong data: 2-bit errors cannot be corrected
+
+ Run F - bad length, e.g. data 101
+        Only 4-bit or 7-bit binary data is allowed!
+        (typing a received code of the wrong length prints:  Invalid received code!)
+
+ Other 7-bit examples (computed by the program):
+        a = 1100001  -&gt;  Hamming Code 10111001001
+        0000000 -&gt; 00000000000 ;  1111111 -&gt; 11111111111 ;  0100001 -&gt; 01011001001
+ A real ASCII 8-bit character: use the low 7 bits (e.g. &#x27;A&#x27; = 01000001 -&gt; 1000001).
+
+ Run G - 4-bit data (Hamming(7,4)), no error: data 1011
+        Enter 4-bit or 7-bit binary data: 1011
+        Original Data : 1011
+        Hamming Code  : 0110011
+        Enter received code: 0110011
+        No error detected.
+        Corrected Code: 0110011
+        Original Data : 1011
+
+ Run H - 4-bit data, one wrong bit (position 6), received: 0110001
+        Error detected at bit: 6
+        Error corrected.
+        Corrected Code: 0110011
+        Original Data : 1011
+        Every position 1 to 7 works the same way (data 1011, code 0110011):
+          1110011 -&gt; bit 1     0010011 -&gt; bit 2     0100011 -&gt; bit 3    0111011 -&gt; bit 4
+          0110111 -&gt; bit 5     0110001 -&gt; bit 6     0110010 -&gt; bit 7
+        (each is corrected back to 0110011 and the data 1011 is recovered).
+
+ Run I - 4-bit data, TWO wrong bits (positions 1 and 2), received: 1010011
+        Error detected at bit: 3        &lt;- WRONG position (only ONE bit can be fixed)
+        Corrected Code: 1000011
+        Original Data : 0011            &lt;- wrong data
+
+ All 16 four-bit inputs and their code words (this program&#x27;s real output):
+        0000 -&gt; 0000000    0001 -&gt; 1101001    0010 -&gt; 0101010    0011 -&gt; 1000011
+        0100 -&gt; 1001100    0101 -&gt; 0100101    0110 -&gt; 1100110    0111 -&gt; 0001111
+        1000 -&gt; 1110000    1001 -&gt; 0011001    1010 -&gt; 1011010    1011 -&gt; 0110011
+        1100 -&gt; 0111100    1101 -&gt; 1010101    1110 -&gt; 0010110    1111 -&gt; 1111111
+ Tested: every one of the 16 four-bit words (and all 128 seven-bit words) is accepted
+ as &quot;No error detected&quot;, and a flip of any single bit (7 positions for 4-bit data, 11
+ for 7-bit data) is found at the right position and corrected (1664 checks, 0 failures).
+
+
+4. WIRESHARK PART
+-------------------------------------------------------------------------------------
+No Wireshark for this experiment. (No network packets; everything runs in one program.)
+
+
+5. COMMON ERRORS AND FIXES
+-------------------------------------------------------------------------------------
+ - &#x27;g++&#x27; is not recognized -&gt; try the full path:
+       C:\MinGW\bin\g++.exe HammingCode.cpp -o HammingCode.exe
+ - &#x27;HammingCode.exe&#x27; is not recognized -&gt; in PowerShell write the .\ :
+       .\HammingCode.exe
+ - &quot;Permission denied&quot; while linking -&gt; the old .exe is still running; close it.
+ - &quot;Only 4-bit or 7-bit binary data is allowed!&quot; -&gt; you typed a different number of
+   bits, or a character other than 0/1. For an ASCII letter type exactly 7 bits.
+ - &quot;Invalid received code!&quot; -&gt; the received code must be 7 digits (for 4-bit data)
+   or 11 digits (for 7-bit data), 0 and 1 only, no spaces.
+ - Error position in the message &quot;outside the received code&quot;: more than one bit was
+   wrong; Hamming can fix only a single bit.
+
+
+6. EXPLANATION
+-------------------------------------------------------------------------------------
+What does the question mean?
+   When data travels, noise can flip a bit. Hamming code adds a few extra check bits
+   (parity bits) so the receiver can detect an error AND know exactly which bit is
+   wrong, and fix it. ASCII characters have 7 bits (or 8 with a parity bit), so we
+   show it for a 7-bit character.
+   Analogy: you tell a friend 3 numbers and also tell them 3 &quot;check sums&quot;. If one
+   number is mis-heard, the sums that disagree point to the culprit.
+
+How many parity bits?  Smallest r with  2^r &gt;= m + r + 1.
+   4 data bits: r = 3  (7-bit code word, Hamming(7,4)).
+   7 data bits: r = 4  (11-bit code word).  (8 data bits would need r = 4, 12 bits.)
+
+Where do the parity bits go?  Positions that are powers of 2: 1, 2, 4, 8. Data bits
+   fill the other positions: 3, 5, 6, 7, 9, 10, 11 (for 4 data bits only 3, 5, 6, 7).
+   Positions are counted from 1, from the LEFT of the code word. The first data bit
+   you type (d0) goes to the first free position, the next one to the next, and so on.
+   Each parity bit p(n) checks the positions whose binary number has the bit n set:
+        p1 : positions 1,3,5,7,9,11      (binary xxx1)
+        p2 : positions 2,3,6,7,10,11     (binary xx1x)
+        p4 : positions 4,5,6,7           (binary x1xx)
+        p8 : positions 8,9,10,11         (binary 1xxx)
+   Even parity: choose each parity bit so that the number of 1s in its group is even.
+   For 4 data bits only p1, p2, p4 exist (the groups are cut at position 7):
+        p1 : positions 1,3,5,7     p2 : positions 2,3,6,7     p4 : positions 4,5,6,7
+
+WORKED EXAMPLE (data 1000001, the letter A):
+   Data bits  d0..d6 = 1 0 0 0 0 0 1 go to positions 3,5,6,7,9,10,11.
+   Position:   1  2  3  4  5  6  7  8  9  10 11
+   Content:    p1 p2 1  p4 0  0  0  p8 0  0  1
+   p1 = bits at 3,5,7,9,11 = 1,0,0,0,1  -&gt; two 1s -&gt; p1 = 0
+   p2 = bits at 3,6,7,10,11 = 1,0,0,0,1 -&gt; p2 = 0
+   p4 = bits at 5,6,7        = 0,0,0     -&gt; p4 = 0
+   p8 = bits at 9,10,11      = 0,0,1     -&gt; one 1 -&gt; p8 = 1
+   Code word: 0 0 1 0 0 0 0 1 0 0 1 = 00100001001  (matches the program)
+
+WORKED EXAMPLE, 4 bits (data 1011):
+   Data bits  d0..d3 = 1 0 1 1 go to positions 3,5,6,7.
+   Position:   1  2  3  4  5  6  7
+   Content:    p1 p2 1  p4 0  1  1
+   p1 = bits at 3,5,7 = 1,0,1 -&gt; two 1s   -&gt; p1 = 0
+   p2 = bits at 3,6,7 = 1,1,1 -&gt; three 1s -&gt; p2 = 1
+   p4 = bits at 5,6,7 = 0,1,1 -&gt; two 1s   -&gt; p4 = 0
+   Code word: 0 1 1 0 0 1 1 = 0110011  (matches the program)
+   Receiver, received 0110001 (position 6 flipped): check1 (1,3,5,7) = 0,1,0,1 -&gt; 0;
+   check2 (2,3,6,7) = 1,1,0,1 -&gt; 1; check4 (4,5,6,7) = 0,0,0,1 -&gt; 1. Read check4 check2
+   check1 = 110 binary = 6 -&gt; bit 6 is wrong -&gt; flip it -&gt; 0110011.
+
+   Receiver, 7-bit example, error in position 7 (received 00100011001): recompute the four checks
+   over the received bits (all bits in each group, including the parity bit):
+   check1 (1,3,5,7,9,11) = 0,1,0,1,0,1 -&gt; three 1s -&gt; 1
+   check2 (2,3,6,7,10,11)= 0,1,0,1,0,1 -&gt; 1
+   check4 (4,5,6,7)      = 0,0,0,1     -&gt; 1
+   check8 (8,9,10,11)    = 1,0,0,1     -&gt; 0
+   Read check8 check4 check2 check1 = 0111 binary = 7  -&gt; bit 7 is wrong -&gt; flip it.
+   If all checks are 0 -&gt; number 0 -&gt; no error.
+
+How the code works (HammingCode.cpp):
+ - parity(a,b,c,d): XORs four &#x27;0&#x27;/&#x27;1&#x27; characters. XOR gives 1 for an odd number of 1s,
+   which is exactly the even-parity bit to add.
+ - hammingEncode(data): if the data has 4 bits it builds 7 bits (p1,p2,p4) with the
+   layout  p1 p2 d0 p4 d1 d2 d3 ; otherwise 11 bits using p1,p2,p4,p8 with the layout
+   p1 p2 d0 p4 d1 d2 d3 p8 d4 d5 d6. In both cases the data bits keep the order in
+   which they were typed (an earlier version of the 4-bit branch stored them reversed,
+   which made its parity bits disagree with the receiver; this is fixed).
+ - findErrorPosition(code): loops parityPosition = 1,2,4,8...; for each, XORs all bits
+   whose position has that bit set ((position &amp; parityPosition) != 0). Each failed
+   check adds its weight (1,2,4,8) to  error  -&gt; the final number is the position.
+ - hammingDecode(code): if error==0 prints &quot;No error detected.&quot;; if error &lt;= length it
+   prints &quot;Error detected at bit: N&quot;, flips code[N-1] (strings count from 0) and
+   prints &quot;Error corrected.&quot;; else prints &quot;Error position is outside the received code.&quot;
+ - extractData(code): removes positions that are powers of 2 (the test
+   (position &amp; (position-1)) == 0) to give back the data.
+ - isBinary(): checks only 0/1. main(): reads data, shows Original Data and Hamming
+   Code (SENDER), asks the received code (RECEIVER), then decodes and prints.
+
+What the output means: &quot;Hamming Code&quot; is what is transmitted; you type the &quot;received
+   code&quot; yourself (flip a bit to simulate noise); the receiver reports the position,
+   fixes it and prints the corrected code and the original data.
+
+What we did: compiled with g++, ran with a 7-bit ASCII value, typed the same code
+   (no error), typed a code with one bit changed (error found and corrected), and
+   showed that two errors cannot be corrected.
+
+
+7. VIVA QUESTIONS AND ANSWERS
+-------------------------------------------------------------------------------------
+Q1. What is Hamming code?
+A1. An error-correcting code that adds parity bits at power-of-2 positions so that a
+    single-bit error can be located and corrected.
+
+Q2. Who invented it?
+A2. Richard W. Hamming (Bell Labs, 1950).
+
+Q3. What is the Hamming distance?
+A3. The number of bit positions in which two code words differ. Hamming code has
+    minimum distance 3.
+
+Q4. How many errors can it detect and correct?
+A4. Detects up to 2 errors, corrects 1 (distance 3: d-1 detect, (d-1)/2 correct).
+    (Plain Hamming(7,4) may mis-correct a 2-bit error - Run E.)
+
+Q5. What is a parity bit? Even vs odd parity?
+A5. An extra bit making the count of 1s even (even parity) or odd (odd parity). This
+    program uses even parity.
+
+Q6. How many parity bits for 7 data bits?
+A6. 4, because 2^4 = 16 &gt;= 7 + 4 + 1 = 12. (2^3 = 8 is &lt; 11, not enough.)
+
+Q7. Formula?
+A7. 2^r &gt;= m + r + 1, m = data bits, r = parity bits.
+
+Q8. Why are parity bits at positions 1, 2, 4, 8?
+A8. Each such position has exactly one binary 1 bit, so each parity bit takes part in
+    only its own group of positions; the failing checks add up to the error position.
+
+Q9. What does the syndrome / error word mean?
+A9. The binary number formed by the parity checks (check8 check4 check2 check1); it
+    is the position of the wrong bit, 0 = no error.
+
+Q10. Which positions does p4 check?
+A10. 4,5,6,7 (and 12,13,... in longer codes).
+
+Q11. Code length for 7 data bits? For 4 data bits?
+A11. 11 bits; 7 bits (Hamming(7,4)).
+
+Q12. How does the receiver know a parity bit itself is wrong?
+A12. It treats it like any bit: the syndrome equals the parity bit&#x27;s position (1,2,4,8).
+
+Q13. What happens if 2 bits are changed?
+A13. The result is a wrong position, so the program &quot;corrects&quot; a wrong bit (Run E).
+    Hamming(7,4) cannot reliably handle 2 errors; extended Hamming (extra overall
+    parity) can detect them.
+
+Q14. What does  (position &amp; parityPosition)  do in the code?
+A14. Bitwise AND tests whether the position number contains that parity bit
+    (e.g. 7 = 111 contains 1, 2 and 4).
+
+Q15. Why  code[errorPosition - 1] ?
+A15. Hamming positions count from 1, but C++ string indexes start at 0.
+
+Q16. Why does the code use XOR?
+A16. XOR of bits = 1 when the number of 1s is odd, which is the even-parity bit.
+
+Q17. What does extractData do?
+A17. Removes the bits at power-of-2 positions, leaving only the data bits.
+
+Q18. Why does the program accept only 4 or 7 bits?
+A18. Hamming(7,4) for 4 data bits and an 11-bit code for 7-bit ASCII; other lengths
+    would need other parity layouts that the program does not have.
+
+Q19. What is 7-bit vs 8-bit ASCII?
+A19. Standard ASCII uses 7 bits (0-127); the 8th bit is sometimes a parity bit or used
+    for extended characters. We encode the 7 bits.
+
+Q20. Hamming code vs CRC?
+A20. Hamming can correct 1-bit errors (forward error correction) but costs more bits;
+    CRC only detects errors, but catches burst errors cheaply.
+
+Q21. What is FEC and when is it used?
+A21. Forward error correction: the receiver fixes the error without asking for a
+    resend; used in memory (ECC RAM), satellite, where retransmission is costly.
+
+Q22. What is the code rate of the 11-bit code?
+A22. 7/11 data per transmitted bit (about 64 percent).
+
+Q23. Code word for data 1000001?
+A23. 00100001001 (p1=0, p2=0, p4=0, p8=1).
+
+Q24. In Run B, why did it say bit 7?
+A24. Checks 1, 2 and 4 failed (1+2+4 = 7); check 8 passed.
+
+Q25. Which bit would a flipped p8 give?
+A25. Only check8 fails -&gt; syndrome 8 -&gt; &quot;Error detected at bit: 8&quot;.
+
+Q26. What if the error is in the parity bit - is the data still correct?
+A26. Yes; the program flips the parity bit back and the extracted data is unchanged.
+
+Q27. What is the code word for 4-bit data 1011 and how is it built?
+A27. 0110011. Layout p1 p2 d0 p4 d1 d2 d3 = p1 p2 1 p4 0 1 1; even parity gives
+    p1 = 1^0^1 = 0, p2 = 1^1^1 = 1, p4 = 0^1^1 = 0.
+
+Q28. What happens in the 4-bit case if bit 6 of 0110011 is flipped?
+A28. check4 = 1, check2 = 1, check1 = 0 -&gt; 110 binary = 6, so &quot;Error detected at bit: 6&quot;
+    and the program flips bit 6 back.
+</pre></div>
+<div class="pane" id="q"><pre>Experiment 3: Error Detection and Correction Using Hamming Code
+===============================================================
+
+PROBLEM STATEMENT
+-----------------
+Write a program for error detection and correction for 7/8-bit ASCII codes using Hamming code.
+
+HOW TO RUN
+----------
+This is a single C++ program (no server/client).
+
+Step 1 - compile:
+    g++ HammingCode.cpp -o HammingCode.exe
+
+Step 2 - run:
+    .\HammingCode.exe
+
+Enter 4 or 7 data bits (e.g. 1011). The program prints the Hamming code word. Then type the &#x27;received&#x27; code:
+type the same code to see &#x27;No error&#x27;, or change one bit to see the error found and corrected.
+Samples: 7 bits 1000001 -&gt; code 00100001001 ; 4 bits 1011 -&gt; code 0110011
+(received 0110001 -&gt; error at bit 6, corrected to 0110011).
+
+Source files in this folder: HammingCode.cpp
+</pre></div>
+<div class="pane" id="c"><div class="file"><h3>HammingCode.cpp <a class="btn alt" href="../Experiment_3/HammingCode.cpp" download>Download</a></h3><pre>// Experiment 3: Error Detection and Correction Using Hamming Code
+//
+// Problem Statement:
+// Write a program for error detection and correction for 7/8-bit ASCII codes using Hamming code.
+// File: HammingCode.cpp
+//
+// BEGINNER NOTES:
+// Hamming code adds extra &quot;parity&quot; bits to the data bits. Parity bits sit at positions
+// 1, 2, 4, 8 (powers of 2) of the final code word. The receiver recomputes the parities;
+// the result (as a binary number) is the POSITION of the wrong bit, so it can be flipped back.
+// XOR (^) of bits gives the parity: it is 1 when the number of 1s is odd (even parity scheme).
+
+#include &lt;iostream&gt;   // cin / cout
+#include &lt;string&gt;     // string type
+using namespace std;
+
+// Returns the XOR (even parity) of four bit characters (&#x27;0&#x27; or &#x27;1&#x27;).
+// Unused inputs are passed as &#x27;0&#x27; so they do not change the result.
+char parity(char first, char second, char third, char fourth)
+{
+    // (c - &#x27;0&#x27;) converts the character &#x27;0&#x27;/&#x27;1&#x27; into the number 0/1.
+    int result = (first - &#x27;0&#x27;) ^ (second - &#x27;0&#x27;) ^
+                 (third - &#x27;0&#x27;) ^ (fourth - &#x27;0&#x27;);
+    return static_cast&lt;char&gt;(&#x27;0&#x27; + result);   // back to a character
+}
+
+// SENDER side: builds the Hamming code word from the data bits.
+// 4 data bits -&gt; 7-bit code (Hamming(7,4)); 7 data bits -&gt; 11-bit code.
+string hammingEncode(const string &amp;data)
+{
+    if (data.length() == 4)
+    {
+        // POSITION CONVENTION (standard Hamming(7,4), positions counted from 1, left to right):
+        //   position: 1   2   3   4   5   6   7
+        //   content : p1  p2  d0  p4  d1  d2  d3      (d0 = first typed data bit)
+        // p1 covers positions 1,3,5,7 -&gt; p1 = d0 ^ d1 ^ d3
+        // p2 covers positions 2,3,6,7 -&gt; p2 = d0 ^ d2 ^ d3
+        // p4 covers positions 4,5,6,7 -&gt; p4 = d1 ^ d2 ^ d3
+        // Even parity: each parity bit makes the number of 1s in its group even.
+        char p1 = parity(data[0], data[1], data[3], &#x27;0&#x27;);
+        char p2 = parity(data[0], data[2], data[3], &#x27;0&#x27;);
+        char p4 = parity(data[1], data[2], data[3], &#x27;0&#x27;);
+
+        // FIX: the data bits must go in the SAME order they were typed (d0,d1,d2,d3).
+        // The old code placed them reversed (d3,d2,d1,d0), so the parity bits were
+        // computed for different positions than the ones the receiver checks.
+        return string() + p1 + p2 + data[0] + p4 +
+               data[1] + data[2] + data[3];
+    }
+
+    // 7 data bits case: needs 4 parity bits (p1, p2, p4, p8) -&gt; 11-bit code word.
+    char p1 = parity(data[0], data[1], data[3], data[4]);
+    p1 = parity(p1, data[6], &#x27;0&#x27;, &#x27;0&#x27;);
+
+    char p2 = parity(data[0], data[2], data[3], data[5]);
+    p2 = parity(p2, data[6], &#x27;0&#x27;, &#x27;0&#x27;);
+    char p4 = parity(data[1], data[2], data[3], &#x27;0&#x27;);
+    char p8 = parity(data[4], data[5], data[6], &#x27;0&#x27;);
+
+    // Positions: 1=p1, 2=p2, 3=d, 4=p4, 5..7=d, 8=p8, 9..11=d
+    return string() + p1 + p2 + data[0] + p4 + data[1] +
+           data[2] + data[3] + p8 + data[4] + data[5] + data[6];
+}
+
+// RECEIVER side: recomputes every parity check and returns the position of the bad bit
+// (0 means no error).
+int findErrorPosition(const string &amp;code)
+{
+    int error = 0;
+    int bitCount = static_cast&lt;int&gt;(code.length());
+
+    // Check each parity position: 1, 2, 4, 8, ...
+    for (int parityPosition = 1; parityPosition &lt;= bitCount; parityPosition *= 2)
+    {
+        int parityValue = 0;
+        // XOR all bits whose position has the &quot;parityPosition&quot; bit set in binary.
+        for (int position = 1; position &lt;= bitCount; position++)
+        {
+            if ((position &amp; parityPosition) != 0)
+                parityValue ^= code[position - 1] - &#x27;0&#x27;;
+        }
+        // A failed check (1) adds its weight to the error position number.
+        error += parityValue * parityPosition;
+    }
+
+    return error;
+}
+
+// Detects an error, prints where it is, flips that bit to correct it and returns the fixed code.
+string hammingDecode(string code)
+{
+    int errorPosition = findErrorPosition(code);
+
+    if (errorPosition == 0)
+    {
+        cout &lt;&lt; &quot;No error detected.\n&quot;;
+    }
+    else if (errorPosition &lt;= static_cast&lt;int&gt;(code.length()))
+    {
+        cout &lt;&lt; &quot;Error detected at bit: &quot; &lt;&lt; errorPosition &lt;&lt; endl;
+        // Flip the wrong bit (0 -&gt; 1 or 1 -&gt; 0). Positions count from 1, the string from 0.
+        code[errorPosition - 1] = (code[errorPosition - 1] == &#x27;0&#x27;) ? &#x27;1&#x27; : &#x27;0&#x27;;
+        cout &lt;&lt; &quot;Error corrected.\n&quot;;
+    }
+    else
+    {
+        // More than one bit was wrong, Hamming code can only fix a single-bit error.
+        cout &lt;&lt; &quot;Error position is outside the received code.\n&quot;;
+    }
+
+    return code;
+}
+
+// Removes the parity bits (positions that are powers of 2) to get back the original data.
+string extractData(const string &amp;code)
+{
+    string data;
+    for (int position = 1; position &lt;= static_cast&lt;int&gt;(code.length()); position++)
+    {
+        // (position &amp; (position-1)) == 0 only for powers of 2 -&gt; skip those (they are parity bits).
+        if ((position &amp; (position - 1)) != 0)
+            data += code[position - 1];
+    }
+    return data;
+}
+
+// Checks that the string contains only 0s and 1s.
+bool isBinary(const string &amp;value)
+{
+    for (char bit : value)
+    {
+        if (bit != &#x27;0&#x27; &amp;&amp; bit != &#x27;1&#x27;)
+            return false;
+    }
+    return true;
+}
+
+int main()
+{
+    string data, received;
+
+    cout &lt;&lt; &quot;===== HAMMING ERROR CORRECTION =====\n\n&quot;;
+    // Step 1: read the data bits from the user.
+    cout &lt;&lt; &quot;Enter 4-bit or 7-bit binary data: &quot;;
+    cin &gt;&gt; data;
+
+    // Only 4 or 7 bit binary input is supported.
+    if ((data.length() != 4 &amp;&amp; data.length() != 7) || !isBinary(data))
+    {
+        cout &lt;&lt; &quot;Only 4-bit or 7-bit binary data is allowed!\n&quot;;
+        return 0;
+    }
+
+    // Step 2: sender builds the Hamming code word.
+    string encoded = hammingEncode(data);
+
+    cout &lt;&lt; &quot;\n========== SENDER ==========\n&quot;;
+    cout &lt;&lt; &quot;Original Data : &quot; &lt;&lt; data &lt;&lt; endl;
+    cout &lt;&lt; &quot;Hamming Code  : &quot; &lt;&lt; encoded &lt;&lt; endl;
+
+    // Step 3: the user types the &quot;received&quot; code (change one bit on purpose to test error correction).
+    cout &lt;&lt; &quot;\n========== RECEIVER ==========\n&quot;;
+    cout &lt;&lt; &quot;Enter received code: &quot;;
+    cin &gt;&gt; received;
+
+    if (received.length() != encoded.length() || !isBinary(received))
+    {
+        cout &lt;&lt; &quot;Invalid received code!\n&quot;;
+        return 0;
+    }
+
+    // Step 4: receiver finds and corrects the error, then strips the parity bits.
+    string corrected = hammingDecode(received);
+    cout &lt;&lt; &quot;Corrected Code: &quot; &lt;&lt; corrected &lt;&lt; endl;
+    cout &lt;&lt; &quot;Original Data : &quot; &lt;&lt; extractData(corrected) &lt;&lt; endl;
+
+    return 0;
+}
+</pre></div></div>
+<script>document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.pane').forEach(e=>e.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on')});</script></main><footer>Free for students. Every experiment folder is self-contained: question, guide, code and the Packet Tracer / Wireshark file.</footer></body></html>

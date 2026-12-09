@@ -1,0 +1,609 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Experiment 10a: TCP Berkeley Sockets for Hello Message and File Transfer</title><meta name="description" content="TCP Berkeley Sockets for Hello Message and File Transfer"><link rel="stylesheet" href="../style.css"></head><body><header class="top"><b><a href="../index.html" style="color:inherit">CN LAB</a></b><span>Computer Networks - all 23 experiments, exam ready</span></header><main><p><a href="../index.html">&larr; All experiments</a></p>
+<h1>Experiment 10a: TCP Berkeley Sockets for Hello Message and File Transfer</h1><p><span class="tag">Wireshark + code</span></p>
+<div class="row"><a class="btn" href="../zips/Experiment_10a.zip">Download whole folder (.zip)</a>
+<a class="btn alt" href="../Experiment_10a/Guide.txt" download>Guide.txt</a>
+<a class="btn alt" href="../Experiment_10a/Question.txt" download>Question.txt</a></div>
+<div class="tabs"><button class="on" data-p="g">Guide</button><button data-p="q">Question</button><button data-p="c">Code / files</button></div>
+<div class="pane on" id="g"><pre>=====================================================================================
+GUIDE - EXPERIMENT 10a : TCP BERKELEY SOCKETS - HELLO MESSAGE
+=====================================================================================
+
+-------------------------------------------------------------------------------------
+1. TITLE AND QUESTION
+-------------------------------------------------------------------------------------
+Experiment 10a: TCP Berkeley Sockets for Hello Message and File Transfer
+
+QUESTION (copied from Question.txt):
+  To implement client-server communication using TCP Berkeley sockets for exchanging
+  a. Hello Message
+
+(Part b, the file transfer, is Experiment 10b. This guide is only for part a.)
+
+-------------------------------------------------------------------------------------
+2. WHAT YOU NEED
+-------------------------------------------------------------------------------------
+  - Java JDK installed (you need BOTH &quot;javac&quot; to compile and &quot;java&quot; to run).
+    Check: open PowerShell and type   javac -version   (must print a version number).
+  - Wireshark installed (for the capture part). It includes the loopback adapter.
+  - The files in this folder (Experiment_10a):
+        ServerTCP.java                the server program (start this FIRST)
+        ClientTCP.java                the client program
+        Question.txt                  the question
+        Experiment_10a_capture.pcapng a ready-made Wireshark capture of this program
+        Guide.txt                     this file
+  - Two PowerShell windows (server window and client window). Both run on the same PC,
+    so the address used is 127.0.0.1 (this computer, &quot;loopback&quot;) and the port is 3333.
+
+-------------------------------------------------------------------------------------
+3. STEP-BY-STEP (RUNNING THE PROGRAM)
+-------------------------------------------------------------------------------------
+(If you also want to capture in Wireshark, do Section 4 part (b) step 1 BEFORE step 3 here.)
+
+STEP 1 - Open the first PowerShell window and go into this folder.
+  Click Start, type PowerShell, press Enter. Then type (change the path to where YOUR
+  folder is, keep the quotes because &quot;3rd Year&quot; has a space):
+
+    cd &quot;C:\path\to\Experiment_10a&quot;
+
+  You will SEE the prompt change to end with ...\Experiment_10a&gt;
+
+STEP 2 - Compile both programs (once only).
+  Type, in the same window:
+
+    javac *.java
+
+  You will SEE nothing at all and the prompt returns. That means SUCCESS. Two new files
+  appear: ServerTCP.class and ClientTCP.class (check with   dir  ).
+
+STEP 3 - Start the SERVER (in this first window).
+  Type:
+
+    java ServerTCP
+
+  You will SEE nothing printed and the cursor just blinks. That is correct: the server
+  is sitting in ss.accept() waiting for a client. Do NOT close this window and do NOT
+  press anything.
+
+STEP 4 - Open a SECOND PowerShell window and go into the same folder.
+  Press Start, type PowerShell, Enter. Then type:
+
+    cd &quot;C:\path\to\Experiment_10a&quot;
+
+STEP 5 - Start the CLIENT (second window).
+  Type:
+
+    java ClientTCP
+
+  You will SEE nothing printed, the cursor waits. The client has connected (the TCP
+  3-way handshake happened silently) and is waiting for YOU to type a message.
+
+STEP 6 - Type the first message in the CLIENT window.
+  Type this line and press Enter:
+
+    Hello Server
+
+  The CLIENT window now waits (it waits for the server&#x27;s reply).
+  Go to the SERVER window. You will SEE:
+
+    client says: Hello Server
+
+STEP 7 - Type the reply in the SERVER window.
+  Click on the SERVER window, type this and press Enter:
+
+    Hello Client
+
+  Now look at the CLIENT window. You will SEE:
+
+    Server says: Hello Client
+
+  IMPORTANT: it is a strict turn-taking chat. Client talks, server answers, client talks,
+  server answers. If you type two lines in a row on the same side, nothing happens.
+
+STEP 8 - One more round.
+  CLIENT window: type   How are you?   and press Enter.
+  SERVER window shows:   client says: How are you?
+  SERVER window: type   I am fine   and press Enter.
+  CLIENT window shows:   Server says: I am fine
+
+STEP 9 - End the chat.
+  CLIENT window: type   stop   and press Enter.
+  SERVER window shows:   client says: stop
+  The server still asks YOU for a reply (the loop answers every message, even stop), so
+  in the SERVER window type   Bye   and press Enter.
+  CLIENT window shows:   Server says: Bye
+  Both programs now finish by themselves and the PowerShell prompt returns in both windows.
+  (If a window hangs, press Ctrl+C.)
+
+FINAL OUTPUT (real output, run and verified; what you type is shown as it appears):
+
+  SERVER window:                        CLIENT window:
+  -------------------------------       -------------------------------
+  client says: Hello Server             Hello Server
+  Hello Client                          Server says: Hello Client
+  client says: How are you?             How are you?
+  I am fine                             Server says: I am fine
+  client says: stop                     stop
+  Bye                                   Server says: Bye
+
+  (The lines &quot;Hello Client&quot;, &quot;I am fine&quot;, &quot;Bye&quot; in the server column and the lines
+  &quot;Hello Server&quot;, &quot;How are you?&quot;, &quot;stop&quot; in the client column are what YOU typed.)
+
+-------------------------------------------------------------------------------------
+4. WIRESHARK PART
+-------------------------------------------------------------------------------------
+The server and the client run on the same PC, so the data never goes on Wi-Fi or Ethernet.
+It goes through the &quot;loopback&quot; interface. That is why you must use the loopback adapter.
+
+(a) OPEN THE PROVIDED CAPTURE (easiest, works without running anything)
+  1. Open Wireshark.
+  2. Menu File &gt; Open. Browse to this folder and choose  Experiment_10a_capture.pcapng
+     then click Open. You will SEE 19 packets.
+  3. Click the green display-filter bar (just under the toolbar), type exactly:
+
+       tcp.port == 3333
+
+     and press Enter. (Here all 19 packets already match.)
+  4. Extra filter to see only the real messages (hides pure acknowledgements):
+
+       tcp.port == 3333 &amp;&amp; tcp.len &gt; 0
+
+(b) CAPTURE IT YOURSELF
+  1. Open Wireshark. On the home screen double-click
+         Adapter for loopback traffic capture
+     (Optional: type   tcp port 3333   in the &quot;capture filter&quot; box above the list first.)
+     Packets start to scroll (probably nothing yet, or other noise).
+  2. Now (capture running) do Section 3 steps 1 to 9 (server first, then client).
+  3. After the programs finished, click the red square (Stop) in the toolbar.
+  4. Type the display filter   tcp.port == 3333   and press Enter.
+  5. Optionally File &gt; Save As to keep your capture.
+  NOTE: your client port number will differ from the one below (the OS picks a random
+  one each time, e.g. 56779 in the provided file). Server port is always 3333.
+
+WHAT YOU SEE (provided capture; client port 56779 &lt;-&gt; server port 3333)
+  Pkt  Direction            Flags       Len  Meaning
+  ---  -------------------  ----------  ---  -------------------------------------------
+   1   56779 -&gt; 3333        [SYN]         0  Client: &quot;I want to connect&quot;  (seq 0)
+   2   3333 -&gt; 56779        [SYN, ACK]    0  Server: &quot;OK, me too&quot;
+   3   56779 -&gt; 3333        [ACK]         0  Client: &quot;Good&quot;  -&gt; connection ESTABLISHED
+   4   56779 -&gt; 3333        [PSH, ACK]   14  &quot;Hello Server&quot;   (client to server)
+   5   3333 -&gt; 56779        [ACK]         0  Ack of packet 4, ACK number = 15
+   6   3333 -&gt; 56779        [PSH, ACK]   14  &quot;Hello Client&quot;   (server reply)
+   7   56779 -&gt; 3333        [ACK]         0  Ack of packet 6
+   8   56779 -&gt; 3333        [PSH, ACK]   14  &quot;How are you?&quot;
+   9   3333 -&gt; 56779        [ACK]         0
+  10   3333 -&gt; 56779        [PSH, ACK]   11  &quot;I am fine&quot;
+  11   56779 -&gt; 3333        [ACK]         0
+  12   56779 -&gt; 3333        [PSH, ACK]    6  &quot;stop&quot;
+  13   3333 -&gt; 56779        [ACK]         0
+  14   3333 -&gt; 56779        [PSH, ACK]    5  &quot;Bye&quot;
+  15   56779 -&gt; 3333        [ACK]         0
+  16   3333 -&gt; 56779        [FIN, ACK]    0  Server starts closing
+  17   56779 -&gt; 3333        [ACK]         0
+  18   56779 -&gt; 3333        [FIN, ACK]    0  Client closes its side
+  19   3333 -&gt; 56779        [ACK]         0  Final ACK. Connection closed.
+
+PACKETS TO CLICK AND FIELDS TO EXPAND (click the packet in the top list, then use the
+small triangles in the middle &quot;details&quot; pane):
+  - Packet 1 (the SYN): expand &quot;Transmission Control Protocol&quot;. See Source Port 56779,
+    Destination Port 3333, Flags 0x002 (SYN), Sequence Number 0 (relative). Expand
+    &quot;Options&quot; to see Maximum segment size 65495, Window scale 8, SACK permitted.
+  - Packet 2: Flags SYN + ACK, Acknowledgment Number 1.
+  - Packet 3: Flags ACK. The three-way handshake is packets 1-2-3.
+  - Packet 4: expand Frame (length 58 bytes), &quot;Null/Loopback&quot; (4 byte header, Family
+    IPv4; there is NO Ethernet/MAC on loopback, that is normal), &quot;Internet Protocol
+    Version 4&quot; (Source = Destination = 127.0.0.1, Protocol TCP (6), TTL 128), and
+    &quot;Transmission Control Protocol&quot; (Sequence 1, ACK 1, flags PSH+ACK, TCP Segment
+    Len 14). At the bottom expand &quot;Data&quot; to see 14 bytes. In the hex pane at the bottom
+    you see:   00 0c 48 65 6c 6c 6f 20 53 65 72 76 65 72   : the first two bytes 00 0c
+    (= 12) are the length written by Java&#x27;s writeUTF; the next 12 bytes are the text
+    &quot;Hello Server&quot; in ASCII. 12 + 2 = 14 = Len.
+  - Packet 5: the ACK number is 15 = 1 + 14. ACK number means &quot;I have received everything
+    up to byte 14, send me byte 15 next&quot;. (Sequence and ACK numbers count BYTES.)
+  - Packets 16-19: look at the Flags column / TCP flags: FIN, ACK = the 4-segment
+    connection close.
+
+HOW TO SEE THE TEXT OF THE WHOLE CHAT
+  Right-click any packet with Len &gt; 0 (for example packet 4) &gt; Follow &gt; TCP Stream
+  (shortcut Ctrl+Alt+Shift+T). A window opens showing the conversation: client text in
+  one colour, server text in another:
+      Hello Server / Hello Client / How are you? / I am fine / stop / Bye
+  (A few dots before each line are the 2-byte length field from writeUTF, shown as
+  unprintable characters.) Click Close, then clear the filter that Wireshark added
+  (tcp.stream eq 0) if you want all packets back.
+
+WHAT TO WRITE IN THE EXAM (observations)
+  1. TCP is connection oriented: handshake first (packets 1-3), four-segment close
+     at the end (packets 16-19).
+  2. Sequence / ACK numbers count bytes: after &quot;Hello Server&quot; (14 bytes) the server&#x27;s
+     ACK number is 1 + 14 = 15.
+  3. Server port 3333 is the port written in the program; client port 56779 is an
+     ephemeral (temporary) port chosen by the operating system.
+  4. Data is sent in plain text, so anyone capturing can read it (no encryption).
+  5. Every data packet has the PSH flag because the program calls flush().
+
+-------------------------------------------------------------------------------------
+5. COMMON ERRORS AND FIXES
+-------------------------------------------------------------------------------------
+ &#x27;javac&#x27; is not recognized ...
+     JDK is not installed or not in PATH. Install a JDK, close and re-open PowerShell,
+     test with  javac -version.  (Running only needs java, compiling needs javac.)
+
+ Error: Could not find or load main class ServerTCP
+     You are in the wrong folder, or you have not compiled. Run  dir  and check that
+     ServerTCP.class exists; if not, run  javac *.java  inside this folder. Also type
+     the class name WITHOUT .java and with the same capital letters.
+
+ Exception in thread &quot;main&quot; java.net.ConnectException: Connection refused: connect
+     (shown in the CLIENT window.) The server is not running yet. Start  java ServerTCP
+     first in the other window, then start the client again.
+
+ Exception in thread &quot;main&quot; java.net.BindException: Address already in use: bind
+     (shown in the SERVER window.) Port 3333 is used by an old server you forgot to close
+     (or by another experiment&#x27;s server). Close the old window or press Ctrl+C in it.
+     To find the program using the port:   netstat -ano | findstr :3333
+     then end it with   taskkill /PID &lt;number&gt; /F
+
+ Exception ... java.io.EOFException   or   java.net.SocketException: Connection reset
+     The other side was closed (Ctrl+C or crashed) while this side was waiting. Restart
+     both programs, server first.
+
+ Nothing happens after I type a message
+     It is turn-based. Check that the OTHER window is not waiting for you to type. The
+     server only prints &quot;client says: ...&quot; and then needs your reply typed in the SERVER
+     window before the client sees anything.
+
+ Wireshark shows no packets
+     You chose Wi-Fi/Ethernet. Pick &quot;Adapter for loopback traffic capture&quot;. Start the
+     capture BEFORE running the programs. Check the display filter spelling:
+     tcp.port == 3333 (two equals signs). If the loopback adapter is missing, Wireshark
+     was installed without Npcap loopback support; reinstall Npcap.
+
+ Wireshark shows packets but no readable text
+     Right-click a data packet &gt; Follow &gt; TCP Stream.
+
+-------------------------------------------------------------------------------------
+6. EXPLANATION (BEGINNER FRIENDLY)
+-------------------------------------------------------------------------------------
+6.1 What the question means
+  &quot;Client-server communication&quot; = two programs talk over a network. The SERVER waits;
+  the CLIENT starts the conversation. &quot;TCP Berkeley sockets&quot; = we use the standard socket
+  interface (invented at Berkeley university) with TCP, the reliable protocol. &quot;Hello
+  Message&quot; = the simplest possible exchange: the client says hello, the server says hello
+  back (we then also exchange a few more lines).
+
+6.2 Sockets - the telephone analogy
+  - A socket is one end of a two-way communication line between two programs.
+  - The server is like a shop with a telephone number: the IP address (127.0.0.1 = &quot;this
+    very computer&quot;) says which computer, the PORT number (3333) says which program on
+    that computer (like a phone extension).
+  - ServerSocket = the phone that is switched on and waits for calls.
+  - accept() = &quot;pick up the phone when it rings&quot;. It BLOCKS (the program freezes on that
+    line) until a client calls. When it returns you get a normal Socket = the live call.
+  - new Socket(&quot;127.0.0.1&quot;, 3333) in the client = dial the number. This is where the TCP
+    three-way handshake happens.
+  - Streams: a socket gives an InputStream (what arrives) and an OutputStream (what we
+    send). We wrap them in DataInputStream / DataOutputStream so we can send whole
+    Strings with writeUTF and read them with readUTF.
+  - TCP vs UDP: TCP first builds a connection, guarantees data arrives complete and in
+    order (like a phone call). UDP just sends separate packets with no guarantee (like
+    posting letters).
+
+6.3 The protocol of this program
+  There is no fancy protocol: it is &quot;strict alternation of text lines&quot;.
+     client sends one line -&gt; server shows it -&gt; server operator types a line -&gt;
+     server sends it -&gt; client shows it -&gt; repeat.  Client sends &quot;stop&quot; to finish.
+  Each line is sent with writeUTF: 2 bytes (length) + the text bytes. That is why
+  &quot;Hello Server&quot; (12 letters) is 14 bytes in Wireshark.
+
+6.4 How the code works - ServerTCP.java block by block
+  ServerSocket ss = new ServerSocket(3333);
+        Opens port 3333 and starts listening. (Fails with BindException if busy.)
+  Socket s = ss.accept();
+        Waits (blocks) until the client connects. s = the connection with that client.
+  DataInputStream din = new DataInputStream(s.getInputStream());
+        din = reader for bytes coming FROM the client.
+  DataOutputStream dout = new DataOutputStream(s.getOutputStream());
+        dout = writer for bytes going TO the client.
+  BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        br = reads what YOU type on the server keyboard.
+  String str=&quot;&quot;, str2=&quot;&quot;;
+        str = message received from the client; str2 = reply typed by server.
+  while(!str.equals(&quot;stop&quot;)) { ... }
+        Keep going until the client&#x27;s message is the word &quot;stop&quot;.
+     str = din.readUTF();         blocks until the client&#x27;s line arrives.
+     System.out.println(&quot;client says: &quot;+str);   shows it.
+     str2 = br.readLine();        blocks until YOU type a reply and press Enter.
+     dout.writeUTF(str2);         puts the reply into the output buffer.
+     dout.flush();                forces the buffer to be sent NOW (without flush it could
+                                  sit in memory and the client would wait forever).
+  din.close(); s.close(); ss.close();
+        After the loop ends: close the stream, the connection (sends the TCP FIN) and
+        the listening socket.
+
+  ClientTCP.java block by block
+  Socket s = new Socket(&quot;127.0.0.1&quot;, 3333);
+        Connects to the server (handshake). Fails with ConnectException if no server.
+  din / dout / br      same meaning as in the server: din reads from the server, dout
+                       writes to the server, br reads YOUR keyboard.
+  str = what you typed, str2 = the server&#x27;s reply.
+  while(!str.equals(&quot;stop&quot;)) {
+     str = br.readLine();        read a line you typed.
+     dout.writeUTF(str);         send it.     dout.flush();   push it out.
+     str2 = din.readUTF();       wait for the server&#x27;s reply (blocks).
+     System.out.println(&quot;Server says: &quot;+str2);   print it.
+  }
+  dout.close(); s.close();       close the connection (client sends FIN).
+  Note: the client sends &quot;stop&quot;, then still waits for one last reply from the server
+  (the &quot;Bye&quot; you typed). That is why you must type a reply on the server after stop.
+
+6.5 What the output means
+  &quot;client says: ...&quot; lines in the server window are the messages received over TCP.
+  &quot;Server says: ...&quot; lines in the client window are the server operator&#x27;s replies that
+  came back through the same connection.
+
+6.6 What the Wireshark packets mean
+  - SYN, SYN-ACK, ACK = the three-way handshake (connect() / accept()).
+  - Each PSH,ACK packet with data = one writeUTF + flush message.
+  - Each Len=0 ACK = the receiver confirming &quot;I got your bytes&quot; (reliability).
+  - FIN,ACK / ACK / FIN,ACK / ACK = graceful close (close()).
+  - Port 3333 = server; the big random port = the client&#x27;s temporary port.
+
+6.7 What we did
+  We wrote a TCP server and client in Java, compiled them (javac), ran the server first
+  and then the client on the loopback address, exchanged hello messages, and verified
+  with Wireshark that TCP set up a connection, delivered the text reliably and closed
+  the connection.
+
+-------------------------------------------------------------------------------------
+7. VIVA QUESTIONS AND ANSWERS
+-------------------------------------------------------------------------------------
+Q1. What is a socket?
+A1. One endpoint of a two-way communication link between two programs. It is identified
+    by IP address + port number (+ protocol).
+
+Q2. What are Berkeley sockets?
+A2. The standard API (socket, bind, listen, accept, connect, send, recv, close) first
+    created at UC Berkeley in BSD Unix. Java&#x27;s Socket/ServerSocket follow the same idea.
+
+Q3. Difference between ServerSocket and Socket in Java?
+A3. ServerSocket only listens on a port and accepts connections. Socket is an actual
+    connection used to send/receive data. accept() returns a Socket.
+
+Q4. What does accept() do? Why does the server seem to hang?
+A4. It blocks (waits) until a client connects. It is not hanging, it is waiting.
+
+Q5. What are blocking calls in this program?
+A5. accept(), readUTF() and readLine(). They stop the thread until data/connection
+    arrives. Because of them the chat is turn-based.
+
+Q6. Why must the server be started first?
+A6. The client connects to a listening port. If nobody listens you get &quot;Connection
+    refused&quot;.
+
+Q7. What is TCP? Name its main features.
+A7. Transmission Control Protocol: connection oriented, reliable (ACKs and retransmission),
+    ordered, byte-stream, flow control and congestion control.
+
+Q8. TCP vs UDP?
+A8. TCP: connection, reliable, ordered, slower, header 20+ bytes (e.g. HTTP, FTP, SMTP).
+    UDP: no connection, unreliable, faster, 8 byte header (e.g. DNS, video streaming).
+
+Q9. Explain the three-way handshake.
+A9. Client sends SYN; server replies SYN+ACK; client sends ACK. Then the connection is
+    established. (Packets 1, 2, 3 in the capture.)
+
+Q10. How is a TCP connection closed?
+A10. With FIN and ACK from each side (four segments): FIN, ACK, FIN, ACK (packets 16-19).
+
+Q11. What is a port number? What is the range?
+A11. A 16-bit number that identifies a program on a computer: 0-65535. 0-1023 well-known,
+     1024-49151 registered, 49152-65535 dynamic/ephemeral. We used 3333.
+
+Q12. Why does the client port differ every run (56779)?
+A12. The client does not choose it; the OS gives a free temporary (ephemeral) port.
+
+Q13. What is 127.0.0.1?
+A13. The loopback address: &quot;this computer itself&quot;. Traffic never leaves the PC.
+
+Q14. Why did we capture on the loopback adapter and not Wi-Fi?
+A14. Because the packets go from the PC to itself; they never reach Wi-Fi/Ethernet.
+
+Q15. Why does the capture have no Ethernet / MAC header?
+A15. The loopback interface has only a 4-byte &quot;Null/Loopback&quot; header (address family).
+
+Q16. What is a stream?
+A16. A flow of bytes, read or written in order. getInputStream() / getOutputStream()
+     give the receive and send streams of a socket.
+
+Q17. Why DataInputStream and DataOutputStream?
+A17. They offer readUTF/writeUTF (send Strings with a length prefix), readLong/writeLong,
+     etc., so we need not handle raw bytes.
+
+Q18. What does writeUTF actually send?
+A18. A 2-byte length followed by the UTF-8 text. &quot;Hello Server&quot; = 00 0c + 12 bytes = 14 bytes.
+
+Q19. What does flush() do and what happens without it?
+A19. It pushes buffered data out to the network. Without it the data may stay in the
+     buffer and the other side waits forever.
+
+Q20. What does BufferedReader / InputStreamReader(System.in) do?
+A20. Reads a line of text typed on the keyboard (System.in is the keyboard stream).
+
+Q21. How does the program stop?
+A21. The client types &quot;stop&quot;; the server&#x27;s loop condition  !str.equals(&quot;stop&quot;)  becomes
+     false after that message, so it exits and closes the sockets.
+
+Q22. What exceptions can occur?
+A22. ConnectException (server not running), BindException (port busy), EOFException /
+     SocketException (other side closed). main() declares &quot;throws Exception&quot;.
+
+Q23. What does the PSH flag mean?
+A23. Push: deliver this data to the application immediately (set because we flush).
+
+Q24. What are sequence and acknowledgement numbers?
+A24. Byte counters. Sequence = number of the first byte in this segment; ACK = next byte
+     the receiver expects. After 14 bytes the ACK is 1+14 = 15.
+
+Q25. Why are there packets with Len=0?
+A25. Pure acknowledgements (and handshake/FIN packets) carry no application data.
+
+Q26. Is the chat secure/encrypted?
+A26. No. It is plain text; Follow TCP Stream shows it. Use TLS (SSLSocket) for security.
+
+Q27. How could the server serve many clients?
+A27. Put accept() in a loop and start a new Thread for each Socket. This program serves
+     only ONE client (accept is called once).
+
+Q28. What is the window size field in the TCP header?
+A28. How many more bytes the receiver can accept (flow control). In this capture 65280
+     (255 x scale factor 256).
+
+Q29. What is MSS?
+A29. Maximum Segment Size, the biggest data chunk per TCP segment; announced in the SYN
+     options (65495 on loopback).
+
+Q30. Which layer is TCP, which is the application protocol here?
+A30. TCP is the transport layer (layer 4). Our hello chat is the application layer
+     protocol on top of it (very simple, text lines).
+
+Q31. Can you run the client and server on different computers?
+A31. Yes: in ClientTCP replace &quot;127.0.0.1&quot; by the server PC&#x27;s IP address (same network,
+     firewall allowing port 3333).
+
+Q32. What is the difference between port and socket?
+A32. A port is just a number. A socket is the combination IP + port + protocol that
+     represents a communication endpoint.
+=====================================================================================
+END OF GUIDE
+=====================================================================================
+</pre></div>
+<div class="pane" id="q"><pre>Experiment 10a: TCP Berkeley Sockets for Hello Message and File Transfer
+========================================================================
+
+PROBLEM STATEMENT
+-----------------
+To implement client-server communication using TCP Berkeley sockets for exchanging a. Hello Message
+
+HOW TO RUN
+----------
+Open TWO terminal windows (PowerShell or Command Prompt). In BOTH, go to this folder:
+    cd &quot;&lt;path to&gt;\CN_Final_Submission\Experiment_10a&quot;
+
+Step 1 - compile once (any one window):
+    javac *.java
+
+Step 2 - Window 1: start the SERVER FIRST (it must be running before the CLIENT):
+    java ServerTCP
+
+Step 3 - Window 2: start the CLIENT:
+    java ClientTCP
+
+Type a message in the CLIENT (e.g. hello), press Enter, then type the reply in the SERVER window. Type stop in the client to end.
+Close the programs with Ctrl+C if they do not stop by themselves.
+
+Source files in this folder: ClientTCP.java, ServerTCP.java
+(Wireshark_Steps.txt and the .pcapng capture, if present, show how the traffic was captured.)
+</pre></div>
+<div class="pane" id="c"><div class="file"><h3>ClientTCP.java <a class="btn alt" href="../Experiment_10a/ClientTCP.java" download>Download</a></h3><pre>// Experiment 10a: TCP Berkeley Sockets for Hello Message and File Transfer
+//
+// Problem Statement:
+// To implement client-server communication using TCP Berkeley sockets for exchanging
+// a. Hello Message
+// File: ClientTCP.java
+//
+// BEGINNER NOTES:
+// Simple TCP &#x27;Hello&#x27; chat client. Run ServerTCP FIRST, then this ClientTCP in a second window.
+// Type a message (e.g. hello) and press Enter; the server replies. Type &#x27;stop&#x27; to end.
+
+// Networking classes: Socket.
+import java.net.*;
+// Input/output classes.
+import java.io.*;
+
+// TCP chat client: you type a message, it is sent to the server, then the server&#x27;s reply is shown.
+public class ClientTCP {
+
+    public static void main(String args[])throws Exception{
+        // Connect to the server: IP 127.0.0.1 (this PC) on port 3333. This performs the TCP 3-way handshake.
+        Socket s=new Socket(&quot;127.0.0.1&quot;,3333);
+        // &#x27;din&#x27; reads data coming from the server.
+        DataInputStream din=new DataInputStream(s.getInputStream());
+        // &#x27;dout&#x27; sends data to the server.
+        DataOutputStream dout=new DataOutputStream(s.getOutputStream());
+        // &#x27;br&#x27; reads what you type on the keyboard.
+        BufferedReader br=new BufferedReader(new InputStreamReader(System.in));
+
+        // str = what you typed, str2 = what the server replied.
+        String str=&quot;&quot;,str2=&quot;&quot;;
+        // Repeat until you type &#x27;stop&#x27;.
+        while(!str.equals(&quot;stop&quot;)){
+            // Read a line typed on the keyboard.
+            str=br.readLine();
+            // Send that line to the server.
+            dout.writeUTF(str);
+            // Push the data out onto the network immediately.
+            dout.flush();
+            // Wait for the server&#x27;s reply.
+            str2=din.readUTF();
+            // Display the reply.
+            System.out.println(&quot;Server says: &quot;+str2);
+        }
+
+        // Close the connection when you typed &#x27;stop&#x27;.
+        dout.close();
+        s.close();
+    }}
+</pre></div><div class="file"><h3>Experiment_10a_capture.pcapng <small>Open in Wireshark</small> <a class="btn alt" href="../Experiment_10a/Experiment_10a_capture.pcapng" download>Download</a></h3></div><div class="file"><h3>ServerTCP.java <a class="btn alt" href="../Experiment_10a/ServerTCP.java" download>Download</a></h3><pre>// Experiment 10a: TCP Berkeley Sockets for Hello Message and File Transfer
+//
+// Problem Statement:
+// To implement client-server communication using TCP Berkeley sockets for exchanging
+// a. Hello Message
+// File: ServerTCP.java
+//
+// BEGINNER NOTES:
+// Simple TCP client/server &#x27;Hello&#x27; chat. TCP is connection oriented: the client connects, then both sides exchange messages.
+// Run order: 1) start ServerTCP FIRST (it waits for the client)  2) start ClientTCP in a second window.
+// Type &#x27;hello&#x27; in the client, the server shows it; type a reply on the server. Type &#x27;stop&#x27; on the client to end.
+
+// Networking classes: Socket and ServerSocket.
+import java.net.*;
+// Input/output classes: DataInputStream, DataOutputStream, BufferedReader.
+import java.io.*;
+
+// TCP chat server. It receives a message from the client, then you type a reply (they take turns).
+public class ServerTCP {
+    public static void main(String args[])throws Exception{
+        // Create a TCP server socket listening on port 3333 (the client must connect to this same port).
+        ServerSocket ss=new ServerSocket(3333);
+        // accept() BLOCKS until a client connects (TCP 3-way handshake). &#x27;s&#x27; is the connection to that client.
+        Socket s=ss.accept();
+        // &#x27;din&#x27; reads data that arrives from the client.
+        DataInputStream din=new DataInputStream(s.getInputStream());
+        // &#x27;dout&#x27; sends data to the client.
+        DataOutputStream dout=new DataOutputStream(s.getOutputStream());
+        // &#x27;br&#x27; reads what YOU type on the server keyboard.
+        BufferedReader br=new BufferedReader(new InputStreamReader(System.in));
+
+        // str = message from client, str2 = reply typed by server.
+        String str=&quot;&quot;,str2=&quot;&quot;;
+        // Keep chatting until the client sends the word &#x27;stop&#x27;.
+        while(!str.equals(&quot;stop&quot;)){
+            // Wait for a text message from the client (UTF = text encoding).
+            str=din.readUTF();
+            // Show the client&#x27;s message.
+            System.out.println(&quot;client says: &quot;+str);
+            // Read the reply you type on the keyboard.
+            str2=br.readLine();
+            // Send the reply to the client over TCP.
+            dout.writeUTF(str2);
+            // Flush = push the data out of the buffer onto the network immediately.
+            dout.flush();
+
+        }
+        // Close the streams and sockets when finished (TCP FIN).
+        din.close();
+        s.close();
+        ss.close();
+    }}
+</pre></div></div>
+<script>document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.pane').forEach(e=>e.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on')});</script></main><footer>Free for students. Every experiment folder is self-contained: question, guide, code and the Packet Tracer / Wireshark file.</footer></body></html>

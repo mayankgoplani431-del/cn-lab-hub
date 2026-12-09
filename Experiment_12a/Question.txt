@@ -1,0 +1,27 @@
+Experiment 12a: TCP Socket Programming for Audio and Video File Transfer
+========================================================================
+
+PROBLEM STATEMENT
+-----------------
+To implement a client-server application using TCP sockets for transferring audio and video files between two systems. a. Audio File
+
+HOW TO RUN
+----------
+Open TWO terminal windows (PowerShell or Command Prompt). In BOTH, go to this folder:
+    cd "<path to>\CN_Final_Submission\Experiment_12a"
+
+Step 1 - compile once (any one window):
+    javac *.java
+
+Step 2 - Window 1: start the RECEIVER FIRST (it must be running before the SENDER):
+    java Receiver
+
+Step 3 - Window 2: start the SENDER:
+    java Sender
+
+Put an audio file (e.g. song.mp3 / .wav / .aac) in this folder, then in the SENDER type its file name.
+The receiver saves it as received_<name>.
+Close the programs with Ctrl+C if they do not stop by themselves.
+
+Source files in this folder: Receiver.java, Sender.java
+(Wireshark_Steps.txt and the .pcapng capture, if present, show how the traffic was captured.)

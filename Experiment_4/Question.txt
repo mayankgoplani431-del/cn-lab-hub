@@ -1,0 +1,21 @@
+Experiment 4: Error Detection using CRC
+=======================================
+
+PROBLEM STATEMENT
+-----------------
+Write a program for error detection and correction using CRC.
+
+HOW TO RUN
+----------
+This is a single C++ program (no server/client).
+
+Step 1 - compile:
+    g++ CRC.cpp -o CRC.exe
+
+Step 2 - run:
+    .\CRC.exe
+
+Enter the data bits (e.g. 100100) and the generator bits (e.g. 1101). The program prints the CRC and the transmitted data.
+Then type the received message: the same bits = NO ERROR DETECTED; flip a bit = ERROR DETECTED.
+
+Source files in this folder: CRC.cpp
