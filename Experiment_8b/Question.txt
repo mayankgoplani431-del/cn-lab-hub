@@ -1,0 +1,30 @@
+Experiment 8b: OSPF with Link Costs (variation of Experiment 8)
+================================================================
+
+PROBLEM STATEMENT
+-----------------
+Configure single-area OSPFv2 on three routers with manually set link costs and verify that OSPF chooses the lowest TOTAL cost path, not the fewest hops. Link costs: R1-R2 = 50, R2-R3 = 70, R1-R3 = 150. Show routing tables, the cost of each route, the path taken from PC1 to PC3, and what happens when a cost is changed.
+
+HOW TO RUN
+----------
+Open the .pkt file in this folder in Cisco Packet Tracer (version 9).
+
+Devices: 3 routers (R1, R2, R3) in a triangle, 3 PCs (PC1, PC2, PC3), one PC on each router's G0/0.
+Links and costs (the cost is set on BOTH ends of each link with  ip ospf cost N):
+    R1 G0/1 -- R2 G0/1   10.0.12.0/30   cost 50
+    R2 G0/2 -- R3 G0/1   10.0.23.0/30   cost 70
+    R1 G0/2 -- R3 G0/2   10.0.13.0/30   cost 150
+IP table:
+    PC1 192.168.1.10  gw 192.168.1.1   (R1 G0/0 192.168.1.1/24)
+    PC2 192.168.2.10  gw 192.168.2.1   (R2 G0/0 192.168.2.1/24)
+    PC3 192.168.3.10  gw 192.168.3.1   (R3 G0/0 192.168.3.1/24)
+    R1 G0/1 10.0.12.1, G0/2 10.0.13.1 | R2 G0/1 10.0.12.2, G0/2 10.0.23.1 | R3 G0/1 10.0.23.2, G0/2 10.0.13.2 (all /30 = 255.255.255.252)
+OSPF process 10, area 0, router IDs 1.1.1.1 / 2.2.2.2 / 3.3.3.3 (commands are in Commands.txt).
+Test: on PC1 open Desktop > Command Prompt and run
+    ping 192.168.3.10
+    tracert 192.168.3.10
+On a router: show ip ospf interface brief, show ip route ospf, show ip ospf neighbor.
+
+Files in this folder: Guide.txt (click-by-click run-sheet, concepts, viva), Commands.txt (commands to type / paste), the .pkt Packet Tracer file (Experiment_8b_OSPF_Cost.pkt).
+
+NOTE: After opening the file, wait about 1 minute for OSPF to converge. Expected: R1 reaches 192.168.3.0/24 with metric 121 via 10.0.12.2 (R2), NOT via the direct 150-cost link (metric 151); tracert PC1 to PC3 shows 192.168.1.1, 10.0.12.2, 10.0.23.2, 192.168.3.10 and the ping TTL is 125. The first ping may lose one packet (ARP). Cost-change demo: set  ip ospf cost 100  on R1 G0/2 and R3 G0/2, the direct path (101) now wins; set 150 again afterwards.

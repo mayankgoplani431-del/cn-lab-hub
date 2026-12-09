@@ -1,0 +1,159 @@
+// Experiment 8b: OSPF with Link Costs (variation of Experiment 8)
+//
+// Problem Statement:
+// Configure single-area OSPFv2 on three routers with manually set link costs and verify that OSPF chooses the
+// lowest TOTAL cost path, not the fewest hops. Link costs: R1-R2 = 50, R2-R3 = 70, R1-R3 = 150. Show routing
+// tables, the cost of each route, the path taken from PC1 to PC3, and what happens when a cost is changed.
+//
+// Note: the lab is done in Packet Tracer only (no program code). The commands below are the working
+// configuration, tested in Packet Tracer 9.0.0.
+// Topology: R1, R2, R3 in a triangle (R1 G0/1 - R2 G0/1, R2 G0/2 - R3 G0/1, R1 G0/2 - R3 G0/2), one PC per router on G0/0.
+// PC1 192.168.1.10 gw .1 | PC2 192.168.2.10 gw .1 | PC3 192.168.3.10 gw .1 (mask 255.255.255.0)
+//
+// BEGINNER NOTES:
+// Paste each router's block into the CLI tab of that router in Packet Tracer. Lines after "//" are explanations.
+// It is the same lab as Experiment 8 plus ONE extra line per link end:  ip ospf cost N
+// Cost = how "expensive" a link is for OSPF. OSPF adds the costs along a path and picks the LOWEST total.
+// Set the SAME cost on both ends of a link (R1 G0/1 and R2 G0/1 are the two ends of the first link, and so on).
+
+// ---------------- R1 ----------------
+enable
+configure terminal
+hostname R1
+no ip domain-lookup
+// G0/0 = LAN of PC1. This IP is the PC's default gateway. (Cost stays at the default 1.)
+interface GigabitEthernet0/0
+ ip address 192.168.1.1 255.255.255.0
+ no shutdown
+ exit
+// G0/1 = link to R2 (10.0.12.0/30). Cost 50.
+interface GigabitEthernet0/1
+ ip address 10.0.12.1 255.255.255.252
+ ip ospf cost 50
+ no shutdown
+ exit
+// G0/2 = link to R3 (10.0.13.0/30). Cost 150 (the "slow" direct link).
+interface GigabitEthernet0/2
+ ip address 10.0.13.1 255.255.255.252
+ ip ospf cost 150
+ no shutdown
+ exit
+router ospf 10
+ router-id 1.1.1.1
+ network 192.168.1.0 0.0.0.255 area 0
+ network 10.0.12.0 0.0.0.3 area 0
+ network 10.0.13.0 0.0.0.3 area 0
+ passive-interface GigabitEthernet0/0
+ exit
+end
+write memory
+
+// ---------------- R2 ----------------
+enable
+configure terminal
+hostname R2
+no ip domain-lookup
+interface GigabitEthernet0/0
+ ip address 192.168.2.1 255.255.255.0
+ no shutdown
+ exit
+// G0/1 = link to R1. Cost 50 (same as R1 G0/1).
+interface GigabitEthernet0/1
+ ip address 10.0.12.2 255.255.255.252
+ ip ospf cost 50
+ no shutdown
+ exit
+// G0/2 = link to R3 (10.0.23.0/30). Cost 70.
+interface GigabitEthernet0/2
+ ip address 10.0.23.1 255.255.255.252
+ ip ospf cost 70
+ no shutdown
+ exit
+router ospf 10
+ router-id 2.2.2.2
+ network 192.168.2.0 0.0.0.255 area 0
+ network 10.0.12.0 0.0.0.3 area 0
+ network 10.0.23.0 0.0.0.3 area 0
+ passive-interface GigabitEthernet0/0
+ exit
+end
+write memory
+
+// ---------------- R3 ----------------
+enable
+configure terminal
+hostname R3
+no ip domain-lookup
+interface GigabitEthernet0/0
+ ip address 192.168.3.1 255.255.255.0
+ no shutdown
+ exit
+// G0/1 = link to R2. Cost 70 (same as R2 G0/2).
+interface GigabitEthernet0/1
+ ip address 10.0.23.2 255.255.255.252
+ ip ospf cost 70
+ no shutdown
+ exit
+// G0/2 = link to R1. Cost 150 (same as R1 G0/2).
+interface GigabitEthernet0/2
+ ip address 10.0.13.2 255.255.255.252
+ ip ospf cost 150
+ no shutdown
+ exit
+router ospf 10
+ router-id 3.3.3.3
+ network 192.168.3.0 0.0.0.255 area 0
+ network 10.0.23.0 0.0.0.3 area 0
+ network 10.0.13.0 0.0.0.3 area 0
+ passive-interface GigabitEthernet0/0
+ exit
+end
+write memory
+
+// ---------------- verify (wait about 1 minute first) ----------------
+// Cost of every OSPF interface (Cost column). Expected: Gi0/1 50, Gi0/2 150, Gi0/0 1 on R1.
+show ip ospf interface brief
+// Cost line of one interface ("Cost: 50").
+show ip ospf interface GigabitEthernet0/1
+// Routes learned by OSPF with their total cost in [110/cost].
+show ip route ospf
+// Neighbour routers and whether the adjacency is FULL.
+show ip ospf neighbor
+// Protocol summary (router ID, networks, passive interface).
+show ip protocols
+// From PC1 (Desktop > Command Prompt): replies and the path taken.
+ping 192.168.3.10
+tracert 192.168.3.10
+
+// ---------------- DEMO: change a cost and watch the path change ----------------
+// Make the direct link cheaper: 100 + 1 = 101 beats 50 + 70 + 1 = 121. Do it on BOTH ends.
+// On R1:
+configure terminal
+interface GigabitEthernet0/2
+ ip ospf cost 100
+ end
+// On R3:
+configure terminal
+interface GigabitEthernet0/2
+ ip ospf cost 100
+ end
+// Wait about 10 seconds, then on R1:
+show ip route ospf
+// From PC1: tracert 192.168.3.10 now shows only 192.168.1.1, 10.0.13.2, 192.168.3.10 (ping TTL 126).
+// RESTORE (both R1 and R3) to go back to 150:
+configure terminal
+interface GigabitEthernet0/2
+ ip ospf cost 150
+ end
+write memory
+// To remove a manual cost completely (back to the automatic cost 1 on gigabit): no ip ospf cost
+
+// ---------------- other ways to change the cost (explanation only) ----------------
+// 1) bandwidth command on an interface: OSPF cost = reference bandwidth / bandwidth, for example
+//      interface GigabitEthernet0/2
+//       bandwidth 1000         (value in kbps, only used for the calculation; the real speed is unchanged)
+//    (an explicit  ip ospf cost  always overrides the bandwidth-based value)
+// 2) change the reference bandwidth inside OSPF so gigabit and 10-gigabit links get different costs:
+//      router ospf 10
+//       auto-cost reference-bandwidth 10000      (in Mbps; use the SAME value on every router)
+//    With 10000 Mbps a gigabit link costs 10 and a Fast Ethernet link 100.

@@ -1,0 +1,1809 @@
+<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070b12"><title>Experiment 8b: OSPF with Link Costs (variation of Experiment 8) - CN Lab Hub</title><meta name="description" content="OSPF with Link Costs (variation of Experiment 8): question, step-by-step guide, code and viva answers."><meta property="og:title" content="Experiment 8b: OSPF with Link Costs (variation of Experiment 8) - CN Lab Hub"><meta property="og:description" content="OSPF with Link Costs (variation of Experiment 8): question, step-by-step guide, code and viva answers."><meta property="og:type" content="website"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338e1ff'/%3E%3Cstop offset='1' stop-color='%238b7bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='41' font-family='monospace' font-size='24' font-weight='900' text-anchor='middle' fill='%2306101c'%3ECN%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="../style.css"><script>try{var t=localStorage.getItem("cnhub-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script></head><body><div id="prog"></div><header class="nav"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">CN</span>CN Lab <em>Hub</em></a><span class="sp"></span><a class="navlink hide-m" href="../index.html#experiments">Experiments</a><a class="btn primary sm" href="../zips/All_Experiments.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> All (ZIP)</a><button class="icon-btn" data-theme-toggle aria-label="Toggle theme">&#9790;</button></div></header><main class="wrap">
+<div class="crumbs"><a href="../index.html">Home</a><span>/</span><a href="../index.html#experiments">Experiments</a><span>/</span><span>Experiment 8B</span></div>
+<div class="ehead"><span class="tag pt">Packet Tracer</span><h1>Experiment 8b: OSPF with Link Costs (variation of Experiment 8)</h1></div>
+<div class="dl">
+ <div class="panel bigdl"><h2>Download</h2>
+  <a class="btn primary" href="../zips/Experiment_8b.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download whole folder (ZIP, 65.2 KB)</a>
+  <p>One click gets the question, the guide, the code and the Packet Tracer (.pkt) file for this experiment. Unzip and follow <b>Guide.txt</b>.</p></div>
+ <div class="panel"><h2>Or pick a single file</h2><div class="files"><div class="frow"><span class="fb ">TXT</span><div class="fn"><b>Commands.txt</b><small>Commands / output &middot; 5.5 KB</small></div><a class="btn ghost sm" href="../Experiment_8b/Commands.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">PKT</span><div class="fn"><b>Experiment_8b_OSPF_Cost.pkt</b><small>Cisco Packet Tracer file &middot; 47.2 KB</small></div><a class="btn ghost sm" href="../Experiment_8b/Experiment_8b_OSPF_Cost.pkt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb g">TXT</span><div class="fn"><b>Guide.txt</b><small>Step-by-step guide + viva &middot; 44 KB</small></div><a class="btn ghost sm" href="../Experiment_8b/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb q">TXT</span><div class="fn"><b>Question.txt</b><small>The question / problem statement &middot; 2.1 KB</small></div><a class="btn ghost sm" href="../Experiment_8b/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div></div>
+</div>
+<div class="note"><span>&#9888;</span><span>The <b>.pkt</b> file was saved in <b>Cisco Packet Tracer 9.0.0</b>. Open it in Packet Tracer <b>9.0 or newer</b> &ndash; older versions refuse it. Best practice: build it yourself from the Guide first, then compare with the .pkt.</span></div>
+<div class="tabs" role="tablist"><button class="on" data-p="guide">Guide</button><button data-p="question">Question</button><button data-p="code">Code &amp; files</button></div>
+<div class="pane on" id="guide"><div class="reader"><nav class="toc"><h4>Contents</h4><a href="#s1">1. QUESTION</a><a href="#s2">2. WHAT YOU NEED (OPEN THESE FIRST)</a><a href="#s3">3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)</a><a href="#s4">4. EXPECTED RESULT AND CHECKLIST</a><a href="#s5">5. COMMON ERRORS AND FIXES</a><a href="#s6">6. UNDERSTAND THE ASSIGNMENT (HOW WE IMPLEMENTED IT AND THE CONCEPTS)</a><a href="#s7">7. VIVA QUESTIONS AND ANSWERS</a></nav>
+ <div class="doc"><div class="bar"><b>Guide.txt</b><div><button class="btn ghost sm" data-wrap="#gt">No wrap</button><button class="btn ghost sm" data-copy="#gt">Copy guide</button><a class="btn ghost sm" href="../Experiment_8b/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div>
+ <pre class="t" id="gt" data-raw="=====================================================================================
+EXPERIMENT 8b - GUIDE
+OSPF with Link Costs: lowest total cost beats fewest hops (Cisco Packet Tracer 9)
+Build it from scratch using only this file, then use sections 6 and 7 for the viva
+=====================================================================================
+
+1. QUESTION
+--------------------------------------------------------------------------------
+Variation of Experiment 8 (official list, item 8: &quot;Dynamic Routing Deployment via
+Single-Area OSPFv2.&quot;).
+
+Problem statement (Question.txt): Configure single-area OSPFv2 on three routers with
+manually set link costs and verify that OSPF chooses the lowest TOTAL cost path, not the
+fewest hops. Link costs: R1-R2 = 50, R2-R3 = 70, R1-R3 = 150. Show routing tables, the
+cost of each route, the path taken from PC1 to PC3, and what happens when a cost is
+changed.
+
+Plan in one sentence: we build the same 3-router triangle as Experiment 8 (R1, R2, R3, one
+PC behind each), run OSPF process 10 in area 0, set  ip ospf cost  on both ends of every
+link (50 / 70 / 150), prove that PC1 reaches PC3 through R2 (two cheap links, total 120)
+instead of the direct R1-R3 link (one expensive link, 150), then change a cost to 100 and
+watch the path flip to the direct link.
+
+
+2. WHAT YOU NEED (OPEN THESE FIRST)
+--------------------------------------------------------------------------------
+ - Cisco Packet Tracer 9 installed. Open it and check: it starts and shows an empty
+   workspace (File &gt; New). No command line check is needed for this experiment.
+ - No Wireshark, no Java, no compiler: this is a Packet Tracer-only experiment.
+ - Files in this folder:
+     Guide.txt                      this file
+     Question.txt                   problem statement + addressing + cost table
+     Commands.txt                   the same router commands in copy/paste form
+     Experiment_8b_OSPF_Cost.pkt    the finished lab (costs 50/70/150), ready to open
+ - Fast way (about 3 minutes): open the .pkt file, wait about 1 minute, then do Steps
+   11-15 for the tests and the cost-change demo. Build-from-scratch way (about 30
+   minutes): do all of section 3.
+ - Optional: to have this guide open next to Packet Tracer open it in Notepad. If you
+   want a terminal in the folder: in File Explorer click the address bar, type
+   powershell and press Enter (or  cd &quot;C:\path\to\Experiment_8b&quot;  in any PowerShell).
+   Nothing has to be run in PowerShell for this experiment.
+
+
+3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
+--------------------------------------------------------------------------------
+Quick numbers to keep in front of you (you will type them in the steps below):
+
+   Router  Gi0/0 (LAN, has a PC)  Gi0/1 (cost)          Gi0/2 (cost)           Router-ID
+   R1      192.168.1.1/24         10.0.12.1/30 (50) R2  10.0.13.1/30 (150) R3  1.1.1.1
+   R2      192.168.2.1/24         10.0.12.2/30 (50) R1  10.0.23.1/30 (70)  R3  2.2.2.2
+   R3      192.168.3.1/24         10.0.23.2/30 (70) R2  10.0.13.2/30 (150) R1  3.3.3.3
+   /24 = 255.255.255.0  (wildcard 0.0.0.255)    /30 = 255.255.255.252 (wildcard 0.0.0.3)
+   LAN ports (Gi0/0) keep the default cost 1.
+
+                 PC1                      PC2
+                  |                        |
+               [R1 Gi0/0]              [R2 Gi0/0]
+                  R1 ---Gi0/1---Gi0/1--- R2          cost 50 (both ends)
+                   \                    /
+        cost 150    Gi0/2            Gi0/2   cost 70 (both ends)
+        (both ends)   \                /
+                    Gi0/2          Gi0/1
+                          R3 [Gi0/0]--- PC3
+
+Step 1. Start a new project.
+    Packet Tracer &gt; File &gt; New. (Skip this if you open the ready .pkt: then jump to
+    Step 11 for the checks.)
+
+Step 2. Place the 3 routers.
+    Bottom-left of the window is the device bar. Click the &quot;Routers&quot; icon (first
+    category), click the model &quot;2911&quot; in the list that appears next to it, then click
+    on the empty workspace three times (top-left, top-right and bottom-middle).
+    They are named Router0, Router1, Router2. Call the top-left one R1, the top-right
+    one R2, the bottom one R3 (write this on paper: the screen keeps showing
+    Router0/1/2 in the window title; only the CLI prompt changes to R1/R2/R3).
+
+Step 3. Place the 3 PCs.
+    Click &quot;End Devices&quot; (second icon), click &quot;PC&quot; (a plain PC icon), click the
+    workspace three times: one near R1 (PC1), one near R2 (PC2), one near R3 (PC3).
+    No switch is needed: each PC is cabled straight to its router.
+
+Step 4. Cable everything (the cable table).
+    Click the &quot;Connections&quot; icon (orange lightning bolt, bottom-left). In the list pick
+    &quot;Copper Cross-Over&quot; (the dashed black line). Cross-over is right for ALL cables
+    here because every cable joins two similar devices (router-router and PC-router).
+    For each row: click the first device, choose the port in the pop-up list, click the
+    second device, choose its port. (Alternative: the first item of the list,
+    &quot;Automatically Choose Connection Type&quot;, also picks a working cable; you still pick
+    the ports from this table.)
+
+      Cable  Type        From device / port          To device / port
+      -----  ----------  --------------------------  ---------------------------
+      1      Cross-over  R1  GigabitEthernet0/1      R2  GigabitEthernet0/1   (10.0.12.0/30, cost 50)
+      2      Cross-over  R2  GigabitEthernet0/2      R3  GigabitEthernet0/1   (10.0.23.0/30, cost 70)
+      3      Cross-over  R1  GigabitEthernet0/2      R3  GigabitEthernet0/2   (10.0.13.0/30, cost 150)
+      4      Cross-over  PC1 FastEthernet0           R1  GigabitEthernet0/0   (192.168.1.0/24)
+      5      Cross-over  PC2 FastEthernet0           R2  GigabitEthernet0/0   (192.168.2.0/24)
+      6      Cross-over  PC3 FastEthernet0           R3  GigabitEthernet0/0   (192.168.3.0/24)
+
+    Right now every router end shows a RED dot: that is normal, the router ports are
+    shut down until you type &quot;no shutdown&quot;. (A straight-through cable on these links
+    can show a dead link: if a dot never turns green, replace the cable with a
+    cross-over.)
+
+Step 5. Configure R1.
+    Double-click R1 (the window title must say Router0 / your R1) -&gt; click the &quot;CLI&quot;
+    tab -&gt; click inside the black area and press Enter.
+    If it asks   Would you like to enter the initial configuration dialog? [yes/no]:
+    type   no   and press Enter. Keep pressing Enter until you see   Router&gt;
+    GOTCHA: wait until Router&gt; is really on the screen (a few seconds) before you
+    type anything. If you type too early the first line is swallowed and every later
+    command answers &quot;Invalid input&quot;.
+    Now type ONE LINE AT A TIME, press Enter after each line (or paste the whole block
+    below; if a line seems lost, type it again):
+
+    enable
+    configure terminal
+    hostname R1
+    no ip domain-lookup
+    interface GigabitEthernet0/0
+    ip address 192.168.1.1 255.255.255.0
+    no shutdown
+    exit
+    interface GigabitEthernet0/1
+    ip address 10.0.12.1 255.255.255.252
+    ip ospf cost 50
+    no shutdown
+    exit
+    interface GigabitEthernet0/2
+    ip address 10.0.13.1 255.255.255.252
+    ip ospf cost 150
+    no shutdown
+    exit
+    router ospf 10
+    router-id 1.1.1.1
+    network 192.168.1.0 0.0.0.255 area 0
+    network 10.0.12.0 0.0.0.3 area 0
+    network 10.0.13.0 0.0.0.3 area 0
+    passive-interface GigabitEthernet0/0
+    exit
+    end
+    write memory
+
+    The prompt changes as you go: Router&gt; then Router# then Router(config)# then R1(config)#
+    then R1(config-if)# (inside an interface) then R1(config-router)# (inside OSPF) and at
+    the end R1#. You should see:
+      after &quot;no shutdown&quot;:   %LINK-5-CHANGED: Interface GigabitEthernet0/0, changed state to up
+      after &quot;write memory&quot;:  Building configuration...  [OK]
+    The only new lines compared with Experiment 8 are the two &quot;ip ospf cost&quot; lines. They
+    must be typed INSIDE the interface (prompt R1(config-if)#), not inside router ospf.
+    GOTCHAS for this block:
+     - &quot;hostname R1&quot; only works after &quot;configure terminal&quot; (prompt Router(config)#). At
+       Router# it prints &quot;Invalid input detected&quot;.
+     - The network line needs a space between every word:  network 192.168.1.0 0.0.0.255 area 0
+       &quot;network 192.168.1.0 0.0.0.255area 0&quot; gives &quot;% Invalid input detected at &#x27;^&#x27; marker&quot;.
+       Retype the line.
+     - Type &quot;area 0&quot; (zero) everywhere. A different area number on one line floods the
+       console with &quot;%OSPF-4-ERRRCV: Received invalid packet: mismatch area ID&quot; and there
+       is no FULL neighbour. Fix: type   no router ospf 10   then redo from &quot;router ospf 10&quot;.
+     - OSPF messages &quot;%OSPF-5-ADJCHG ... Loading to Full&quot; will appear while you type
+       on R2/R3: that is good news, not an error. They may cut into a half-typed line;
+       the router redraws it, just keep typing.
+     - Do NOT put passive-interface on Gi0/1 or Gi0/2 (those are the links).
+     - &quot;terminal length 0&quot; is not accepted by Packet Tracer (Invalid input); you do not
+       need it, the outputs here fit on the screen.
+
+Step 6. Configure R2.
+    Close the R1 window (or leave it). Double-click R2 (title Router1) -&gt; CLI tab -&gt;
+    click inside the black area -&gt; Enter -&gt; type  no  to the initial dialog -&gt; wait for
+    Router&gt; and then type one line at a time:
+
+    enable
+    configure terminal
+    hostname R2
+    no ip domain-lookup
+    interface GigabitEthernet0/0
+    ip address 192.168.2.1 255.255.255.0
+    no shutdown
+    exit
+    interface GigabitEthernet0/1
+    ip address 10.0.12.2 255.255.255.252
+    ip ospf cost 50
+    no shutdown
+    exit
+    interface GigabitEthernet0/2
+    ip address 10.0.23.1 255.255.255.252
+    ip ospf cost 70
+    no shutdown
+    exit
+    router ospf 10
+    router-id 2.2.2.2
+    network 192.168.2.0 0.0.0.255 area 0
+    network 10.0.12.0 0.0.0.3 area 0
+    network 10.0.23.0 0.0.0.3 area 0
+    passive-interface GigabitEthernet0/0
+    exit
+    end
+    write memory
+
+    GOTCHA: typing R1&#x27;s lines into the R2 window gives address conflicts and no
+    neighbours. Look at the window title and at the prompt (R2...) before each block.
+
+Step 7. Configure R3.
+    Double-click R3 (title Router2) -&gt; CLI tab -&gt; click inside -&gt; Enter -&gt; no -&gt; wait
+    for Router&gt; -&gt; one line at a time:
+
+    enable
+    configure terminal
+    hostname R3
+    no ip domain-lookup
+    interface GigabitEthernet0/0
+    ip address 192.168.3.1 255.255.255.0
+    no shutdown
+    exit
+    interface GigabitEthernet0/1
+    ip address 10.0.23.2 255.255.255.252
+    ip ospf cost 70
+    no shutdown
+    exit
+    interface GigabitEthernet0/2
+    ip address 10.0.13.2 255.255.255.252
+    ip ospf cost 150
+    no shutdown
+    exit
+    router ospf 10
+    router-id 3.3.3.3
+    network 192.168.3.0 0.0.0.255 area 0
+    network 10.0.23.0 0.0.0.3 area 0
+    network 10.0.13.0 0.0.0.3 area 0
+    passive-interface GigabitEthernet0/0
+    exit
+    end
+    write memory
+
+Step 8. Check the interfaces on each router (while still in the CLI, at the R# prompt).
+    show ip interface brief
+    You should see (R1; R2 and R3 look the same with their own addresses):
+      Interface          IP-Address    OK? Method Status                Protocol
+      GigabitEthernet0/0 192.168.1.1   YES manual up                    up
+      GigabitEthernet0/1 10.0.12.1     YES manual up                    up
+      GigabitEthernet0/2 10.0.13.1     YES manual up                    up
+      Vlan1              unassigned    YES unset  administratively down down
+    (Typical output; your times and roles may differ.) The three used ports must
+    say up / up. Vlan1 down is normal, ignore it. If a port says &quot;administratively down&quot;
+    you forgot (or mistyped) &quot;no shutdown&quot; on it. If it says &quot;up / down&quot; or down/down the
+    cable is wrong or the other router port is still shut.
+
+Step 9. Set the IP address of PC1, PC2, PC3.
+    Double-click PC1 -&gt; &quot;Desktop&quot; tab -&gt; &quot;IP Configuration&quot; -&gt; click &quot;Static&quot; -&gt; fill the
+    three boxes (click in each box and type; the mask usually fills itself, check it):
+
+      PC    IPv4 Address    Subnet Mask      Default Gateway
+      ---   -------------   --------------   ---------------
+      PC1   192.168.1.10    255.255.255.0    192.168.1.1
+      PC2   192.168.2.10    255.255.255.0    192.168.2.1
+      PC3   192.168.3.10    255.255.255.0    192.168.3.1
+
+    Close the IP Configuration window (the values are saved when you click out of the
+    box). Do the same for PC2 and PC3. Default Gateway = the address of the router&#x27;s
+    Gi0/0 on that LAN.
+
+Step 10. Wait for OSPF to converge.
+    Wait about 1 minute (OSPF neighbours form in 10-40 s). In Packet Tracer you can click
+    &quot;Fast Forward Time&quot; (the double arrow at the bottom) a few times to speed this up.
+    All link dots must be GREEN.
+
+Step 11. Show the cost of every interface (this is the new part).
+    Double-click R1 -&gt; CLI tab -&gt; click in the black area -&gt; press Enter. You should see
+    R1#   (if you see R1&gt; type  enable ). Type:
+
+    show ip ospf interface brief
+
+    You should see (real output):
+      Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
+      Gig0/1       10    0               10.0.12.1/255.255.255.252   50   BDR   0/0
+      Gig0/2       10    0               10.0.13.1/255.255.255.252   150  BDR   0/0
+      Gig0/0       10    0               192.168.1.1/255.255.255.0   1    DR    0/0
+    (On the screen the columns are spaced differently; read the Cost column.) The Cost
+    column is 50, 150 and 1: the manual costs are in force and the LAN port keeps cost 1.
+    State (DR/BDR) can differ on your screen. &quot;Nbrs F/C 0/0&quot; is how Packet Tracer shows
+    it, even when the neighbours are FULL (see the neighbour table in Step 12).
+    Run the same command on R2 (real output: Gig0/1 cost 50, Gig0/2 cost 70, Gig0/0
+    cost 1) and on R3 (Gig0/1 cost 70, Gig0/2 cost 150, Gig0/0 cost 1).
+    NOTE: when we opened the Experiment 8 lab (before any cost was typed) all three
+    ports showed cost 1: gigabit ports cost 1 with the default 100 Mbps reference bandwidth.
+    That is the default seen before the costs were added.
+
+    show ip ospf interface GigabitEthernet0/1
+
+    You should see (real output, first lines):
+      GigabitEthernet0/1 is up, line protocol is up
+        Internet address is 10.0.12.1/30, Area 0
+        Process ID 10, Router ID 1.1.1.1, Network Type BROADCAST, Cost: 50
+        Transmit Delay is 1 sec, State BDR, Priority 1
+        Designated Router (ID) 2.2.2.2, Interface address 10.0.12.2
+        Backup Designated Router (ID) 1.1.1.1, Interface address 10.0.12.1
+        Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5
+        ...
+        Neighbor Count is 1, Adjacent neighbor count is 1
+          Adjacent with neighbor 2.2.2.2  (Designated Router)
+    The words &quot;Cost: 50&quot; prove the command took effect.
+
+Step 12. Routing table, neighbours and protocol summary (still on R1).
+    show ip route ospf
+
+    You should see (real output; the ages differ):
+          10.0.0.0/8 is variably subnetted, 5 subnets, 2 masks
+      O       10.0.23.0 [110/120] via 10.0.12.2, 00:01:14, GigabitEthernet0/1
+      O    192.168.2.0 [110/51] via 10.0.12.2, 00:01:51, GigabitEthernet0/1
+      O    192.168.3.0 [110/121] via 10.0.12.2, 00:01:14, GigabitEthernet0/1
+    Read it: the route to PC3&#x27;s LAN 192.168.3.0 has total cost 121 and goes via
+    10.0.12.2 (= R2), NOT directly via the R3 link 10.0.13.2 (that would be 150 + 1 =
+    151). 121 = 50 (R1 to R2) + 70 (R2 to R3) + 1 (R3&#x27;s LAN port). 192.168.2.0 = 50 + 1
+    = 51. 10.0.23.0 (the R2-R3 link itself) = 50 + 70 = 120. The directly connected link
+    10.0.13.0 is a C route, so it is not in this list.
+
+    show ip route
+
+    shows ALL routes (C connected, L local, O OSPF). Real output (R1):
+          10.0.0.0/8 is variably subnetted, 5 subnets, 2 masks
+      C       10.0.12.0/30 is directly connected, GigabitEthernet0/1
+      L       10.0.12.1/32 is directly connected, GigabitEthernet0/1
+      C       10.0.13.0/30 is directly connected, GigabitEthernet0/2
+      L       10.0.13.1/32 is directly connected, GigabitEthernet0/2
+      O       10.0.23.0/30 [110/120] via 10.0.12.2, 00:01:24, GigabitEthernet0/1
+          192.168.1.0/24 is variably subnetted, 2 subnets, 2 masks
+      C       192.168.1.0/24 is directly connected, GigabitEthernet0/0
+      L       192.168.1.1/32 is directly connected, GigabitEthernet0/0
+      O    192.168.2.0/24 [110/51] via 10.0.12.2, 00:02:01, GigabitEthernet0/1
+      O    192.168.3.0/24 [110/121] via 10.0.12.2, 00:01:24, GigabitEthernet0/1
+
+    show ip ospf neighbor
+
+    You should see (real output):
+      Neighbor ID     Pri   State           Dead Time   Address         Interface
+      2.2.2.2           1   FULL/DR         00:00:31    10.0.12.2       GigabitEthernet0/1
+      3.3.3.3           1   FULL/DR         00:00:31    10.0.13.2       GigabitEthernet0/2
+    Both neighbours FULL. R1 still has the adjacency with R3 over the 150 link: a high
+    cost does not switch a link off, it only makes OSPF prefer other paths.
+
+    show ip protocols
+
+    You should see (real output):
+      Routing Protocol is &quot;ospf 10&quot;
+        Router ID 1.1.1.1
+        Number of areas in this router is 1. 1 normal 0 stub 0 nssa
+        Maximum path: 4
+        Routing for Networks:
+          192.168.1.0 0.0.0.255 area 0
+          10.0.12.0 0.0.0.3 area 0
+          10.0.13.0 0.0.0.3 area 0
+        Passive Interface(s):
+          GigabitEthernet0/0
+        Routing Information Sources:
+          Gateway         Distance      Last Update
+          1.1.1.1              110      00:02:15
+          2.2.2.2              110      00:01:38
+          3.3.3.3              110      00:01:16
+        Distance: (default is 110)
+
+    Now do  show ip ospf interface brief  and  show ip route ospf  on R3 as well
+    (double-click R3 -&gt; CLI). Real output of  show ip route ospf  on R3:
+          10.0.0.0/8 is variably subnetted, 5 subnets, 2 masks
+      O       10.0.12.0 [110/120] via 10.0.23.1, 00:00:05, GigabitEthernet0/1
+      O    192.168.1.0 [110/121] via 10.0.23.1, 00:00:05, GigabitEthernet0/1
+      O    192.168.2.0 [110/71] via 10.0.23.1, 00:00:05, GigabitEthernet0/1
+    R3 also reaches PC1&#x27;s LAN via R2 (10.0.23.1) with cost 121, the same path in reverse.
+    (R2&#x27;s own route to 192.168.3.0 is 70 + 1 = 71 and to 192.168.1.0 is 50 + 1 = 51.)
+
+Step 13. Test connectivity and the path from PC1.
+    Double-click PC1 -&gt; Desktop tab -&gt; &quot;Command Prompt&quot;. Type:
+
+    ping 192.168.3.10
+
+    Press Enter. You should see (real output):
+      Pinging 192.168.3.10 with 32 bytes of data:
+      Request timed out.
+      Reply from 192.168.3.10: bytes=32 time&lt;1ms TTL=125
+      Reply from 192.168.3.10: bytes=32 time&lt;1ms TTL=125
+      Reply from 192.168.3.10: bytes=32 time&lt;1ms TTL=125
+      Ping statistics for 192.168.3.10:
+          Packets: Sent = 4, Received = 3, Lost = 1 (25% loss)
+    GOTCHA: the first ping is lost (&quot;Request timed out&quot;, sometimes 1-3 packets) because
+    the PC and routers are still doing ARP. Run the same ping again: all 4 reply. That is
+    normal, not an error. TTL 125 = 128 minus 3 routers (R1, R2 and R3). In Experiment 8
+    (all costs 1) the direct path gives TTL 126; here TTL 125 already proves the packets
+    go through R2.
+
+    tracert 192.168.3.10
+
+    You should see (real output):
+      Tracing route to 192.168.3.10 over a maximum of 30 hops:
+        1   0 ms   0 ms   0 ms   192.168.1.1
+        2   0 ms   0 ms   0 ms   10.0.12.2
+        3   0 ms   0 ms   0 ms   10.0.23.2
+        4   0 ms   0 ms   0 ms   192.168.3.10
+      Trace complete.
+    Hop 1 = R1 (gateway), hop 2 = R2 (10.0.12.2), hop 3 = R3 (10.0.23.2), hop 4 = PC3.
+    Four lines (3 routers + the PC) although a direct R1-R3 link exists: OSPF followed the
+    lowest total cost (121) and not the fewest hops (the direct link would be 151). (The
+    very first tracert may show * on a line: run it again.)
+
+Step 14. DEMO: change a cost and watch the path change.
+    Idea: make the direct link cheaper than the path through R2. Direct = X + 1, through R2
+    = 121, so any X below 120 wins. We use X = 100 (direct total 101).
+    Step 14a. Double-click R1 -&gt; CLI tab -&gt; click in the black area -&gt; Enter. Type:
+
+    configure terminal
+    interface GigabitEthernet0/2
+    ip ospf cost 100
+    end
+    show ip ospf interface brief
+
+    You should see Gig0/2 with Cost 100 (Gig0/1 still 50, Gig0/0 still 1). Wait about 10
+    seconds, then:
+
+    show ip route ospf
+
+    The first time it may still show the old 121 route; type it again after a few seconds.
+    Real output after the change:
+          10.0.0.0/8 is variably subnetted, 5 subnets, 2 masks
+      O       10.0.23.0 [110/120] via 10.0.12.2, 00:03:12, GigabitEthernet0/1
+      O    192.168.2.0 [110/51] via 10.0.12.2, 00:03:49, GigabitEthernet0/1
+      O    192.168.3.0 [110/101] via 10.0.13.2, 00:00:10, GigabitEthernet0/2
+    The route to 192.168.3.0 is now [110/101] via 10.0.13.2 (R3, direct link): 100 + 1 = 101
+    beats 121. Note: R1 decided this from ITS OWN interface cost alone.
+    On R3, at this moment (cost still 150 on R3 G0/2), the route back to 192.168.1.0 was
+    still [110/121] via 10.0.23.1 (R2): the two directions use different paths until
+    both ends match. That is why both ends of a link should carry the same cost.
+    Step 14b. Double-click R3 -&gt; CLI tab -&gt; click in the black area -&gt; Enter. Type:
+
+    configure terminal
+    interface GigabitEthernet0/2
+    ip ospf cost 100
+    end
+    show ip ospf interface brief
+    show ip route ospf
+
+    Wait a few seconds and repeat  show ip route ospf  if needed. Real output after the
+    change (R3):
+      O       10.0.12.0 [110/120] via 10.0.23.1, 00:03:24, GigabitEthernet0/1
+      O    192.168.1.0 [110/101] via 10.0.13.1, 00:00:06, GigabitEthernet0/2
+      O    192.168.2.0 [110/71] via 10.0.23.1, 00:03:24, GigabitEthernet0/1
+    192.168.1.0 is now [110/101] via 10.0.13.1 (R1, direct). 10.0.12.0 stays at 120 via R2
+    (direct would be 100 + 50 = 150).
+    Step 14c. On PC1 &gt; Desktop &gt; Command Prompt:
+
+    ping 192.168.3.10
+    tracert 192.168.3.10
+
+    Real output: ping replies TTL=126 (128 minus 2 routers; first packet may time out),
+    and
+      Tracing route to 192.168.3.10 over a maximum of 30 hops:
+        1   0 ms   0 ms   0 ms   192.168.1.1
+        2   0 ms   0 ms   0 ms   10.0.13.2
+        3   0 ms   0 ms   0 ms   192.168.3.10
+      Trace complete.
+    The path now goes straight through R3 (3 lines).
+
+Step 15. RESTORE the costs (the saved lab must have 50 / 70 / 150).
+    R1 CLI:
+    configure terminal
+    interface GigabitEthernet0/2
+    ip ospf cost 150
+    end
+    write memory
+
+    R3 CLI (same four lines, then write memory):
+    configure terminal
+    interface GigabitEthernet0/2
+    ip ospf cost 150
+    end
+    write memory
+
+    Check on R1 and R3:  show ip ospf interface brief  (Gig0/2 = 150) and  show ip route
+    ospf  (192.168.3.0 on R1 is [110/121] via 10.0.12.2 again, 192.168.1.0 on R3 is
+    [110/121] via 10.0.23.1). Tracert from PC1 is back to 4 lines through R2.
+    (Optional, not tested here: to see the default cost again type  no ip ospf cost  on
+    both ends of a link; a gigabit port goes back to cost 1.)
+
+Step 16. Save.
+    Packet Tracer &gt; File &gt; Save (Ctrl+S; for a new project give it a name, for example
+    Experiment_8b_OSPF_Cost.pkt). The router configurations are also kept by the
+    &quot;write memory&quot; lines (when the saved file is reopened it shows the costs 50/70/150
+    right away; the routes need about a minute to appear again).
+
+
+4. EXPECTED RESULT AND CHECKLIST
+--------------------------------------------------------------------------------
+Tick these before you call the examiner:
+ [ ] All 6 link dots are green; every router has 2 neighbours in state FULL.
+ [ ] show ip ospf interface brief: R1 Gi0/1 = 50, Gi0/2 = 150, Gi0/0 = 1; R2 Gi0/1 = 50,
+     Gi0/2 = 70; R3 Gi0/1 = 70, Gi0/2 = 150. Both ends of every link equal.
+ [ ] R1 show ip route ospf: 192.168.3.0 is [110/121] via 10.0.12.2 (through R2), 192.168.2.0
+     is [110/51], 10.0.23.0 is [110/120].
+ [ ] R3 show ip route ospf: 192.168.1.0 is [110/121] via 10.0.23.1.
+ [ ] PC1 ping 192.168.3.10 replies with TTL=125 (first packet may time out because of ARP).
+ [ ] PC1 tracert 192.168.3.10 = 192.168.1.1 -&gt; 10.0.12.2 -&gt; 10.0.23.2 -&gt; 192.168.3.10.
+ [ ] After ip ospf cost 100 on R1 G0/2 and R3 G0/2: R1 route is [110/101] via 10.0.13.2,
+     tracert is 192.168.1.1 -&gt; 10.0.13.2 -&gt; 192.168.3.10, ping TTL=126.
+ [ ] Costs restored to 150 afterwards and the file saved.
+Show the examiner: the topology with the cost table, the Cost column, the O routes with
+their [110/cost], the tracert before and after the cost change, and the explanation that
+the metric is a SUM of costs, not a hop count.
+Note: there are NO static routes anywhere; every O route was learned dynamically.
+
+
+5. COMMON ERRORS AND FIXES
+--------------------------------------------------------------------------------
+ - First typed line swallowed / every command &quot;Invalid input&quot; at Router&gt;: you typed
+   before Router&gt; appeared. Press Enter, wait for Router&gt;, type  enable  and continue.
+   Also, an unknown word in user mode (e.g. &quot;no shutdown&quot; at Router&gt;) makes the router
+   print &quot;Translating ...domain server&quot; and hang for a minute: wait; &quot;no ip domain-lookup&quot;
+   in config mode prevents it.
+ - &quot;ip ospf cost 50&quot; gives &quot;% Invalid input detected&quot;: you are not inside an interface.
+   The prompt must be R1(config-if)#. Type  interface GigabitEthernet0/1  first.
+ - Cost typed on one end only: show ip route ospf on R1 and R3 then disagree (one side
+   uses the direct link, the other side goes round via R2) and tracert/ping may take
+   different paths in each direction. Fix: set the same cost on both ends of the link and
+   check with  show ip ospf interface brief  on both routers.
+ - Route did not change right after a cost change: wait 5-10 seconds and repeat  show ip
+   route ospf  (OSPF needs a moment to flood and recompute).
+ - Still the old path after the change: the cost was set on the wrong interface (check the
+   Cost column) or on the wrong router (read the prompt R1 / R3).
+ - You see cost 1 on a link although you typed a cost: the line went to the wrong
+   interface or was typed at the wrong prompt. Retype it at R#(config-if)# of that port.
+ - Router commands typed into the wrong device window (R2 lines in R1&#x27;s window): the
+   window title and the prompt tell you where you are. Fix by correcting the config
+   (no ip address, re-type) or start that router again with erase/reload.
+ - &quot;% Invalid input detected at &#x27;^&#x27; marker&quot;: typo or wrong mode. &#x27;network&#x27; and
+   &#x27;router-id&#x27; work only at R1(config-router)#, &#x27;ip address&#x27; and &#x27;ip ospf cost&#x27; only at
+   R1(config-if)#. &#x27;hostname&#x27; only after &#x27;configure terminal&#x27;. &quot;terminal length 0&quot; is not
+   supported in Packet Tracer; do not type it.
+ - &quot;% Invalid input&quot; on a network line: missing space, e.g.
+   &quot;network 192.168.1.0 0.0.0.255area 0&quot;. Retype with a space between every word:
+   network &lt;number&gt; &lt;wildcard&gt; area &lt;n&gt;. Check with  show running-config | section ospf
+ - Console floods &quot;%OSPF-4-ERRRCV: Received invalid packet: mismatch area ID&quot;, no FULL:
+   one network line has the wrong area. Type  no router ospf 10  then redo router ospf 10,
+   router-id, network lines (area 0), passive-interface.
+ - Log messages (%OSPF-5-ADJCHG ...) cut into your typing: type
+      configure terminal
+      line console 0
+      logging synchronous
+      end
+ - Link red or &quot;administratively down&quot;: &#x27;no shutdown&#x27; missing or mistyped. Retype exactly
+   no shutdown  and check show ip interface brief.
+ - Wrong cable type: use Cross-Over for router-router and PC-router.
+ - No O routes / empty neighbour list: wrong network number or wildcard, different subnets
+   on the two ends, different area numbers. Compare show ip protocols with the table.
+ - Neighbour stuck in INIT, 2WAY or EXSTART: mask/subnet/area mismatch or two routers have
+   the same router-ID. Make router-IDs unique. (Different link COSTS never stop a
+   neighbour from forming; only the timers, area, subnet and so on matter.)
+ - Router-ID does not change after you edit it: type  clear ip ospf process  (answer yes).
+ - Ping fails but O routes exist: PC gateway or mask wrong (PC1 gateway must be
+   192.168.1.1); re-check Desktop &gt; IP Configuration.
+ - First ping lost (&quot;Request timed out&quot;, up to 3 packets): normal (ARP). Ping again.
+ - Routes missing right after configuring: wait about a minute, use Fast Forward Time.
+
+
+6. UNDERSTAND THE ASSIGNMENT (HOW WE IMPLEMENTED IT AND THE CONCEPTS)
+--------------------------------------------------------------------------------
+(a) THE CONCEPTS FROM ZERO
+
+THE PROBLEM
+ A PC only knows its own LAN. To reach another LAN it hands the packet to its default
+ gateway (a router), and the router needs a route. A routing protocol lets routers learn
+ the routes by themselves. OSPF (Open Shortest Path First) is a LINK-STATE protocol: every
+ router floods a description of its own links, all routers end up with the same map (the
+ link-state database) and each runs Dijkstra&#x27;s shortest-path algorithm on it. Experiment 8
+ explains this base (neighbours, Hello, areas, router-ID, wildcard masks, DR/BDR, LSAs,
+ passive interface). Here we look at the one number Dijkstra minimises: the COST.
+
+WHAT IS THE OSPF COST?
+ The cost is OSPF&#x27;s metric: a number attached to every OSPF interface. Small = good/fast,
+ large = bad/slow. Dijkstra finds the path whose total cost is the lowest.
+ Default formula:
+        cost = reference bandwidth / interface bandwidth      (minimum value 1)
+ The default reference bandwidth is 100 Mbps. Examples:
+        10 Mbps Ethernet    100 / 10    = 10
+        100 Mbps FastEth    100 / 100   = 1
+        1 Gbps GigabitEth   100 / 1000  = 0.1 -&gt; rounded up to the minimum 1
+        T1 1.544 Mbps       100 / 1.544 = 64
+ So with the default setting FastEthernet and Gigabit both have cost 1 (OSPF cannot tell
+ them apart) and so does everything faster. In our lab the gigabit LAN ports show cost 1
+ (we saw &quot;Cost 1&quot; on Gig0/0 in the output) and before we typed any cost all links showed
+ 1 as well. That is why we set the link costs by hand.
+
+HOW THE TOTAL COST OF A PATH IS CALCULATED
+ - The cost of a path is the SUM of the costs of the OUTGOING interfaces along the way,
+   plus the cost of the interface that leads to the destination network (here the
+   destination LAN port of the last router, cost 1).
+ - Only the outgoing interface counts: R1 uses its own interface cost to send out, it does
+   not add the incoming-side costs of the neighbour. That is why the cost should be the
+   same on both ends of a link: otherwise the two directions disagree.
+ - The path with the LOWEST total wins. The number of routers (hops) is irrelevant. This
+   is the big difference from RIP, which counts hops and would choose the direct link.
+ - If two paths have exactly the same total, OSPF installs both and load-balances (equal-
+   cost multi-path, up to 4 routes by default: &quot;Maximum path: 4&quot;). We saw this in
+   Experiment 8 where all costs were 1.
+
+WORKED ARITHMETIC FOR OUR TOPOLOGY (PC1 LAN 192.168.1.0 to PC3 LAN 192.168.3.0)
+
+        R1 ----50---- R2            cost R1-R2 = 50
+         \             |            cost R2-R3 = 70
+          \150        70            cost R1-R3 = 150  (direct, slow link)
+           \           |
+            +--------- R3 --1-- LAN 3 (192.168.3.0)
+
+   Path A (direct):      R1 Gi0/2 (150) + R3 LAN port (1)             = 151
+   Path B (through R2):  R1 Gi0/1 (50) + R2 Gi0/2 (70) + R3 LAN (1)   = 121
+   121 &lt; 151, so R1 installs 192.168.3.0 via 10.0.12.2 (R2) with [110/121]. Path B has 2
+   links, path A has 1 link, so OSPF chose MORE hops because the total cost is smaller.
+   Without the LAN port (just the link part): 50 + 70 = 120 beats 150, the same decision.
+   Other routes on R1: 192.168.2.0 = 50 + 1 = 51 via R2; 10.0.23.0 = 50 + 70 = 120.
+   On R3 the same numbers read in reverse: 192.168.1.0 = 70 + 50 + 1 = 121 via R2.
+   Proof in the lab: show ip route ospf prints [110/121] via 10.0.12.2, tracert shows
+   10.0.12.2 and 10.0.23.2, and the ping TTL is 125 (3 routers crossed).
+
+WHAT HAPPENS WHEN THE COST IS CHANGED (THE DEMO)
+   With cost 100 on the direct link: Path A = 100 + 1 = 101, Path B stays 121. 101 &lt; 121,
+   so R1 switches to the direct link: [110/101] via 10.0.13.2, tracert has 3 lines and the
+   ping TTL is 126. The rule for our numbers: the direct link wins when its cost X + 1 is
+   below 121, i.e. X &lt; 120. At exactly X = 120 both paths total 121 and OSPF would load-
+   balance over both (computed, not tested in the lab). Restoring 150 brings back the path
+   through R2. Nothing was rewired: only a number changed, and OSPF recomputed in seconds.
+   We also saw that R1 changed its route as soon as ITS interface cost changed, while R3
+   (whose interface was still 150) kept the old route back through R2 until we changed R3
+   too. Result: one-sided changes give asymmetric paths (A to B different from B to A).
+   Always change both ends.
+
+HOW TO INFLUENCE THE COST (THREE WAYS)
+   1. ip ospf cost N                   (interface command) sets the cost directly. Highest
+      priority; what we used. Range 1-65535.
+   2. bandwidth K                      (interface command, kbps) changes the bandwidth value
+      OSPF uses in the formula; it does not change the real speed. Ignored when an
+      explicit ip ospf cost is configured. Mentioned only; not tested in this lab.
+   3. auto-cost reference-bandwidth M  (under router ospf, Mbps) changes the numerator
+      for all interfaces. With M = 10000, gigabit = 10 and 10 Gigabit = 1, so fast and
+      faster links get different costs. Must be the same on every router or the routers
+      calculate different costs for the same link. Mentioned only; not tested here.
+   (Also: shutting an interface or removing the network statement removes the link from OSPF;
+   a high cost does NOT remove it, the link stays as a backup path.)
+
+COST vs ADMINISTRATIVE DISTANCE
+ Cost compares paths found by the SAME protocol (OSPF); administrative distance (110 for OSPF)
+ chooses between DIFFERENT protocols. In &quot;[110/121]&quot; 110 is the AD and 121 is the cost.
+
+(b) HOW WE IMPLEMENTED IT (WHY EACH LINE IS THERE)
+ Design: three LANs (192.168.1/2/3.0/24), one per router, and three /30 router links
+ (10.0.12.0, 10.0.23.0, 10.0.13.0), exactly as in Experiment 8. The triangle gives two
+ paths between R1 and R3 (direct and through R2), which is what we need to compare. The
+ costs were chosen so that the direct link has the fewest hops but the highest cost:
+ 50 + 70 = 120 &lt; 150.
+ What is new compared with Experiment 8: one line  ip ospf cost N  in each of the six
+ interface blocks (both ends of each link). Everything else (addresses, router-IDs,
+ network statements, passive interface) is unchanged.
+
+ Line by line (R1):
+   enable / configure terminal      privileged mode / configuration mode
+   hostname R1                       names the router (only the prompt changes)
+   no ip domain-lookup               stops slow DNS lookups on mistyped commands
+   interface GigabitEthernet0/0      select the LAN port
+   ip address 192.168.1.1 255.255.255.0   gives it the address = PC1&#x27;s gateway
+   no shutdown                       turns the port on (router ports are off by default)
+   interface GigabitEthernet0/1      the link to R2
+   ip ospf cost 50                   OSPF cost of this link: 50 (same on R2 Gi0/1)
+   interface GigabitEthernet0/2      the link to R3
+   ip ospf cost 150                  OSPF cost: 150 (same on R3 Gi0/2)
+   router ospf 10                    starts OSPF process 10
+   router-id 1.1.1.1                 sets the OSPF identity
+   network ... area 0                run OSPF on interfaces inside that range, area 0
+   passive-interface Gi0/0           no Hellos towards the PC
+   end / write memory                back to #, save
+ R2 and R3 have the same structure with their own addresses, router-IDs and costs.
+ The verify commands: show ip ospf interface brief (cost per interface), show ip ospf
+ interface Gi0/1 (the line &quot;Cost: 50&quot;), show ip route ospf (routes with [110/total]),
+ show ip ospf neighbor, show ip protocols.
+
+(c) WHAT THE OUTPUT PROVES, FIELD BY FIELD
+ - show ip ospf interface brief: Cost = the number OSPF adds for sending out of that port
+   (50, 150, 1). Same value on both ends of a link proves the ends agree. State = DR/BDR
+   role on that link. Nbrs F/C = neighbours Full/Configured (Packet Tracer prints 0/0).
+ - show ip route ospf:  &quot;O 192.168.3.0 [110/121] via 10.0.12.2, 00:01:14, GigabitEthernet0/1&quot;
+   = learned by OSPF; administrative distance 110; TOTAL cost 121 = 50 + 70 + 1; next hop
+   10.0.12.2 (R2); age; exit port Gi0/1. The next hop being R2 and not 10.0.13.2 is the proof
+   that cost, not hop count, decides.
+ - show ip ospf neighbor: FULL with both R2 and R3 although the R3 link is expensive: the
+   link is up and in the database, it is just not the best path.
+ - ping TTL=125: a PC starts at TTL 128; each router lowers it by 1; R1, R2, R3 = 3
+   routers -&gt; 125. After the cost change TTL=126 (R1 and R3 only).
+ - tracert: shows the path hop by hop: 192.168.1.1 (R1), 10.0.12.2 (R2), 10.0.23.2 (R3),
+   192.168.3.10 (PC3). After the change: 192.168.1.1, 10.0.13.2, 192.168.3.10.
+
+(d) COMPARISONS AND REAL LIFE
+ - OSPF vs RIP: RIP counts hops, so it would send PC1&#x27;s traffic over the direct link
+   (1 router) even though the link is slow. OSPF uses cost, so with sensible costs it
+   prefers the fast route even when it has more routers.
+ - Real life: administrators set low costs on fast fibre links and high costs on slow or
+   expensive backup links (a leased line, a satellite link) so that traffic uses the best
+   link and the backup is used only when the main one fails. Raising a link&#x27;s cost before
+   maintenance moves traffic away smoothly (&quot;cost out&quot;), then it is lowered again.
+ - Static vs dynamic: with a static route the path is fixed by hand; with OSPF it follows
+   the costs automatically and recovers if a link fails (Experiment 8, link failure demo).
+
+
+7. VIVA QUESTIONS AND ANSWERS
+--------------------------------------------------------------------------------
+ Q1. What is OSPF?
+ A. Open Shortest Path First, a link-state interior routing protocol (open standard).
+ Q2. What metric does OSPF use?
+ A. Cost, based on bandwidth; the path with the lowest total cost wins.
+ Q3. How is the default OSPF cost calculated?
+ A. Reference bandwidth / interface bandwidth, default reference 100 Mbps, minimum 1.
+ Q4. What is the cost of a 10 Mbps, 100 Mbps and 1 Gbps interface by default?
+ A. 10, 1 and 1 (100/1000 = 0.1 rounds up to 1). Packet Tracer shows 1 on our gigabit LAN
+    port.
+ Q5. Why do Fast Ethernet and Gigabit both get cost 1 by default?
+ A. The reference bandwidth (100 Mbps) is too small; change it with auto-cost
+    reference-bandwidth on all routers.
+ Q6. How do you set the cost on an interface?
+ A. interface &lt;name&gt; then  ip ospf cost &lt;1-65535&gt;.
+ Q7. What costs did you use and why?
+ A. R1-R2 50, R2-R3 70, R1-R3 150, so that the direct R1-R3 link is the expensive one
+    (150) and the two-link path through R2 (120) is cheaper.
+ Q8. Which path does PC1 use to reach PC3 and what is its cost?
+ A. PC1 - R1 - R2 - R3 - PC3. Total 50 + 70 + 1 = 121 (route [110/121] on R1).
+ Q9. What would the direct path cost?
+ A. 150 + 1 = 151, so it loses.
+ Q10. Does OSPF choose the path with the fewest hops?
+ A. No. It chooses the lowest total cost; RIP is the one that counts hops.
+ Q11. How is the cost of a whole path computed?
+ A. Sum of the outgoing interface costs along the path (plus the last interface to the
+    destination network).
+ Q12. Is the cost counted on the incoming or the outgoing interface?
+ A. Outgoing only: each router adds the cost of the interface the packet leaves by.
+ Q13. Why set the same cost on both ends of a link?
+ A. Each router uses its own outgoing cost, so different values make the two directions
+    choose different paths (asymmetric routing). We saw it when only R1 had cost 100.
+ Q14. What does [110/121] mean?
+ A. 110 = administrative distance of OSPF, 121 = total cost to the network.
+ Q15. What is the cost of 192.168.2.0 on R1 and why?
+ A. 51 = R1 Gi0/1 (50) + R2&#x27;s LAN port (1).
+ Q16. What did the TTL tell us?
+ A. TTL 125 = 128 minus 3 routers (R1, R2, R3): packets crossed R2, not the direct link.
+    After the cost change TTL 126 = two routers.
+ Q17. What happened when you set the cost of the direct link to 100?
+ A. Direct total 100 + 1 = 101 &lt; 121, so R1&#x27;s route became [110/101] via 10.0.13.2 and
+    tracert had only 3 lines.
+ Q18. At what direct-link cost would both paths be equal?
+ A. 120 (120 + 1 = 121). OSPF would then install both routes and load-balance (computed;
+    not run in the lab).
+ Q19. What is equal-cost load balancing?
+ A. If two or more paths have the same lowest cost, OSPF installs them all (up to 4 by
+    default) and shares the traffic.
+ Q20. Is a link with a high cost switched off?
+ A. No, it stays up, keeps its adjacency (FULL) and works as a backup path.
+ Q21. What happens if the 50-cost R1-R2 link fails?
+ A. OSPF recomputes: R1 reaches R3 over the direct link (cost 150) and R2 via R3
+    (150 + 70). (Computed, not run in the lab.)
+ Q22. What are the other ways to change the cost?
+ A. The bandwidth interface command (kbps, changes the value used in the formula) and
+    auto-cost reference-bandwidth under router ospf (changes the 100 Mbps reference).
+ Q23. Which has priority, bandwidth or ip ospf cost?
+ A. ip ospf cost, an explicit cost always overrides the calculated one.
+ Q24. Does the bandwidth command change the real speed of the link?
+ A. No, it only changes the number used for routing metrics and QoS.
+ Q25. Should reference-bandwidth be the same on all routers?
+ A. Yes, otherwise the routers calculate different costs for the same link.
+ Q26. How do you see the cost of an interface?
+ A. show ip ospf interface brief (Cost column) or show ip ospf interface &lt;name&gt; (line
+    &quot;Cost: 50&quot;).
+ Q27. What is a link-state protocol and what algorithm does OSPF run?
+ A. Routers flood their link info, all build the same map (LSDB) and run Dijkstra&#x27;s
+    shortest path first (SPF) on it.
+ Q28. Does a different cost on the two routers stop them from becoming neighbours?
+ A. No. Area, subnet/mask, Hello/Dead timers, authentication must match; cost need not.
+ Q29. What is the difference between cost and administrative distance?
+ A. Cost compares paths within OSPF; AD chooses between routing protocols (connected 0,
+    static 1, EIGRP 90, OSPF 110, RIP 120).
+ Q30. What is the router-id and what values did we use?
+ A. A unique 32-bit OSPF identity: 1.1.1.1, 2.2.2.2, 3.3.3.3.
+ Q31. What does &#x27;router ospf 10&#x27; mean? Must 10 match on all routers?
+ A. Process ID, locally significant; it need not match.
+ Q32. What is a wildcard mask and what are the ones for /30 and /24?
+ A. Inverse of the subnet mask (0 = must match). /30 = 0.0.0.3, /24 = 0.0.0.255.
+ Q33. What is a passive interface and why is Gi0/0 passive?
+ A. No Hellos sent there, but the network is still advertised; the port faces only PCs.
+ Q34. What are the OSPF packet types and multicast addresses?
+ A. Hello, DBD, LSR, LSU, LSAck; 224.0.0.5 (all OSPF routers), 224.0.0.6 (DR/BDR);
+    protocol number 89.
+ Q35. What are DR and BDR?
+ A. Designated and Backup Designated Router elected on multi-access segments; highest
+    priority then highest router-ID wins.
+ Q36. How long does OSPF take to react to a cost change?
+ A. A few seconds: the router floods a new LSA, everyone reruns SPF.
+ Q37. Where would you use a high cost in real life?
+ A. On slow or expensive backup links (leased line, satellite) or to move traffic off a
+    link before maintenance.
+ Q38. Why is the first ping lost?
+ A. ARP resolving the gateway MAC; ping again and all replies arrive.
+ Q39. How do you remove a manual cost?
+ A. no ip ospf cost on the interface; the cost returns to the automatic value (1 on
+    gigabit). (Not run in the lab.)
+ Q40. How do you save the configuration?
+ A. write memory (copy running-config startup-config) and File &gt; Save in Packet Tracer.
+"><span class="rule"></span>
+EXPERIMENT 8b - GUIDE
+OSPF with Link Costs: lowest total cost beats fewest hops (Cisco Packet Tracer 9)
+Build it from scratch using only this file, then use sections 6 and 7 for the viva
+<span class="rule"></span>
+
+<span class="h" id="s1">1. QUESTION</span>
+Variation of Experiment 8 (official list, item 8: &quot;Dynamic Routing Deployment via
+Single-Area OSPFv2.&quot;).
+
+Problem statement (Question.txt): Configure single-area OSPFv2 on three routers with
+manually set link costs and verify that OSPF chooses the lowest TOTAL cost path, not the
+fewest hops. Link costs: R1-R2 = 50, R2-R3 = 70, R1-R3 = 150. Show routing tables, the
+cost of each route, the path taken from PC1 to PC3, and what happens when a cost is
+changed.
+
+Plan in one sentence: we build the same 3-router triangle as Experiment 8 (R1, R2, R3, one
+PC behind each), run OSPF process 10 in area 0, set  ip ospf cost  on both ends of every
+link (50 / 70 / 150), prove that PC1 reaches PC3 through R2 (two cheap links, total 120)
+instead of the direct R1-R3 link (one expensive link, 150), then change a cost to 100 and
+watch the path flip to the direct link.
+
+
+<span class="h" id="s2">2. WHAT YOU NEED (OPEN THESE FIRST)</span>
+ - Cisco Packet Tracer 9 installed. Open it and check: it starts and shows an empty
+   workspace (File &gt; New). No command line check is needed for this experiment.
+ - No Wireshark, no Java, no compiler: this is a Packet Tracer-only experiment.
+ - Files in this folder:
+     Guide.txt                      this file
+     Question.txt                   problem statement + addressing + cost table
+     Commands.txt                   the same router commands in copy/paste form
+     Experiment_8b_OSPF_Cost.pkt    the finished lab (costs 50/70/150), ready to open
+ - Fast way (about 3 minutes): open the .pkt file, wait about 1 minute, then do Steps
+   11-15 for the tests and the cost-change demo. Build-from-scratch way (about 30
+   minutes): do all of section 3.
+ - Optional: to have this guide open next to Packet Tracer open it in Notepad. If you
+   want a terminal in the folder: in File Explorer click the address bar, type
+   powershell and press Enter (or  cd &quot;C:\path\to\Experiment_8b&quot;  in any PowerShell).
+   Nothing has to be run in PowerShell for this experiment.
+
+
+<span class="h" id="s3">3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)</span>
+Quick numbers to keep in front of you (you will type them in the steps below):
+
+   Router  Gi0/0 (LAN, has a PC)  Gi0/1 (cost)          Gi0/2 (cost)           Router-ID
+   R1      192.168.1.1/24         10.0.12.1/30 (50) R2  10.0.13.1/30 (150) R3  1.1.1.1
+   R2      192.168.2.1/24         10.0.12.2/30 (50) R1  10.0.23.1/30 (70)  R3  2.2.2.2
+   R3      192.168.3.1/24         10.0.23.2/30 (70) R2  10.0.13.2/30 (150) R1  3.3.3.3
+   /24 = 255.255.255.0  (wildcard 0.0.0.255)    /30 = 255.255.255.252 (wildcard 0.0.0.3)
+   LAN ports (Gi0/0) keep the default cost 1.
+
+                 PC1                      PC2
+                  |                        |
+               [R1 Gi0/0]              [R2 Gi0/0]
+                  R1 ---Gi0/1---Gi0/1--- R2          cost 50 (both ends)
+                   \                    /
+        cost 150    Gi0/2            Gi0/2   cost 70 (both ends)
+        (both ends)   \                /
+                    Gi0/2          Gi0/1
+                          R3 [Gi0/0]--- PC3
+
+<span class="st">Step 1. Start a new project.</span>
+    Packet Tracer &gt; File &gt; New. (Skip this if you open the ready .pkt: then jump to
+    Step 11 for the checks.)
+
+<span class="st">Step 2. Place the 3 routers.</span>
+    Bottom-left of the window is the device bar. Click the &quot;Routers&quot; icon (first
+    category), click the model &quot;2911&quot; in the list that appears next to it, then click
+    on the empty workspace three times (top-left, top-right and bottom-middle).
+    They are named Router0, Router1, Router2. Call the top-left one R1, the top-right
+    one R2, the bottom one R3 (write this on paper: the screen keeps showing
+    Router0/1/2 in the window title; only the CLI prompt changes to R1/R2/R3).
+
+<span class="st">Step 3. Place the 3 PCs.</span>
+    Click &quot;End Devices&quot; (second icon), click &quot;PC&quot; (a plain PC icon), click the
+    workspace three times: one near R1 (PC1), one near R2 (PC2), one near R3 (PC3).
+    No switch is needed: each PC is cabled straight to its router.
+
+<span class="st">Step 4. Cable everything (the cable table).</span>
+    Click the &quot;Connections&quot; icon (orange lightning bolt, bottom-left). In the list pick
+    &quot;Copper Cross-Over&quot; (the dashed black line). Cross-over is right for ALL cables
+    here because every cable joins two similar devices (router-router and PC-router).
+    For each row: click the first device, choose the port in the pop-up list, click the
+    second device, choose its port. (Alternative: the first item of the list,
+    &quot;Automatically Choose Connection Type&quot;, also picks a working cable; you still pick
+    the ports from this table.)
+
+      Cable  Type        From device / port          To device / port
+      -----  ----------  --------------------------  ---------------------------
+      1      Cross-over  R1  GigabitEthernet0/1      R2  GigabitEthernet0/1   (10.0.12.0/30, cost 50)
+      2      Cross-over  R2  GigabitEthernet0/2      R3  GigabitEthernet0/1   (10.0.23.0/30, cost 70)
+      3      Cross-over  R1  GigabitEthernet0/2      R3  GigabitEthernet0/2   (10.0.13.0/30, cost 150)
+      4      Cross-over  PC1 FastEthernet0           R1  GigabitEthernet0/0   (192.168.1.0/24)
+      5      Cross-over  PC2 FastEthernet0           R2  GigabitEthernet0/0   (192.168.2.0/24)
+      6      Cross-over  PC3 FastEthernet0           R3  GigabitEthernet0/0   (192.168.3.0/24)
+
+    Right now every router end shows a RED dot: that is normal, the router ports are
+    shut down until you type &quot;no shutdown&quot;. (A straight-through cable on these links
+    can show a dead link: if a dot never turns green, replace the cable with a
+    cross-over.)
+
+<span class="st">Step 5. Configure R1.</span>
+    Double-click R1 (the window title must say Router0 / your R1) -&gt; click the &quot;CLI&quot;
+    tab -&gt; click inside the black area and press Enter.
+    If it asks   Would you like to enter the initial configuration dialog? [yes/no]:
+    type   no   and press Enter. Keep pressing Enter until you see   Router&gt;
+    GOTCHA: wait until Router&gt; is really on the screen (a few seconds) before you
+    type anything. If you type too early the first line is swallowed and every later
+    command answers &quot;Invalid input&quot;.
+    Now type ONE LINE AT A TIME, press Enter after each line (or paste the whole block
+    below; if a line seems lost, type it again):
+
+    enable
+    configure terminal
+    hostname R1
+    no ip domain-lookup
+    interface GigabitEthernet0/0
+    ip address 192.168.1.1 255.255.255.0
+    no shutdown
+    exit
+    interface GigabitEthernet0/1
+    ip address 10.0.12.1 255.255.255.252
+    ip ospf cost 50
+    no shutdown
+    exit
+    interface GigabitEthernet0/2
+    ip address 10.0.13.1 255.255.255.252
+    ip ospf cost 150
+    no shutdown
+    exit
+    router ospf 10
+    router-id 1.1.1.1
+    network 192.168.1.0 0.0.0.255 area 0
+    network 10.0.12.0 0.0.0.3 area 0
+    network 10.0.13.0 0.0.0.3 area 0
+    passive-interface GigabitEthernet0/0
+    exit
+    end
+    write memory
+
+    The prompt changes as you go: Router&gt; then Router# then Router(config)# then R1(config)#
+    then R1(config-if)# (inside an interface) then R1(config-router)# (inside OSPF) and at
+    the end R1#. You should see:
+      after &quot;no shutdown&quot;:   %LINK-5-CHANGED: Interface GigabitEthernet0/0, changed state to up
+      after &quot;write memory&quot;:  Building configuration...  [OK]
+    The only new lines compared with Experiment 8 are the two &quot;ip ospf cost&quot; lines. They
+    must be typed INSIDE the interface (prompt R1(config-if)#), not inside router ospf.
+    GOTCHAS for this block:
+     - &quot;hostname R1&quot; only works after &quot;configure terminal&quot; (prompt Router(config)#). At
+       Router# it prints &quot;Invalid input detected&quot;.
+     - The network line needs a space between every word:  network 192.168.1.0 0.0.0.255 area 0
+       &quot;network 192.168.1.0 0.0.0.255area 0&quot; gives &quot;% Invalid input detected at &#x27;^&#x27; marker&quot;.
+       Retype the line.
+     - Type &quot;area 0&quot; (zero) everywhere. A different area number on one line floods the
+       console with &quot;%OSPF-4-ERRRCV: Received invalid packet: mismatch area ID&quot; and there
+       is no FULL neighbour. Fix: type   no router ospf 10   then redo from &quot;router ospf 10&quot;.
+     - OSPF messages &quot;%OSPF-5-ADJCHG ... Loading to Full&quot; will appear while you type
+       on R2/R3: that is good news, not an error. They may cut into a half-typed line;
+       the router redraws it, just keep typing.
+     - Do NOT put passive-interface on Gi0/1 or Gi0/2 (those are the links).
+     - &quot;terminal length 0&quot; is not accepted by Packet Tracer (Invalid input); you do not
+       need it, the outputs here fit on the screen.
+
+<span class="st">Step 6. Configure R2.</span>
+    Close the R1 window (or leave it). Double-click R2 (title Router1) -&gt; CLI tab -&gt;
+    click inside the black area -&gt; Enter -&gt; type  no  to the initial dialog -&gt; wait for
+    Router&gt; and then type one line at a time:
+
+    enable
+    configure terminal
+    hostname R2
+    no ip domain-lookup
+    interface GigabitEthernet0/0
+    ip address 192.168.2.1 255.255.255.0
+    no shutdown
+    exit
+    interface GigabitEthernet0/1
+    ip address 10.0.12.2 255.255.255.252
+    ip ospf cost 50
+    no shutdown
+    exit
+    interface GigabitEthernet0/2
+    ip address 10.0.23.1 255.255.255.252
+    ip ospf cost 70
+    no shutdown
+    exit
+    router ospf 10
+    router-id 2.2.2.2
+    network 192.168.2.0 0.0.0.255 area 0
+    network 10.0.12.0 0.0.0.3 area 0
+    network 10.0.23.0 0.0.0.3 area 0
+    passive-interface GigabitEthernet0/0
+    exit
+    end
+    write memory
+
+    GOTCHA: typing R1&#x27;s lines into the R2 window gives address conflicts and no
+    neighbours. Look at the window title and at the prompt (R2...) before each block.
+
+<span class="st">Step 7. Configure R3.</span>
+    Double-click R3 (title Router2) -&gt; CLI tab -&gt; click inside -&gt; Enter -&gt; no -&gt; wait
+    for Router&gt; -&gt; one line at a time:
+
+    enable
+    configure terminal
+    hostname R3
+    no ip domain-lookup
+    interface GigabitEthernet0/0
+    ip address 192.168.3.1 255.255.255.0
+    no shutdown
+    exit
+    interface GigabitEthernet0/1
+    ip address 10.0.23.2 255.255.255.252
+    ip ospf cost 70
+    no shutdown
+    exit
+    interface GigabitEthernet0/2
+    ip address 10.0.13.2 255.255.255.252
+    ip ospf cost 150
+    no shutdown
+    exit
+    router ospf 10
+    router-id 3.3.3.3
+    network 192.168.3.0 0.0.0.255 area 0
+    network 10.0.23.0 0.0.0.3 area 0
+    network 10.0.13.0 0.0.0.3 area 0
+    passive-interface GigabitEthernet0/0
+    exit
+    end
+    write memory
+
+<span class="st">Step 8. Check the interfaces on each router (while still in the CLI, at the R# prompt).</span>
+    show ip interface brief
+    You should see (R1; R2 and R3 look the same with their own addresses):
+      Interface          IP-Address    OK? Method Status                Protocol
+      GigabitEthernet0/0 192.168.1.1   YES manual up                    up
+      GigabitEthernet0/1 10.0.12.1     YES manual up                    up
+      GigabitEthernet0/2 10.0.13.1     YES manual up                    up
+      Vlan1              unassigned    YES unset  administratively down down
+    (Typical output; your times and roles may differ.) The three used ports must
+    say up / up. Vlan1 down is normal, ignore it. If a port says &quot;administratively down&quot;
+    you forgot (or mistyped) &quot;no shutdown&quot; on it. If it says &quot;up / down&quot; or down/down the
+    cable is wrong or the other router port is still shut.
+
+<span class="st">Step 9. Set the IP address of PC1, PC2, PC3.</span>
+    Double-click PC1 -&gt; &quot;Desktop&quot; tab -&gt; &quot;IP Configuration&quot; -&gt; click &quot;Static&quot; -&gt; fill the
+    three boxes (click in each box and type; the mask usually fills itself, check it):
+
+      PC    IPv4 Address    Subnet Mask      Default Gateway
+      ---   -------------   --------------   ---------------
+      PC1   192.168.1.10    255.255.255.0    192.168.1.1
+      PC2   192.168.2.10    255.255.255.0    192.168.2.1
+      PC3   192.168.3.10    255.255.255.0    192.168.3.1
+
+    Close the IP Configuration window (the values are saved when you click out of the
+    box). Do the same for PC2 and PC3. Default Gateway = the address of the router&#x27;s
+    Gi0/0 on that LAN.
+
+<span class="st">Step 10. Wait for OSPF to converge.</span>
+    Wait about 1 minute (OSPF neighbours form in 10-40 s). In Packet Tracer you can click
+    &quot;Fast Forward Time&quot; (the double arrow at the bottom) a few times to speed this up.
+    All link dots must be GREEN.
+
+<span class="st">Step 11. Show the cost of every interface (this is the new part).</span>
+    Double-click R1 -&gt; CLI tab -&gt; click in the black area -&gt; press Enter. You should see
+    R1#   (if you see R1&gt; type  enable ). Type:
+
+    show ip ospf interface brief
+
+    You should see (real output):
+      Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
+      Gig0/1       10    0               10.0.12.1/255.255.255.252   50   BDR   0/0
+      Gig0/2       10    0               10.0.13.1/255.255.255.252   150  BDR   0/0
+      Gig0/0       10    0               192.168.1.1/255.255.255.0   1    DR    0/0
+    (On the screen the columns are spaced differently; read the Cost column.) The Cost
+    column is 50, 150 and 1: the manual costs are in force and the LAN port keeps cost 1.
+    State (DR/BDR) can differ on your screen. &quot;Nbrs F/C 0/0&quot; is how Packet Tracer shows
+    it, even when the neighbours are FULL (see the neighbour table in Step 12).
+    Run the same command on R2 (real output: Gig0/1 cost 50, Gig0/2 cost 70, Gig0/0
+    cost 1) and on R3 (Gig0/1 cost 70, Gig0/2 cost 150, Gig0/0 cost 1).
+    NOTE: when we opened the Experiment 8 lab (before any cost was typed) all three
+    ports showed cost 1: gigabit ports cost 1 with the default 100 Mbps reference bandwidth.
+    That is the default seen before the costs were added.
+
+    show ip ospf interface GigabitEthernet0/1
+
+    You should see (real output, first lines):
+      GigabitEthernet0/1 is up, line protocol is up
+        Internet address is 10.0.12.1/30, Area 0
+        Process ID 10, Router ID 1.1.1.1, Network Type BROADCAST, Cost: 50
+        Transmit Delay is 1 sec, State BDR, Priority 1
+        Designated Router (ID) 2.2.2.2, Interface address 10.0.12.2
+        Backup Designated Router (ID) 1.1.1.1, Interface address 10.0.12.1
+        Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5
+        ...
+        Neighbor Count is 1, Adjacent neighbor count is 1
+          Adjacent with neighbor 2.2.2.2  (Designated Router)
+    The words &quot;Cost: 50&quot; prove the command took effect.
+
+<span class="st">Step 12. Routing table, neighbours and protocol summary (still on R1).</span>
+    show ip route ospf
+
+    You should see (real output; the ages differ):
+          10.0.0.0/8 is variably subnetted, 5 subnets, 2 masks
+      O       10.0.23.0 [110/120] via 10.0.12.2, 00:01:14, GigabitEthernet0/1
+      O    192.168.2.0 [110/51] via 10.0.12.2, 00:01:51, GigabitEthernet0/1
+      O    192.168.3.0 [110/121] via 10.0.12.2, 00:01:14, GigabitEthernet0/1
+    Read it: the route to PC3&#x27;s LAN 192.168.3.0 has total cost 121 and goes via
+    10.0.12.2 (= R2), NOT directly via the R3 link 10.0.13.2 (that would be 150 + 1 =
+    151). 121 = 50 (R1 to R2) + 70 (R2 to R3) + 1 (R3&#x27;s LAN port). 192.168.2.0 = 50 + 1
+    = 51. 10.0.23.0 (the R2-R3 link itself) = 50 + 70 = 120. The directly connected link
+    10.0.13.0 is a C route, so it is not in this list.
+
+    show ip route
+
+    shows ALL routes (C connected, L local, O OSPF). Real output (R1):
+          10.0.0.0/8 is variably subnetted, 5 subnets, 2 masks
+      C       10.0.12.0/30 is directly connected, GigabitEthernet0/1
+      L       10.0.12.1/32 is directly connected, GigabitEthernet0/1
+      C       10.0.13.0/30 is directly connected, GigabitEthernet0/2
+      L       10.0.13.1/32 is directly connected, GigabitEthernet0/2
+      O       10.0.23.0/30 [110/120] via 10.0.12.2, 00:01:24, GigabitEthernet0/1
+          192.168.1.0/24 is variably subnetted, 2 subnets, 2 masks
+      C       192.168.1.0/24 is directly connected, GigabitEthernet0/0
+      L       192.168.1.1/32 is directly connected, GigabitEthernet0/0
+      O    192.168.2.0/24 [110/51] via 10.0.12.2, 00:02:01, GigabitEthernet0/1
+      O    192.168.3.0/24 [110/121] via 10.0.12.2, 00:01:24, GigabitEthernet0/1
+
+    show ip ospf neighbor
+
+    You should see (real output):
+      Neighbor ID     Pri   State           Dead Time   Address         Interface
+      2.2.2.2           1   FULL/DR         00:00:31    10.0.12.2       GigabitEthernet0/1
+      3.3.3.3           1   FULL/DR         00:00:31    10.0.13.2       GigabitEthernet0/2
+    Both neighbours FULL. R1 still has the adjacency with R3 over the 150 link: a high
+    cost does not switch a link off, it only makes OSPF prefer other paths.
+
+    show ip protocols
+
+    You should see (real output):
+      Routing Protocol is &quot;ospf 10&quot;
+        Router ID 1.1.1.1
+        Number of areas in this router is 1. 1 normal 0 stub 0 nssa
+        Maximum path: 4
+        Routing for Networks:
+          192.168.1.0 0.0.0.255 area 0
+          10.0.12.0 0.0.0.3 area 0
+          10.0.13.0 0.0.0.3 area 0
+        Passive Interface(s):
+          GigabitEthernet0/0
+        Routing Information Sources:
+          Gateway         Distance      Last Update
+          1.1.1.1              110      00:02:15
+          2.2.2.2              110      00:01:38
+          3.3.3.3              110      00:01:16
+        Distance: (default is 110)
+
+    Now do  show ip ospf interface brief  and  show ip route ospf  on R3 as well
+    (double-click R3 -&gt; CLI). Real output of  show ip route ospf  on R3:
+          10.0.0.0/8 is variably subnetted, 5 subnets, 2 masks
+      O       10.0.12.0 [110/120] via 10.0.23.1, 00:00:05, GigabitEthernet0/1
+      O    192.168.1.0 [110/121] via 10.0.23.1, 00:00:05, GigabitEthernet0/1
+      O    192.168.2.0 [110/71] via 10.0.23.1, 00:00:05, GigabitEthernet0/1
+    R3 also reaches PC1&#x27;s LAN via R2 (10.0.23.1) with cost 121, the same path in reverse.
+    (R2&#x27;s own route to 192.168.3.0 is 70 + 1 = 71 and to 192.168.1.0 is 50 + 1 = 51.)
+
+<span class="st">Step 13. Test connectivity and the path from PC1.</span>
+    Double-click PC1 -&gt; Desktop tab -&gt; &quot;Command Prompt&quot;. Type:
+
+    ping 192.168.3.10
+
+    Press Enter. You should see (real output):
+      Pinging 192.168.3.10 with 32 bytes of data:
+      Request timed out.
+      Reply from 192.168.3.10: bytes=32 time&lt;1ms TTL=125
+      Reply from 192.168.3.10: bytes=32 time&lt;1ms TTL=125
+      Reply from 192.168.3.10: bytes=32 time&lt;1ms TTL=125
+      Ping statistics for 192.168.3.10:
+          Packets: Sent = 4, Received = 3, Lost = 1 (25% loss)
+    GOTCHA: the first ping is lost (&quot;Request timed out&quot;, sometimes 1-3 packets) because
+    the PC and routers are still doing ARP. Run the same ping again: all 4 reply. That is
+    normal, not an error. TTL 125 = 128 minus 3 routers (R1, R2 and R3). In Experiment 8
+    (all costs 1) the direct path gives TTL 126; here TTL 125 already proves the packets
+    go through R2.
+
+    tracert 192.168.3.10
+
+    You should see (real output):
+      Tracing route to 192.168.3.10 over a maximum of 30 hops:
+        1   0 ms   0 ms   0 ms   192.168.1.1
+        2   0 ms   0 ms   0 ms   10.0.12.2
+        3   0 ms   0 ms   0 ms   10.0.23.2
+        4   0 ms   0 ms   0 ms   192.168.3.10
+      Trace complete.
+    Hop 1 = R1 (gateway), hop 2 = R2 (10.0.12.2), hop 3 = R3 (10.0.23.2), hop 4 = PC3.
+    Four lines (3 routers + the PC) although a direct R1-R3 link exists: OSPF followed the
+    lowest total cost (121) and not the fewest hops (the direct link would be 151). (The
+    very first tracert may show * on a line: run it again.)
+
+<span class="st">Step 14. DEMO: change a cost and watch the path change.</span>
+    Idea: make the direct link cheaper than the path through R2. Direct = X + 1, through R2
+    = 121, so any X below 120 wins. We use X = 100 (direct total 101).
+<span class="st">    Step 14a. Double-click R1 -&gt; CLI tab -&gt; click in the black area -&gt; Enter. Type:</span>
+
+    configure terminal
+    interface GigabitEthernet0/2
+    ip ospf cost 100
+    end
+    show ip ospf interface brief
+
+    You should see Gig0/2 with Cost 100 (Gig0/1 still 50, Gig0/0 still 1). Wait about 10
+    seconds, then:
+
+    show ip route ospf
+
+    The first time it may still show the old 121 route; type it again after a few seconds.
+    Real output after the change:
+          10.0.0.0/8 is variably subnetted, 5 subnets, 2 masks
+      O       10.0.23.0 [110/120] via 10.0.12.2, 00:03:12, GigabitEthernet0/1
+      O    192.168.2.0 [110/51] via 10.0.12.2, 00:03:49, GigabitEthernet0/1
+      O    192.168.3.0 [110/101] via 10.0.13.2, 00:00:10, GigabitEthernet0/2
+    The route to 192.168.3.0 is now [110/101] via 10.0.13.2 (R3, direct link): 100 + 1 = 101
+    beats 121. Note: R1 decided this from ITS OWN interface cost alone.
+    On R3, at this moment (cost still 150 on R3 G0/2), the route back to 192.168.1.0 was
+    still [110/121] via 10.0.23.1 (R2): the two directions use different paths until
+    both ends match. That is why both ends of a link should carry the same cost.
+<span class="st">    Step 14b. Double-click R3 -&gt; CLI tab -&gt; click in the black area -&gt; Enter. Type:</span>
+
+    configure terminal
+    interface GigabitEthernet0/2
+    ip ospf cost 100
+    end
+    show ip ospf interface brief
+    show ip route ospf
+
+    Wait a few seconds and repeat  show ip route ospf  if needed. Real output after the
+    change (R3):
+      O       10.0.12.0 [110/120] via 10.0.23.1, 00:03:24, GigabitEthernet0/1
+      O    192.168.1.0 [110/101] via 10.0.13.1, 00:00:06, GigabitEthernet0/2
+      O    192.168.2.0 [110/71] via 10.0.23.1, 00:03:24, GigabitEthernet0/1
+    192.168.1.0 is now [110/101] via 10.0.13.1 (R1, direct). 10.0.12.0 stays at 120 via R2
+    (direct would be 100 + 50 = 150).
+<span class="st">    Step 14c. On PC1 &gt; Desktop &gt; Command Prompt:</span>
+
+    ping 192.168.3.10
+    tracert 192.168.3.10
+
+    Real output: ping replies TTL=126 (128 minus 2 routers; first packet may time out),
+    and
+      Tracing route to 192.168.3.10 over a maximum of 30 hops:
+        1   0 ms   0 ms   0 ms   192.168.1.1
+        2   0 ms   0 ms   0 ms   10.0.13.2
+        3   0 ms   0 ms   0 ms   192.168.3.10
+      Trace complete.
+    The path now goes straight through R3 (3 lines).
+
+<span class="st">Step 15. RESTORE the costs (the saved lab must have 50 / 70 / 150).</span>
+    R1 CLI:
+    configure terminal
+    interface GigabitEthernet0/2
+    ip ospf cost 150
+    end
+    write memory
+
+    R3 CLI (same four lines, then write memory):
+    configure terminal
+    interface GigabitEthernet0/2
+    ip ospf cost 150
+    end
+    write memory
+
+    Check on R1 and R3:  show ip ospf interface brief  (Gig0/2 = 150) and  show ip route
+    ospf  (192.168.3.0 on R1 is [110/121] via 10.0.12.2 again, 192.168.1.0 on R3 is
+    [110/121] via 10.0.23.1). Tracert from PC1 is back to 4 lines through R2.
+    (Optional, not tested here: to see the default cost again type  no ip ospf cost  on
+    both ends of a link; a gigabit port goes back to cost 1.)
+
+<span class="st">Step 16. Save.</span>
+    Packet Tracer &gt; File &gt; Save (Ctrl+S; for a new project give it a name, for example
+    Experiment_8b_OSPF_Cost.pkt). The router configurations are also kept by the
+    &quot;write memory&quot; lines (when the saved file is reopened it shows the costs 50/70/150
+    right away; the routes need about a minute to appear again).
+
+
+<span class="h" id="s4">4. EXPECTED RESULT AND CHECKLIST</span>
+Tick these before you call the examiner:
+ [ ] All 6 link dots are green; every router has 2 neighbours in state FULL.
+ [ ] show ip ospf interface brief: R1 Gi0/1 = 50, Gi0/2 = 150, Gi0/0 = 1; R2 Gi0/1 = 50,
+     Gi0/2 = 70; R3 Gi0/1 = 70, Gi0/2 = 150. Both ends of every link equal.
+ [ ] R1 show ip route ospf: 192.168.3.0 is [110/121] via 10.0.12.2 (through R2), 192.168.2.0
+     is [110/51], 10.0.23.0 is [110/120].
+ [ ] R3 show ip route ospf: 192.168.1.0 is [110/121] via 10.0.23.1.
+ [ ] PC1 ping 192.168.3.10 replies with TTL=125 (first packet may time out because of ARP).
+ [ ] PC1 tracert 192.168.3.10 = 192.168.1.1 -&gt; 10.0.12.2 -&gt; 10.0.23.2 -&gt; 192.168.3.10.
+ [ ] After ip ospf cost 100 on R1 G0/2 and R3 G0/2: R1 route is [110/101] via 10.0.13.2,
+     tracert is 192.168.1.1 -&gt; 10.0.13.2 -&gt; 192.168.3.10, ping TTL=126.
+ [ ] Costs restored to 150 afterwards and the file saved.
+Show the examiner: the topology with the cost table, the Cost column, the O routes with
+their [110/cost], the tracert before and after the cost change, and the explanation that
+the metric is a SUM of costs, not a hop count.
+Note: there are NO static routes anywhere; every O route was learned dynamically.
+
+
+<span class="h" id="s5">5. COMMON ERRORS AND FIXES</span>
+ - First typed line swallowed / every command &quot;Invalid input&quot; at Router&gt;: you typed
+   before Router&gt; appeared. Press Enter, wait for Router&gt;, type  enable  and continue.
+   Also, an unknown word in user mode (e.g. &quot;no shutdown&quot; at Router&gt;) makes the router
+   print &quot;Translating ...domain server&quot; and hang for a minute: wait; &quot;no ip domain-lookup&quot;
+   in config mode prevents it.
+ - &quot;ip ospf cost 50&quot; gives &quot;% Invalid input detected&quot;: you are not inside an interface.
+   The prompt must be R1(config-if)#. Type  interface GigabitEthernet0/1  first.
+ - Cost typed on one end only: show ip route ospf on R1 and R3 then disagree (one side
+   uses the direct link, the other side goes round via R2) and tracert/ping may take
+   different paths in each direction. Fix: set the same cost on both ends of the link and
+   check with  show ip ospf interface brief  on both routers.
+ - Route did not change right after a cost change: wait 5-10 seconds and repeat  show ip
+   route ospf  (OSPF needs a moment to flood and recompute).
+ - Still the old path after the change: the cost was set on the wrong interface (check the
+   Cost column) or on the wrong router (read the prompt R1 / R3).
+ - You see cost 1 on a link although you typed a cost: the line went to the wrong
+   interface or was typed at the wrong prompt. Retype it at R#(config-if)# of that port.
+ - Router commands typed into the wrong device window (R2 lines in R1&#x27;s window): the
+   window title and the prompt tell you where you are. Fix by correcting the config
+   (no ip address, re-type) or start that router again with erase/reload.
+ - &quot;% Invalid input detected at &#x27;^&#x27; marker&quot;: typo or wrong mode. &#x27;network&#x27; and
+   &#x27;router-id&#x27; work only at R1(config-router)#, &#x27;ip address&#x27; and &#x27;ip ospf cost&#x27; only at
+   R1(config-if)#. &#x27;hostname&#x27; only after &#x27;configure terminal&#x27;. &quot;terminal length 0&quot; is not
+   supported in Packet Tracer; do not type it.
+ - &quot;% Invalid input&quot; on a network line: missing space, e.g.
+   &quot;network 192.168.1.0 0.0.0.255area 0&quot;. Retype with a space between every word:
+   network &lt;number&gt; &lt;wildcard&gt; area &lt;n&gt;. Check with  show running-config | section ospf
+ - Console floods &quot;%OSPF-4-ERRRCV: Received invalid packet: mismatch area ID&quot;, no FULL:
+   one network line has the wrong area. Type  no router ospf 10  then redo router ospf 10,
+   router-id, network lines (area 0), passive-interface.
+ - Log messages (%OSPF-5-ADJCHG ...) cut into your typing: type
+      configure terminal
+      line console 0
+      logging synchronous
+      end
+ - Link red or &quot;administratively down&quot;: &#x27;no shutdown&#x27; missing or mistyped. Retype exactly
+   no shutdown  and check show ip interface brief.
+ - Wrong cable type: use Cross-Over for router-router and PC-router.
+ - No O routes / empty neighbour list: wrong network number or wildcard, different subnets
+   on the two ends, different area numbers. Compare show ip protocols with the table.
+ - Neighbour stuck in INIT, 2WAY or EXSTART: mask/subnet/area mismatch or two routers have
+   the same router-ID. Make router-IDs unique. (Different link COSTS never stop a
+   neighbour from forming; only the timers, area, subnet and so on matter.)
+ - Router-ID does not change after you edit it: type  clear ip ospf process  (answer yes).
+ - Ping fails but O routes exist: PC gateway or mask wrong (PC1 gateway must be
+   192.168.1.1); re-check Desktop &gt; IP Configuration.
+ - First ping lost (&quot;Request timed out&quot;, up to 3 packets): normal (ARP). Ping again.
+ - Routes missing right after configuring: wait about a minute, use Fast Forward Time.
+
+
+<span class="h" id="s6">6. UNDERSTAND THE ASSIGNMENT (HOW WE IMPLEMENTED IT AND THE CONCEPTS)</span>
+(a) THE CONCEPTS FROM ZERO
+
+THE PROBLEM
+ A PC only knows its own LAN. To reach another LAN it hands the packet to its default
+ gateway (a router), and the router needs a route. A routing protocol lets routers learn
+ the routes by themselves. OSPF (Open Shortest Path First) is a LINK-STATE protocol: every
+ router floods a description of its own links, all routers end up with the same map (the
+ link-state database) and each runs Dijkstra&#x27;s shortest-path algorithm on it. Experiment 8
+ explains this base (neighbours, Hello, areas, router-ID, wildcard masks, DR/BDR, LSAs,
+ passive interface). Here we look at the one number Dijkstra minimises: the COST.
+
+WHAT IS THE OSPF COST?
+ The cost is OSPF&#x27;s metric: a number attached to every OSPF interface. Small = good/fast,
+ large = bad/slow. Dijkstra finds the path whose total cost is the lowest.
+ Default formula:
+        cost = reference bandwidth / interface bandwidth      (minimum value 1)
+ The default reference bandwidth is 100 Mbps. Examples:
+        10 Mbps Ethernet    100 / 10    = 10
+        100 Mbps FastEth    100 / 100   = 1
+        1 Gbps GigabitEth   100 / 1000  = 0.1 -&gt; rounded up to the minimum 1
+        T1 1.544 Mbps       100 / 1.544 = 64
+ So with the default setting FastEthernet and Gigabit both have cost 1 (OSPF cannot tell
+ them apart) and so does everything faster. In our lab the gigabit LAN ports show cost 1
+ (we saw &quot;Cost 1&quot; on Gig0/0 in the output) and before we typed any cost all links showed
+ 1 as well. That is why we set the link costs by hand.
+
+HOW THE TOTAL COST OF A PATH IS CALCULATED
+ - The cost of a path is the SUM of the costs of the OUTGOING interfaces along the way,
+   plus the cost of the interface that leads to the destination network (here the
+   destination LAN port of the last router, cost 1).
+ - Only the outgoing interface counts: R1 uses its own interface cost to send out, it does
+   not add the incoming-side costs of the neighbour. That is why the cost should be the
+   same on both ends of a link: otherwise the two directions disagree.
+ - The path with the LOWEST total wins. The number of routers (hops) is irrelevant. This
+   is the big difference from RIP, which counts hops and would choose the direct link.
+ - If two paths have exactly the same total, OSPF installs both and load-balances (equal-
+   cost multi-path, up to 4 routes by default: &quot;Maximum path: 4&quot;). We saw this in
+   Experiment 8 where all costs were 1.
+
+WORKED ARITHMETIC FOR OUR TOPOLOGY (PC1 LAN 192.168.1.0 to PC3 LAN 192.168.3.0)
+
+        R1 ----50---- R2            cost R1-R2 = 50
+         \             |            cost R2-R3 = 70
+          \150        70            cost R1-R3 = 150  (direct, slow link)
+           \           |
+            +--------- R3 --1-- LAN 3 (192.168.3.0)
+
+   Path A (direct):      R1 Gi0/2 (150) + R3 LAN port (1)             = 151
+   Path B (through R2):  R1 Gi0/1 (50) + R2 Gi0/2 (70) + R3 LAN (1)   = 121
+   121 &lt; 151, so R1 installs 192.168.3.0 via 10.0.12.2 (R2) with [110/121]. Path B has 2
+   links, path A has 1 link, so OSPF chose MORE hops because the total cost is smaller.
+   Without the LAN port (just the link part): 50 + 70 = 120 beats 150, the same decision.
+   Other routes on R1: 192.168.2.0 = 50 + 1 = 51 via R2; 10.0.23.0 = 50 + 70 = 120.
+   On R3 the same numbers read in reverse: 192.168.1.0 = 70 + 50 + 1 = 121 via R2.
+   Proof in the lab: show ip route ospf prints [110/121] via 10.0.12.2, tracert shows
+   10.0.12.2 and 10.0.23.2, and the ping TTL is 125 (3 routers crossed).
+
+WHAT HAPPENS WHEN THE COST IS CHANGED (THE DEMO)
+   With cost 100 on the direct link: Path A = 100 + 1 = 101, Path B stays 121. 101 &lt; 121,
+   so R1 switches to the direct link: [110/101] via 10.0.13.2, tracert has 3 lines and the
+   ping TTL is 126. The rule for our numbers: the direct link wins when its cost X + 1 is
+   below 121, i.e. X &lt; 120. At exactly X = 120 both paths total 121 and OSPF would load-
+   balance over both (computed, not tested in the lab). Restoring 150 brings back the path
+   through R2. Nothing was rewired: only a number changed, and OSPF recomputed in seconds.
+   We also saw that R1 changed its route as soon as ITS interface cost changed, while R3
+   (whose interface was still 150) kept the old route back through R2 until we changed R3
+   too. Result: one-sided changes give asymmetric paths (A to B different from B to A).
+   Always change both ends.
+
+HOW TO INFLUENCE THE COST (THREE WAYS)
+   1. ip ospf cost N                   (interface command) sets the cost directly. Highest
+      priority; what we used. Range 1-65535.
+   2. bandwidth K                      (interface command, kbps) changes the bandwidth value
+      OSPF uses in the formula; it does not change the real speed. Ignored when an
+      explicit ip ospf cost is configured. Mentioned only; not tested in this lab.
+   3. auto-cost reference-bandwidth M  (under router ospf, Mbps) changes the numerator
+      for all interfaces. With M = 10000, gigabit = 10 and 10 Gigabit = 1, so fast and
+      faster links get different costs. Must be the same on every router or the routers
+      calculate different costs for the same link. Mentioned only; not tested here.
+   (Also: shutting an interface or removing the network statement removes the link from OSPF;
+   a high cost does NOT remove it, the link stays as a backup path.)
+
+COST vs ADMINISTRATIVE DISTANCE
+ Cost compares paths found by the SAME protocol (OSPF); administrative distance (110 for OSPF)
+ chooses between DIFFERENT protocols. In &quot;[110/121]&quot; 110 is the AD and 121 is the cost.
+
+(b) HOW WE IMPLEMENTED IT (WHY EACH LINE IS THERE)
+ Design: three LANs (192.168.1/2/3.0/24), one per router, and three /30 router links
+ (10.0.12.0, 10.0.23.0, 10.0.13.0), exactly as in Experiment 8. The triangle gives two
+ paths between R1 and R3 (direct and through R2), which is what we need to compare. The
+ costs were chosen so that the direct link has the fewest hops but the highest cost:
+ 50 + 70 = 120 &lt; 150.
+ What is new compared with Experiment 8: one line  ip ospf cost N  in each of the six
+ interface blocks (both ends of each link). Everything else (addresses, router-IDs,
+ network statements, passive interface) is unchanged.
+
+ Line by line (R1):
+   enable / configure terminal      privileged mode / configuration mode
+   hostname R1                       names the router (only the prompt changes)
+   no ip domain-lookup               stops slow DNS lookups on mistyped commands
+   interface GigabitEthernet0/0      select the LAN port
+   ip address 192.168.1.1 255.255.255.0   gives it the address = PC1&#x27;s gateway
+   no shutdown                       turns the port on (router ports are off by default)
+   interface GigabitEthernet0/1      the link to R2
+   ip ospf cost 50                   OSPF cost of this link: 50 (same on R2 Gi0/1)
+   interface GigabitEthernet0/2      the link to R3
+   ip ospf cost 150                  OSPF cost: 150 (same on R3 Gi0/2)
+   router ospf 10                    starts OSPF process 10
+   router-id 1.1.1.1                 sets the OSPF identity
+   network ... area 0                run OSPF on interfaces inside that range, area 0
+   passive-interface Gi0/0           no Hellos towards the PC
+   end / write memory                back to #, save
+ R2 and R3 have the same structure with their own addresses, router-IDs and costs.
+ The verify commands: show ip ospf interface brief (cost per interface), show ip ospf
+ interface Gi0/1 (the line &quot;Cost: 50&quot;), show ip route ospf (routes with [110/total]),
+ show ip ospf neighbor, show ip protocols.
+
+(c) WHAT THE OUTPUT PROVES, FIELD BY FIELD
+ - show ip ospf interface brief: Cost = the number OSPF adds for sending out of that port
+   (50, 150, 1). Same value on both ends of a link proves the ends agree. State = DR/BDR
+   role on that link. Nbrs F/C = neighbours Full/Configured (Packet Tracer prints 0/0).
+ - show ip route ospf:  &quot;O 192.168.3.0 [110/121] via 10.0.12.2, 00:01:14, GigabitEthernet0/1&quot;
+   = learned by OSPF; administrative distance 110; TOTAL cost 121 = 50 + 70 + 1; next hop
+   10.0.12.2 (R2); age; exit port Gi0/1. The next hop being R2 and not 10.0.13.2 is the proof
+   that cost, not hop count, decides.
+ - show ip ospf neighbor: FULL with both R2 and R3 although the R3 link is expensive: the
+   link is up and in the database, it is just not the best path.
+ - ping TTL=125: a PC starts at TTL 128; each router lowers it by 1; R1, R2, R3 = 3
+   routers -&gt; 125. After the cost change TTL=126 (R1 and R3 only).
+ - tracert: shows the path hop by hop: 192.168.1.1 (R1), 10.0.12.2 (R2), 10.0.23.2 (R3),
+   192.168.3.10 (PC3). After the change: 192.168.1.1, 10.0.13.2, 192.168.3.10.
+
+(d) COMPARISONS AND REAL LIFE
+ - OSPF vs RIP: RIP counts hops, so it would send PC1&#x27;s traffic over the direct link
+   (1 router) even though the link is slow. OSPF uses cost, so with sensible costs it
+   prefers the fast route even when it has more routers.
+ - Real life: administrators set low costs on fast fibre links and high costs on slow or
+   expensive backup links (a leased line, a satellite link) so that traffic uses the best
+   link and the backup is used only when the main one fails. Raising a link&#x27;s cost before
+   maintenance moves traffic away smoothly (&quot;cost out&quot;), then it is lowered again.
+ - Static vs dynamic: with a static route the path is fixed by hand; with OSPF it follows
+   the costs automatically and recovers if a link fails (Experiment 8, link failure demo).
+
+
+<span class="h" id="s7">7. VIVA QUESTIONS AND ANSWERS</span>
+<span class="qq"> Q1. What is OSPF?</span>
+<span class="aa"> A. Open Shortest Path First, a link-state interior routing protocol (open standard).</span>
+<span class="qq"> Q2. What metric does OSPF use?</span>
+<span class="aa"> A. Cost, based on bandwidth; the path with the lowest total cost wins.</span>
+<span class="qq"> Q3. How is the default OSPF cost calculated?</span>
+<span class="aa"> A. Reference bandwidth / interface bandwidth, default reference 100 Mbps, minimum 1.</span>
+<span class="qq"> Q4. What is the cost of a 10 Mbps, 100 Mbps and 1 Gbps interface by default?</span>
+<span class="aa"> A. 10, 1 and 1 (100/1000 = 0.1 rounds up to 1). Packet Tracer shows 1 on our gigabit LAN</span>
+    port.
+<span class="qq"> Q5. Why do Fast Ethernet and Gigabit both get cost 1 by default?</span>
+<span class="aa"> A. The reference bandwidth (100 Mbps) is too small; change it with auto-cost</span>
+    reference-bandwidth on all routers.
+<span class="qq"> Q6. How do you set the cost on an interface?</span>
+<span class="aa"> A. interface &lt;name&gt; then  ip ospf cost &lt;1-65535&gt;.</span>
+<span class="qq"> Q7. What costs did you use and why?</span>
+<span class="aa"> A. R1-R2 50, R2-R3 70, R1-R3 150, so that the direct R1-R3 link is the expensive one</span>
+    (150) and the two-link path through R2 (120) is cheaper.
+<span class="qq"> Q8. Which path does PC1 use to reach PC3 and what is its cost?</span>
+<span class="aa"> A. PC1 - R1 - R2 - R3 - PC3. Total 50 + 70 + 1 = 121 (route [110/121] on R1).</span>
+<span class="qq"> Q9. What would the direct path cost?</span>
+<span class="aa"> A. 150 + 1 = 151, so it loses.</span>
+<span class="qq"> Q10. Does OSPF choose the path with the fewest hops?</span>
+<span class="aa"> A. No. It chooses the lowest total cost; RIP is the one that counts hops.</span>
+<span class="qq"> Q11. How is the cost of a whole path computed?</span>
+<span class="aa"> A. Sum of the outgoing interface costs along the path (plus the last interface to the</span>
+    destination network).
+<span class="qq"> Q12. Is the cost counted on the incoming or the outgoing interface?</span>
+<span class="aa"> A. Outgoing only: each router adds the cost of the interface the packet leaves by.</span>
+<span class="qq"> Q13. Why set the same cost on both ends of a link?</span>
+<span class="aa"> A. Each router uses its own outgoing cost, so different values make the two directions</span>
+    choose different paths (asymmetric routing). We saw it when only R1 had cost 100.
+<span class="qq"> Q14. What does [110/121] mean?</span>
+<span class="aa"> A. 110 = administrative distance of OSPF, 121 = total cost to the network.</span>
+<span class="qq"> Q15. What is the cost of 192.168.2.0 on R1 and why?</span>
+<span class="aa"> A. 51 = R1 Gi0/1 (50) + R2&#x27;s LAN port (1).</span>
+<span class="qq"> Q16. What did the TTL tell us?</span>
+<span class="aa"> A. TTL 125 = 128 minus 3 routers (R1, R2, R3): packets crossed R2, not the direct link.</span>
+    After the cost change TTL 126 = two routers.
+<span class="qq"> Q17. What happened when you set the cost of the direct link to 100?</span>
+<span class="aa"> A. Direct total 100 + 1 = 101 &lt; 121, so R1&#x27;s route became [110/101] via 10.0.13.2 and</span>
+    tracert had only 3 lines.
+<span class="qq"> Q18. At what direct-link cost would both paths be equal?</span>
+<span class="aa"> A. 120 (120 + 1 = 121). OSPF would then install both routes and load-balance (computed;</span>
+    not run in the lab).
+<span class="qq"> Q19. What is equal-cost load balancing?</span>
+<span class="aa"> A. If two or more paths have the same lowest cost, OSPF installs them all (up to 4 by</span>
+    default) and shares the traffic.
+<span class="qq"> Q20. Is a link with a high cost switched off?</span>
+<span class="aa"> A. No, it stays up, keeps its adjacency (FULL) and works as a backup path.</span>
+<span class="qq"> Q21. What happens if the 50-cost R1-R2 link fails?</span>
+<span class="aa"> A. OSPF recomputes: R1 reaches R3 over the direct link (cost 150) and R2 via R3</span>
+    (150 + 70). (Computed, not run in the lab.)
+<span class="qq"> Q22. What are the other ways to change the cost?</span>
+<span class="aa"> A. The bandwidth interface command (kbps, changes the value used in the formula) and</span>
+    auto-cost reference-bandwidth under router ospf (changes the 100 Mbps reference).
+<span class="qq"> Q23. Which has priority, bandwidth or ip ospf cost?</span>
+<span class="aa"> A. ip ospf cost, an explicit cost always overrides the calculated one.</span>
+<span class="qq"> Q24. Does the bandwidth command change the real speed of the link?</span>
+<span class="aa"> A. No, it only changes the number used for routing metrics and QoS.</span>
+<span class="qq"> Q25. Should reference-bandwidth be the same on all routers?</span>
+<span class="aa"> A. Yes, otherwise the routers calculate different costs for the same link.</span>
+<span class="qq"> Q26. How do you see the cost of an interface?</span>
+<span class="aa"> A. show ip ospf interface brief (Cost column) or show ip ospf interface &lt;name&gt; (line</span>
+    &quot;Cost: 50&quot;).
+<span class="qq"> Q27. What is a link-state protocol and what algorithm does OSPF run?</span>
+<span class="aa"> A. Routers flood their link info, all build the same map (LSDB) and run Dijkstra&#x27;s</span>
+    shortest path first (SPF) on it.
+<span class="qq"> Q28. Does a different cost on the two routers stop them from becoming neighbours?</span>
+<span class="aa"> A. No. Area, subnet/mask, Hello/Dead timers, authentication must match; cost need not.</span>
+<span class="qq"> Q29. What is the difference between cost and administrative distance?</span>
+<span class="aa"> A. Cost compares paths within OSPF; AD chooses between routing protocols (connected 0,</span>
+    static 1, EIGRP 90, OSPF 110, RIP 120).
+<span class="qq"> Q30. What is the router-id and what values did we use?</span>
+<span class="aa"> A. A unique 32-bit OSPF identity: 1.1.1.1, 2.2.2.2, 3.3.3.3.</span>
+<span class="qq"> Q31. What does &#x27;router ospf 10&#x27; mean? Must 10 match on all routers?</span>
+<span class="aa"> A. Process ID, locally significant; it need not match.</span>
+<span class="qq"> Q32. What is a wildcard mask and what are the ones for /30 and /24?</span>
+<span class="aa"> A. Inverse of the subnet mask (0 = must match). /30 = 0.0.0.3, /24 = 0.0.0.255.</span>
+<span class="qq"> Q33. What is a passive interface and why is Gi0/0 passive?</span>
+<span class="aa"> A. No Hellos sent there, but the network is still advertised; the port faces only PCs.</span>
+<span class="qq"> Q34. What are the OSPF packet types and multicast addresses?</span>
+<span class="aa"> A. Hello, DBD, LSR, LSU, LSAck; 224.0.0.5 (all OSPF routers), 224.0.0.6 (DR/BDR);</span>
+    protocol number 89.
+<span class="qq"> Q35. What are DR and BDR?</span>
+<span class="aa"> A. Designated and Backup Designated Router elected on multi-access segments; highest</span>
+    priority then highest router-ID wins.
+<span class="qq"> Q36. How long does OSPF take to react to a cost change?</span>
+<span class="aa"> A. A few seconds: the router floods a new LSA, everyone reruns SPF.</span>
+<span class="qq"> Q37. Where would you use a high cost in real life?</span>
+<span class="aa"> A. On slow or expensive backup links (leased line, satellite) or to move traffic off a</span>
+    link before maintenance.
+<span class="qq"> Q38. Why is the first ping lost?</span>
+<span class="aa"> A. ARP resolving the gateway MAC; ping again and all replies arrive.</span>
+<span class="qq"> Q39. How do you remove a manual cost?</span>
+<span class="aa"> A. no ip ospf cost on the interface; the cost returns to the automatic value (1 on</span>
+    gigabit). (Not run in the lab.)
+<span class="qq"> Q40. How do you save the configuration?</span>
+<span class="aa"> A. write memory (copy running-config startup-config) and File &gt; Save in Packet Tracer.</span>
+</pre></div></div></div>
+<div class="pane" id="question"><div class="doc"><div class="bar"><b>Question.txt</b><div><button class="btn ghost sm" data-copy="#qt">Copy</button><a class="btn ghost sm" href="../Experiment_8b/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="qt">Experiment 8b: OSPF with Link Costs (variation of Experiment 8)
+================================================================
+
+PROBLEM STATEMENT
+-----------------
+Configure single-area OSPFv2 on three routers with manually set link costs and verify that OSPF chooses the lowest TOTAL cost path, not the fewest hops. Link costs: R1-R2 = 50, R2-R3 = 70, R1-R3 = 150. Show routing tables, the cost of each route, the path taken from PC1 to PC3, and what happens when a cost is changed.
+
+HOW TO RUN
+----------
+Open the .pkt file in this folder in Cisco Packet Tracer (version 9).
+
+Devices: 3 routers (R1, R2, R3) in a triangle, 3 PCs (PC1, PC2, PC3), one PC on each router&#x27;s G0/0.
+Links and costs (the cost is set on BOTH ends of each link with  ip ospf cost N):
+    R1 G0/1 -- R2 G0/1   10.0.12.0/30   cost 50
+    R2 G0/2 -- R3 G0/1   10.0.23.0/30   cost 70
+    R1 G0/2 -- R3 G0/2   10.0.13.0/30   cost 150
+IP table:
+    PC1 192.168.1.10  gw 192.168.1.1   (R1 G0/0 192.168.1.1/24)
+    PC2 192.168.2.10  gw 192.168.2.1   (R2 G0/0 192.168.2.1/24)
+    PC3 192.168.3.10  gw 192.168.3.1   (R3 G0/0 192.168.3.1/24)
+    R1 G0/1 10.0.12.1, G0/2 10.0.13.1 | R2 G0/1 10.0.12.2, G0/2 10.0.23.1 | R3 G0/1 10.0.23.2, G0/2 10.0.13.2 (all /30 = 255.255.255.252)
+OSPF process 10, area 0, router IDs 1.1.1.1 / 2.2.2.2 / 3.3.3.3 (commands are in Commands.txt).
+Test: on PC1 open Desktop &gt; Command Prompt and run
+    ping 192.168.3.10
+    tracert 192.168.3.10
+On a router: show ip ospf interface brief, show ip route ospf, show ip ospf neighbor.
+
+Files in this folder: Guide.txt (click-by-click run-sheet, concepts, viva), Commands.txt (commands to type / paste), the .pkt Packet Tracer file (Experiment_8b_OSPF_Cost.pkt).
+
+NOTE: After opening the file, wait about 1 minute for OSPF to converge. Expected: R1 reaches 192.168.3.0/24 with metric 121 via 10.0.12.2 (R2), NOT via the direct 150-cost link (metric 151); tracert PC1 to PC3 shows 192.168.1.1, 10.0.12.2, 10.0.23.2, 192.168.3.10 and the ping TTL is 125. The first ping may lose one packet (ARP). Cost-change demo: set  ip ospf cost 100  on R1 G0/2 and R3 G0/2, the direct path (101) now wins; set 150 again afterwards.
+</pre></div></div>
+<div class="pane" id="code"><div class="fileblock"><h3>Commands.txt</h3><div class="doc"><div class="bar"><b>Commands.txt</b><div><button class="btn ghost sm" data-copy="#fCommandstxt">Copy</button><a class="btn ghost sm" href="../Experiment_8b/Commands.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="fCommandstxt">// Experiment 8b: OSPF with Link Costs (variation of Experiment 8)
+//
+// Problem Statement:
+// Configure single-area OSPFv2 on three routers with manually set link costs and verify that OSPF chooses the
+// lowest TOTAL cost path, not the fewest hops. Link costs: R1-R2 = 50, R2-R3 = 70, R1-R3 = 150. Show routing
+// tables, the cost of each route, the path taken from PC1 to PC3, and what happens when a cost is changed.
+//
+// Note: the lab is done in Packet Tracer only (no program code). The commands below are the working
+// configuration, tested in Packet Tracer 9.0.0.
+// Topology: R1, R2, R3 in a triangle (R1 G0/1 - R2 G0/1, R2 G0/2 - R3 G0/1, R1 G0/2 - R3 G0/2), one PC per router on G0/0.
+// PC1 192.168.1.10 gw .1 | PC2 192.168.2.10 gw .1 | PC3 192.168.3.10 gw .1 (mask 255.255.255.0)
+//
+// BEGINNER NOTES:
+// Paste each router&#x27;s block into the CLI tab of that router in Packet Tracer. Lines after &quot;//&quot; are explanations.
+// It is the same lab as Experiment 8 plus ONE extra line per link end:  ip ospf cost N
+// Cost = how &quot;expensive&quot; a link is for OSPF. OSPF adds the costs along a path and picks the LOWEST total.
+// Set the SAME cost on both ends of a link (R1 G0/1 and R2 G0/1 are the two ends of the first link, and so on).
+
+// ---------------- R1 ----------------
+enable
+configure terminal
+hostname R1
+no ip domain-lookup
+// G0/0 = LAN of PC1. This IP is the PC&#x27;s default gateway. (Cost stays at the default 1.)
+interface GigabitEthernet0/0
+ ip address 192.168.1.1 255.255.255.0
+ no shutdown
+ exit
+// G0/1 = link to R2 (10.0.12.0/30). Cost 50.
+interface GigabitEthernet0/1
+ ip address 10.0.12.1 255.255.255.252
+ ip ospf cost 50
+ no shutdown
+ exit
+// G0/2 = link to R3 (10.0.13.0/30). Cost 150 (the &quot;slow&quot; direct link).
+interface GigabitEthernet0/2
+ ip address 10.0.13.1 255.255.255.252
+ ip ospf cost 150
+ no shutdown
+ exit
+router ospf 10
+ router-id 1.1.1.1
+ network 192.168.1.0 0.0.0.255 area 0
+ network 10.0.12.0 0.0.0.3 area 0
+ network 10.0.13.0 0.0.0.3 area 0
+ passive-interface GigabitEthernet0/0
+ exit
+end
+write memory
+
+// ---------------- R2 ----------------
+enable
+configure terminal
+hostname R2
+no ip domain-lookup
+interface GigabitEthernet0/0
+ ip address 192.168.2.1 255.255.255.0
+ no shutdown
+ exit
+// G0/1 = link to R1. Cost 50 (same as R1 G0/1).
+interface GigabitEthernet0/1
+ ip address 10.0.12.2 255.255.255.252
+ ip ospf cost 50
+ no shutdown
+ exit
+// G0/2 = link to R3 (10.0.23.0/30). Cost 70.
+interface GigabitEthernet0/2
+ ip address 10.0.23.1 255.255.255.252
+ ip ospf cost 70
+ no shutdown
+ exit
+router ospf 10
+ router-id 2.2.2.2
+ network 192.168.2.0 0.0.0.255 area 0
+ network 10.0.12.0 0.0.0.3 area 0
+ network 10.0.23.0 0.0.0.3 area 0
+ passive-interface GigabitEthernet0/0
+ exit
+end
+write memory
+
+// ---------------- R3 ----------------
+enable
+configure terminal
+hostname R3
+no ip domain-lookup
+interface GigabitEthernet0/0
+ ip address 192.168.3.1 255.255.255.0
+ no shutdown
+ exit
+// G0/1 = link to R2. Cost 70 (same as R2 G0/2).
+interface GigabitEthernet0/1
+ ip address 10.0.23.2 255.255.255.252
+ ip ospf cost 70
+ no shutdown
+ exit
+// G0/2 = link to R1. Cost 150 (same as R1 G0/2).
+interface GigabitEthernet0/2
+ ip address 10.0.13.2 255.255.255.252
+ ip ospf cost 150
+ no shutdown
+ exit
+router ospf 10
+ router-id 3.3.3.3
+ network 192.168.3.0 0.0.0.255 area 0
+ network 10.0.23.0 0.0.0.3 area 0
+ network 10.0.13.0 0.0.0.3 area 0
+ passive-interface GigabitEthernet0/0
+ exit
+end
+write memory
+
+// ---------------- verify (wait about 1 minute first) ----------------
+// Cost of every OSPF interface (Cost column). Expected: Gi0/1 50, Gi0/2 150, Gi0/0 1 on R1.
+show ip ospf interface brief
+// Cost line of one interface (&quot;Cost: 50&quot;).
+show ip ospf interface GigabitEthernet0/1
+// Routes learned by OSPF with their total cost in [110/cost].
+show ip route ospf
+// Neighbour routers and whether the adjacency is FULL.
+show ip ospf neighbor
+// Protocol summary (router ID, networks, passive interface).
+show ip protocols
+// From PC1 (Desktop &gt; Command Prompt): replies and the path taken.
+ping 192.168.3.10
+tracert 192.168.3.10
+
+// ---------------- DEMO: change a cost and watch the path change ----------------
+// Make the direct link cheaper: 100 + 1 = 101 beats 50 + 70 + 1 = 121. Do it on BOTH ends.
+// On R1:
+configure terminal
+interface GigabitEthernet0/2
+ ip ospf cost 100
+ end
+// On R3:
+configure terminal
+interface GigabitEthernet0/2
+ ip ospf cost 100
+ end
+// Wait about 10 seconds, then on R1:
+show ip route ospf
+// From PC1: tracert 192.168.3.10 now shows only 192.168.1.1, 10.0.13.2, 192.168.3.10 (ping TTL 126).
+// RESTORE (both R1 and R3) to go back to 150:
+configure terminal
+interface GigabitEthernet0/2
+ ip ospf cost 150
+ end
+write memory
+// To remove a manual cost completely (back to the automatic cost 1 on gigabit): no ip ospf cost
+
+// ---------------- other ways to change the cost (explanation only) ----------------
+// 1) bandwidth command on an interface: OSPF cost = reference bandwidth / bandwidth, for example
+//      interface GigabitEthernet0/2
+//       bandwidth 1000         (value in kbps, only used for the calculation; the real speed is unchanged)
+//    (an explicit  ip ospf cost  always overrides the bandwidth-based value)
+// 2) change the reference bandwidth inside OSPF so gigabit and 10-gigabit links get different costs:
+//      router ospf 10
+//       auto-cost reference-bandwidth 10000      (in Mbps; use the SAME value on every router)
+//    With 10000 Mbps a gigabit link costs 10 and a Fast Ethernet link 100.
+</pre></div></div><div class="fileblock"><h3>Experiment_8b_OSPF_Cost.pkt <small>Open this in Cisco Packet Tracer 9.0 or newer</small></h3><a class="btn primary sm" href="../Experiment_8b/Experiment_8b_OSPF_Cost.pkt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download Experiment_8b_OSPF_Cost.pkt</a></div></div>
+<div class="pn"><a href="8.html"><small>&larr; Previous</small><span>Exp 8: Dynamic Routing using Single-Area OSPFv2</span></a><a class="next" href="9.html"><small>Next &rarr;</small><span>Exp 9: Dynamic Routing Using RIP</span></a></div></main><footer><div class="wrap"><span>CN Lab Hub &middot; Computer Networks lab, exam ready &middot; auto-updated from GitHub</span><span>Question &middot; Guide &middot; Code &middot; Packet Tracer / Wireshark files</span></div></footer><div class="toast" id="toast"></div><script src="../app.js"></script></body></html>
