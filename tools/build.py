@@ -261,7 +261,7 @@ def shell(title, body, depth, desc, extra_head=""):
         f'<a class="btn primary sm" href="{p}zips/All_Experiments.zip" download>{ICON_DL} All (ZIP)</a>'
         '<button class="icon-btn" data-theme-toggle aria-label="Toggle theme">&#9790;</button></div></header>'
         f"{body}"
-        '<footer><div class="wrap"><span>CN Lab Hub &middot; Computer Networks lab, exam ready</span><span>Question &middot; Guide &middot; Code &middot; Packet Tracer / Wireshark files</span></div></footer>'
+        '<footer><div class="wrap"><span>CN Lab Hub &middot; Computer Networks lab, exam ready &middot; auto-updated from GitHub</span><span>Question &middot; Guide &middot; Code &middot; Packet Tracer / Wireshark files</span></div></footer>'
         f'<div class="toast" id="toast"></div><script src="{p}app.js"></script></body></html>'
     )
 
