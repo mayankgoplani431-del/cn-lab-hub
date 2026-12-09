@@ -1,10 +1,17 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Experiment 18: Multithreaded TCP Chat Application</title><meta name="description" content="Multithreaded TCP Chat Application"><link rel="stylesheet" href="../style.css"></head><body><header class="top"><b><a href="../index.html" style="color:inherit">CN Lab Hub</a></b><span>Computer Networks - all 23 experiments, exam ready</span></header><main><p><a href="../index.html">&larr; All experiments</a></p>
-<h1>Experiment 18: Multithreaded TCP Chat Application</h1><p><span class="tag">Wireshark + code</span></p>
-<div class="row"><a class="btn" href="../zips/Experiment_18.zip">Download whole folder (.zip)</a>
-<a class="btn alt" href="../Experiment_18/Guide.txt" download>Guide.txt</a>
-<a class="btn alt" href="../Experiment_18/Question.txt" download>Question.txt</a></div>
-<div class="tabs"><button class="on" data-p="g">Guide</button><button data-p="q">Question</button><button data-p="c">Code / files</button></div>
-<div class="pane on" id="g"><pre>==================================================================================
+<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070b12"><title>Experiment 18: Multithreaded TCP Chat Application - CN Lab Hub</title><meta name="description" content="Multithreaded TCP Chat Application: question, step-by-step guide, code and viva answers."><meta property="og:title" content="Experiment 18: Multithreaded TCP Chat Application - CN Lab Hub"><meta property="og:description" content="Multithreaded TCP Chat Application: question, step-by-step guide, code and viva answers."><meta property="og:type" content="website"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338e1ff'/%3E%3Cstop offset='1' stop-color='%238b7bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='41' font-family='monospace' font-size='24' font-weight='900' text-anchor='middle' fill='%2306101c'%3ECN%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="../style.css"><script>try{var t=localStorage.getItem("cnhub-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script></head><body><div id="prog"></div><header class="nav"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">CN</span>CN Lab <em>Hub</em></a><span class="sp"></span><a class="navlink hide-m" href="../index.html#experiments">Experiments</a><a class="btn primary sm" href="../zips/All_Experiments.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> All (ZIP)</a><button class="icon-btn" data-theme-toggle aria-label="Toggle theme">&#9790;</button></div></header><main class="wrap">
+<div class="crumbs"><a href="../index.html">Home</a><span>/</span><a href="../index.html#experiments">Experiments</a><span>/</span><span>Experiment 18</span></div>
+<div class="ehead"><span class="tag ws">Wireshark + code</span><h1>Experiment 18: Multithreaded TCP Chat Application</h1></div>
+<div class="dl">
+ <div class="panel bigdl"><h2>Download</h2>
+  <a class="btn primary" href="../zips/Experiment_18.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download whole folder (ZIP, 16.4 KB)</a>
+  <p>One click gets the question, the guide, the code and the Wireshark (.pcapng) file for this experiment. Unzip and follow <b>Guide.txt</b>.</p></div>
+ <div class="panel"><h2>Or pick a single file</h2><div class="files"><div class="frow"><span class="fb ">JAVA</span><div class="fn"><b>Client.java</b><small>Source code &middot; 6.5 KB</small></div><a class="btn ghost sm" href="../Experiment_18/Client.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">CAP</span><div class="fn"><b>Experiment_18_capture.pcapng</b><small>Wireshark capture &middot; 3.5 KB</small></div><a class="btn ghost sm" href="../Experiment_18/Experiment_18_capture.pcapng" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb g">TXT</span><div class="fn"><b>Guide.txt</b><small>Step-by-step guide + viva &middot; 25 KB</small></div><a class="btn ghost sm" href="../Experiment_18/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb q">TXT</span><div class="fn"><b>Question.txt</b><small>The question / problem statement &middot; 1.1 KB</small></div><a class="btn ghost sm" href="../Experiment_18/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">JAVA</span><div class="fn"><b>Server.java</b><small>Source code &middot; 8.7 KB</small></div><a class="btn ghost sm" href="../Experiment_18/Server.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div></div>
+</div>
+
+<div class="tabs" role="tablist"><button class="on" data-p="guide">Guide</button><button data-p="question">Question</button><button data-p="code">Code &amp; files</button></div>
+<div class="pane on" id="guide"><div class="reader"><nav class="toc"><h4>Contents</h4><a href="#s1">1. TITLE AND QUESTION</a><a href="#s2">2. WHAT YOU NEED</a><a href="#s3">3. STEP-BY-STEP (RUNNING THE PROGRAMS)</a><a href="#s4">4. WIRESHARK PART</a><a href="#s5">5. COMMON ERRORS AND FIXES</a><a href="#s6">6. EXPLANATION (BEGINNER FRIENDLY)</a><a href="#s7">7. VIVA QUESTIONS AND ANSWERS</a></nav>
+ <div class="doc"><div class="bar"><b>Guide.txt</b><div><button class="btn ghost sm" data-wrap="#gt">No wrap</button><button class="btn ghost sm" data-copy="#gt">Copy guide</button><a class="btn ghost sm" href="../Experiment_18/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div>
+ <pre class="t" id="gt" data-raw="==================================================================================
 EXPERIMENT 18 : MULTITHREADED TCP CHAT APPLICATION            (GUIDE FOR BEGINNERS)
 ==================================================================================
 Read this one file top to bottom and you can redo the whole experiment in the exam.
@@ -505,8 +512,495 @@ Q35. What would be different with UDP (Experiment 19)?
 A35. No connections or handshake, server keeps a client address list, one datagram per
      message, no ACK/BUSY, and no delivery guarantee.
 ==================================================================================
-</pre></div>
-<div class="pane" id="q"><pre>Experiment 18: Multithreaded TCP Chat Application
+"><span class="rule"></span>
+EXPERIMENT 18 : MULTITHREADED TCP CHAT APPLICATION            (GUIDE FOR BEGINNERS)
+<span class="rule"></span>
+Read this one file top to bottom and you can redo the whole experiment in the exam.
+
+<span class="rule"></span><span class="h" id="s1">1. TITLE AND QUESTION</span>
+Title    : Experiment 18 - Multithreaded TCP Chat Application
+
+Question : To develop a multithreaded chat application using TCP sockets that enables
+           clients to exchange messages through a server.
+
+Files in this folder:
+    Server.java                    the chat server (TCP port 5000)
+    Client.java                    the chat client (start 2 or more copies)
+    Experiment_18_capture.pcapng   ready-made Wireshark capture (38 packets)
+    Question.txt                   the question
+    Guide.txt                      this file
+
+<span class="rule"></span><span class="h" id="s2">2. WHAT YOU NEED</span>
+ * Java JDK (we used JDK 23). Check: open PowerShell and type   javac -version
+   Expected:  javac 23   (any version is fine).
+ * Wireshark with Npcap (for &quot;Adapter for loopback traffic capture&quot;).
+ * THREE PowerShell windows: one for the server, two for the two clients.
+ * No sample files needed (text chat). Everything uses 127.0.0.1 (this same PC).
+ * Nothing else may be using TCP port 5000 (close other experiments&#x27; servers).
+
+<span class="rule"></span><span class="h" id="s3">3. STEP-BY-STEP (RUNNING THE PROGRAMS)</span>
+<span class="st">STEP 1  Open PowerShell (Window 1). Go into this folder. Type exactly (with quotes):</span>
+
+            cd &quot;C:\path\to\Experiment_18&quot;
+
+<span class="st">STEP 2  Compile (one time):</span>
+
+            javac *.java
+
+        Nothing is printed if it worked. Server.class, Client.class and
+        Server$ClientHandler.class are created.
+
+<span class="st">STEP 3  For the Wireshark part (b) start the capture now, BEFORE Step 4 (see section 4).</span>
+
+<span class="st">STEP 4  START THE SERVER FIRST. In Window 1 type:</span>
+
+            java Server
+
+        You SEE:
+
+            TCP Chat Server started on port 5000
+            Waiting for clients...
+
+        Leave it open.
+
+<span class="st">STEP 5  Open Window 2. cd into the same folder (Step 1 command). Type:</span>
+
+            java Client
+
+        It asks   Enter client name:   Type   Alice   and press Enter. You SEE:
+
+            Enter client name: Alice
+            Send a message. Type exit to quit.
+            You: Connected as Alice
+
+        Server window now shows:
+
+            New client connected.
+            Alice joined the chat.
+
+<span class="st">STEP 6  Open Window 3. cd into the folder. Type   java Client   , name:   Bob   . You SEE</span>
+        &quot;Connected as Bob&quot;. Server window shows:
+
+            New client connected.
+            Bob joined the chat.
+
+<span class="st">STEP 7  NORMAL MESSAGE. In ALICE&#x27;s window (after the &quot;You:&quot; prompt) type   Hello Bob</span>
+        and press Enter. Alice&#x27;s window prints:
+
+            Waiting for server response...
+
+        Bob&#x27;s window instantly prints:
+
+            [Alice]: Hello Bob
+
+        Server window prints:
+
+            Alice sent: Hello Bob
+            Global chat locked for 10 seconds.
+
+        The server now deliberately waits 10 seconds. After exactly 10 seconds Alice&#x27;s
+        window prints:
+
+            ACK received for message 1. You may send the next message.
+
+        and the server prints:
+
+            ACK sent to Alice for message 1
+            Global chat unlocked.
+
+<span class="st">STEP 8  BUSY DEMO (the interesting part). Send  Hello Bob  from Alice again (or do</span>
+        Step 7 again), and WITHIN 10 SECONDS go to BOB&#x27;s window and type
+        Hi from Bob   and press Enter. Bob&#x27;s window prints:
+
+            Waiting for server response...
+            MESSAGE REJECTED: Server is busy waiting for another message&#x27;s ACK.
+            Please try sending again.
+
+        Server window prints:
+
+            Rejected message from Bob: another message awaits ACK.
+
+        (Real run: server printed it about 5 ms after Bob pressed Enter.) The
+        message was NOT forwarded to Alice. Wait until Alice&#x27;s ACK appears and the server
+        prints &quot;Global chat unlocked.&quot;.
+
+<span class="st">STEP 9  RETRY. In Bob&#x27;s window type   Hi again   and press Enter. Now it is accepted:</span>
+        Alice&#x27;s window shows   [Bob]: Hi again   and Bob&#x27;s window shows, 10 s later,
+
+            ACK received for message 2. You may send the next message.
+
+        Server prints:
+            Bob sent: Hi again
+            Global chat locked for 10 seconds.
+            ACK sent to Bob for message 2
+            Global chat unlocked.
+        (Bob&#x27;s message number is 2 because the rejected one used number 1; each client
+        counts its own messages.)
+
+<span class="st">STEP 10 Leave. In Alice&#x27;s window type   exit   and Enter. Do the same in Bob&#x27;s window.</span>
+        Both clients end. (The server prints nothing for a normal exit - it just forgets
+        the client. If a client is killed with Ctrl+C the server prints
+        &quot;&lt;name&gt; disconnected.&quot;)
+
+<span class="st">STEP 11 Stop the server: click Window 1 and press Ctrl+C. (If a client is still open it</span>
+        prints &quot;Server connection closed.&quot;.)
+
+Real output of the server window in our test run:
+
+            TCP Chat Server started on port 5000
+            Waiting for clients...
+            New client connected.
+            Alice joined the chat.
+            New client connected.
+            Bob joined the chat.
+            Alice sent: Hello Bob
+            Global chat locked for 10 seconds.
+            Rejected message from Bob: another message awaits ACK.
+            ACK sent to Alice for message 1
+            Global chat unlocked.
+            Bob sent: Hi again
+            Global chat locked for 10 seconds.
+            ACK sent to Bob for message 2
+            Global chat unlocked.
+
+IMPORTANT: while a client shows &quot;Waiting for server response...&quot; its keyboard
+loop is blocked (about 10 s). Whatever you type then is kept and read after the ACK.
+
+<span class="rule"></span><span class="h" id="s4">4. WIRESHARK PART</span>
+Port to filter on: TCP 5000 (the server&#x27;s port).     Display filter:   tcp.port == 5000
+Only the chat lines (hide handshakes and empty ACKs):  tcp.port == 5000 &amp;&amp; tcp.len &gt; 0
+
+(a) OPEN THE PROVIDED CAPTURE
+    1. Start Wireshark.  2. File &gt; Open &gt; Experiment_18_capture.pcapng (this folder).
+    3. Click the green display-filter bar, type   tcp.port == 5000   and press Enter.
+    38 packets. Two clients: Alice = TCP port 63235, Bob = TCP port 63236, server 5000.
+    (Your own capture will have other random client ports.)
+
+    Pkt  Time(s)  Direction           Flags      Len  What
+    ---  -------  ------------------  ---------  ---  -----------------------------------
+     1   0.000    Alice -&gt; server     SYN         0   handshake step 1
+     2   0.000    server -&gt; Alice     SYN,ACK     0   handshake step 2
+     3   0.000    Alice -&gt; server     ACK         0   handshake step 3 (connected)
+     4   0.004    Alice -&gt; server     PSH,ACK    13   &quot;HELLO|Alice&quot;
+     6   0.011    server -&gt; Alice     PSH,ACK    15   &quot;WELCOME|Alice&quot;
+     8-10 1.506    Bob  &lt;-&gt; server     SYN..ACK        Bob&#x27;s own, SECOND connection to port 5000
+    11   1.511    Bob  -&gt; server      PSH,ACK    11   &quot;HELLO|Bob&quot;
+    13   1.511    server -&gt; Bob       PSH,ACK    13   &quot;WELCOME|Bob&quot;
+    15   3.003    Alice -&gt; server     PSH,ACK    17   &quot;MSG|1|Hello Bob&quot;
+    17   3.016    server -&gt; Bob       PSH,ACK    21   &quot;MSG|Alice|Hello Bob&quot;  (forwarded)
+    19   5.003    Bob  -&gt; server      PSH,ACK    19   &quot;MSG|1|Hi from Bob&quot;
+    21   5.008    server -&gt; Bob       PSH,ACK     8   &quot;BUSY|1&quot;   (only 5 ms later: rejected)
+    23   13.029   server -&gt; Alice     PSH,ACK     7   &quot;ACK|1&quot;    (10.026 s after packet 15)
+    25   14.993   Bob  -&gt; server      PSH,ACK    16   &quot;MSG|2|Hi again&quot;
+    27   14.993   server -&gt; Alice     PSH,ACK    18   &quot;MSG|Bob|Hi again&quot;  (forwarded)
+    29   25.007   server -&gt; Bob       PSH,ACK     7   &quot;ACK|2&quot;    (10.014 s after packet 25)
+    31-34 25.99   Alice &lt;-&gt; server    FIN,ACK / ACK    Alice closes the connection
+    35-38 26.49   Bob   &lt;-&gt; server    FIN,ACK / ACK    Bob closes the connection
+    (The other packets - 5, 7, 9, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30 - are plain TCP
+    ACKs with Len=0 that confirm the data of the packet before.)
+
+    HOW TO READ IT
+     * Click packet 1 and expand &quot;Transmission Control Protocol&quot;: Source Port 63235,
+       Destination Port 5000, Flags: SYN. Packet 2 has SYN+ACK, packet 3 ACK = the
+       3-way handshake. Packets 8-10 are the same for Bob -&gt; two different client ports
+       but the same server port 5000. That proves the server accepts several clients at
+       once (one thread per client).
+     * Click packet 4, bottom pane (bytes/ASCII) or expand the last line &quot;Data&quot;:
+       48 45 4c 4c 4f 7c 41 6c 69 63 65 0d 0a = &quot;HELLO|Alice&quot; + CR LF (the line end;
+       that is why Len = 13: 11 characters + 2).
+     * Packets 15 and 17: the same text goes in (MSG|1|Hello Bob) and out to the other
+       client with the sender&#x27;s name instead of the number (MSG|Alice|Hello Bob).
+     * Packet 21: &quot;BUSY|1&quot; comes 5 ms after Bob&#x27;s packet 19 -&gt; the rejection.
+     * Packet 23: &quot;ACK|1&quot; arrives 10.0 s after packet 15 -&gt; the programmed 10 s delay.
+       In the packet list watch the &quot;Time&quot; column (View &gt; Time Display Format &gt; Seconds
+       Since Beginning of Capture) or open the Time details under &quot;Frame&quot;.
+     * Expand &quot;Internet Protocol Version 4&quot;: 127.0.0.1 -&gt; 127.0.0.1, Protocol TCP (6).
+       &quot;Null/Loopback&quot;: 4-byte header only, no Ethernet/MAC on loopback.
+     * In the TCP section also see: Sequence Number, Acknowledgment Number, Window size
+       and &quot;TCP payload&quot;. The ACK number of the reply = sequence number + payload
+       length (packet 4: seq 1, len 13 -&gt; packet 5 ack 14).
+
+    FOLLOW TCP STREAM: right-click packet 4 &gt; Follow &gt; TCP Stream (Ctrl+Alt+Shift+T).
+    You see Alice&#x27;s whole conversation as text (one side in red, the other in blue):
+
+        HELLO|Alice
+        WELCOME|Alice
+        MSG|1|Hello Bob
+        ACK|1
+        MSG|Bob|Hi again
+
+    Change &quot;Stream&quot; at the bottom (0 -&gt; 1) to see Bob&#x27;s connection:
+
+        HELLO|Bob
+        WELCOME|Bob
+        MSG|Alice|Hello Bob
+        MSG|1|Hi from Bob
+        BUSY|1
+        MSG|2|Hi again
+        ACK|2
+
+    Filters for a single client:  tcp.port == 63235 (Alice)   tcp.port == 63236 (Bob)
+    Nice extras: Statistics &gt; Flow Graph (arrows over time: shows the 10-second gaps),
+    Statistics &gt; Conversations &gt; TCP tab (2 TCP conversations).
+
+(b) CAPTURE IT YOURSELF
+    1. Open Wireshark. Double-click   Adapter for loopback traffic capture
+       (client and server are on the same PC; Wi-Fi/Ethernet would show nothing).
+       Optional capture filter in the box above the adapter list:   tcp port 5000
+    2. WITH THE CAPTURE RUNNING do Steps 4 to 10 of section 3 (server, Alice, Bob, the
+       messages including the BUSY demo, exit). The whole thing takes about 40 s.
+    3. Click the red square (Stop).
+    4. Type   tcp.port == 5000   in the display filter bar, press Enter.
+    5. Inspect and Follow TCP Stream as in (a). Your client ports will differ.
+    If nothing shows: wrong adapter, or capture started too late - start again.
+
+<span class="rule"></span><span class="h" id="s5">5. COMMON ERRORS AND FIXES</span>
+ * &#x27;javac&#x27; is not recognized...   JDK missing or not on PATH. Install it, open a NEW
+   PowerShell, check with javac -version.
+ * Error: Could not find or load main class Server / Client   Wrong folder or not
+   compiled. Repeat Steps 1-2. Type  java Server  (not Server.java).
+ * Server: java.net.BindException: Address already in use: bind
+   Port 5000 is used by an old Server (or by another experiment, e.g. 12a/12b
+   Receiver also use 5000). Close that window with Ctrl+C, or end java.exe in Task
+   Manager, then start again.
+ * Client: Exception in thread &quot;main&quot; java.net.ConnectException: Connection refused:
+   connect
+   The server is not running (we saw exactly this). Start  java Server  first, then
+   the clients.
+ * The chat seems frozen after you send a message: normal. The client waits up to
+   10 s for ACK (the server delays it on purpose).
+ * &quot;MESSAGE REJECTED: Server is busy&quot;: a message from the other client is still waiting
+   for its ACK. Wait for the 10 seconds and type it again.
+ * You do not see your own message in your own window: messages are forwarded to the
+   OTHER clients only; your confirmation is the ACK line.
+ * Only one client connected: the message has no receiver; the sender still gets the ACK.
+ * Capture empty: use the loopback adapter, filter tcp.port == 5000, start capture first.
+
+<span class="rule"></span><span class="h" id="s6">6. EXPLANATION (BEGINNER FRIENDLY)</span>
+THE QUESTION IN PLAIN WORDS
+Make a chat room. Many people (clients) connect to one central program (server).
+Whatever one person types, the server passes on to the others. &quot;Multithreaded&quot; means the
+server (and client) do several things at once. &quot;TCP&quot; means every client has a
+reliable connection to the server.
+
+HONEST NOTE: CLIENT-SERVER, NOT PEER-TO-PEER
+Sometimes this chat is described as peer-to-peer. Ours is CLIENT-SERVER: two clients
+never talk to each other directly. Each client has a TCP connection to the server, and
+the server passes messages on (&quot;through a server&quot;, as the question itself says). In
+real peer-to-peer there would be no central server.
+
+TCP IN ONE PICTURE
+TCP is a phone call: first dial (SYN, SYN-ACK, ACK = 3-way handshake), then talk, with
+the network guaranteeing that every word arrives once and in order; at the end both
+sides hang up (FIN). One server port (5000) but one separate connection (socket) per
+client.
+
+WHY THREADS?
+A server that handles only one thing at a time could not serve Bob while it is busy
+reading Alice. In Server.java the main thread only does accept() in a loop. Whenever a
+client connects, it starts a new Thread running a ClientHandler. So every client has its
+own thread reading its own messages. In Client.java there are also two threads: the main
+thread reads the keyboard and sends; a second &quot;receiver&quot; thread listens for lines from the
+server, so messages from others appear even while you are typing.
+
+OUR PROTOCOL (plain text lines, &quot;|&quot; separates the parts, each line ends with a new line)
+  HELLO|&lt;name&gt;        client -&gt; server   &quot;my name is ...&quot;
+  WELCOME|&lt;name&gt;      server -&gt; client   &quot;welcome&quot;
+  MSG|&lt;n&gt;|&lt;text&gt;      client -&gt; server   message number n
+  MSG|&lt;name&gt;|&lt;text&gt;   server -&gt; other clients (forwarded)
+  ACK|&lt;n&gt;             server -&gt; sender   &quot;message n delivered&quot; (after 10 s)
+  BUSY|&lt;n&gt;            server -&gt; sender   &quot;rejected, try again&quot; (someone else&#x27;s message is
+                                          still waiting for its ACK)
+The ACK/BUSY are not TCP ACKs; they are our own application-level acknowledgements.
+(TCP has its own ACK flags - the empty packets in Wireshark - which are separate.)
+
+HOW THE SERVER CODE WORKS (Server.java)
+  * PORT = 5000, ACK_DELAY_MS = 10000.
+  * clients = Collections.synchronizedList(new ArrayList&lt;&gt;()): list of connected
+    ClientHandlers. synchronized = safe when several threads use it.
+  * messagePending + globalLock: ONE flag for the whole chat. true while some message is
+    waiting for its ACK.
+  * main(): new ServerSocket(PORT); while(true) { Socket socket = serverSocket.accept();
+    new Thread(new ClientHandler(socket)).start(); }  accept() waits until a client
+    connects (the handshake completes) and gives a Socket for that client.
+  * broadcast(message, sender): sends the message to every client in the list except the
+    sender.
+  * ClientHandler.run() (runs in the client&#x27;s own thread): creates BufferedReader (read
+    lines) and PrintWriter (write lines, auto-flush). First line must be HELLO|name -&gt;
+    adds itself to the list, sends WELCOME. Then loops on in.readLine(): split MSG|n|text;
+    inside synchronized(globalLock) it checks messagePending: if true -&gt; sends BUSY|n and
+    continues; else sets messagePending = true. Then it broadcasts MSG|name|text to the
+    others, Thread.sleep(10000), sends ACK|n, and in finally{} sets messagePending=false
+    (&quot;Global chat unlocked.&quot;). When the client disconnects, it removes itself from the list
+    and closes its socket.
+HOW THE CLIENT CODE WORKS (Client.java)
+  * Reads the name, new Socket(&quot;127.0.0.1&quot;, 5000) (this is where the 3-way handshake
+    happens), sends HELLO|name.
+  * Receiver thread (daemon): reads lines. WELCOME -&gt; &quot;Connected as ...&quot;. MSG -&gt; prints
+    &quot;[sender]: text&quot;. ACK or BUSY -&gt; stores the type and number in shared variables and
+    calls notifyAll() on responseLock.
+  * Main thread: reads a line, sequence++, sends &quot;MSG|sequence|text&quot;, then
+    responseLock.wait() in a loop until the receiver thread reports a reply with the same
+    sequence number. It then prints &quot;ACK received...&quot; or &quot;MESSAGE REJECTED...&quot;.
+    wait()/notifyAll() is how two threads coordinate: &quot;sleep until the other thread
+    tells me the answer has arrived&quot;.
+  * &quot;exit&quot; breaks the loop and closes the socket (FIN packets).
+
+WHAT THE OUTPUT MEANS
+  &quot;Waiting for server response...&quot; = our message sent, ACK not yet there. &quot;ACK
+  received&quot; = the server finished its 10-second delivery step. &quot;MESSAGE REJECTED&quot; = the
+  server was locked by another message. This is a model of stop-and-wait: only one
+  message may be in flight in the whole chat.
+
+WHAT THE WIRESHARK PICTURE MEANS
+  Two handshakes -&gt; two TCP connections to the same server port 5000 (two client ports) =
+  two clients served at once. Readable text lines in the payload = our protocol. 10-second
+  gaps between MSG and ACK, instant BUSY. FIN/ACK at the end = connections closed
+  gracefully.
+
+WHAT WE DID
+  Built Server (thread per client, broadcast, global lock, delayed ACK/BUSY) and Client
+  (sender thread + receiver thread), ran it with two clients, demonstrated a normal
+  message, a rejected message (BUSY) and a retry, and captured it on the loopback adapter
+  to show the handshakes, the text protocol and the 10-second ACK gap.
+
+<span class="rule"></span><span class="h" id="s7">7. VIVA QUESTIONS AND ANSWERS</span>
+<span class="qq">Q1. What is TCP?</span>
+<span class="aa">A1. Transmission Control Protocol: connection-oriented, reliable, ordered byte stream with</span>
+    flow and congestion control.
+
+<span class="qq">Q2. TCP vs UDP?</span>
+<span class="aa">A2. TCP: handshake, reliable, ordered, slower, 20-byte header. UDP: connectionless, no</span>
+    guarantee, faster, 8-byte header. (Exp 19 is the UDP version of this chat.)
+
+<span class="qq">Q3. What is the 3-way handshake? Where in the capture?</span>
+<span class="aa">A3. SYN, SYN-ACK, ACK to open a connection. Packets 1-3 (Alice) and 8-10 (Bob).</span>
+
+<span class="qq">Q4. How is the connection closed?</span>
+<span class="aa">A4. FIN, ACK in both directions (packets 31-34 and 35-38 in the capture).</span>
+
+<span class="qq">Q5. What is a socket? What is a port?</span>
+<span class="aa">A5. A port (16-bit number) identifies an application; a socket is the endpoint IP + port.</span>
+    A TCP connection is identified by the pair of sockets.
+
+<span class="qq">Q6. Which classes are used?</span>
+<span class="aa">A6. ServerSocket (server listens), Socket (a connection), BufferedReader +</span>
+    InputStreamReader (read lines), PrintWriter (write lines), Thread, Scanner.
+
+<span class="qq">Q7. What does accept() do?</span>
+<span class="aa">A7. Blocks until a client connects and returns a new Socket for that client.</span>
+
+<span class="qq">Q8. What is multithreading and why is it used here?</span>
+<span class="aa">A8. Running several threads of execution at once. Server: one thread per client so all</span>
+    clients are served simultaneously. Client: one thread sends, one receives.
+
+<span class="qq">Q9. How does the server handle many clients on the same port?</span>
+<span class="aa">A9. Each connection is a different socket (client IP+port, server IP+port) so one server</span>
+    port serves many clients. In the capture ports 63235 and 63236 both go to 5000.
+
+<span class="qq">Q10. What is a Runnable / how is a thread started?</span>
+<span class="aa">A10. Runnable is an interface with run(). ClientHandler implements it;</span>
+     new Thread(handler).start() runs run() in a new thread.
+
+<span class="qq">Q11. Why is the client&#x27;s receiver thread a daemon thread?</span>
+<span class="aa">A11. So the JVM can exit when main ends, without waiting for the receiver thread.</span>
+
+<span class="qq">Q12. What is synchronized for? What is a race condition?</span>
+<span class="aa">A12. It lets only one thread at a time enter a block (mutual exclusion). A race</span>
+     condition = results depend on thread timing, e.g. two clients both seeing
+     messagePending==false at the same time. synchronized(globalLock) makes
+     check-and-set atomic.
+
+<span class="qq">Q13. What are wait() and notifyAll() doing in the client?</span>
+<span class="aa">A13. The main thread waits (sleeps) until the receiver thread gets the ACK/BUSY and calls</span>
+     notifyAll() to wake it.
+
+<span class="qq">Q14. What is the ACK|n message? Is it a TCP ACK?</span>
+<span class="aa">A14. No - our application-level acknowledgement that message n was delivered. TCP&#x27;s own</span>
+     ACKs are the Len=0 packets in Wireshark.
+
+<span class="qq">Q15. Why does the server wait 10 seconds before the ACK?</span>
+<span class="aa">A15. It is a demonstration of a slow delivery/stop-and-wait: it shows that only one</span>
+     message can be pending, so another one gets BUSY.
+
+<span class="qq">Q16. What does BUSY mean?</span>
+<span class="aa">A16. The server&#x27;s global lock is taken: another message is awaiting its ACK; the client</span>
+     must resend later.
+
+<span class="qq">Q17. What is stop-and-wait?</span>
+<span class="aa">A17. Send one message and wait for its ACK before sending the next.</span>
+
+<span class="qq">Q18. Why do we need a sequence number in MSG|n|text?</span>
+<span class="aa">A18. So the client can match the ACK/BUSY reply to the message it belongs to</span>
+     (while (lastResponseSequence != sequence) wait()).
+
+<span class="qq">Q19. Why do lines end with CR LF (0d 0a) in Wireshark?</span>
+<span class="aa">A19. println() adds a line ending; readLine() on the other side uses it to know where one</span>
+     message ends. TCP is a byte stream with no message boundaries, so the protocol must
+     add its own (the line end).
+
+<span class="qq">Q20. Is your chat peer-to-peer?</span>
+<span class="aa">A20. No, client-server. Messages go through the server; clients never connect to each</span>
+     other.
+
+<span class="qq">Q21. How does broadcast work?</span>
+<span class="aa">A21. Loops through the client list and calls sendMessage(...) for every handler except</span>
+     the sender.
+
+<span class="qq">Q22. What happens if a client disconnects without exit?</span>
+<span class="aa">A22. If the connection is reset, readLine throws IOException and the server prints</span>
+     &quot;&lt;name&gt; disconnected.&quot;; on a normal close readLine returns null and the loop ends
+     silently. Either way the finally block removes the client from the list and
+     closes its socket.
+
+<span class="qq">Q23. What happens if the server is not started first?</span>
+<span class="aa">A23. The client&#x27;s new Socket(...) throws ConnectException: Connection refused.</span>
+
+<span class="qq">Q24. What is &quot;Address already in use&quot;?</span>
+<span class="aa">A24. Another process already listens on that port; only one may bind a port.</span>
+
+<span class="qq">Q25. Which Wireshark filter and why?</span>
+<span class="aa">A25. tcp.port == 5000: shows packets whose source or destination TCP port is 5000.</span>
+
+<span class="qq">Q26. Why the loopback adapter?</span>
+<span class="aa">A26. Server and clients run on this PC (127.0.0.1); traffic never touches Wi-Fi/Ethernet.</span>
+
+<span class="qq">Q27. Why no Ethernet header/MAC in the capture?</span>
+<span class="aa">A27. The loopback adapter has no link layer; Wireshark shows a 4-byte Null/Loopback header.</span>
+
+<span class="qq">Q28. What are PSH, ACK, SYN, FIN flags?</span>
+<span class="aa">A28. SYN = start connection, ACK = acknowledgement field valid, PSH = push data to the</span>
+     application now, FIN = sender has finished.
+
+<span class="qq">Q29. What do the sequence and acknowledgment numbers mean? Example?</span>
+<span class="aa">A29. Sequence = number of the first byte this segment carries; ACK number = next byte the</span>
+     receiver expects. Packet 4: seq 1, 13 bytes -&gt; reply ack 14.
+
+<span class="qq">Q30. Why is the ACK|1 packet exactly 10 seconds after MSG|1?</span>
+<span class="aa">A30. Thread.sleep(ACK_DELAY_MS = 10000) in the server before out.println(&quot;ACK|...&quot;).</span>
+
+<span class="qq">Q31. Can the chat deliver messages in parallel? Why not?</span>
+<span class="aa">A31. No: one global messagePending flag allows only one message in flight in the whole</span>
+     chat. That is a design choice for the demo, not a TCP limit.
+
+<span class="qq">Q32. How does the server know which message belongs to which client?</span>
+<span class="aa">A32. Each connection has its own ClientHandler object (name, socket, reader, writer).</span>
+
+<span class="qq">Q33. What are the buffers/streams used (BufferedReader, PrintWriter)?</span>
+<span class="aa">A33. BufferedReader reads whole lines from the socket; PrintWriter(socket output, true)</span>
+     sends lines and flushes automatically (true = autoflush).
+
+<span class="qq">Q34. What improvements are possible?</span>
+<span class="aa">A34. Remove the artificial delay, allow many messages at once with a queue, private</span>
+     messages, usernames check, authentication/encryption (TLS), thread pool instead of
+     a thread per client.
+
+<span class="qq">Q35. What would be different with UDP (Experiment 19)?</span>
+<span class="aa">A35. No connections or handshake, server keeps a client address list, one datagram per</span>
+     message, no ACK/BUSY, and no delivery guarantee.
+<span class="rule"></span>
+</pre></div></div></div>
+<div class="pane" id="question"><div class="doc"><div class="bar"><b>Question.txt</b><div><button class="btn ghost sm" data-copy="#qt">Copy</button><a class="btn ghost sm" href="../Experiment_18/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="qt">Experiment 18: Multithreaded TCP Chat Application
 =================================================
 
 PROBLEM STATEMENT
@@ -533,8 +1027,8 @@ Close the programs with Ctrl+C if they do not stop by themselves.
 
 Source files in this folder: Client.java, Server.java
 (Wireshark_Steps.txt and the .pcapng capture, if present, show how the traffic was captured.)
-</pre></div>
-<div class="pane" id="c"><div class="file"><h3>Client.java <a class="btn alt" href="../Experiment_18/Client.java" download>Download</a></h3><pre>// Experiment 18: Multithreaded TCP Chat Application
+</pre></div></div>
+<div class="pane" id="code"><div class="fileblock"><h3>Client.java</h3><div class="doc"><div class="bar"><b>Client.java</b><div><button class="btn ghost sm" data-copy="#fClientjava">Copy</button><a class="btn ghost sm" href="../Experiment_18/Client.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="fClientjava">// Experiment 18: Multithreaded TCP Chat Application
 //
 // Problem Statement:
 // To develop a multithreaded chat application using TCP sockets that enables clients to exchange messages
@@ -705,7 +1199,7 @@ public class Client {
         scanner.close();
     }
 }
-</pre></div><div class="file"><h3>Experiment_18_capture.pcapng <small>Open in Wireshark</small> <a class="btn alt" href="../Experiment_18/Experiment_18_capture.pcapng" download>Download</a></h3></div><div class="file"><h3>Server.java <a class="btn alt" href="../Experiment_18/Server.java" download>Download</a></h3><pre>// Experiment 18: Multithreaded TCP Chat Application
+</pre></div></div><div class="fileblock"><h3>Experiment_18_capture.pcapng <small>Open this in Wireshark (File > Open)</small></h3><a class="btn primary sm" href="../Experiment_18/Experiment_18_capture.pcapng" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download Experiment_18_capture.pcapng</a></div><div class="fileblock"><h3>Server.java</h3><div class="doc"><div class="bar"><b>Server.java</b><div><button class="btn ghost sm" data-copy="#fServerjava">Copy</button><a class="btn ghost sm" href="../Experiment_18/Server.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="fServerjava">// Experiment 18: Multithreaded TCP Chat Application
 //
 // Problem Statement:
 // To develop a multithreaded chat application using TCP sockets that enables clients to exchange messages
@@ -921,5 +1415,5 @@ public class Server {
         }
     }
 }
-</pre></div></div>
-<script>document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.pane').forEach(e=>e.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on')});</script></main><footer>Free for students. Every experiment folder is self-contained: question, guide, code and the Packet Tracer / Wireshark file.</footer></body></html>
+</pre></div></div></div>
+<div class="pn"><a href="17.html"><small>&larr; Previous</small><span>Exp 17: Analysis of Ethernet, IP, TCP, and UDP Packet Form</span></a><a class="next" href="19.html"><small>Next &rarr;</small><span>Exp 19: Multithreaded UDP Chat Application</span></a></div></main><footer><div class="wrap"><span>CN Lab Hub &middot; Computer Networks lab, exam ready</span><span>Question &middot; Guide &middot; Code &middot; Packet Tracer / Wireshark files</span></div></footer><div class="toast" id="toast"></div><script src="../app.js"></script></body></html>

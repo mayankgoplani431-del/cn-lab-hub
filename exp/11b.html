@@ -1,10 +1,17 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Experiment 11b: TCP Socket Programming for Arithmetic and Trigonometric Calculator</title><meta name="description" content="TCP Socket Programming for Arithmetic and Trigonometric Calculator"><link rel="stylesheet" href="../style.css"></head><body><header class="top"><b><a href="../index.html" style="color:inherit">CN Lab Hub</a></b><span>Computer Networks - all 23 experiments, exam ready</span></header><main><p><a href="../index.html">&larr; All experiments</a></p>
-<h1>Experiment 11b: TCP Socket Programming for Arithmetic and Trigonometric Calculator</h1><p><span class="tag">Wireshark + code</span></p>
-<div class="row"><a class="btn" href="../zips/Experiment_11b.zip">Download whole folder (.zip)</a>
-<a class="btn alt" href="../Experiment_11b/Guide.txt" download>Guide.txt</a>
-<a class="btn alt" href="../Experiment_11b/Question.txt" download>Question.txt</a></div>
-<div class="tabs"><button class="on" data-p="g">Guide</button><button data-p="q">Question</button><button data-p="c">Code / files</button></div>
-<div class="pane on" id="g"><pre>=====================================================================================
+<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070b12"><title>Experiment 11b: TCP Socket Programming for Arithmetic and Trigonometric Calculator - CN Lab Hub</title><meta name="description" content="TCP Socket Programming for Arithmetic and Trigonometric Calculator: question, step-by-step guide, code and viva answers."><meta property="og:title" content="Experiment 11b: TCP Socket Programming for Arithmetic and Trigonometric Calculator - CN Lab Hub"><meta property="og:description" content="TCP Socket Programming for Arithmetic and Trigonometric Calculator: question, step-by-step guide, code and viva answers."><meta property="og:type" content="website"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338e1ff'/%3E%3Cstop offset='1' stop-color='%238b7bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='41' font-family='monospace' font-size='24' font-weight='900' text-anchor='middle' fill='%2306101c'%3ECN%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="../style.css"><script>try{var t=localStorage.getItem("cnhub-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script></head><body><div id="prog"></div><header class="nav"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">CN</span>CN Lab <em>Hub</em></a><span class="sp"></span><a class="navlink hide-m" href="../index.html#experiments">Experiments</a><a class="btn primary sm" href="../zips/All_Experiments.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> All (ZIP)</a><button class="icon-btn" data-theme-toggle aria-label="Toggle theme">&#9790;</button></div></header><main class="wrap">
+<div class="crumbs"><a href="../index.html">Home</a><span>/</span><a href="../index.html#experiments">Experiments</a><span>/</span><span>Experiment 11B</span></div>
+<div class="ehead"><span class="tag ws">Wireshark + code</span><h1>Experiment 11b: TCP Socket Programming for Arithmetic and Trigonometric Calculator</h1></div>
+<div class="dl">
+ <div class="panel bigdl"><h2>Download</h2>
+  <a class="btn primary" href="../zips/Experiment_11b.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download whole folder (ZIP, 14.3 KB)</a>
+  <p>One click gets the question, the guide, the code and the Wireshark (.pcapng) file for this experiment. Unzip and follow <b>Guide.txt</b>.</p></div>
+ <div class="panel"><h2>Or pick a single file</h2><div class="files"><div class="frow"><span class="fb ">JAVA</span><div class="fn"><b>ClientTCP.java</b><small>Source code &middot; 3.8 KB</small></div><a class="btn ghost sm" href="../Experiment_11b/ClientTCP.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">CAP</span><div class="fn"><b>Experiment_11b_capture.pcapng</b><small>Wireshark capture &middot; 2.1 KB</small></div><a class="btn ghost sm" href="../Experiment_11b/Experiment_11b_capture.pcapng" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb g">TXT</span><div class="fn"><b>Guide.txt</b><small>Step-by-step guide + viva &middot; 24.4 KB</small></div><a class="btn ghost sm" href="../Experiment_11b/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb q">TXT</span><div class="fn"><b>Question.txt</b><small>The question / problem statement &middot; 1.1 KB</small></div><a class="btn ghost sm" href="../Experiment_11b/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">JAVA</span><div class="fn"><b>ServerTCP.java</b><small>Source code &middot; 7.4 KB</small></div><a class="btn ghost sm" href="../Experiment_11b/ServerTCP.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div></div>
+</div>
+
+<div class="tabs" role="tablist"><button class="on" data-p="guide">Guide</button><button data-p="question">Question</button><button data-p="code">Code &amp; files</button></div>
+<div class="pane on" id="guide"><div class="reader"><nav class="toc"><h4>Contents</h4><a href="#s1">1. TITLE AND QUESTION</a><a href="#s2">2. WHAT YOU NEED</a><a href="#s3">3. STEP-BY-STEP (RUNNING THE PROGRAM)</a><a href="#s4">4. WIRESHARK PART</a><a href="#s5">5. COMMON ERRORS AND FIXES</a><a href="#s6">6. EXPLANATION (BEGINNER FRIENDLY)</a><a href="#s7">7. VIVA QUESTIONS AND ANSWERS</a></nav>
+ <div class="doc"><div class="bar"><b>Guide.txt</b><div><button class="btn ghost sm" data-wrap="#gt">No wrap</button><button class="btn ghost sm" data-copy="#gt">Copy guide</button><a class="btn ghost sm" href="../Experiment_11b/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div>
+ <pre class="t" id="gt" data-raw="=====================================================================================
 GUIDE - EXPERIMENT 11b : TCP SOCKET TRIGONOMETRIC CALCULATOR
 =====================================================================================
 
@@ -536,8 +543,526 @@ A34. Put the server PC&#x27;s IP address in SERVER_IP in ClientTCP, allow port 3
 =====================================================================================
 END OF GUIDE
 =====================================================================================
-</pre></div>
-<div class="pane" id="q"><pre>Experiment 11b: TCP Socket Programming for Arithmetic and Trigonometric Calculator
+"><span class="rule"></span>
+GUIDE - EXPERIMENT 11b : TCP SOCKET TRIGONOMETRIC CALCULATOR
+<span class="rule"></span>
+
+<span class="rule"></span><span class="h" id="s1">1. TITLE AND QUESTION</span>
+Experiment 11b: TCP Socket Programming for Arithmetic and Trigonometric Calculator
+
+QUESTION (copied from Question.txt):
+  To develop a client-server calculator using TCP sockets that performs arithmetic and
+  trigonometric operations based on client requests. b. Trignometric Calculator
+
+(Part a, the arithmetic calculator, is Experiment 11a.)
+
+<span class="rule"></span><span class="h" id="s2">2. WHAT YOU NEED</span>
+  - Java JDK installed (BOTH &quot;javac&quot; to compile and &quot;java&quot; to run).
+    Check: open PowerShell and type   javac -version
+  - Wireshark installed (for the capture part).
+  - The files in this folder (Experiment_11b):
+        ServerTCP.java                 server: receives &quot;sin 30&quot;, calculates, replies
+                                       (start FIRST)
+        ClientTCP.java                 client: you type the requests here
+        Question.txt, Guide.txt
+        Experiment_11b_capture.pcapng  ready-made Wireshark capture
+  - Two PowerShell windows (server, client). Same PC: address 127.0.0.1 (the client
+    uses the name &quot;localhost&quot;, which is the same thing), port 3333.
+
+<span class="rule"></span><span class="h" id="s3">3. STEP-BY-STEP (RUNNING THE PROGRAM)</span>
+(If you also want to capture in Wireshark, start the capture first: Section 4 (b).)
+
+<span class="st">STEP 1 - Open PowerShell and go into this folder.</span>
+  Start &gt; type PowerShell &gt; Enter. Then type (keep the quotes because of the space in
+  &quot;3rd Year&quot;; change the path if your folder is elsewhere):
+
+    cd &quot;C:\path\to\Experiment_11b&quot;
+
+  You will SEE the prompt end with ...\Experiment_11b&gt;
+
+<span class="st">STEP 2 - Compile (once).</span>
+  Type:
+
+    javac *.java
+
+  You will SEE nothing and the prompt returns = success. ServerTCP.class and
+  ClientTCP.class are created (check with  dir ).
+
+<span class="st">STEP 3 - Start the SERVER (first window).</span>
+  Type:
+
+    java ServerTCP
+
+  You will SEE:
+
+<span class="rule"></span>
+          TRIGONOMETRIC CALCULATOR SERVER (TCP)
+<span class="rule"></span>
+    Server listening on port 3333...
+    Waiting for client connection...
+
+  The cursor waits. Leave this window open.
+
+<span class="st">STEP 4 - Open a SECOND PowerShell window, go to the same folder, start the CLIENT.</span>
+  Type:
+
+    cd &quot;C:\path\to\Experiment_11b&quot;
+
+  then:
+
+    java ClientTCP
+
+  You will SEE in the client window:
+
+<span class="rule"></span>
+          TRIGONOMETRIC CALCULATOR CLIENT (TCP)
+<span class="rule"></span>
+    Connecting to server at localhost:3333...
+    Connected to server successfully!
+
+    Usage examples:
+      - Degrees: &#x27;sin 30&#x27;, &#x27;cos 45&#x27;, &#x27;tan 60&#x27;, &#x27;cot 45&#x27;, &#x27;sec 60&#x27;, &#x27;cosec 30&#x27;
+      - Radians: &#x27;sin 1.57 rad&#x27;, &#x27;cos 3.14 rad&#x27;
+    Type &#x27;stop&#x27; to exit.
+
+    Enter Trig Request (e.g. &#x27;sin 30&#x27;):
+
+  and in the server window:   Client connected from: /127.0.0.1
+
+<span class="st">STEP 5 - Type requests in the CLIENT window (press Enter after each).</span>
+  Format: function  space  angle. The angle is in DEGREES unless you add the word rad.
+  Type:
+
+    sin 30
+
+  CLIENT shows:   Server Result: 0.500000
+  SERVER shows:   Received request from client: sin 30
+                  Sending result to client: 0.500000
+  Type:
+
+    cos 60
+
+  CLIENT shows:   Server Result: 0.500000
+  Type:
+
+    tan 45
+
+  CLIENT shows:   Server Result: 1
+
+<span class="st">STEP 6 - Optional: more requests (all really tested).</span>
+    cos 45          -&gt; 0.707107
+    tan 60          -&gt; 1.732051
+    cot 45          -&gt; 1
+    sec 60          -&gt; 2.000000
+    cosec 30        -&gt; 2.000000
+    sin(30)         -&gt; 0.500000      (brackets are accepted too)
+    sin 1.57 rad    -&gt; 1.000000      (radians: add the word rad)
+    cos 3.14 rad    -&gt; -0.999999
+    sin 180         -&gt; 0
+    tan 90          -&gt; Undefined (tan 90.0 ... tends to infinity)
+        (the server prints a degree sign there; in a Windows console that sign may show
+         as a strange character like ?. That only affects the display.)
+    foo 30          -&gt; Error: Unknown trigonometric function &#x27;foo&#x27;. Supported: sin, cos,
+                       tan, cot, sec, cosec
+    sin abc         -&gt; Error: Invalid angle value in &#x27;sin abc&#x27;
+    hello           -&gt; Error: Invalid format. Use: &lt;function&gt; &lt;angle&gt; [deg/rad] ...
+
+<span class="st">STEP 7 - Finish. In the CLIENT window type:</span>
+
+    stop
+
+  CLIENT shows:
+
+    Exiting trigonometric calculator client...
+    Connection closed.
+
+  SERVER shows:
+
+    Client requested termination (&#x27;stop&#x27;). Closing connection...
+    Server shut down successfully.
+
+  Both programs end and the prompts return. (Ctrl+C if one hangs.)
+
+FINAL OUTPUT (real output, verified by running it):
+
+  CLIENT window:
+    Enter Trig Request (e.g. &#x27;sin 30&#x27;): sin 30
+    Server Result: 0.500000
+
+    Enter Trig Request (e.g. &#x27;sin 30&#x27;): cos 60
+    Server Result: 0.500000
+
+    Enter Trig Request (e.g. &#x27;sin 30&#x27;): tan 45
+    Server Result: 1
+
+    Enter Trig Request (e.g. &#x27;sin 30&#x27;): stop
+
+    Exiting trigonometric calculator client...
+    Connection closed.
+
+  SERVER window:
+    Received request from client: sin 30
+    Sending result to client: 0.500000
+
+    Received request from client: cos 60
+    Sending result to client: 0.500000
+
+    Received request from client: tan 45
+    Sending result to client: 1
+
+    Client requested termination (&#x27;stop&#x27;). Closing connection...
+    Server shut down successfully.
+
+<span class="rule"></span><span class="h" id="s4">4. WIRESHARK PART</span>
+Server and client run on the same PC, so use the loopback adapter, not Wi-Fi/Ethernet.
+
+(a) OPEN THE PROVIDED CAPTURE
+  1. Open Wireshark. File &gt; Open &gt; choose  Experiment_11b_capture.pcapng  &gt; Open.
+     You will SEE 21 packets.
+  2. In the green display-filter bar type exactly:
+
+       tcp.port == 3333
+
+     and press Enter.
+  3. To see only the packets that carry requests and results:
+
+       tcp.port == 3333 &amp;&amp; tcp.len &gt; 0
+
+(b) CAPTURE IT YOURSELF
+  1. Open Wireshark. On the home screen double-click
+         Adapter for loopback traffic capture
+     (Optional capture filter in the box above the list:  tcp port 3333).
+  2. Capture is running. Now do Section 3 Steps 3 to 7 (server first, then client; type
+     sin 30, cos 60, tan 45, stop).
+  3. Click the red square (Stop).
+  4. Type the display filter   tcp.port == 3333   and press Enter.
+  5. File &gt; Save As to keep it if you like.
+  Your client port will differ from the 63222 below (chosen by the OS); the server
+  port is always 3333.
+
+WHAT YOU SEE (provided capture; client port 63222 &lt;-&gt; server port 3333)
+  Pkt  Direction           Flags        Len   Meaning
+  ---  ------------------  -----------  ----  ---------------------------------------
+   1   63222 -&gt; 3333       [SYN]           0  handshake 1
+   2   3333 -&gt; 63222       [SYN, ACK]      0  handshake 2
+   3   63222 -&gt; 3333       [ACK]           0  handshake 3 - connected
+   4   63222 -&gt; 3333       [PSH, ACK]      8  request &quot;sin 30&quot;   (2 length bytes + 6)
+   5   3333 -&gt; 63222       [ACK]           0  ACK number 9 (= 1 + 8)
+   6   3333 -&gt; 63222       [PSH, ACK]     10  result &quot;0.500000&quot;  (2 + 8)
+   7   63222 -&gt; 3333       [ACK]           0  ACK number 11 (= 1 + 10)
+   8   63222 -&gt; 3333       [PSH, ACK]      8  request &quot;cos 60&quot;
+   9   3333 -&gt; 63222       [ACK]           0
+  10   3333 -&gt; 63222       [PSH, ACK]     10  result &quot;0.500000&quot;
+  11   63222 -&gt; 3333       [ACK]           0
+  12   63222 -&gt; 3333       [PSH, ACK]      8  request &quot;tan 45&quot;
+  13   3333 -&gt; 63222       [ACK]           0
+  14   3333 -&gt; 63222       [PSH, ACK]      3  result &quot;1&quot;         (2 + 1)
+  15   63222 -&gt; 3333       [ACK]           0
+  16   63222 -&gt; 3333       [PSH, ACK]      6  &quot;stop&quot;            (2 + 4)
+  17   3333 -&gt; 63222       [ACK]           0  (server does not reply to stop)
+  18   63222 -&gt; 3333       [FIN, ACK]      0  client closes
+  19   3333 -&gt; 63222       [ACK]           0
+  20   3333 -&gt; 63222       [FIN, ACK]      0  server closes
+  21   63222 -&gt; 3333       [ACK]           0  last ACK - connection closed
+
+PACKETS TO CLICK AND FIELDS TO EXPAND (click a packet in the top list; expand with the
+small triangles in the middle pane)
+  - Packet 1: expand &quot;Transmission Control Protocol&quot;: Source Port 63222, Destination Port
+    3333, Flags SYN, Sequence 0. Options: Maximum segment size 65495, Window scale 8.
+  - Packets 2 and 3: SYN+ACK then ACK = the three-way handshake complete.
+  - Packet 4: expand Frame (52 bytes), Null/Loopback (4-byte header; there is no
+    Ethernet/MAC on loopback - normal), Internet Protocol Version 4 (Source and
+    Destination both 127.0.0.1, protocol TCP (6), TTL 128), Transmission Control
+    Protocol (Seq 1, ACK 1, Flags PSH+ACK, TCP Segment Len 8). The bytes pane shows
+         00 06 73 69 6e 20 33 30      = length 6, then the ASCII text &quot;sin 30&quot;
+  - Packet 6: bytes  00 08 30 2e 35 30 30 30 30 30  = length 8, then &quot;0.500000&quot;.
+    Frame length 54.
+  - Packet 5: ACK number 9 = 1 + 8 (server confirms the 8-byte request). Packet 7: ACK
+    number 11 = 1 + 10 (client confirms the 10-byte result).
+  - Packet 8: &quot;cos 60&quot; = 00 06 63 6f 73 20 36 30.  Packet 12: &quot;tan 45&quot; = 00 06 74 61 6e 20
+    34 35.  Packet 14: result &quot;1&quot; = 00 01 31.
+  - Packets 18-21: FIN,ACK / ACK / FIN,ACK / ACK = the four-segment close.
+  (Compare with Experiment 11a: identical packet pattern; only the application data
+  is different: function + angle instead of two numbers and an operator.)
+
+HOW TO SEE THE TEXT OF THE WHOLE SESSION
+  Right-click any packet with data (for example packet 4) &gt; Follow &gt; TCP Stream
+  (shortcut Ctrl+Alt+Shift+T). A window opens showing the conversation in two colours:
+      sin 30   0.500000   cos 60   0.500000   tan 45   1   stop
+  (A dot or odd character before each item is the 2-byte length from writeUTF.)
+  Close the window; clear the extra filter (tcp.stream eq 0) to see all packets again.
+
+WHAT TO WRITE IN THE EXAM (observations)
+  1. The calculation (sine, cosine, tangent) is done on the SERVER; only the request text
+     and the answer text travel over TCP.
+  2. Each request is followed by exactly one reply: request/response pattern.
+  3. One TCP connection (one handshake 1-3, one close 18-21) serves all three requests.
+  4. Data packets have the PSH flag because the program flushes after every message.
+  5. Text is readable with Follow &gt; TCP Stream because there is no encryption.
+
+<span class="rule"></span><span class="h" id="s5">5. COMMON ERRORS AND FIXES</span>
+ &#x27;javac&#x27; is not recognized ...
+     JDK not installed or not in PATH. Install a JDK, reopen PowerShell, javac -version.
+
+ Error: Could not find or load main class ServerTCP
+     Wrong folder or not compiled. Check with  dir  for ServerTCP.class, or run javac *.java.
+
+ Could not connect to server. Make sure ServerTCP is running on port 3333.
+     The server is not running. Start  java ServerTCP  FIRST, then the client.
+
+ Server Error: Address already in use: bind
+     Port 3333 is busy: an old server (maybe from another experiment) is still running.
+     Close it (Ctrl+C) or find it:   netstat -ano | findstr :3333
+     and stop it:   taskkill /PID &lt;number&gt; /F
+
+ Server Result: Error: Invalid format. Use: &lt;function&gt; &lt;angle&gt; [deg/rad] ...
+     You typed only one word (e.g. sin) or no angle. Type e.g.  sin 30.
+
+ Server Result: Error: Unknown trigonometric function &#x27;...&#x27;
+     Only sin, cos, tan, cot, sec, cosec (csc) are known. Check spelling.
+
+ Server Result: Error: Invalid angle value in &#x27;...&#x27;
+     The angle is not a number (e.g.  sin abc ).
+
+ Server Result: Undefined (tan 90.0 ... tends to infinity)
+     Normal: tan 90 and tan 270 (and sec 90, cot 0/180, cosec 0/180) are undefined.
+
+ Result looks &quot;wrong&quot;, e.g. sin 30 is 0.5 but you expected something else
+     Remember the angle is in DEGREES. For radians type the word rad:  sin 1.57 rad.
+
+ Client Error: Connection reset / EOFException
+     The server stopped. Restart both, server first. (The server handles ONE client and
+     exits after &quot;stop&quot;.)
+
+ Wireshark shows no packets
+     Use &quot;Adapter for loopback traffic capture&quot; and start capturing BEFORE the programs.
+     Filter spelling:  tcp.port == 3333 (two equals signs).
+
+<span class="rule"></span><span class="h" id="s6">6. EXPLANATION (BEGINNER FRIENDLY)</span>
+6.1 What the question means
+  We build a CALCULATOR AS A SERVICE. The client has the keyboard and screen; it sends a
+  request such as &quot;sin 30&quot; over the network; the server does the maths and sends the
+  answer back. Part a (Experiment 11a) did arithmetic (+ - * / % ^); this part b does
+  TRIGONOMETRY: sin, cos, tan, cot, sec, cosec.
+
+6.2 Sockets and TCP in simple words
+  - The server is like a shop with a phone. The IP address (127.0.0.1 = this computer) is
+    the building; the PORT (3333) is the extension.
+  - ServerSocket = the phone, switched on, waiting. accept() = answer the phone; it BLOCKS
+    (waits) until a client calls and returns a Socket = the live call.
+  - new Socket(&quot;localhost&quot;, 3333) = the client dials. The TCP three-way handshake happens
+    here (SYN, SYN+ACK, ACK). &quot;localhost&quot; is just another name for 127.0.0.1.
+  - A socket has an input stream (arriving bytes) and an output stream (bytes we send).
+    DataInputStream.readUTF() and DataOutputStream.writeUTF() send/receive whole Strings.
+  - TCP = reliable, ordered, connection oriented (a phone call). UDP = no connection, no
+    guarantee (posting letters).
+
+6.3 The protocol
+    client sends a text line:  &quot;sin 30&quot;
+    server replies with a text line:  &quot;0.500000&quot;   (or an error / &quot;Undefined ...&quot; text)
+    ... repeated on the same connection ...
+    client sends &quot;stop&quot; -&gt; the server ends and closes (it sends no reply).
+  Each line is sent with writeUTF: 2 length bytes + the text bytes (&quot;sin 30&quot; = 2 + 6 = 8).
+
+6.4 ServerTCP.java block by block
+  final int PORT = 3333;                       the port.
+  ServerSocket ss = new ServerSocket(PORT);    open the port and listen; print the banner.
+  Socket s = ss.accept();                      wait for ONE client (blocks); prints
+                                               &quot;Client connected from: /127.0.0.1&quot;.
+  DataInputStream din / DataOutputStream dout  din = requests from the client,
+                                               dout = results to the client.
+  while (true) {
+     String input = din.readUTF();             wait for the next request.
+     if &quot;stop&quot; -&gt; break.                       (equalsIgnoreCase, so STOP also works.)
+     String response = calculateTrig(input.trim());    do the maths.
+     dout.writeUTF(response); dout.flush();            send the answer immediately.
+  }
+  din.close(); dout.close(); s.close(); ss.close();     close everything (TCP FIN).
+  catch (Exception e) -&gt; prints &quot;Server Error: ...&quot;.
+
+  calculateTrig(String input) - the trig calculator:
+     cleaned = input with &quot;(&quot; replaced by a space and &quot;)&quot; removed, so &quot;sin(30)&quot; becomes
+               &quot;sin 30&quot;. parts = cleaned.split(&quot;\\s+&quot;) = the words. Fewer than 2 words
+               -&gt; &quot;Error: Invalid format ...&quot;.
+     func  = parts[0] in lower case (sin, cos, tan, cot, sec, cosec/csc).
+     angle = Double.parseDouble(parts[1]).
+     isRadians = true only if there is a third word equal to &quot;rad&quot;.
+     rad = isRadians ? angle : Math.toRadians(angle)
+           (Java&#x27;s Math.sin/cos/tan need RADIANS, so degrees are converted:
+            radians = degrees x pi / 180.)
+     deg = the angle in degrees; normalizedDeg = ((deg % 360) + 360) % 360 reduces it to
+           0..360 so that &quot;undefined&quot; angles (like 450 = 90) are detected.
+     switch (func):
+        &quot;sin&quot;  -&gt; Math.sin(rad)        &quot;cos&quot; -&gt; Math.cos(rad)
+        &quot;tan&quot;  -&gt; undefined at 90 and 270 degrees, else Math.tan(rad)
+        &quot;cot&quot;  -&gt; 1 / tan, undefined at 0, 180, 360
+        &quot;sec&quot;  -&gt; 1 / cos, undefined at 90 and 270
+        &quot;cosec&quot; / &quot;csc&quot; -&gt; 1 / sin, undefined at 0, 180, 360
+        default -&gt; &quot;Error: Unknown trigonometric function ...&quot;
+     Clean-up: tiny results (below 1e-12) become exactly 0, results within 1e-12 of 1 or
+        -1 become exactly 1 or -1 (removes floating-point noise such as 1.2e-16 for sin 180).
+     Formatting: whole numbers print without decimals (1, 0), others as String.format
+        (&quot;%.6f&quot;) = six decimals (0.500000).
+     NumberFormatException (angle not a number) -&gt; &quot;Error: Invalid angle value in ...&quot;.
+
+  ClientTCP.java block by block
+  SERVER_IP = &quot;localhost&quot;; PORT = 3333         where to connect.
+  Socket s = new Socket(SERVER_IP, PORT);      connect (handshake). A ConnectException is
+                                               caught and prints &quot;Could not connect ...&quot;.
+  din / dout / br                              read from server / write to server / read
+                                               the keyboard.
+  str = your request, str2 = the server&#x27;s result.
+  while (!str.equalsIgnoreCase(&quot;stop&quot;)) {
+     print &quot;Enter Trig Request (e.g. &#x27;sin 30&#x27;): &quot;; str = br.readLine();
+     empty line -&gt; continue.
+     dout.writeUTF(str.trim()); dout.flush();          send the request.
+     if &quot;stop&quot;: print &quot;Exiting trigonometric calculator client...&quot; and break.
+     str2 = din.readUTF();                             wait for the result (blocks).
+     print &quot;Server Result: &quot; + str2;
+  }
+  dout.close(); din.close(); s.close(); print &quot;Connection closed.&quot;.
+
+6.5 What the output means
+  sin 30 = 0.5, cos 60 = 0.5 (shown as 0.500000 because of six-decimal formatting) and
+  tan 45 = 1 (a whole number, so no decimals). The server window logs &quot;Received request&quot;
+  and &quot;Sending result&quot; for each exchange.
+
+6.6 What the Wireshark packets mean
+  - 1-3 handshake; 4/6, 8/10, 12/14 = three request/response pairs; 16 = &quot;stop&quot;;
+    18-21 = close.
+  - Len = 2 + text length (writeUTF length prefix): &quot;sin 30&quot; 8, &quot;0.500000&quot; 10, &quot;1&quot; 3.
+  - Len=0 packets are plain acknowledgements; Seq/ACK numbers count bytes.
+
+6.7 What we did
+  Compiled the TCP trigonometric server and client with javac, started the server first
+  and the client second on port 3333, sent sin 30, cos 60, tan 45 and stop, and captured
+  the traffic on the loopback adapter to show the handshake, the request/response
+  segments and the close.
+
+<span class="rule"></span><span class="h" id="s7">7. VIVA QUESTIONS AND ANSWERS</span>
+<span class="qq">Q1. What is a socket?</span>
+<span class="aa">A1. One endpoint of a two-way link between two programs, identified by IP address + port.</span>
+
+<span class="qq">Q2. What are Berkeley sockets?</span>
+<span class="aa">A2. The standard socket API (socket, bind, listen, accept, connect, send, recv, close)</span>
+    from BSD Unix at UC Berkeley; Java&#x27;s Socket/ServerSocket follow it.
+
+<span class="qq">Q3. Difference between ServerSocket and Socket?</span>
+<span class="aa">A3. ServerSocket listens and accepts connections; Socket is the live connection for</span>
+    sending and receiving. accept() returns a Socket.
+
+<span class="qq">Q4. What does accept() do?</span>
+<span class="aa">A4. Blocks (waits) until a client connects, then returns a Socket for that client.</span>
+
+<span class="qq">Q5. What is a blocking call? Which are used here?</span>
+<span class="aa">A5. A call that waits until something happens: accept(), readUTF(), readLine().</span>
+
+<span class="qq">Q6. Why must the server be started first?</span>
+<span class="aa">A6. The client connects to a listening port; otherwise &quot;Connection refused&quot;.</span>
+
+<span class="qq">Q7. TCP vs UDP?</span>
+<span class="aa">A7. TCP: connection oriented, reliable, ordered, flow/congestion control. UDP:</span>
+    connectionless, unreliable, faster, 8-byte header.
+
+<span class="qq">Q8. Why TCP for a calculator?</span>
+<span class="aa">A8. Requests and answers must arrive complete and in order; TCP guarantees that.</span>
+
+<span class="qq">Q9. Explain the three-way handshake.</span>
+<span class="aa">A9. Client SYN -&gt; server SYN+ACK -&gt; client ACK; then the connection is established</span>
+    (packets 1, 2, 3).
+
+<span class="qq">Q10. How is a TCP connection closed?</span>
+<span class="aa">A10. Each side sends FIN and the other ACKs: four segments (packets 18-21).</span>
+
+<span class="qq">Q11. What is a port number? Range?</span>
+<span class="aa">A11. A 16-bit number (0-65535) that selects the program. Well-known 0-1023, registered</span>
+     1024-49151, dynamic 49152-65535. We use 3333.
+
+<span class="qq">Q12. Why is the client port (63222) different each run?</span>
+<span class="aa">A12. The OS assigns a free temporary (ephemeral) port to the client.</span>
+
+<span class="qq">Q13. What are 127.0.0.1 and localhost?</span>
+<span class="aa">A13. The loopback address and its name: this same computer. Traffic never leaves the PC.</span>
+
+<span class="qq">Q14. Why use the loopback adapter? Why no Ethernet header?</span>
+<span class="aa">A14. Packets stay inside the PC. Loopback frames have only a 4-byte Null/Loopback</span>
+     header, no MAC addresses.
+
+<span class="qq">Q15. What is a stream?</span>
+<span class="aa">A15. An ordered flow of bytes: getInputStream() receives, getOutputStream() sends.</span>
+
+<span class="qq">Q16. Why DataInputStream/DataOutputStream?</span>
+<span class="aa">A16. For readUTF/writeUTF: sending Strings together with their length.</span>
+
+<span class="qq">Q17. What exactly does writeUTF send?</span>
+<span class="aa">A17. A 2-byte length then the text. &quot;sin 30&quot; -&gt; 00 06 + 6 bytes = 8 (Len=8).</span>
+
+<span class="qq">Q18. What does flush() do?</span>
+<span class="aa">A18. Pushes buffered data out immediately; otherwise the receiver may wait forever.</span>
+
+<span class="qq">Q19. Why does Math.sin need radians? How are degrees converted?</span>
+<span class="aa">A19. Java&#x27;s trig functions work in radians. Math.toRadians(angle) = angle x pi / 180.</span>
+
+<span class="qq">Q20. How does the program know if the angle is in radians?</span>
+<span class="aa">A20. If the third word is &quot;rad&quot; (sin 1.57 rad), else degrees are assumed.</span>
+
+<span class="qq">Q21. How are cot, sec and cosec computed?</span>
+<span class="aa">A21. cot = 1/tan, sec = 1/cos, cosec = 1/sin (Java has no direct functions).</span>
+
+<span class="qq">Q22. Why is tan 90 &quot;Undefined&quot;?</span>
+<span class="aa">A22. tan = sin/cos and cos 90 = 0, so the value tends to infinity. The server checks the</span>
+     angle (normalised to 0-360) before calling Math.tan.
+
+<span class="qq">Q23. Why print 0.500000 but 1?</span>
+<span class="aa">A23. If the result is a whole number it is printed without decimals; otherwise</span>
+     String.format(&quot;%.6f&quot;) gives six decimal places.
+
+<span class="qq">Q24. Why does the server round tiny values to 0?</span>
+<span class="aa">A24. Floating-point error: sin 180 would otherwise print 1.2E-16 instead of 0. Values</span>
+     within 1e-12 of 0, 1 or -1 are snapped to those numbers.
+
+<span class="qq">Q25. Why does cos 3.14 rad give -0.999999 and not -1?</span>
+<span class="aa">A25. 3.14 is only an approximation of pi, so the result is -0.9999987..., printed with</span>
+     6 decimals as -0.999999.
+
+<span class="qq">Q26. How does the client end the session?</span>
+<span class="aa">A26. It sends &quot;stop&quot; and closes. The server sees &quot;stop&quot;, breaks out of its loop and</span>
+     closes. No reply is sent to &quot;stop&quot;.
+
+<span class="qq">Q27. How many clients can this server handle?</span>
+<span class="aa">A27. One (accept() is called once). For many, call accept() in a loop and start a Thread</span>
+     per client.
+
+<span class="qq">Q28. What are sequence and ACK numbers? Example.</span>
+<span class="aa">A28. Byte counters. After the 8-byte request in packet 4 the server&#x27;s ACK number is</span>
+     1 + 8 = 9 (packet 5); after the 10-byte answer the client&#x27;s ACK is 1 + 10 = 11.
+
+<span class="qq">Q29. Why are there Len=0 packets?</span>
+<span class="aa">A29. Pure acknowledgements and handshake/FIN packets carry no application data.</span>
+
+<span class="qq">Q30. What does the PSH flag mean?</span>
+<span class="aa">A30. Push: hand the data to the application immediately; set because we flush().</span>
+
+<span class="qq">Q31. Is the traffic secure?</span>
+<span class="aa">A31. No, it is plain text visible with Follow &gt; TCP Stream. TLS (SSLSocket) would encrypt.</span>
+
+<span class="qq">Q32. Which layer is TCP and which is the calculator protocol?</span>
+<span class="aa">A32. TCP is the transport layer; the request/response text protocol is the application</span>
+     layer on top of it.
+
+<span class="qq">Q33. What is the difference between 11a and 11b?</span>
+<span class="aa">A33. Same network code (same sockets, same loop). Only the calculation method differs:</span>
+     calculate() for arithmetic versus calculateTrig() for trigonometry (and 11b&#x27;s
+     client connects to &quot;localhost&quot; while 11a&#x27;s uses &quot;127.0.0.1&quot;: same address).
+
+<span class="qq">Q34. How would you run it between two computers?</span>
+<span class="aa">A34. Put the server PC&#x27;s IP address in SERVER_IP in ClientTCP, allow port 3333 in the</span>
+     firewall, keep both on the same network.
+<span class="rule"></span>
+END OF GUIDE
+<span class="rule"></span>
+</pre></div></div></div>
+<div class="pane" id="question"><div class="doc"><div class="bar"><b>Question.txt</b><div><button class="btn ghost sm" data-copy="#qt">Copy</button><a class="btn ghost sm" href="../Experiment_11b/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="qt">Experiment 11b: TCP Socket Programming for Arithmetic and Trigonometric Calculator
 ==================================================================================
 
 PROBLEM STATEMENT
@@ -563,8 +1088,8 @@ Close the programs with Ctrl+C if they do not stop by themselves.
 
 Source files in this folder: ClientTCP.java, ServerTCP.java
 (Wireshark_Steps.txt and the .pcapng capture, if present, show how the traffic was captured.)
-</pre></div>
-<div class="pane" id="c"><div class="file"><h3>ClientTCP.java <a class="btn alt" href="../Experiment_11b/ClientTCP.java" download>Download</a></h3><pre>// Experiment 11b: TCP Socket Programming for Arithmetic and Trigonometric Calculator
+</pre></div></div>
+<div class="pane" id="code"><div class="fileblock"><h3>ClientTCP.java</h3><div class="doc"><div class="bar"><b>ClientTCP.java</b><div><button class="btn ghost sm" data-copy="#fClientTCPjava">Copy</button><a class="btn ghost sm" href="../Experiment_11b/ClientTCP.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="fClientTCPjava">// Experiment 11b: TCP Socket Programming for Arithmetic and Trigonometric Calculator
 //
 // Problem Statement:
 // To develop a client-server calculator using TCP sockets that performs arithmetic and trigonometric operations
@@ -659,7 +1184,7 @@ public class ClientTCP {
         }
     }
 }
-</pre></div><div class="file"><h3>Experiment_11b_capture.pcapng <small>Open in Wireshark</small> <a class="btn alt" href="../Experiment_11b/Experiment_11b_capture.pcapng" download>Download</a></h3></div><div class="file"><h3>ServerTCP.java <a class="btn alt" href="../Experiment_11b/ServerTCP.java" download>Download</a></h3><pre>// Experiment 11b: TCP Socket Programming for Arithmetic and Trigonometric Calculator
+</pre></div></div><div class="fileblock"><h3>Experiment_11b_capture.pcapng <small>Open this in Wireshark (File > Open)</small></h3><a class="btn primary sm" href="../Experiment_11b/Experiment_11b_capture.pcapng" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download Experiment_11b_capture.pcapng</a></div><div class="fileblock"><h3>ServerTCP.java</h3><div class="doc"><div class="bar"><b>ServerTCP.java</b><div><button class="btn ghost sm" data-copy="#fServerTCPjava">Copy</button><a class="btn ghost sm" href="../Experiment_11b/ServerTCP.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="fServerTCPjava">// Experiment 11b: TCP Socket Programming for Arithmetic and Trigonometric Calculator
 //
 // Problem Statement:
 // To develop a client-server calculator using TCP sockets that performs arithmetic and trigonometric operations
@@ -846,5 +1371,5 @@ Math.abs(normalizedDeg - 360) &lt; 1e-6) {
         }
     }
 }
-</pre></div></div>
-<script>document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.pane').forEach(e=>e.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on')});</script></main><footer>Free for students. Every experiment folder is self-contained: question, guide, code and the Packet Tracer / Wireshark file.</footer></body></html>
+</pre></div></div></div>
+<div class="pn"><a href="11a.html"><small>&larr; Previous</small><span>Exp 11A: TCP Socket Programming for Arithmetic and Trigonom</span></a><a class="next" href="12a.html"><small>Next &rarr;</small><span>Exp 12A: TCP Socket Programming for Audio and Video File Tr</span></a></div></main><footer><div class="wrap"><span>CN Lab Hub &middot; Computer Networks lab, exam ready</span><span>Question &middot; Guide &middot; Code &middot; Packet Tracer / Wireshark files</span></div></footer><div class="toast" id="toast"></div><script src="../app.js"></script></body></html>

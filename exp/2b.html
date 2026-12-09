@@ -1,10 +1,17 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Experiment 2(b): Switch and Router Configuration Using Cisco Packet Tracer</title><meta name="description" content="Switch and Router Configuration Using Cisco Packet Tracer"><link rel="stylesheet" href="../style.css"></head><body><header class="top"><b><a href="../index.html" style="color:inherit">CN Lab Hub</a></b><span>Computer Networks - all 23 experiments, exam ready</span></header><main><p><a href="../index.html">&larr; All experiments</a></p>
-<h1>Experiment 2(b): Switch and Router Configuration Using Cisco Packet Tracer</h1><p><span class="tag">Packet Tracer</span></p>
-<div class="row"><a class="btn" href="../zips/Experiment_2b.zip">Download whole folder (.zip)</a>
-<a class="btn alt" href="../Experiment_2b/Guide.txt" download>Guide.txt</a>
-<a class="btn alt" href="../Experiment_2b/Question.txt" download>Question.txt</a></div><div class="note">The .pkt file was made in Cisco Packet Tracer 9.0.0 - open it in Packet Tracer 9.0 or newer (older versions refuse it). Practise by building it yourself from the Guide, then compare with the .pkt.</div>
-<div class="tabs"><button class="on" data-p="g">Guide</button><button data-p="q">Question</button><button data-p="c">Code / files</button></div>
-<div class="pane on" id="g"><pre>=====================================================================================
+<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070b12"><title>Experiment 2(b): Switch and Router Configuration Using Cisco Packet Tracer - CN Lab Hub</title><meta name="description" content="Switch and Router Configuration Using Cisco Packet Tracer: question, step-by-step guide, code and viva answers."><meta property="og:title" content="Experiment 2(b): Switch and Router Configuration Using Cisco Packet Tracer - CN Lab Hub"><meta property="og:description" content="Switch and Router Configuration Using Cisco Packet Tracer: question, step-by-step guide, code and viva answers."><meta property="og:type" content="website"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338e1ff'/%3E%3Cstop offset='1' stop-color='%238b7bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='41' font-family='monospace' font-size='24' font-weight='900' text-anchor='middle' fill='%2306101c'%3ECN%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="../style.css"><script>try{var t=localStorage.getItem("cnhub-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script></head><body><div id="prog"></div><header class="nav"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">CN</span>CN Lab <em>Hub</em></a><span class="sp"></span><a class="navlink hide-m" href="../index.html#experiments">Experiments</a><a class="btn primary sm" href="../zips/All_Experiments.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> All (ZIP)</a><button class="icon-btn" data-theme-toggle aria-label="Toggle theme">&#9790;</button></div></header><main class="wrap">
+<div class="crumbs"><a href="../index.html">Home</a><span>/</span><a href="../index.html#experiments">Experiments</a><span>/</span><span>Experiment 2B</span></div>
+<div class="ehead"><span class="tag pt">Packet Tracer</span><h1>Experiment 2(b): Switch and Router Configuration Using Cisco Packet Tracer</h1></div>
+<div class="dl">
+ <div class="panel bigdl"><h2>Download</h2>
+  <a class="btn primary" href="../zips/Experiment_2b.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download whole folder (ZIP, 60.1 KB)</a>
+  <p>One click gets the question, the guide, the code and the Packet Tracer (.pkt) file for this experiment. Unzip and follow <b>Guide.txt</b>.</p></div>
+ <div class="panel"><h2>Or pick a single file</h2><div class="files"><div class="frow"><span class="fb ">TXT</span><div class="fn"><b>Commands.txt</b><small>Commands / output &middot; 3.9 KB</small></div><a class="btn ghost sm" href="../Experiment_2b/Commands.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">PKT</span><div class="fn"><b>Experiment_2b_Switch_Router_VLAN.pkt</b><small>Cisco Packet Tracer file &middot; 48.9 KB</small></div><a class="btn ghost sm" href="../Experiment_2b/Experiment_2b_Switch_Router_VLAN.pkt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb g">TXT</span><div class="fn"><b>Guide.txt</b><small>Step-by-step guide + viva &middot; 24.5 KB</small></div><a class="btn ghost sm" href="../Experiment_2b/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb q">TXT</span><div class="fn"><b>Question.txt</b><small>The question / problem statement &middot; 1.4 KB</small></div><a class="btn ghost sm" href="../Experiment_2b/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div></div>
+</div>
+<div class="note"><span>&#9888;</span><span>The <b>.pkt</b> file was saved in <b>Cisco Packet Tracer 9.0.0</b>. Open it in Packet Tracer <b>9.0 or newer</b> &ndash; older versions refuse it. Best practice: build it yourself from the Guide first, then compare with the .pkt.</span></div>
+<div class="tabs" role="tablist"><button class="on" data-p="guide">Guide</button><button data-p="question">Question</button><button data-p="code">Code &amp; files</button></div>
+<div class="pane on" id="guide"><div class="reader"><nav class="toc"><h4>Contents</h4><a href="#s1">1. TITLE AND QUESTION</a><a href="#s2">2. WHAT YOU NEED</a><a href="#s3">3. STEP-BY-STEP BUILD</a><a href="#s4">4. QUICK CHECK (using the provided .pkt)</a><a href="#s5">5. COMMON ERRORS AND FIXES</a><a href="#s6">6. EXPLANATION (BEGINNER FRIENDLY)</a><a href="#s7">7. VIVA QUESTIONS AND ANSWERS</a></nav>
+ <div class="doc"><div class="bar"><b>Guide.txt</b><div><button class="btn ghost sm" data-wrap="#gt">No wrap</button><button class="btn ghost sm" data-copy="#gt">Copy guide</button><a class="btn ghost sm" href="../Experiment_2b/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div>
+ <pre class="t" id="gt" data-raw="=====================================================================================
 EXPERIMENT 2(b) GUIDE - SWITCH AND ROUTER CONFIGURATION (VLANs + ROUTER ON A STICK)
 Cisco Packet Tracer 9 - rebuild it from scratch using only this file
 =====================================================================================
@@ -438,8 +445,435 @@ WHAT EACH TEST PROVES
  A. VLAN 1; all ports start there until changed.
  Q40. How do you save work?
  A. write memory on each device, and File &gt; Save for the .pkt file.
-</pre></div>
-<div class="pane" id="q"><pre>Experiment 2(b): Switch and Router Configuration Using Cisco Packet Tracer
+"><span class="rule"></span>
+EXPERIMENT 2(b) GUIDE - SWITCH AND ROUTER CONFIGURATION (VLANs + ROUTER ON A STICK)
+Cisco Packet Tracer 9 - rebuild it from scratch using only this file
+<span class="rule"></span>
+
+<span class="h" id="s1">1. TITLE AND QUESTION</span>
+Experiment 2(b): Switch and Router Configuration Using Cisco Packet Tracer
+
+Question: To configure switches and routers using Cisco Packet Tracer, assign IP
+addresses, configure switch ports, and establish connectivity between different
+networks.
+
+What we build: 1 router (R1), 1 switch (SW1), 4 PCs. Two VLANs on the switch
+(VLAN 10 = CSE, VLAN 20 = IT). One cable from the switch to the router carries both
+VLANs (trunk). The router has two sub-interfaces, one per VLAN, and routes between
+the VLANs. This is called &quot;router on a stick&quot;.
+
+
+<span class="h" id="s2">2. WHAT YOU NEED</span>
+ - Cisco Packet Tracer 9 (File &gt; New to start with an empty workspace).
+ - For a quick check: the file Experiment_2b_Switch_Router_VLAN.pkt in this folder.
+ - Commands.txt in this folder has the same commands (with extra hardening lines).
+ - Time: about 15 minutes once you know the steps.
+
+
+<span class="h" id="s3">3. STEP-BY-STEP BUILD</span>
+
+<span class="st">STEP A - PLACE THE DEVICES</span>
+ The device bar is at the bottom-left of Packet Tracer. Click a CATEGORY icon, then
+ a model in the box next to it, then click on the workspace to drop it.
+   1) Routers category  -&gt; choose 2911        -&gt; drop 1 router  (rename later to R1)
+   2) Switches category -&gt; choose 2960        -&gt; drop 1 switch  (rename later to SW1)
+   3) End Devices category -&gt; choose PC       -&gt; drop 4 PCs     (named PC0 PC1 PC2 PC3)
+ Layout: router on top, switch in the middle, 4 PCs in a row at the bottom.
+ (The hostname we type in the CLI is the name that matters for the exam. The label
+ under the icon can be changed by clicking the device &gt; Config tab &gt; Display Name.)
+
+<span class="st">STEP B - CABLES</span>
+ Click the CONNECTIONS icon (the orange lightning bolt, bottom-left), then choose
+ &quot;Copper Straight-Through&quot; (a solid black line). Click the first device, pick the
+ port from the little menu, then click the second device and pick its port.
+
+   Cable   From device / port          To device / port
+   -----   ------------------------    ---------------------------
+   1       R1  GigabitEthernet0/0      SW1 GigabitEthernet0/1   (this will be the trunk)
+   2       PC0 FastEthernet0           SW1 FastEthernet0/1
+   3       PC1 FastEthernet0           SW1 FastEthernet0/2
+   4       PC2 FastEthernet0           SW1 FastEthernet0/11
+   5       PC3 FastEthernet0           SW1 FastEthernet0/12
+
+ Link light colours (the little dots at the cable ends):
+   - They start orange (port coming up), then turn GREEN after about 30 seconds.
+     Click the yellow &quot;Fast Forward Time&quot; button at the bottom to speed it up.
+   - The R1 end stays RED until you type &#x27;no shutdown&#x27; on R1 Gi0/0 (routers ports
+     are shut down by default). After that it turns green.
+
+<span class="st">STEP C - CONFIGURE EACH DEVICE</span>
+ To open a device: double-click it. Click the CLI tab. Click inside the black window
+ and press Enter. Check the title bar says the right device name (SW1 or R1/Router)!
+
+ ---- C1. SWITCH SW1 (double-click the switch, CLI tab) ----
+ A switch normally gives no initial dialog. If you ever see
+   &quot;Would you like to enter the initial configuration dialog? [yes/no]:&quot;  type  no
+ Prompt then is  Switch&gt;
+
+   Switch&gt; enable                      &lt;- go to privileged mode, prompt becomes Switch#
+   Switch# configure terminal          &lt;- enter global configuration mode
+   Switch(config)# hostname SW1        &lt;- name the switch
+   SW1(config)# vlan 10                &lt;- create VLAN 10 and enter its config
+   SW1(config-vlan)# name CSE          &lt;- give VLAN 10 the name CSE
+   SW1(config-vlan)# exit              &lt;- back to global config
+   SW1(config)# vlan 20                &lt;- create VLAN 20
+   SW1(config-vlan)# name IT           &lt;- name it IT
+   SW1(config-vlan)# exit
+   SW1(config)# interface range FastEthernet0/1 - 2    &lt;- select ports Fa0/1 and Fa0/2
+   SW1(config-if-range)# switchport mode access        &lt;- these are PC ports (access)
+   SW1(config-if-range)# switchport access vlan 10     &lt;- put them in VLAN 10
+   SW1(config-if-range)# exit
+   SW1(config)# interface range FastEthernet0/11 - 12  &lt;- select ports Fa0/11, Fa0/12
+   SW1(config-if-range)# switchport mode access
+   SW1(config-if-range)# switchport access vlan 20     &lt;- put them in VLAN 20
+   SW1(config-if-range)# exit
+   SW1(config)# interface GigabitEthernet0/1           &lt;- the port going to the router
+   SW1(config-if)# switchport mode trunk               &lt;- trunk = carries all VLANs
+   SW1(config-if)# exit
+   SW1(config)# end                                    &lt;- back to privileged mode
+   SW1# show vlan brief                &lt;- check: VLAN 10 and 20 with their ports
+   SW1# show interfaces trunk          &lt;- Gi0/1 trunking (appears only AFTER the router
+                                          port is turned on in C2; empty before that)
+   SW1# write memory                   &lt;- save to startup-config
+
+ Note the spaces: &quot;FastEthernet0/1 - 2&quot; has a space before and after the dash.
+
+ OPTIONAL EXTRA LINES (these are in Commands.txt and in the .pkt; not needed for the
+ ping to work). Type them in global config (SW1(config)#) before &#x27;end&#x27;:
+   no ip domain-lookup                    &lt;- stops slow DNS lookup on mistyped words
+   enable secret class62                  &lt;- password class62 for privileged mode
+   service password-encryption            &lt;- hides plain passwords in the config
+   banner motd #Authorized access only#   &lt;- message shown at login (# = delimiter)
+   line console 0                         &lt;- console line settings
+    password cisco                        &lt;- console password
+    login                                 &lt;- ask for it
+    exit
+   line vty 0 4                           &lt;- remote (telnet) lines
+    password cisco
+    login
+    exit
+   interface vlan 10                      &lt;- management interface of the switch
+    ip address 192.168.10.2 255.255.255.0
+    no shutdown
+    exit
+   ip default-gateway 192.168.10.1        &lt;- switch&#x27;s gateway for management traffic
+ (After you set enable secret and console password, they will be asked next time.)
+
+ ---- C2. ROUTER R1 (double-click the router, CLI tab) ----
+ Click in the window, press Enter. You see:
+   &quot;Would you like to enter the initial configuration dialog? [yes/no]:&quot;  type  no
+ Press Enter again until you see  Router&gt;
+
+   Router&gt; enable                      &lt;- privileged mode  (Router#)
+   Router# configure terminal          &lt;- global configuration mode
+   Router(config)# hostname R1         &lt;- name the router (ONLY works in config mode)
+   R1(config)# interface GigabitEthernet0/0     &lt;- the port cabled to the switch
+   R1(config-if)# no shutdown          &lt;- switch the port ON (link turns green)
+   R1(config-if)# exit
+   R1(config)# interface GigabitEthernet0/0.10  &lt;- sub-interface for VLAN 10
+   R1(config-subif)# encapsulation dot1Q 10     &lt;- accept frames tagged VLAN 10 (FIRST!)
+   R1(config-subif)# ip address 192.168.10.1 255.255.255.0   &lt;- gateway of VLAN 10
+   R1(config-subif)# exit
+   R1(config)# interface GigabitEthernet0/0.20  &lt;- sub-interface for VLAN 20
+   R1(config-subif)# encapsulation dot1Q 20
+   R1(config-subif)# ip address 192.168.20.1 255.255.255.0   &lt;- gateway of VLAN 20
+   R1(config-subif)# exit
+   R1(config)# end
+   R1# show ip interface brief         &lt;- check addresses and up/up
+   R1# write memory                    &lt;- save
+
+ (The prompt inside a sub-interface shows as R1(config-subif)#. The main port
+ Gi0/0 itself gets NO ip address.)
+
+ OPTIONAL EXTRA LINES for R1 (same idea as the switch), in config mode:
+   no ip domain-lookup, enable secret class62, service password-encryption,
+   banner motd #Authorized access only#, line console 0 / password cisco / login /
+   exit, line vty 0 4 / password cisco / login / exit, and under each sub-interface
+   &quot;description CSE VLAN gateway&quot; / &quot;description IT VLAN gateway&quot;.
+
+<span class="st">STEP D - SET THE PC IP ADDRESSES</span>
+ Double-click a PC &gt; Desktop tab &gt; IP Configuration. Choose &quot;Static&quot; and type:
+
+   PC    IP Address       Subnet Mask      Default Gateway
+   ---   --------------   --------------   ---------------
+   PC0   192.168.10.11    255.255.255.0    192.168.10.1
+   PC1   192.168.10.12    255.255.255.0    192.168.10.1
+   PC2   192.168.20.11    255.255.255.0    192.168.20.1
+   PC3   192.168.20.12    255.255.255.0    192.168.20.1
+
+ (If you type the IP and click in the mask box, the mask often fills itself in.)
+ Close the window; the settings are kept automatically.
+
+<span class="st">STEP E - TEST</span>
+ 1) PC0 &gt; Desktop &gt; Command Prompt:
+      C:\&gt; ping 192.168.10.1      (its own gateway, R1 sub-interface)
+      C:\&gt; ping 192.168.10.12     (PC1, same VLAN)
+      C:\&gt; ping 192.168.20.11     (PC2, other VLAN, goes through the router)
+    Real Packet Tracer results (checked):
+      ping 192.168.10.1  -&gt; 4 replies, TTL=255 (the router answers with TTL 255)
+      ping 192.168.10.12 -&gt; 4 replies, TTL=128 (same VLAN, no router)
+      ping 192.168.20.11 -&gt; &quot;Request timed out.&quot; then 3 x &quot;Reply from 192.168.20.11:
+                            bytes=32 time&lt;1ms TTL=127&quot;, Sent=4 Received=3 Lost=1 (25%)
+      ping 192.168.20.12 -&gt; same: 1 timeout, then 3 replies TTL=127
+    The FIRST ping to another VLAN loses 1 packet (ARP learning; sometimes 1-3). Run it
+    again and 4 of 4 reply. That is normal, not an error. TTL 127 = 128 minus 1 router
+    hop, which proves the packet went through R1.
+ 2) On the switch (CLI): show vlan brief
+    Real output (checked):
+      VLAN Name                  Status    Ports
+      1    default               active    Fa0/3, Fa0/4, Fa0/5, Fa0/6 ... Fa0/10,
+                                           Fa0/13 ... Fa0/24, Gig0/2
+      10   CSE                   active    Fa0/1, Fa0/2
+      20   IT                    active    Fa0/11, Fa0/12
+      1002 fddi-default          active
+      1003 token-ring-default    active
+      1004 fddinet-default       active
+      1005 trnet-default         active
+      (VLAN 1 default holds all the other ports; Gi0/1 is not listed as it is a trunk)
+ 3) show interfaces trunk
+    Real output (checked):
+      Port    Mode   Encapsulation  Status     Native vlan
+      Gig0/1  on     802.1q         trunking   1
+      Port    Vlans allowed on trunk            -&gt; 1-1005
+      Port    Vlans allowed and active in management domain -&gt; 1,10,20
+      Port    Vlans in spanning tree forwarding state and not pruned -&gt; 1,10,20
+ 4) On the router: show ip interface brief
+    Real output (checked):
+      Interface              IP-Address     OK? Method Status                Protocol
+      GigabitEthernet0/0     unassigned     YES unset  up                    up
+      GigabitEthernet0/0.10  192.168.10.1   YES manual up                    up
+      GigabitEthernet0/0.20  192.168.20.1   YES manual up                    up
+      GigabitEthernet0/1     unassigned     YES unset  administratively down down
+      GigabitEthernet0/2     unassigned     YES unset  administratively down down
+      Vlan1                  unassigned     YES unset  administratively down down
+    (Unused ports Gi0/1, Gi0/2 and Vlan1 stay administratively down; normal.)
+ 5) Optional: show ip route on R1 shows two C (connected) routes plus L (local) lines.
+    Real output (checked):
+      C  192.168.10.0/24 is directly connected, GigabitEthernet0/0.10
+      L  192.168.10.1/32 is directly connected, GigabitEthernet0/0.10
+      C  192.168.20.0/24 is directly connected, GigabitEthernet0/0.20
+      L  192.168.20.1/32 is directly connected, GigabitEthernet0/0.20
+
+<span class="st">STEP F - SAVE</span>
+ - On every device CLI, from privileged mode (#):   write memory
+ - File menu &gt; Save (Ctrl+S) &gt; give a name such as Experiment_2b.pkt.
+
+
+<span class="h" id="s4">4. QUICK CHECK (using the provided .pkt)</span>
+ Open Experiment_2b_Switch_Router_VLAN.pkt, wait until all link dots are green.
+   PC0 &gt; Command Prompt &gt; ping 192.168.20.11   -&gt; replies TTL=127 (first may time out)
+   PC0 &gt; ping 192.168.10.12                    -&gt; replies TTL=128
+   SW1 &gt; show vlan brief                       -&gt; VLAN 10 CSE Fa0/1-2, VLAN 20 IT Fa0/11-12
+   SW1 &gt; show interfaces trunk                 -&gt; Gi0/1 trunking
+   R1  &gt; show ip interface brief               -&gt; Gi0/0.10 and Gi0/0.20 up/up
+ (The .pkt has console password cisco and enable secret class62; the switch/router
+ ask for them when you open the CLI.)
+
+
+<span class="h" id="s5">5. COMMON ERRORS AND FIXES</span>
+ - Typed router commands into the switch window (or the other way round): &quot;Invalid
+   input detected&quot; or odd results. ALWAYS read the title bar of the window first.
+   Router sub-interface commands do not exist on a switch.
+ - &quot;% Invalid input detected at &#x27;^&#x27; marker&quot;: a typo, a wrong mode, or the command does
+   not exist here. The ^ points at the first wrong character. Check the prompt.
+ - &quot;noo shutdown&quot;, &quot;no shtdown&quot; or &quot;no shutdwn&quot;: typo, the command is rejected and the
+   interface stays down. Retype exactly &#x27;no shutdown&#x27; and check show ip interface brief;
+   &quot;administratively down&quot; means shutdown is still on.
+ - Router commands typed into a switch CLI (e.g. &quot;interface GigabitEthernet0/0.10&quot; or
+   &quot;encapsulation dot1Q&quot; on SW1): rejected. Also, after you rename a device with
+   hostname, the prompt changes (SW1#, R1#), so read the prompt to know which device
+   you are on. &#x27;hostname&#x27; must be typed in config mode: Switch(config)#, not Switch#.
+ - If you set the optional console password/enable secret, the CLI asks &quot;Password:&quot;;
+   type cisco, then &#x27;enable&#x27; and class62 (the .pkt in this folder was built that way).
+ - Router window: after you answer &quot;no&quot; to the initial configuration dialog, press
+   Enter and WAIT until the prompt Router&gt; appears (a few seconds) before typing
+   enable. Text typed too early is swallowed, then every later command is rejected
+   (&quot;Invalid input&quot; at Router&gt;).
+ - Router prints &quot;Translating &quot;xyz&quot;...domain server (255.255.255.255)&quot; and hangs for a
+   minute: you typed a word the router does not know (e.g. &quot;no shutdown&quot; in user mode
+   Router&gt;) and it tried a DNS lookup. Wait, or press Ctrl+Shift+6. Prevent it with
+   &quot;no ip domain-lookup&quot; in config mode (it is in the optional lines).
+ - Link on R1 side stays red: &#x27;no shutdown&#x27; was not done on Gi0/0 (not the
+   sub-interfaces; the physical port).
+ - &#x27;encapsulation dot1Q 10&#x27; MUST be typed BEFORE &#x27;ip address&#x27; on a sub-interface. If
+   you give the IP first: &quot;% Configuring IP routing on a LAN subinterface is only
+   allowed if that subinterface is already configured as part of an IEEE 802.10,
+   IEEE 802.1Q, or ISL vLAN.&quot; Fix: type encapsulation first, then the IP.
+ - &#x27;hostname&#x27; typed in Router&gt; or Router# mode: Invalid input. You must be in
+   configure terminal (the (config)# prompt) first.
+ - Ping to the gateway (192.168.10.1) fails from a PC: the PC is on the wrong switch
+   port (e.g. Fa0/3 is still VLAN 1) or the cable is in a different port than the
+   table. Fix the cable or put that port in the right VLAN.
+ - Same-VLAN ping works but other-VLAN ping fails: the trunk is missing. Check
+   &#x27;show interfaces trunk&#x27;; Gi0/1 must show trunking. Type  switchport mode trunk.
+   Also check the router cable goes to SW1 Gi0/1 (the trunk port), not to an access port.
+ - Other-VLAN ping fails but the gateway pings: the PC&#x27;s default gateway is wrong or
+   empty. Re-enter it in IP Configuration. PC2/PC3 need 192.168.20.1.
+ - A PC port was put in &#x27;access&#x27; but the VLAN does not exist: it still works in PT
+   after &#x27;vlan 10&#x27; is created; create VLANs first to avoid confusion.
+ - Wrong VLAN number in encapsulation (dot1Q 10 on the .20 sub-interface) - check
+   &#x27;show running-config&#x27; sub-interface sections.
+ - Forgot to save: after reopening, the config is lost. Use write memory + File &gt; Save.
+ - Mask typed wrongly on a PC (e.g. 255.255.0.0): pings to the other VLAN fail.
+ - First ping lost (&quot;Request timed out&quot;): normal (ARP). Not an error; ping again.
+
+
+<span class="h" id="s6">6. EXPLANATION (BEGINNER FRIENDLY)</span>
+THE PROBLEM
+ A college has two departments, CSE and IT, whose computers plug into the same
+ switch. We want them separated (own network each) but still able to talk when
+ needed. So we create VLANs on the switch, assign IP addresses, set the switch ports
+ properly, and connect the networks through a router.
+
+VLAN (Virtual LAN)
+ One physical switch is split into several separate logical switches. Computers in
+ VLAN 10 cannot talk directly to computers in VLAN 20, even though they are plugged
+ into the same box. Analogy: one building with two floors; people on floor 10 cannot
+ walk into floor 20 without using the lift (the router).
+
+ACCESS PORT vs TRUNK PORT
+ - Access port: belongs to ONE VLAN. Used for PCs. The PC knows nothing about VLANs;
+   frames are untagged.
+ - Trunk port: carries MANY VLANs over one cable between switch and router (or switch
+   and switch). Frames get a small tag saying which VLAN they belong to.
+   Analogy: an access port is a private road for one family, the trunk is a motorway
+   with lane signs.
+
+802.1Q
+ The standard for the VLAN tag put into the Ethernet frame on trunks (a 4-byte tag
+ holding the VLAN ID). &quot;encapsulation dot1Q 10&quot; means &quot;on this sub-interface, frames
+ with tag 10 belong here&quot;.
+
+ROUTER ON A STICK AND SUB-INTERFACES
+ Different VLANs are different IP networks, so a router (Layer 3) is needed to move
+ data between them. Instead of using one router port per VLAN, ONE physical port
+ (Gi0/0) is split into virtual sub-interfaces: Gi0/0.10 for VLAN 10 and Gi0/0.20 for
+ VLAN 20. The packet goes up the cable to the router and comes back down the same cable
+ in the other VLAN - like a stick with the router on top. Name &quot;.10&quot; is only a label;
+ the encapsulation number is what matters.
+
+DEFAULT GATEWAY
+ The address a PC sends packets to when the destination is NOT in its own network.
+ For VLAN 10 PCs it is 192.168.10.1 (R1 Gi0/0.10); for VLAN 20 PCs it is 192.168.20.1.
+ Without a gateway a PC can only talk inside its own VLAN.
+
+INTER-VLAN ROUTING
+ PC0 (192.168.10.11) pings PC2 (192.168.20.11): different network, so PC0 sends to its
+ gateway; R1 receives on .10, sees the destination is on .20, forwards it out of the
+ .20 sub-interface; PC2 replies the same way.
+
+WHAT EACH COMMAND DOES
+ enable                      - enter privileged mode (more rights)
+ configure terminal          - enter configuration mode
+ hostname X                  - name the device
+ vlan 10 / name CSE          - create the VLAN and name it
+ interface range ...         - configure several ports at once
+ switchport mode access      - make the port an access port
+ switchport access vlan 10   - put the port in VLAN 10
+ switchport mode trunk       - make the port a trunk
+ no shutdown                 - turn the port on (router ports start off)
+ encapsulation dot1Q 10      - sub-interface handles VLAN 10 tagged frames
+ ip address A.B.C.D mask     - set the address of the interface
+ end                         - jump back to privileged mode
+ write memory                - save running-config to startup-config
+ show vlan brief             - VLANs and their access ports
+ show interfaces trunk       - trunk ports and VLANs carried
+ show ip interface brief     - all interfaces, IPs and status
+ Optional: enable secret (encrypted privileged password), service password-encryption,
+ banner motd (login message), line console/vty password (login passwords),
+ interface vlan 10 + ip default-gateway (management address of the switch).
+
+WHAT EACH TEST PROVES
+ - ping gateway: PC, access port, VLAN and router sub-interface are all correct.
+ - ping same VLAN (TTL 128): switch forwards frames within the VLAN.
+ - ping other VLAN (TTL 127): trunk, sub-interfaces and routing work. One less than
+   128 because one router was crossed.
+ - show vlan brief: right ports in right VLANs. show interfaces trunk: trunk is on.
+
+
+<span class="h" id="s7">7. VIVA QUESTIONS AND ANSWERS</span>
+<span class="qq"> Q1. What is a VLAN?</span>
+<span class="aa"> A. A logical split of a switch into separate broadcast domains/networks.</span>
+<span class="qq"> Q2. Why use VLANs?</span>
+<span class="aa"> A. Security, smaller broadcast domains, easier grouping by department not location.</span>
+<span class="qq"> Q3. What is a broadcast domain?</span>
+<span class="aa"> A. The set of devices that receive each other&#x27;s broadcasts. Each VLAN is its own.</span>
+<span class="qq"> Q4. Access port vs trunk port?</span>
+<span class="aa"> A. Access = one VLAN, untagged, to PCs. Trunk = many VLANs, tagged, to switch/router.</span>
+<span class="qq"> Q5. What is 802.1Q?</span>
+<span class="aa"> A. The VLAN tagging standard; adds a 4-byte tag with the VLAN ID to frames.</span>
+<span class="qq"> Q6. What is the native VLAN?</span>
+<span class="aa"> A. The VLAN whose frames are sent untagged on a trunk; default VLAN 1.</span>
+<span class="qq"> Q7. Why can&#x27;t PC0 reach PC2 without a router?</span>
+<span class="aa"> A. They are in different VLANs and different IP networks; only Layer 3 connects them.</span>
+<span class="qq"> Q8. What is router on a stick?</span>
+<span class="aa"> A. Inter-VLAN routing with one router port trunked to the switch and sub-interfaces.</span>
+<span class="qq"> Q9. What is a sub-interface?</span>
+<span class="aa"> A. A virtual interface made from one physical port, one per VLAN (Gi0/0.10).</span>
+<span class="qq"> Q10. Why does Gi0/0 itself have no IP address?</span>
+<span class="aa"> A. Only the sub-interfaces carry addresses; the physical port just does the tagging.</span>
+<span class="qq"> Q11. Why do we type no shutdown on Gi0/0?</span>
+<span class="aa"> A. Router ports are administratively down by default; sub-interfaces follow it.</span>
+<span class="qq"> Q12. Why must encapsulation come before ip address?</span>
+<span class="aa"> A. IOS needs to know which VLAN the sub-interface serves before accepting an IP.</span>
+<span class="qq"> Q13. Does the number after the dot (.10) have to equal the VLAN?</span>
+<span class="aa"> A. No, it is just a label, but matching it is good practice. The dot1Q number counts.</span>
+<span class="qq"> Q14. What is a default gateway?</span>
+<span class="aa"> A. The router address a host uses to send packets to other networks.</span>
+<span class="qq"> Q15. What gateway does PC2 use and why?</span>
+<span class="aa"> A. 192.168.20.1, the R1 sub-interface for VLAN 20, its own network&#x27;s router address.</span>
+<span class="qq"> Q16. What does &#x27;switchport mode access&#x27; do?</span>
+<span class="aa"> A. Forces the port to be a non-trunking port for one VLAN.</span>
+<span class="qq"> Q17. What does &#x27;interface range&#x27; do?</span>
+<span class="aa"> A. Applies the same commands to several ports together.</span>
+<span class="qq"> Q18. Which ports are in which VLAN here?</span>
+<span class="aa"> A. Fa0/1-2 VLAN 10 CSE; Fa0/11-12 VLAN 20 IT; Gi0/1 trunk.</span>
+<span class="qq"> Q19. Why TTL 127 on the inter-VLAN ping?</span>
+<span class="aa"> A. A PC starts at 128; the router decrements it by 1.</span>
+<span class="qq"> Q20. Why TTL 128 for same-VLAN ping?</span>
+<span class="aa"> A. No router in between, so no decrement.</span>
+<span class="qq"> Q21. Why does the first ping often fail?</span>
+<span class="aa"> A. ARP has to find the MAC address of the gateway/destination first.</span>
+<span class="qq"> Q22. What is ARP?</span>
+<span class="aa"> A. Address Resolution Protocol: finds the MAC address that belongs to an IP address.</span>
+<span class="qq"> Q23. What does show vlan brief show?</span>
+<span class="aa"> A. VLAN numbers, names, status and which access ports belong to each.</span>
+<span class="qq"> Q24. What does show interfaces trunk show?</span>
+<span class="aa"> A. Trunk ports, encapsulation 802.1q, status trunking, native and allowed VLANs.</span>
+<span class="qq"> Q25. What does show ip interface brief show?</span>
+<span class="aa"> A. Each interface, its IP, and Status/Protocol (up/up when working).</span>
+<span class="qq"> Q26. What does &#x27;administratively down&#x27; mean?</span>
+<span class="aa"> A. The port was shut down by configuration; fix with no shutdown.</span>
+<span class="qq"> Q27. Same-VLAN ping works, other-VLAN fails. What do you check?</span>
+<span class="aa"> A. Trunk on Gi0/1, router sub-interfaces, encapsulation numbers, PC gateway.</span>
+<span class="qq"> Q28. A PC cannot even ping its gateway. What do you check?</span>
+<span class="aa"> A. Cable port, port VLAN assignment, PC IP/mask/gateway, link colour.</span>
+<span class="qq"> Q29. Difference between running-config and startup-config?</span>
+<span class="aa"> A. Running is in RAM (lost on power off); startup is in NVRAM; write memory copies.</span>
+<span class="qq"> Q30. Why &#x27;enable secret&#x27; rather than &#x27;enable password&#x27;?</span>
+<span class="aa"> A. The secret is stored encrypted (hashed); the password is plain text.</span>
+<span class="qq"> Q31. What is the use of &#x27;service password-encryption&#x27;?</span>
+<span class="aa"> A. Weakly encrypts all plain-text passwords in the config file.</span>
+<span class="qq"> Q32. What is a banner motd?</span>
+<span class="aa"> A. A message shown to anyone connecting, usually a legal/warning notice.</span>
+<span class="qq"> Q33. What does &#x27;line vty 0 4&#x27; mean?</span>
+<span class="aa"> A. The five virtual terminal lines used for remote telnet/ssh logins.</span>
+<span class="qq"> Q34. What is the use of &#x27;ip default-gateway&#x27; on a switch?</span>
+<span class="aa"> A. A Layer 2 switch has no routing; this tells it where to send management traffic.</span>
+<span class="qq"> Q35. Why is a Layer 3 switch an alternative?</span>
+<span class="aa"> A. It can route between VLANs itself using SVIs, no router needed.</span>
+<span class="qq"> Q36. Which cable is used and why straight-through?</span>
+<span class="aa"> A. Copper straight-through connects unlike devices (PC-switch, switch-router).</span>
+<span class="qq"> Q37. Disadvantage of router on a stick?</span>
+<span class="aa"> A. All inter-VLAN traffic shares one link, so it can become a bottleneck.</span>
+<span class="qq"> Q38. How many VLANs and networks are here?</span>
+<span class="aa"> A. Two VLANs (10, 20), two IP networks 192.168.10.0/24 and 192.168.20.0/24.</span>
+<span class="qq"> Q39. What is the default VLAN?</span>
+<span class="aa"> A. VLAN 1; all ports start there until changed.</span>
+<span class="qq"> Q40. How do you save work?</span>
+<span class="aa"> A. write memory on each device, and File &gt; Save for the .pkt file.</span>
+</pre></div></div></div>
+<div class="pane" id="question"><div class="doc"><div class="bar"><b>Question.txt</b><div><button class="btn ghost sm" data-copy="#qt">Copy</button><a class="btn ghost sm" href="../Experiment_2b/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="qt">Experiment 2(b): Switch and Router Configuration Using Cisco Packet Tracer
 ==========================================================================
 
 PROBLEM STATEMENT
@@ -464,8 +898,8 @@ Also check on the switch: show vlan brief / show interfaces trunk.
 Files in this folder: Commands.txt (commands to type / paste), the .pkt Packet Tracer file.
 
 NOTE: The first ping may lose one packet (ARP); run it again. Console password: cisco, enable secret: class62. Test: from PC0 ping 192.168.20.11 (other VLAN, replies show TTL 127).
-</pre></div>
-<div class="pane" id="c"><div class="file"><h3>Commands.txt <a class="btn alt" href="../Experiment_2b/Commands.txt" download>Download</a></h3><pre>// Experiment 2(b): Switch and Router Configuration Using Cisco Packet Tracer
+</pre></div></div>
+<div class="pane" id="code"><div class="fileblock"><h3>Commands.txt</h3><div class="doc"><div class="bar"><b>Commands.txt</b><div><button class="btn ghost sm" data-copy="#fCommandstxt">Copy</button><a class="btn ghost sm" href="../Experiment_2b/Commands.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="fCommandstxt">// Experiment 2(b): Switch and Router Configuration Using Cisco Packet Tracer
 //
 // Problem Statement:
 // To configure switches and routers using Cisco Packet Tracer, assign IP addresses, configure switch ports, and
@@ -582,5 +1016,5 @@ show interfaces trunk
 show ip interface brief
 // Inter-VLAN routing test: from PC0 (VLAN 10) ping PC2 (VLAN 20). Replies prove the router connects the VLANs.
 ping 192.168.20.11        // from PC0 (inter-VLAN routing)
-</pre></div><div class="file"><h3>Experiment_2b_Switch_Router_VLAN.pkt <small>Open in Cisco Packet Tracer</small> <a class="btn alt" href="../Experiment_2b/Experiment_2b_Switch_Router_VLAN.pkt" download>Download</a></h3></div></div>
-<script>document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.pane').forEach(e=>e.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on')});</script></main><footer>Free for students. Every experiment folder is self-contained: question, guide, code and the Packet Tracer / Wireshark file.</footer></body></html>
+</pre></div></div><div class="fileblock"><h3>Experiment_2b_Switch_Router_VLAN.pkt <small>Open this in Cisco Packet Tracer 9.0 or newer</small></h3><a class="btn primary sm" href="../Experiment_2b/Experiment_2b_Switch_Router_VLAN.pkt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download Experiment_2b_Switch_Router_VLAN.pkt</a></div></div>
+<div class="pn"><a href="2a.html"><small>&larr; Previous</small><span>Exp 2A: Setting Up Small Computer Networks and Hands-on Ne</span></a><a class="next" href="3.html"><small>Next &rarr;</small><span>Exp 3: Error Detection and Correction Using Hamming Code</span></a></div></main><footer><div class="wrap"><span>CN Lab Hub &middot; Computer Networks lab, exam ready</span><span>Question &middot; Guide &middot; Code &middot; Packet Tracer / Wireshark files</span></div></footer><div class="toast" id="toast"></div><script src="../app.js"></script></body></html>

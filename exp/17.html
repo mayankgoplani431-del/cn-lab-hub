@@ -1,10 +1,17 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Experiment 17: Analysis of Ethernet, IP, TCP, and UDP Packet Formats Using Wireshark</title><meta name="description" content="Analysis of Ethernet, IP, TCP, and UDP Packet Formats Using Wireshark"><link rel="stylesheet" href="../style.css"></head><body><header class="top"><b><a href="../index.html" style="color:inherit">CN Lab Hub</a></b><span>Computer Networks - all 23 experiments, exam ready</span></header><main><p><a href="../index.html">&larr; All experiments</a></p>
-<h1>Experiment 17: Analysis of Ethernet, IP, TCP, and UDP Packet Formats Using Wireshark</h1><p><span class="tag">Wireshark + code</span></p>
-<div class="row"><a class="btn" href="../zips/Experiment_17.zip">Download whole folder (.zip)</a>
-<a class="btn alt" href="../Experiment_17/Guide.txt" download>Guide.txt</a>
-<a class="btn alt" href="../Experiment_17/Question.txt" download>Question.txt</a></div>
-<div class="tabs"><button class="on" data-p="g">Guide</button><button data-p="q">Question</button><button data-p="c">Code / files</button></div>
-<div class="pane on" id="g"><pre>=====================================================================================
+<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070b12"><title>Experiment 17: Analysis of Ethernet, IP, TCP, and UDP Packet Formats Using Wireshark - CN Lab Hub</title><meta name="description" content="Analysis of Ethernet, IP, TCP, and UDP Packet Formats Using Wireshark: question, step-by-step guide, code and viva answers."><meta property="og:title" content="Experiment 17: Analysis of Ethernet, IP, TCP, and UDP Packet Formats Using Wireshark - CN Lab Hub"><meta property="og:description" content="Analysis of Ethernet, IP, TCP, and UDP Packet Formats Using Wireshark: question, step-by-step guide, code and viva answers."><meta property="og:type" content="website"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338e1ff'/%3E%3Cstop offset='1' stop-color='%238b7bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='41' font-family='monospace' font-size='24' font-weight='900' text-anchor='middle' fill='%2306101c'%3ECN%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="../style.css"><script>try{var t=localStorage.getItem("cnhub-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script></head><body><div id="prog"></div><header class="nav"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">CN</span>CN Lab <em>Hub</em></a><span class="sp"></span><a class="navlink hide-m" href="../index.html#experiments">Experiments</a><a class="btn primary sm" href="../zips/All_Experiments.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> All (ZIP)</a><button class="icon-btn" data-theme-toggle aria-label="Toggle theme">&#9790;</button></div></header><main class="wrap">
+<div class="crumbs"><a href="../index.html">Home</a><span>/</span><a href="../index.html#experiments">Experiments</a><span>/</span><span>Experiment 17</span></div>
+<div class="ehead"><span class="tag ws">Wireshark + code</span><h1>Experiment 17: Analysis of Ethernet, IP, TCP, and UDP Packet Formats Using Wireshark</h1></div>
+<div class="dl">
+ <div class="panel bigdl"><h2>Download</h2>
+  <a class="btn primary" href="../zips/Experiment_17.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download whole folder (ZIP, 15.5 KB)</a>
+  <p>One click gets the question, the guide, the code and the Wireshark (.pcapng) file for this experiment. Unzip and follow <b>Guide.txt</b>.</p></div>
+ <div class="panel"><h2>Or pick a single file</h2><div class="files"><div class="frow"><span class="fb ">TXT</span><div class="fn"><b>Experiment_17_analyzer_output.txt</b><small>Commands / output &middot; 4 KB</small></div><a class="btn ghost sm" href="../Experiment_17/Experiment_17_analyzer_output.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">CAP</span><div class="fn"><b>Experiment_17_capture.pcapng</b><small>Wireshark capture &middot; 3.8 KB</small></div><a class="btn ghost sm" href="../Experiment_17/Experiment_17_capture.pcapng" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb g">TXT</span><div class="fn"><b>Guide.txt</b><small>Step-by-step guide + viva &middot; 20.7 KB</small></div><a class="btn ghost sm" href="../Experiment_17/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">JAVA</span><div class="fn"><b>PacketAnalyzer.java</b><small>Source code &middot; 12.3 KB</small></div><a class="btn ghost sm" href="../Experiment_17/PacketAnalyzer.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb q">TXT</span><div class="fn"><b>Question.txt</b><small>The question / problem statement &middot; 718 B</small></div><a class="btn ghost sm" href="../Experiment_17/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div></div>
+</div>
+
+<div class="tabs" role="tablist"><button class="on" data-p="guide">Guide</button><button data-p="question">Question</button><button data-p="code">Code &amp; files</button></div>
+<div class="pane on" id="guide"><div class="reader"><nav class="toc"><h4>Contents</h4><a href="#s1">1. QUESTION</a><a href="#s2">2. WHAT YOU NEED</a><a href="#s3">3. STEP-BY-STEP</a><a href="#s4">4. WIRESHARK PART - QUICK REFERENCE</a><a href="#s5">5. COMMON ERRORS AND FIXES</a><a href="#s6">6. EXPLANATION (PLAIN WORDS)</a><a href="#s7">7. VIVA QUESTIONS AND ANSWERS</a></nav>
+ <div class="doc"><div class="bar"><b>Guide.txt</b><div><button class="btn ghost sm" data-wrap="#gt">No wrap</button><button class="btn ghost sm" data-copy="#gt">Copy guide</button><a class="btn ghost sm" href="../Experiment_17/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div>
+ <pre class="t" id="gt" data-raw="=====================================================================================
 EXPERIMENT 17 - ANALYSIS OF ETHERNET, IP, TCP AND UDP PACKET FORMATS USING WIRESHARK
 (PacketAnalyzer.java decodes a captured packet by hand)
 Beginner guide: reproduce everything in the exam from this one file
@@ -370,8 +377,367 @@ A34. A capture filter limits what is recorded (host 192.168.88.136 and (port 53 
 Q35. What would the program print for an ARP packet?
 A35. The Ethernet fields and &quot;(Other / Unsupported Protocol Layer)&quot;, since EtherType is
     0x0806.
-</pre></div>
-<div class="pane" id="q"><pre>Experiment 17: Analysis of Ethernet, IP, TCP, and UDP Packet Formats Using Wireshark
+"><span class="rule"></span>
+EXPERIMENT 17 - ANALYSIS OF ETHERNET, IP, TCP AND UDP PACKET FORMATS USING WIRESHARK
+(PacketAnalyzer.java decodes a captured packet by hand)
+Beginner guide: reproduce everything in the exam from this one file
+<span class="rule"></span>
+
+<span class="h" id="s1">1. QUESTION</span>
+To capture and analyze Ethernet, IP, TCP, and UDP packet formats using Wireshark and
+identify important protocol header fields.
+
+
+<span class="h" id="s2">2. WHAT YOU NEED</span>
+  - Wireshark (with Npcap). Optional: tshark (comes with Wireshark).
+  - JDK so that  javac  and  java  work (check:  javac -version ).
+  - A terminal (VS Code terminal or PowerShell) opened in this folder (Experiment_17).
+Files in this folder:
+  - PacketAnalyzer.java               the Java program (one file, no server/client)
+  - Experiment_17_capture.pcapng      saved Wi-Fi capture, 21 packets (DNS + HTTP)
+  - Experiment_17_analyzer_output.txt the program&#x27;s output for packets 3, 11 and 14, and
+                                      the exact hex strings to paste (lines starting &quot;# hex:&quot;)
+  - Question.txt
+
+
+<span class="h" id="s3">3. STEP-BY-STEP</span>
+What the program needs as input: ONE packet written as a HEX STRING (every 2 hex digits =
+1 byte), and it must be a whole ETHERNET frame starting with the destination MAC. You give
+it on the command line. If you give nothing, it uses a built-in sample packet. The program
+removes spaces, colons and + signs from the string for you.
+
+<span class="st">Step 1. Open a terminal in the folder. PowerShell:</span>
+       cd &quot;C:\path\to\Experiment_17&quot;
+   (In VS Code: File &gt; Open Folder &gt; Experiment_17, Terminal &gt; New Terminal.)
+
+<span class="st">Step 2. Compile (type, Enter):</span>
+       javac PacketAnalyzer.java
+   Nothing is printed when it works. A file PacketAnalyzer.class appears.
+
+<span class="st">Step 3. Run with the built-in sample first (checks the program works):</span>
+       java PacketAnalyzer
+   You should see:
+       No terminal argument detected. Analyzing default sample packet...
+<span class="rule"></span>
+               WIRESHARK PACKET ANALYSIS REPORT
+<span class="rule"></span>
+        ETHERNET II LAYER DETAILS
+        -&gt; Destination MAC : 00:0c:29:6b:f4:23
+        -&gt; Source MAC      : 00:0c:29:3c:f2:11
+        -&gt; EtherType       : 0x0800 (IPv4 Protocol)
+        INTERNET PROTOCOL (IP) LAYER DETAILS
+        -&gt; IP Version      : IPv4
+        -&gt; Header Length   : 20 bytes
+        -&gt; Total Length    : 43 bytes
+        -&gt; Time To Live    : 64
+        -&gt; Next Protocol   : 17 (UDP)
+        -&gt; Source IP       : 127.0.0.1
+        -&gt; Destination IP  : 127.0.0.1
+       [3 &amp; 4] USER DATAGRAM PROTOCOL (UDP) LAYER DETAILS
+        -&gt; Source Port     : 5001
+        -&gt; Destination Port: 5001
+        -&gt; UDP Length      : 23 bytes
+   (That sample is a made-up teaching packet, not from our capture.)
+
+<span class="st">Step 4. Capture a real packet in Wireshark (or just open our saved capture).</span>
+   Live capture:
+     a) Wireshark home &gt; double-click &quot;Wi-Fi&quot; (NOT the loopback adapter: loopback frames
+        have no Ethernet header and this program cannot read them; if you use a cable
+        choose Ethernet).
+     b) Optional capture filter before starting (box above the adapter list):
+            host 192.168.88.136 and (port 53 or port 80)
+        (replace the address with YOUR IP from ipconfig; or skip the capture filter.)
+     c) In a terminal run:   nslookup example.com     then:   curl.exe http://example.com
+     d) Stop the capture (red square).
+     e) Display filter (green bar):   dns || tcp.port == 80
+   Saved capture instead:  File &gt; Open &gt; Experiment_17_capture.pcapng, same display filter.
+   RULE OF THUMB: start capture, run the command, stop, filter, expand one packet. The
+   filter only hides; it does not capture.
+
+   What the saved capture contains (21 packets, our PC = 192.168.88.136, router
+   192.168.88.1, web server 104.20.23.154):
+     Packets 1-10   DNS (PTR, A and AAAA queries/answers for example.com), UDP port 53
+     Packet 3       DNS query example.com: UDP 63035 -&gt; 53
+     Packets 11-13  TCP handshake: [SYN], [SYN, ACK], [ACK]   (51597 -&gt; 80)
+     Packet 14      HTTP GET / HTTP/1.1  (Len=75)
+     Packets 16-17  HTTP/1.1 200 OK
+     Packets 19-21  [FIN, ACK], [FIN, ACK], [ACK]  (close)
+
+<span class="st">Step 5. Copy ONE packet as a hex string:</span>
+     a) Click the packet in the top pane (for example packet 11, the SYN).
+     b) Right-click it &gt; Copy &gt; ...as a Hex Stream.
+   (The text is now in the clipboard. It starts with dc2c6e5b968f... in our capture.)
+   Alternative without the mouse (our file): in a terminal
+       &amp; &quot;C:\Program Files\Wireshark\tshark.exe&quot; -r Experiment_17_capture.pcapng -Y &quot;frame.number==11&quot; -x
+   This prints the hex dump; but copying the ready hex string from the file
+   Experiment_17_analyzer_output.txt (the &quot;# hex:&quot; lines) is easier.
+
+<span class="st">Step 6. Run the analyzer on that packet. Type  java PacketAnalyzer  then a space, a double</span>
+   quote, paste (right-click in PowerShell / Ctrl+V in VS Code), a closing double quote:
+       java PacketAnalyzer &quot;dc2c6e5b968fe8b0c5169f450800450000341f7f400080060000c0a858886814179ac98d00500dab87e0000000008002ffff99050000020405b40103030801010402&quot;
+   You should see (this is packet 11, the TCP SYN):
+       Analyzing packet provided from terminal input...
+        ETHERNET II LAYER DETAILS
+        -&gt; Destination MAC : dc:2c:6e:5b:96:8f
+        -&gt; Source MAC      : e8:b0:c5:16:9f:45
+        -&gt; EtherType       : 0x0800 (IPv4 Protocol)
+        INTERNET PROTOCOL (IP) LAYER DETAILS
+        -&gt; IP Version      : IPv4
+        -&gt; Header Length   : 20 bytes
+        -&gt; Total Length    : 52 bytes
+        -&gt; Time To Live    : 128
+        -&gt; Next Protocol   : 6 (TCP)
+        -&gt; Source IP       : 192.168.88.136
+        -&gt; Destination IP  : 104.20.23.154
+       [3 &amp; 4] TRANSMISSION CONTROL PROTOCOL (TCP) LAYER DETAILS
+        -&gt; Source Port     : 51597
+        -&gt; Destination Port: 80
+        -&gt; Sequence Number : 229345248
+        -&gt; Ack Number      : 0
+        -&gt; Header Length   : 32 bytes
+   The other two examples (packet 3 = DNS over UDP, packet 14 = HTTP GET) are in
+   Experiment_17_analyzer_output.txt with their hex strings. Packet 3 prints UDP ports
+   63035 -&gt; 53, UDP Length 37, IP total length 57. Packet 14 prints total length 115,
+   sequence number 229345249, ack number 3071737892, header length 20.
+
+<span class="st">Step 7. Compare with Wireshark. Click the same packet and expand the middle pane:</span>
+   Ethernet II        Destination / Source / Type          = the two MACs and 0x0800
+   Internet Protocol  Header Length, Total Length, Time to Live, Protocol, Source, Destination
+   TCP                Source Port, Destination Port, Sequence, Acknowledgment, Header Length
+   Every number the analyzer printed must be equal to Wireshark&#x27;s field. EXCEPT the
+   sequence number, see below.
+
+   RAW vs RELATIVE sequence numbers
+     Wireshark shows  Sequence Number: 0 (relative sequence number)  and also
+     &quot;Sequence Number (raw): 229345248&quot;. The analyzer prints the raw 32-bit value
+     229345248 because it reads the 4 bytes straight from the packet. Wireshark
+     subtracts the connection&#x27;s initial number to show easy numbers 0, 1, 76... To see
+     the raw numbers everywhere:
+        Edit &gt; Preferences &gt; Protocols &gt; TCP &gt; untick &quot;Relative sequence numbers&quot; &gt; OK.
+     Packet 14: relative Seq=1 Ack=1; raw 229345249 / 3071737892. The server&#x27;s reply
+     packet 15 has raw Seq=3071737892, Ack=229345324 (= 229345249 + 75 bytes sent).
+
+<span class="st">Step 8. (Optional) Try other packets: packet 12 (SYN,ACK) shows Ack = 229345249 (our</span>
+   Seq+1); packet 3 or 5 for UDP/DNS. Packets not Ethernet+IPv4 (e.g. ARP, 0x0806) print
+   &quot;(Other / Unsupported Protocol Layer)&quot;.
+
+<span class="st">Step 9. Clean up: delete PacketAnalyzer.class if you do not need it.</span>
+
+
+<span class="h" id="s4">4. WIRESHARK PART - QUICK REFERENCE</span>
+   Adapter: Wi-Fi / Ethernet (needs Ethernet II frames; not loopback).
+   Display filters:
+       dns || tcp.port == 80                                    whole capture
+       frame.number == 3 || frame.number == 11 || frame.number == 14    packets used here
+       tcp.flags.syn == 1                                       only SYN packets
+   Panes: top = list, middle = layers, bottom = bytes (click a field to see its bytes).
+   Copy hex: right-click packet &gt; Copy &gt; ...as a Hex Stream.
+   Follow: right-click &gt; Follow &gt; TCP Stream (shows the HTTP request and the page).
+   Layers to expand: Frame, Ethernet II, Internet Protocol Version 4, TCP or UDP.
+   Frame sizes you can check: packet 11 = 66 bytes = 14 + 20 + 32; packet 3 = 71 bytes
+   = 14 + 20 + 8 + 29; packet 14 = 129 bytes = 14 + 20 + 20 + 75.
+
+
+<span class="h" id="s5">5. COMMON ERRORS AND FIXES</span>
+- &quot;javac is not recognized&quot;: install a JDK / fix PATH, reopen terminal.
+- &quot;Could not find or load main class PacketAnalyzer&quot;: wrong folder, or you did not run
+  javac first. Use  dir  to check the .class file exists.
+- &quot;Error parsing packet frame...&quot; with ArrayIndexOutOfBoundsException: the hex string is
+  incomplete (a part of it was not copied) or contains non-hex characters. Copy the
+  WHOLE string again. We tested: a shortened string gives exactly this error.
+- Nothing is pasted / wrong characters: put the hex in &quot;double quotes&quot;.
+- Output shows nonsense (IP version not 4, odd MACs): you copied from a loopback capture
+  (4-byte Null header instead of Ethernet) or copied &quot;...as Hex Dump / Printable text&quot;
+  instead of &quot;...as a Hex Stream&quot;. Capture on Wi-Fi and use Hex Stream.
+- Analyzer sequence number differs from Wireshark: relative vs raw (see Step 7).
+- &quot;(Other / Unsupported Protocol Layer)&quot;: the packet is ARP/other, not IPv4/IPv6.
+- UDP analysis prints only ports and length; no checksum is printed. TCP prints no flags
+  or window - the program only decodes the fields listed above. Read the rest in Wireshark.
+- No Wi-Fi adapter shown in Wireshark: run Wireshark as administrator / reinstall Npcap.
+- TTL differs from 128 on your PC: other operating systems use 64 (Linux/Android/router).
+- The IP checksum is 0000 in packet 11: the network card fills it in later (checksum
+  offload); Wireshark shows &quot;Unverified&quot;. Normal for packets captured on the sending PC.
+
+
+<span class="h" id="s6">6. EXPLANATION (PLAIN WORDS)</span>
+What the question means
+  Every packet on a network is a set of envelopes, one inside the other. The task is to
+  capture a packet, open the envelopes and identify the important fields of each header.
+  Instead of trusting Wireshark, PacketAnalyzer opens the envelopes itself, byte by
+  byte, and we check that its numbers match Wireshark&#x27;s. That proves we understand the
+  header layouts.
+
+Analogy: a parcel inside a courier bag inside a delivery van. Ethernet = the van (local
+  hop), IP = the address label (end to end), TCP/UDP = the apartment number and delivery
+  conditions, data = the goods.
+
+How PacketAnalyzer works
+  1. main(): takes the hex text (from the command line or the built-in sample), strips
+     spaces/colons, and converts every two hex digits into one byte (hexStringToByteArray).
+  2. parsePacket(): keeps a variable offset = position of the next header.
+     Bytes 0-5 = destination MAC, 6-11 = source MAC, 12-13 = EtherType. Joining two
+     bytes uses (byte1 &lt;&lt; 8) | byte2. offset becomes 14.
+     If EtherType is 0x8100 (VLAN) it skips a 4-byte tag. 0x0800 -&gt; parseIPv4;
+     0x86DD -&gt; parseIPv6; anything else is &quot;unsupported&quot;.
+  3. parseIPv4(): first byte split into two 4-bit halves: version (high half) and header
+     length in 4-byte words (low half; x4 -&gt; bytes). Then total length (bytes 2-3),
+     TTL (byte 8), protocol (byte 9), source IP (bytes 12-15), destination IP (16-19).
+     The transport header starts at offset + header length.
+  4. parseTransportLayer(): protocol 17 = UDP: source port, destination port, length.
+     Protocol 6 = TCP: ports, sequence number (4 bytes), ack number (4 bytes), header
+     length (high 4 bits of byte 12, x4). &quot;&amp; 0xFF&quot; is used because Java bytes are signed
+     (-128..127) and we want 0..255.
+  The key decisions are made by two fields: EtherType (what is inside Ethernet) and the
+  IP Protocol (what is inside IP).
+
+THE LAYOUTS, BIT BY BIT (numbers = byte positions inside that header)
+We use packet 11 (TCP SYN) as the worked example. Its bytes are:
+   dc2c6e5b968f e8b0c5169f45 0800 | 4500 0034 1f7f 4000 8006 0000 c0a85888 6814179a |
+   c98d 0050 0dab87e0 00000000 8002 ffff 9905 0000 | 020405b4 01 030308 0101 0402
+
+ ETHERNET II = 14 bytes
+   bytes 0-5   Destination MAC     dc:2c:6e:5b:96:8f   (the router)
+   bytes 6-11  Source MAC          e8:b0:c5:16:9f:45   (our PC)
+   bytes 12-13 EtherType           0x0800 = IPv4 (0x86DD IPv6, 0x0806 ARP, 0x8100 VLAN)
+   (Followed on the wire by a 4-byte FCS/CRC that the card strips; Wireshark does not
+   show it.) Minimum Ethernet payload is 46 bytes (smaller packets are padded); the
+   maximum payload (MTU) is 1500 bytes. A MAC is 48 bits: 24-bit vendor (OUI) + 24-bit
+   serial. Bit 0 of the first byte = I/G (0 unicast, 1 multicast/broadcast); the next
+   bit = U/L (0 = factory-assigned).
+
+ IPv4 = 20 bytes (without options)       each row below is 32 bits = 4 bytes
+   byte 0      Version (4 bits) = 4 | IHL (4 bits) = 5      -&gt; 0x45   (5 x 4 = 20 bytes)
+   byte 1      DSCP (6 bits) + ECN (2 bits)                 -&gt; 0x00
+   bytes 2-3   Total Length (16 bits) = 0x0034 = 52 (header + data; max 65535)
+   bytes 4-5   Identification (16 bits) = 0x1f7f (labels fragments of a datagram)
+   bytes 6-7   Flags (3 bits) + Fragment Offset (13 bits) = 0x4000 =
+                 010 0 0000 0000 0000 -&gt; flags: Reserved 0, DF=1 (Don&#x27;t Fragment),
+                 MF=0 (More Fragments); offset 0
+   byte 8      TTL = 0x80 = 128
+   byte 9      Protocol = 0x06 = TCP (17 = 0x11 = UDP, 1 = ICMP)
+   bytes 10-11 Header Checksum = 0x0000 here (NIC offload; normally a 16-bit
+                 one&#x27;s-complement sum of the header)
+   bytes 12-15 Source IP      c0 a8 58 88 = 192.168.88.136
+   bytes 16-19 Destination IP 68 14 17 9a = 104.20.23.154
+   Options (only if IHL &gt; 5), up to 40 bytes.
+
+ TCP = 20 bytes minimum (32 here, because of options)
+   bytes 0-1   Source Port       0xc98d = 51597
+   bytes 2-3   Destination Port  0x0050 = 80 (HTTP)
+   bytes 4-7   Sequence Number   0x0dab87e0 = 229345248 (32 bits, counts bytes)
+   bytes 8-11  Acknowledgment Number 0 (SYN has no ack)
+   byte 12     Data Offset (4 bits) = 8 -&gt; 8 x 4 = 32 bytes | 3 reserved bits + NS
+   byte 13     Flags (CWR ECE URG ACK PSH RST SYN FIN, one bit each): 0x02 = 00000010 = SYN.
+                 [SYN,ACK] = 0x12, [ACK] = 0x10, [PSH,ACK] = 0x18, [FIN,ACK] = 0x11.
+   bytes 14-15 Window Size       0xffff = 65535
+   bytes 16-17 Checksum          0x9905 (covers header + data + pseudo-header)
+   bytes 18-19 Urgent Pointer    0
+   bytes 20-31 Options: 02 04 05b4 = MSS 1460; 01 = NOP; 03 03 08 = window scale 8
+                 (x256); 01 01 = NOP NOP; 04 02 = SACK permitted.
+   A 20-byte header has Data Offset 5 (packet 14: 5 x 4 = 20 bytes).
+
+ UDP = always 8 bytes (packet 3, DNS query: f63b 0035 0025 3211)
+   bytes 0-1   Source Port      0xf63b = 63035
+   bytes 2-3   Destination Port 0x0035 = 53 (DNS)
+   bytes 4-5   Length           0x0025 = 37 = 8 header + 29 data
+   bytes 6-7   Checksum         0x3211
+   Frame 71 = 14 + 20 + 8 + 29; IP total length 57 = 20 + 37.
+
+What the output means
+   Packet 11: our PC (MAC e8:b0..) sends to the router (MAC dc:2c..) an IPv4 packet,
+   TTL 128, protocol TCP, from 192.168.88.136 to the web server 104.20.23.154, a SYN from
+   port 51597 to port 80 with a random starting sequence number 229345248, header 32
+   bytes (options included). The destination MAC is the router, not the web server,
+   because MACs only work inside one LAN; the IPs stay the same end to end.
+
+
+<span class="h" id="s7">7. VIVA QUESTIONS AND ANSWERS</span>
+<span class="qq">Q1. What does PacketAnalyzer do?</span>
+<span class="aa">A1. Takes a captured Ethernet frame as hex, decodes Ethernet, IP and TCP/UDP header fields</span>
+    by byte position and prints them for comparison with Wireshark.
+<span class="qq">Q2. What input does it need and how do you get it?</span>
+<span class="aa">A2. A hex string of the full frame; Wireshark: right-click packet &gt; Copy &gt; ...as a Hex</span>
+    Stream; passed as a quoted command-line argument.
+<span class="qq">Q3. Why can&#x27;t it analyse loopback captures?</span>
+<span class="aa">A3. Loopback frames have a 4-byte Null header instead of the 14-byte Ethernet header, so</span>
+    every offset would be wrong.
+<span class="qq">Q4. How does it know where the IP header starts?</span>
+<span class="aa">A4. After the 14-byte Ethernet header (offset 14); +4 if there is a VLAN tag.</span>
+<span class="qq">Q5. How does it know where the TCP/UDP header starts?</span>
+<span class="aa">A5. IP header start + header length (IHL x 4), usually 14 + 20 = 34.</span>
+<span class="qq">Q6. How does it know whether the payload is TCP or UDP?</span>
+<span class="aa">A6. IP Protocol field: 6 = TCP, 17 = UDP.</span>
+<span class="qq">Q7. How does it know the payload of Ethernet is IP?</span>
+<span class="aa">A7. EtherType 0x0800 (IPv4) or 0x86DD (IPv6).</span>
+<span class="qq">Q8. What is (b1 &lt;&lt; 8) | b2 and what is &amp; 0xFF?</span>
+<span class="aa">A8. Joins two bytes into a 16-bit number; &amp; 0xFF turns Java&#x27;s signed byte into 0-255.</span>
+<span class="qq">Q9. Why does the TCP sequence number differ from Wireshark&#x27;s?</span>
+<span class="aa">A9. Wireshark shows relative numbers (starting at 0) by default; the program prints the</span>
+    raw number. They match if relative numbering is switched off.
+<span class="qq">Q10. Why are TCP initial sequence numbers random?</span>
+<span class="aa">A10. Security (hard to guess/spoof) and to avoid confusion with old segments.</span>
+<span class="qq">Q11. What are the Ethernet II fields and sizes?</span>
+<span class="aa">A11. Dest MAC 6, Source MAC 6, EtherType 2 = 14 bytes; payload 46-1500; FCS 4.</span>
+<span class="qq">Q12. What is a MAC address?</span>
+<span class="aa">A12. A 48-bit hardware address of a NIC: 3 bytes vendor (OUI) + 3 bytes serial.</span>
+<span class="qq">Q13. What is ff:ff:ff:ff:ff:ff?</span>
+<span class="aa">A13. The broadcast MAC: all devices on the LAN receive it (ARP requests use it).</span>
+<span class="qq">Q14. What does EtherType 0x0800 mean? Others?</span>
+<span class="aa">A14. IPv4. 0x86DD IPv6; 0x0806 ARP; 0x8100 VLAN tag.</span>
+<span class="qq">Q15. List the IPv4 header fields.</span>
+<span class="aa">A15. Version, IHL, DSCP/ECN, Total Length, Identification, Flags, Fragment Offset, TTL,</span>
+    Protocol, Header Checksum, Source IP, Destination IP, Options.
+<span class="qq">Q16. What does header length 5 mean?</span>
+<span class="aa">A16. 5 words of 4 bytes = 20 bytes. The maximum is 15 x 4 = 60 bytes.</span>
+<span class="qq">Q17. What is TTL for?</span>
+<span class="aa">A17. Each router subtracts 1; at 0 the packet is dropped, which prevents endless loops.</span>
+    Windows starts at 128, Linux at 64.
+<span class="qq">Q18. What are the IP flags?</span>
+<span class="aa">A18. 3 bits: reserved, DF (don&#x27;t fragment), MF (more fragments). Packet 11 has DF = 1.</span>
+<span class="qq">Q19. What is fragmentation?</span>
+<span class="aa">A19. Splitting a datagram bigger than the link MTU into pieces; Identification,</span>
+    MF flag and Fragment Offset let the receiver reassemble them.
+<span class="qq">Q20. How long is an IPv4 and an IPv6 address; header sizes?</span>
+<span class="aa">A20. 32 bits / 128 bits; IPv4 header 20+ bytes, IPv6 fixed 40 bytes (the code handles both).</span>
+<span class="qq">Q21. What is the TCP header size and what decides it?</span>
+<span class="aa">A21. 20 to 60 bytes; the Data Offset field (4 bits x 4). SYN with options = 32.</span>
+<span class="qq">Q22. List the TCP flags and give 0x02 / 0x12 / 0x10 / 0x18 / 0x11.</span>
+<span class="aa">A22. CWR ECE URG ACK PSH RST SYN FIN. 0x02 SYN, 0x12 SYN+ACK, 0x10 ACK, 0x18 PSH+ACK,</span>
+    0x11 FIN+ACK.
+<span class="qq">Q23. What is the window size?</span>
+<span class="aa">A23. How many bytes the receiver can accept without acknowledging (flow control); scaled</span>
+    by the window-scale option (x256 here).
+<span class="qq">Q24. What are MSS, SACK, window scale?</span>
+<span class="aa">A24. TCP options: Maximum Segment Size 1460 = largest data per segment on Ethernet</span>
+    (1500 - 20 - 20), Selective ACK, and a multiplier for the window.
+<span class="qq">Q25. What is in the UDP header?</span>
+<span class="aa">A25. Source port, destination port, length, checksum: 8 bytes.</span>
+<span class="qq">Q26. What does UDP length 37 mean for the DNS query?</span>
+<span class="aa">A26. 8 header + 29 DNS bytes.</span>
+<span class="qq">Q27. Why does DNS use UDP port 53?</span>
+<span class="aa">A27. Short question and answer, no connection set-up needed.</span>
+<span class="qq">Q28. What is a checksum and why 0x0000 in the IP header of packet 11?</span>
+<span class="aa">A28. An error-detection value. The sending NIC computes it after the capture point</span>
+    (checksum offload), so Wireshark sees 0 and shows &quot;unverified&quot;.
+<span class="qq">Q29. What is the three-way handshake? Which packets in the capture?</span>
+<span class="aa">A29. SYN, SYN+ACK, ACK = packets 11, 12, 13.</span>
+<span class="qq">Q30. Which packet carries the HTTP request and how big?</span>
+<span class="aa">A30. Packet 14, GET / HTTP/1.1, 75 bytes of data; total IP length 115 = 20 + 20 + 75.</span>
+<span class="qq">Q31. Why is the destination MAC the router&#x27;s although the web server is far away?</span>
+<span class="aa">A31. The Ethernet header covers only the next hop; IP addresses identify the final</span>
+    destination.
+<span class="qq">Q32. What is a socket?</span>
+<span class="aa">A32. IP address + port + protocol - one end of a connection.</span>
+<span class="qq">Q33. How do you display the whole conversation as text?</span>
+<span class="aa">A33. Right-click a TCP packet &gt; Follow &gt; TCP Stream.</span>
+<span class="qq">Q34. Difference between capture and display filters? Which did you use?</span>
+<span class="aa">A34. A capture filter limits what is recorded (host 192.168.88.136 and (port 53 or port</span>
+    80)); a display filter hides recorded packets (dns || tcp.port == 80).
+<span class="qq">Q35. What would the program print for an ARP packet?</span>
+<span class="aa">A35. The Ethernet fields and &quot;(Other / Unsupported Protocol Layer)&quot;, since EtherType is</span>
+    0x0806.
+</pre></div></div></div>
+<div class="pane" id="question"><div class="doc"><div class="bar"><b>Question.txt</b><div><button class="btn ghost sm" data-copy="#qt">Copy</button><a class="btn ghost sm" href="../Experiment_17/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="qt">Experiment 17: Analysis of Ethernet, IP, TCP, and UDP Packet Formats Using Wireshark
 ====================================================================================
 
 PROBLEM STATEMENT
@@ -392,8 +758,8 @@ Or analyse a packet captured in Wireshark: right-click a packet &gt; Copy &gt; .
     java PacketAnalyzer &lt;paste-hex-here&gt;
 
 Source files in this folder: PacketAnalyzer.java
-</pre></div>
-<div class="pane" id="c"><div class="file"><h3>Experiment_17_analyzer_output.txt <a class="btn alt" href="../Experiment_17/Experiment_17_analyzer_output.txt" download>Download</a></h3><pre>Experiment 17 - PacketAnalyzer output on frames taken from Experiment_17_capture.pcapng
+</pre></div></div>
+<div class="pane" id="code"><div class="fileblock"><h3>Experiment_17_analyzer_output.txt</h3><div class="doc"><div class="bar"><b>Experiment_17_analyzer_output.txt</b><div><button class="btn ghost sm" data-copy="#fExperiment_17_analyzer_outputtxt">Copy</button><a class="btn ghost sm" href="../Experiment_17/Experiment_17_analyzer_output.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="fExperiment_17_analyzer_outputtxt">Experiment 17 - PacketAnalyzer output on frames taken from Experiment_17_capture.pcapng
 (frames exported from Wireshark with: tshark -r Experiment_17_capture.pcapng -Y &quot;frame.number==N&quot; -x ; the hex bytes are passed to PacketAnalyzer as its argument)
 
 ######################################################################
@@ -497,7 +863,7 @@ Analyzing packet provided from terminal input...
  -&gt; Header Length   : 20 bytes
 =============================================
 
-</pre></div><div class="file"><h3>Experiment_17_capture.pcapng <small>Open in Wireshark</small> <a class="btn alt" href="../Experiment_17/Experiment_17_capture.pcapng" download>Download</a></h3></div><div class="file"><h3>PacketAnalyzer.java <a class="btn alt" href="../Experiment_17/PacketAnalyzer.java" download>Download</a></h3><pre>// Experiment 17: Analysis of Ethernet, IP, TCP, and UDP Packet Formats Using Wireshark
+</pre></div></div><div class="fileblock"><h3>Experiment_17_capture.pcapng <small>Open this in Wireshark (File > Open)</small></h3><a class="btn primary sm" href="../Experiment_17/Experiment_17_capture.pcapng" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download Experiment_17_capture.pcapng</a></div><div class="fileblock"><h3>PacketAnalyzer.java</h3><div class="doc"><div class="bar"><b>PacketAnalyzer.java</b><div><button class="btn ghost sm" data-copy="#fPacketAnalyzerjava">Copy</button><a class="btn ghost sm" href="../Experiment_17/PacketAnalyzer.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="fPacketAnalyzerjava">// Experiment 17: Analysis of Ethernet, IP, TCP, and UDP Packet Formats Using Wireshark
 //
 // Problem Statement:
 // To capture and analyze Ethernet, IP, TCP, and UDP packet formats using Wireshark and identify important
@@ -747,5 +1113,5 @@ public class PacketAnalyzer {
         return data;
     }
 }
-</pre></div></div>
-<script>document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.pane').forEach(e=>e.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on')});</script></main><footer>Free for students. Every experiment folder is self-contained: question, guide, code and the Packet Tracer / Wireshark file.</footer></body></html>
+</pre></div></div></div>
+<div class="pn"><a href="16.html"><small>&larr; Previous</small><span>Exp 16: DNS Lookup Program</span></a><a class="next" href="18.html"><small>Next &rarr;</small><span>Exp 18: Multithreaded TCP Chat Application</span></a></div></main><footer><div class="wrap"><span>CN Lab Hub &middot; Computer Networks lab, exam ready</span><span>Question &middot; Guide &middot; Code &middot; Packet Tracer / Wireshark files</span></div></footer><div class="toast" id="toast"></div><script src="../app.js"></script></body></html>

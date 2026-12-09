@@ -1,10 +1,17 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Experiment 9: Dynamic Routing Using RIP</title><meta name="description" content="Dynamic Routing Using RIP"><link rel="stylesheet" href="../style.css"></head><body><header class="top"><b><a href="../index.html" style="color:inherit">CN Lab Hub</a></b><span>Computer Networks - all 23 experiments, exam ready</span></header><main><p><a href="../index.html">&larr; All experiments</a></p>
-<h1>Experiment 9: Dynamic Routing Using RIP</h1><p><span class="tag">Packet Tracer</span></p>
-<div class="row"><a class="btn" href="../zips/Experiment_9.zip">Download whole folder (.zip)</a>
-<a class="btn alt" href="../Experiment_9/Guide.txt" download>Guide.txt</a>
-<a class="btn alt" href="../Experiment_9/Question.txt" download>Question.txt</a></div><div class="note">The .pkt file was made in Cisco Packet Tracer 9.0.0 - open it in Packet Tracer 9.0 or newer (older versions refuse it). Practise by building it yourself from the Guide, then compare with the .pkt.</div>
-<div class="tabs"><button class="on" data-p="g">Guide</button><button data-p="q">Question</button><button data-p="c">Code / files</button></div>
-<div class="pane on" id="g"><pre>=====================================================================================
+<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070b12"><title>Experiment 9: Dynamic Routing Using RIP - CN Lab Hub</title><meta name="description" content="Dynamic Routing Using RIP: question, step-by-step guide, code and viva answers."><meta property="og:title" content="Experiment 9: Dynamic Routing Using RIP - CN Lab Hub"><meta property="og:description" content="Dynamic Routing Using RIP: question, step-by-step guide, code and viva answers."><meta property="og:type" content="website"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338e1ff'/%3E%3Cstop offset='1' stop-color='%238b7bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='41' font-family='monospace' font-size='24' font-weight='900' text-anchor='middle' fill='%2306101c'%3ECN%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="../style.css"><script>try{var t=localStorage.getItem("cnhub-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script></head><body><div id="prog"></div><header class="nav"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">CN</span>CN Lab <em>Hub</em></a><span class="sp"></span><a class="navlink hide-m" href="../index.html#experiments">Experiments</a><a class="btn primary sm" href="../zips/All_Experiments.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> All (ZIP)</a><button class="icon-btn" data-theme-toggle aria-label="Toggle theme">&#9790;</button></div></header><main class="wrap">
+<div class="crumbs"><a href="../index.html">Home</a><span>/</span><a href="../index.html#experiments">Experiments</a><span>/</span><span>Experiment 9</span></div>
+<div class="ehead"><span class="tag pt">Packet Tracer</span><h1>Experiment 9: Dynamic Routing Using RIP</h1></div>
+<div class="dl">
+ <div class="panel bigdl"><h2>Download</h2>
+  <a class="btn primary" href="../zips/Experiment_9.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download whole folder (ZIP, 54.9 KB)</a>
+  <p>One click gets the question, the guide, the code and the Packet Tracer (.pkt) file for this experiment. Unzip and follow <b>Guide.txt</b>.</p></div>
+ <div class="panel"><h2>Or pick a single file</h2><div class="files"><div class="frow"><span class="fb ">TXT</span><div class="fn"><b>Commands.txt</b><small>Commands / output &middot; 3.6 KB</small></div><a class="btn ghost sm" href="../Experiment_9/Commands.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">PKT</span><div class="fn"><b>Experiment_9_RIP.pkt</b><small>Cisco Packet Tracer file &middot; 45.2 KB</small></div><a class="btn ghost sm" href="../Experiment_9/Experiment_9_RIP.pkt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb g">TXT</span><div class="fn"><b>Guide.txt</b><small>Step-by-step guide + viva &middot; 21.5 KB</small></div><a class="btn ghost sm" href="../Experiment_9/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb q">TXT</span><div class="fn"><b>Question.txt</b><small>The question / problem statement &middot; 1.4 KB</small></div><a class="btn ghost sm" href="../Experiment_9/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div></div>
+</div>
+<div class="note"><span>&#9888;</span><span>The <b>.pkt</b> file was saved in <b>Cisco Packet Tracer 9.0.0</b>. Open it in Packet Tracer <b>9.0 or newer</b> &ndash; older versions refuse it. Best practice: build it yourself from the Guide first, then compare with the .pkt.</span></div>
+<div class="tabs" role="tablist"><button class="on" data-p="guide">Guide</button><button data-p="question">Question</button><button data-p="code">Code &amp; files</button></div>
+<div class="pane on" id="guide"><div class="reader"><nav class="toc"><h4>Contents</h4><a href="#s1">1. TITLE AND QUESTION</a><a href="#s2">2. WHAT YOU NEED</a><a href="#s3">3. STEP-BY-STEP BUILD</a><a href="#s4">4. QUICK CHECK (using the provided .pkt)</a><a href="#s5">5. COMMON ERRORS AND FIXES</a><a href="#s6">6. EXPLANATION (BEGINNER FRIENDLY)</a><a href="#s7">7. VIVA QUESTIONS AND ANSWERS</a></nav>
+ <div class="doc"><div class="bar"><b>Guide.txt</b><div><button class="btn ghost sm" data-wrap="#gt">No wrap</button><button class="btn ghost sm" data-copy="#gt">Copy guide</button><a class="btn ghost sm" href="../Experiment_9/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div>
+ <pre class="t" id="gt" data-raw="=====================================================================================
 EXPERIMENT 9 GUIDE - DYNAMIC ROUTING USING RIP (VERSION 2)
 Cisco Packet Tracer 9 - rebuild it from scratch using only this file
 =====================================================================================
@@ -448,8 +455,445 @@ WHAT EACH TEST PROVES
  A. write memory on each router and File &gt; Save in PT.
  Q40. Why &#x27;no ip domain-lookup&#x27;?
  A. Stops the router trying DNS on mistyped commands (long delay).
-</pre></div>
-<div class="pane" id="q"><pre>Experiment 9: Dynamic Routing Using RIP
+"><span class="rule"></span>
+EXPERIMENT 9 GUIDE - DYNAMIC ROUTING USING RIP (VERSION 2)
+Cisco Packet Tracer 9 - rebuild it from scratch using only this file
+<span class="rule"></span>
+
+<span class="h" id="s1">1. TITLE AND QUESTION</span>
+Experiment 9: Dynamic Routing Using RIP
+
+Question: To configure and implement dynamic routing using the Routing Information
+Protocol (RIP) in Cisco Packet Tracer and verify connectivity between different
+networks.
+
+What we build: 3 routers in a triangle (R1, R2, R3), one PC per router. All routers run
+RIP version 2 and learn each other&#x27;s networks automatically.
+
+
+<span class="h" id="s2">2. WHAT YOU NEED</span>
+ - Cisco Packet Tracer 9 (File &gt; New).
+ - For a quick check: Experiment_9_RIP.pkt in this folder.
+ - Commands.txt in this folder holds the same commands.
+
+
+<span class="h" id="s3">3. STEP-BY-STEP BUILD</span>
+
+<span class="st">STEP A - PLACE THE DEVICES</span>
+ Device bar at the bottom-left: click a category icon, pick a model, click the workspace.
+   1) Routers category      -&gt; 2911  -&gt; drop 3 routers (R1 top-left, R2 top-right, R3 bottom)
+   2) End Devices category  -&gt; PC    -&gt; drop 3 PCs (PC1, PC2, PC3, one near each router)
+ No switch is needed; each PC connects directly to its router.
+
+<span class="st">STEP B - CABLES</span>
+ Click CONNECTIONS (orange lightning bolt, bottom-left). Choose &quot;Copper Cross-Over&quot;
+ (dashed line) for all six cables: router-router and PC-router are similar-type links
+ which need cross-over. (The &quot;Automatically Choose Connection Type&quot; option also works.)
+
+   Cable  From device / port            To device / port
+   -----  ---------------------------   ---------------------------
+   1      R1 GigabitEthernet0/1         R2 GigabitEthernet0/1    (link 10.1.12.0/30)
+   2      R2 GigabitEthernet0/2         R3 GigabitEthernet0/1    (link 10.1.23.0/30)
+   3      R1 GigabitEthernet0/2         R3 GigabitEthernet0/2    (link 10.1.13.0/30)
+   4      PC1 FastEthernet0             R1 GigabitEthernet0/0    (LAN 172.16.1.0/24)
+   5      PC2 FastEthernet0             R2 GigabitEthernet0/0    (LAN 172.16.2.0/24)
+   6      PC3 FastEthernet0             R3 GigabitEthernet0/0    (LAN 172.16.3.0/24)
+
+ Link dots: orange first, then green after ~30 s (click Fast Forward Time at the
+ bottom). Router-side dots stay RED until &#x27;no shutdown&#x27; is typed on that port.
+
+<span class="st">STEP C - CONFIGURE EACH ROUTER</span>
+ Double-click the router &gt; CLI tab &gt; click inside the black window &gt; press Enter.
+   &quot;Would you like to enter the initial configuration dialog? [yes/no]:&quot;  type  no
+ Press Enter until  Router&gt;  appears. Check the title bar shows the router you want.
+
+ ---- C1. ROUTER R1 ----
+   Router&gt; enable                        &lt;- privileged mode (Router#)
+   Router# configure terminal            &lt;- global configuration mode
+   Router(config)# hostname R1           &lt;- name it
+   R1(config)# no ip domain-lookup       &lt;- no DNS lookup on typos
+   R1(config)# interface GigabitEthernet0/0         &lt;- LAN of PC1
+   R1(config-if)# ip address 172.16.1.1 255.255.255.0    &lt;- PC1&#x27;s gateway
+   R1(config-if)# no shutdown            &lt;- turn the port on
+   R1(config-if)# exit
+   R1(config)# interface GigabitEthernet0/1         &lt;- link to R2
+   R1(config-if)# ip address 10.1.12.1 255.255.255.252
+   R1(config-if)# no shutdown
+   R1(config-if)# exit
+   R1(config)# interface GigabitEthernet0/2         &lt;- link to R3
+   R1(config-if)# ip address 10.1.13.1 255.255.255.252
+   R1(config-if)# no shutdown
+   R1(config-if)# exit
+   R1(config)# router rip                &lt;- start RIP
+   R1(config-router)# version 2          &lt;- use RIP v2 (carries masks)
+   R1(config-router)# no auto-summary    &lt;- do not summarise to classful networks
+   R1(config-router)# network 172.16.0.0 &lt;- advertise/run RIP on the 172.16.x.x ports
+   R1(config-router)# network 10.0.0.0   &lt;- advertise/run RIP on the 10.x.x.x ports
+   R1(config-router)# passive-interface GigabitEthernet0/0   &lt;- no updates to the PC LAN
+   R1(config-router)# exit
+   R1(config)# end                       &lt;- back to privileged mode
+   R1# write memory                      &lt;- save
+
+ ---- C2. ROUTER R2 ----
+   Router&gt; enable
+   Router# configure terminal
+   Router(config)# hostname R2
+   R2(config)# no ip domain-lookup
+   R2(config)# interface GigabitEthernet0/0
+   R2(config-if)# ip address 172.16.2.1 255.255.255.0
+   R2(config-if)# no shutdown
+   R2(config-if)# exit
+   R2(config)# interface GigabitEthernet0/1
+   R2(config-if)# ip address 10.1.12.2 255.255.255.252
+   R2(config-if)# no shutdown
+   R2(config-if)# exit
+   R2(config)# interface GigabitEthernet0/2
+   R2(config-if)# ip address 10.1.23.1 255.255.255.252
+   R2(config-if)# no shutdown
+   R2(config-if)# exit
+   R2(config)# router rip
+   R2(config-router)# version 2
+   R2(config-router)# no auto-summary
+   R2(config-router)# network 172.16.0.0
+   R2(config-router)# network 10.0.0.0
+   R2(config-router)# passive-interface GigabitEthernet0/0
+   R2(config-router)# exit
+   R2(config)# end
+   R2# write memory
+
+ ---- C3. ROUTER R3 ----
+   Router&gt; enable
+   Router# configure terminal
+   Router(config)# hostname R3
+   R3(config)# no ip domain-lookup
+   R3(config)# interface GigabitEthernet0/0
+   R3(config-if)# ip address 172.16.3.1 255.255.255.0
+   R3(config-if)# no shutdown
+   R3(config-if)# exit
+   R3(config)# interface GigabitEthernet0/1
+   R3(config-if)# ip address 10.1.23.2 255.255.255.252
+   R3(config-if)# no shutdown
+   R3(config-if)# exit
+   R3(config)# interface GigabitEthernet0/2
+   R3(config-if)# ip address 10.1.13.2 255.255.255.252
+   R3(config-if)# no shutdown
+   R3(config-if)# exit
+   R3(config)# router rip
+   R3(config-router)# version 2
+   R3(config-router)# no auto-summary
+   R3(config-router)# network 172.16.0.0
+   R3(config-router)# network 10.0.0.0
+   R3(config-router)# passive-interface GigabitEthernet0/0
+   R3(config-router)# exit
+   R3(config)# end
+   R3# write memory
+
+ Address summary:
+   Router  Gi0/0 (LAN)         Gi0/1               Gi0/2
+   R1      172.16.1.1/24       10.1.12.1/30 (R2)   10.1.13.1/30 (R3)
+   R2      172.16.2.1/24       10.1.12.2/30 (R1)   10.1.23.1/30 (R3)
+   R3      172.16.3.1/24       10.1.23.2/30 (R2)   10.1.13.2/30 (R1)
+ Note: RIP &#x27;network&#x27; takes the classful network (172.16.0.0 and 10.0.0.0), no mask.
+
+<span class="st">STEP D - SET THE PC IP ADDRESSES</span>
+ Double-click the PC &gt; Desktop &gt; IP Configuration &gt; Static:
+
+   PC    IP Address      Subnet Mask      Default Gateway
+   ---   -------------   --------------   ---------------
+   PC1   172.16.1.10     255.255.255.0    172.16.1.1
+   PC2   172.16.2.10     255.255.255.0    172.16.2.1
+   PC3   172.16.3.10     255.255.255.0    172.16.3.1
+
+<span class="st">STEP E - TEST</span>
+ Wait about 1 minute (RIP updates go out every 30 s; use Fast Forward Time).
+ 1) PC1 &gt; Desktop &gt; Command Prompt:
+      C:\&gt; ping 172.16.3.10
+    Real Packet Tracer output (checked):
+      Pinging 172.16.3.10 with 32 bytes of data:
+      Request timed out.
+      Reply from 172.16.3.10: bytes=32 time&lt;1ms TTL=126
+      Reply from 172.16.3.10: bytes=32 time&lt;1ms TTL=126
+      Reply from 172.16.3.10: bytes=32 time&lt;1ms TTL=126
+      Ping statistics for 172.16.3.10:
+          Packets: Sent = 4, Received = 3, Lost = 1 (25% loss)
+    The FIRST ping is lost (&quot;Request timed out&quot;) because of ARP (sometimes 1-3 packets
+    are lost); ping again and all 4 reply. Normal, not an error. TTL 126 = 128 minus
+    2 routers. Pinging PC2 (172.16.2.10) behaves the same (TTL=126).
+      C:\&gt; tracert 172.16.3.10
+        1   0 ms   0 ms   0 ms   172.16.1.1
+        2   0 ms   0 ms   0 ms   10.1.13.2
+        3   0 ms   0 ms   0 ms   172.16.3.10
+      Trace complete.
+    Hop 1 = R1, hop 2 = R3 (link address 10.1.13.2), hop 3 = PC3.
+ 2) R1 CLI:  show ip route rip
+    Real Packet Tracer output (checked; the times are just examples):
+          10.0.0.0/8 is variably subnetted, 5 subnets, 2 masks
+      R       10.1.23.0/30 [120/1] via 10.1.13.2, 00:00:03, GigabitEthernet0/2
+                           [120/1] via 10.1.12.2, 00:00:06, GigabitEthernet0/1
+          172.16.0.0/16 is variably subnetted, 4 subnets, 2 masks
+      R       172.16.2.0/24 [120/1] via 10.1.12.2, 00:00:06, GigabitEthernet0/1
+      R       172.16.3.0/24 [120/1] via 10.1.13.2, 00:00:03, GigabitEthernet0/2
+    R = learned by RIP, 120 = administrative distance, 1 = hop count.
+ 3) show ip protocols
+    Real output (checked):
+      Routing Protocol is &quot;rip&quot;
+      Sending updates every 30 seconds, next due in 20 seconds
+      Invalid after 180 seconds, hold down 180, flushed after 240
+      Redistributing: rip
+      Default version control: send version 2, receive 2
+        Interface             Send  Recv  Triggered RIP  Key-chain
+        GigabitEthernet0/1    22
+        GigabitEthernet0/2    22
+      Automatic network summarization is not in effect
+      Maximum path: 4
+      Routing for Networks:
+              10.0.0.0
+              172.16.0.0
+      Passive Interface(s):
+              GigabitEthernet0/0
+      Routing Information Sources:
+              Gateway      Distance   Last Update
+              10.1.13.2       120     00:00:05
+              10.1.12.2       120     00:00:08
+      Distance: (default is 120)
+ 4) show ip rip database -&gt; real output (checked):
+      10.1.12.0/30    auto-summary
+      10.1.12.0/30    directly connected, GigabitEthernet0/1
+      10.1.13.0/30    auto-summary
+      10.1.13.0/30    directly connected, GigabitEthernet0/2
+      10.1.23.0/30    auto-summary
+      10.1.23.0/30
+          [1] via 10.1.13.2, 00:00:08, GigabitEthernet0/2   [1] via 10.1.12.2, ...Gi0/1
+      172.16.1.0/24   auto-summary
+      172.16.1.0/24   directly connected, GigabitEthernet0/0
+      172.16.2.0/24   auto-summary
+      172.16.2.0/24
+          [1] via 10.1.12.2, 00:00:11, GigabitEthernet0/1
+      172.16.3.0/24   auto-summary
+      172.16.3.0/24
+          [1] via 10.1.13.2, 00:00:08, GigabitEthernet0/2
+    (The word &quot;auto-summary&quot; in this PT list is just how PT prints its entries; the
+    routing table above shows exact /30 and /24 routes, so no auto-summary is in effect.)
+ 5) show ip interface brief -&gt; real output (checked):
+      GigabitEthernet0/0  172.16.1.1  YES manual up                    up
+      GigabitEthernet0/1  10.1.12.1   YES manual up                    up
+      GigabitEthernet0/2  10.1.13.1   YES manual up                    up
+      Vlan1               unassigned  YES unset  administratively down down
+    The three used ports are up/up. Vlan1 down is normal.
+
+<span class="st">STEP F - SAVE</span>
+ &#x27;write memory&#x27; on each router, then File &gt; Save.
+
+
+<span class="h" id="s4">4. QUICK CHECK (using the provided .pkt)</span>
+ Open Experiment_9_RIP.pkt, wait about 1 minute.
+   PC1 &gt; Command Prompt &gt; ping 172.16.3.10      -&gt; 1st packet timed out (ARP),
+                                                   then replies, TTL=126
+   PC1 &gt; tracert 172.16.3.10                    -&gt; 172.16.1.1, 10.1.13.2, 172.16.3.10
+   R1  &gt; show ip route rip                      -&gt; R routes for 172.16.2.0/24,
+                                                   172.16.3.0/24, 10.1.23.0/30
+   R1  &gt; show ip protocols                      -&gt; RIP v2, networks 10.0.0.0, 172.16.0.0
+
+
+<span class="h" id="s5">5. COMMON ERRORS AND FIXES</span>
+ - Wrong router window: check the title bar before typing.
+ - &quot;Invalid input detected at &#x27;^&#x27; marker&quot;: typo or wrong mode. &#x27;version 2&#x27;, &#x27;network&#x27;,
+   &#x27;no auto-summary&#x27; only work at the (config-router)# prompt. &#x27;ip address&#x27; needs
+   (config-if)#.
+ - &#x27;noo shutdown&#x27; typo: the port stays down; check show ip interface brief for
+   &quot;administratively down&quot;, retype &#x27;no shutdown&#x27;.
+ - hostname typed outside configure terminal: Invalid input.
+ - Links red: wrong cable type (use Cross-Over) or port still shut down.
+ - No R routes: RIP network statement wrong. Use classful networks without mask
+   (network 172.16.0.0, network 10.0.0.0). Typing network 172.16.1.0 gets converted
+   to 172.16.0.0 but a wrong first octet misses the interface.
+ - Routes appear as one summarised 10.0.0.0/8 or 172.16.0.0/16: &#x27;no auto-summary&#x27;
+   is missing; add it under router rip. With version 1 (no &#x27;version 2&#x27;) masks are not
+   sent either.
+ - Routes appear then vanish / route marked possibly down: updates blocked.
+   Do not make the link ports passive; only Gi0/0 is passive.
+ - Ping fails but routes are present: PC gateway or mask wrong; re-check IP Config.
+ - Pings fail right after setup: wait 30-60 s for the first update. Use Fast Forward.
+ - Mask mismatch on a link (/30 on one side, /24 on the other): no route exchange.
+ - Typing router commands (router rip, interface Gi0/1 ...) into a SWITCH CLI, or into
+   the wrong router: look at the prompt (R1# / Switch#) and the window title first.
+   Once you renamed a device the prompt shows the new name, so check it matches.
+ - &quot;hostname R1&quot; must be typed in global config mode (Router(config)#), not at Router#.
+ - &quot;no shtdown&quot; (typo) is rejected and the port stays &quot;administratively down&quot;; retype
+   exactly  no shutdown  and check show ip interface brief (up/up).
+ - Router CLI: after you answer &quot;no&quot; to the initial configuration dialog, press Enter
+   and WAIT until the prompt Router&gt; appears (a few seconds) before typing &quot;enable&quot;.
+   If you type too early the first line is swallowed and every later command is
+   rejected with &quot;Invalid input&quot; at Router&gt;. Also a word the router does not know in
+   user mode (e.g. &quot;no shutdown&quot; at Router&gt;) makes it print &quot;Translating ...domain
+   server&quot; and hang for a minute: just wait (it comes back), then type  enable  first.
+   &quot;no ip domain-lookup&quot; (in config mode) prevents this hang.
+ - In Packet Tracer the devices are called Router0, Router1, PC0 ... on the screen and
+   in the window title; the hostname you type (R1, R2) changes only the CLI prompt.
+   Keep a note of which Router0/1/2 you made R1/R2/R3.
+ - First ping lost (&quot;Request timed out&quot;): normal (ARP); sometimes 1-3 packets are lost.
+   Ping again; all 4 must reply.
+
+
+<span class="h" id="s6">6. EXPLANATION (BEGINNER FRIENDLY)</span>
+THE PROBLEM
+ Three routers must know how to reach each other&#x27;s LANs. Typing static routes works
+ but is slow and does not adapt. RIP lets routers exchange routing information
+ automatically.
+
+RIP IN PLAIN WORDS
+ RIP (Routing Information Protocol) is a distance-vector protocol. Every 30 seconds
+ each router shouts its whole routing table to its neighbours (&quot;I can reach these
+ networks, this many routers away&quot;). Neighbours add 1 and keep the best (lowest) route.
+ Analogy: asking directions by word of mouth: &quot;the station is 2 streets away, ask the
+ next person&quot;. You trust the neighbour without seeing the map (unlike OSPF).
+
+HOP COUNT AND 16 = UNREACHABLE
+ The RIP metric is hop count = number of routers on the way. The maximum is 15; a
+ route with metric 16 is &quot;infinity&quot;, i.e. unreachable. This stops endless loops but
+ limits RIP to small networks. A directly connected network is 0 hops; the LAN
+ behind the next router is 1 hop ([120/1]).
+
+RIP VERSION 2
+ - Sends the subnet mask with each route (supports VLSM and /30 links).
+ - Uses multicast 224.0.0.9 (v1 broadcasts).
+ - Supports authentication. Both RIP versions use UDP port 520.
+
+NO AUTO-SUMMARY
+ By default RIP summarises routes to the classful boundary (172.16.0.0/16, 10.0.0.0/8)
+ when it crosses a different major network. That can hide subnets and cause wrong
+ routing. &#x27;no auto-summary&#x27; makes RIP advertise the exact subnets (/24 and /30).
+
+NETWORK STATEMENT
+ &#x27;network 172.16.0.0&#x27; means: run RIP on every interface that is in the 172.16.0.0
+ classful network, advertise it, and send/receive RIP updates there. It takes the
+ classful network and NO mask or wildcard (unlike OSPF).
+
+PASSIVE INTERFACE
+ &#x27;passive-interface Gi0/0&#x27;: RIP does not send updates out of the PC LAN port (no one
+ there to listen), but the LAN network is still advertised to the other routers.
+
+SPLIT HORIZON
+ A loop-prevention rule: a router does not advertise a route back out of the interface
+ it learned it from. Together with route poisoning (metric 16) and hold-down timers it
+ prevents count-to-infinity loops. On by default.
+
+TIMERS
+ Update 30 s (send full table), Invalid 180 s (no update -&gt; route marked unreachable),
+ Hold-down 180 s (ignore worse info for a while), Flush 240 s (remove the route).
+ That is why RIP converges slowly - give it up to a minute in the lab.
+
+WHAT EACH COMMAND DOES
+ enable / configure terminal      - privileged mode / configuration mode
+ hostname R1                       - names the router
+ no ip domain-lookup               - no DNS lookup on typos
+ interface Gi0/x                   - select the port
+ ip address ip mask                - set address
+ no shutdown                       - port on
+ router rip                        - start RIP
+ version 2                         - use RIPv2
+ no auto-summary                   - advertise exact subnets
+ network 172.16.0.0 / 10.0.0.0     - interfaces in these networks run RIP
+ passive-interface Gi0/0           - no RIP updates out of the LAN port
+ end / write memory                - back to #, save
+ show ip route rip                 - routes learned by RIP (R), with [120/hops]
+ show ip protocols                 - version, timers, networks, passive interfaces
+ show ip rip database              - RIP&#x27;s own route table
+
+WHAT EACH TEST PROVES
+ - ping PC1 -&gt; PC3: end-to-end connectivity across two routers.
+ - tracert: shows the path (R1, R3, PC3); fewest hops wins.
+ - show ip route rip: routers learned other LANs dynamically ([120/1]).
+ - show ip protocols: right version, networks and timers.
+
+
+<span class="h" id="s7">7. VIVA QUESTIONS AND ANSWERS</span>
+<span class="qq"> Q1. What is RIP?</span>
+<span class="aa"> A. Routing Information Protocol, a distance-vector interior routing protocol.</span>
+<span class="qq"> Q2. What is distance-vector?</span>
+<span class="aa"> A. Routers share their routing tables with neighbours; routes are judged by distance</span>
+    (hops) and direction (next hop), without knowing the whole map.
+<span class="qq"> Q3. What metric does RIP use?</span>
+<span class="aa"> A. Hop count.</span>
+<span class="qq"> Q4. What is the maximum hop count? What does 16 mean?</span>
+<span class="aa"> A. 15; 16 means unreachable (infinity).</span>
+<span class="qq"> Q5. Why limit hops to 15?</span>
+<span class="aa"> A. To stop routing loops from counting forever (count to infinity).</span>
+<span class="qq"> Q6. RIP update interval?</span>
+<span class="aa"> A. 30 seconds (full table).</span>
+<span class="qq"> Q7. Other RIP timers?</span>
+<span class="aa"> A. Invalid 180 s, Hold-down 180 s, Flush 240 s.</span>
+<span class="qq"> Q8. Administrative distance of RIP?</span>
+<span class="aa"> A. 120.</span>
+<span class="qq"> Q9. What does [120/1] mean?</span>
+<span class="aa"> A. AD 120, hop count 1.</span>
+<span class="qq"> Q10. RIPv1 vs RIPv2?</span>
+<span class="aa"> A. v1: classful, broadcast, no masks, no auth. v2: classless, multicast 224.0.0.9,</span>
+    masks sent, supports VLSM, authentication.
+<span class="qq"> Q11. Which transport/port does RIP use?</span>
+<span class="aa"> A. UDP port 520.</span>
+<span class="qq"> Q12. What is auto-summary and why disable it?</span>
+<span class="aa"> A. Summarising to classful boundaries; disabled so exact subnets are advertised and</span>
+    discontiguous networks work.
+<span class="qq"> Q13. What does the network command do in RIP?</span>
+<span class="aa"> A. Enables RIP on interfaces in that classful network and advertises it. No mask.</span>
+<span class="qq"> Q14. Why network 10.0.0.0 although the links are /30?</span>
+<span class="aa"> A. RIP takes only classful networks; 10.0.0.0 covers every 10.x.x.x link.</span>
+<span class="qq"> Q15. What is a passive interface?</span>
+<span class="aa"> A. One that receives but does not send RIP updates; its network is still advertised.</span>
+<span class="qq"> Q16. Why make Gi0/0 passive?</span>
+<span class="aa"> A. It faces only PCs; saves bandwidth and avoids bogus routes.</span>
+<span class="qq"> Q17. What is split horizon?</span>
+<span class="aa"> A. Never advertise a route out of the interface it was learned from; prevents loops.</span>
+<span class="qq"> Q18. What is route poisoning?</span>
+<span class="aa"> A. Advertising a failed route with metric 16 so everybody removes it quickly.</span>
+<span class="qq"> Q19. What is hold-down?</span>
+<span class="aa"> A. A timer during which a router ignores updates about a recently failed route.</span>
+<span class="qq"> Q20. What is count to infinity?</span>
+<span class="aa"> A. Routers keep increasing a dead route&#x27;s metric by exchanging it until 16.</span>
+<span class="qq"> Q21. What is convergence?</span>
+<span class="aa"> A. All routers agreeing on the same correct routes after a change.</span>
+<span class="qq"> Q22. Why is RIP slow to converge?</span>
+<span class="aa"> A. 30 s updates plus invalid/hold-down/flush timers.</span>
+<span class="qq"> Q23. RIP vs OSPF?</span>
+<span class="aa"> A. RIP: simple, hop count, max 15, slow. OSPF: link-state, cost, fast, scales large.</span>
+<span class="qq"> Q24. Which path does PC1 use to PC3 and why?</span>
+<span class="aa"> A. Via R3 directly: 2 routers/1 hop beats the 2-hop path through R2.</span>
+<span class="qq"> Q25. Why TTL 126?</span>
+<span class="aa"> A. 128 minus 2 routers.</span>
+<span class="qq"> Q26. What if the R1-R3 link fails?</span>
+<span class="aa"> A. After the timers, RIP learns the route via R2 (hop count 2) and traffic continues.</span>
+<span class="qq"> Q27. What does show ip route rip show?</span>
+<span class="aa"> A. Only the routes learned by RIP, marked R.</span>
+<span class="qq"> Q28. What does show ip protocols show?</span>
+<span class="aa"> A. RIP version, timers, networks advertised, passive interfaces, neighbours/sources.</span>
+<span class="qq"> Q29. What does show ip rip database show?</span>
+<span class="aa"> A. The RIP route database with hop counts.</span>
+<span class="qq"> Q30. What do you check if no R routes appear?</span>
+<span class="aa"> A. Interfaces up/up, same subnets on both link ends, network statements, version 2</span>
+    on all routers, passive interface not on links, wait 30-60 s.
+<span class="qq"> Q31. Why do all routers need version 2?</span>
+<span class="aa"> A. Mixing v1 and v2 gives masks problems and missing /30 routes.</span>
+<span class="qq"> Q32. Why two routes to 10.1.23.0/30 on R1?</span>
+<span class="aa"> A. Equal cost (1 hop each way); RIP load-balances across up to 4 equal paths.</span>
+<span class="qq"> Q33. What multicast address does RIPv2 use?</span>
+<span class="aa"> A. 224.0.0.9.</span>
+<span class="qq"> Q34. Static vs dynamic routing?</span>
+<span class="aa"> A. Static: manual, no overhead; dynamic: automatic, adapts to failures.</span>
+<span class="qq"> Q35. Why is the first ping lost?</span>
+<span class="aa"> A. ARP resolves the gateway&#x27;s MAC first.</span>
+<span class="qq"> Q36. What is the default gateway of PC2?</span>
+<span class="aa"> A. 172.16.2.1 (R2 Gi0/0).</span>
+<span class="qq"> Q37. Why /30 for router links?</span>
+<span class="aa"> A. Two usable addresses are enough; no waste.</span>
+<span class="qq"> Q38. Is RIP an IGP or EGP?</span>
+<span class="aa"> A. IGP, used inside one organisation (autonomous system).</span>
+<span class="qq"> Q39. How do you save?</span>
+<span class="aa"> A. write memory on each router and File &gt; Save in PT.</span>
+<span class="qq"> Q40. Why &#x27;no ip domain-lookup&#x27;?</span>
+<span class="aa"> A. Stops the router trying DNS on mistyped commands (long delay).</span>
+</pre></div></div></div>
+<div class="pane" id="question"><div class="doc"><div class="bar"><b>Question.txt</b><div><button class="btn ghost sm" data-copy="#qt">Copy</button><a class="btn ghost sm" href="../Experiment_9/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="qt">Experiment 9: Dynamic Routing Using RIP
 =======================================
 
 PROBLEM STATEMENT
@@ -475,8 +919,8 @@ On a router: show ip route rip, show ip protocols. (RIP needs about 30-60 second
 Files in this folder: Commands.txt (commands to type / paste), the .pkt Packet Tracer file.
 
 NOTE: After opening the file, wait about 1 minute for RIP to converge, then run: ping 172.16.3.10 from PC1 and on R1: show ip route rip (look for R routes). The first ping may lose one packet (ARP).
-</pre></div>
-<div class="pane" id="c"><div class="file"><h3>Commands.txt <a class="btn alt" href="../Experiment_9/Commands.txt" download>Download</a></h3><pre>// Experiment 9: Dynamic Routing Using RIP
+</pre></div></div>
+<div class="pane" id="code"><div class="fileblock"><h3>Commands.txt</h3><div class="doc"><div class="bar"><b>Commands.txt</b><div><button class="btn ghost sm" data-copy="#fCommandstxt">Copy</button><a class="btn ghost sm" href="../Experiment_9/Commands.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="fCommandstxt">// Experiment 9: Dynamic Routing Using RIP
 //
 // Problem Statement:
 // To configure and implement dynamic routing using the Routing Information Protocol (RIP) in Cisco Packet Tracer and verify
@@ -599,5 +1043,5 @@ show ip protocols
 show ip rip database
 // End-to-end test: from PC1&#x27;s command prompt ping PC3. Replies mean RIP works.
 ping 172.16.3.10        // from PC1
-</pre></div><div class="file"><h3>Experiment_9_RIP.pkt <small>Open in Cisco Packet Tracer</small> <a class="btn alt" href="../Experiment_9/Experiment_9_RIP.pkt" download>Download</a></h3></div></div>
-<script>document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.pane').forEach(e=>e.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on')});</script></main><footer>Free for students. Every experiment folder is self-contained: question, guide, code and the Packet Tracer / Wireshark file.</footer></body></html>
+</pre></div></div><div class="fileblock"><h3>Experiment_9_RIP.pkt <small>Open this in Cisco Packet Tracer 9.0 or newer</small></h3><a class="btn primary sm" href="../Experiment_9/Experiment_9_RIP.pkt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download Experiment_9_RIP.pkt</a></div></div>
+<div class="pn"><a href="8.html"><small>&larr; Previous</small><span>Exp 8: Dynamic Routing using Single-Area OSPFv2</span></a><a class="next" href="10a.html"><small>Next &rarr;</small><span>Exp 10A: TCP Berkeley Sockets for Hello Message and File Tr</span></a></div></main><footer><div class="wrap"><span>CN Lab Hub &middot; Computer Networks lab, exam ready</span><span>Question &middot; Guide &middot; Code &middot; Packet Tracer / Wireshark files</span></div></footer><div class="toast" id="toast"></div><script src="../app.js"></script></body></html>

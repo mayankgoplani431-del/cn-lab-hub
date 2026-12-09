@@ -1,10 +1,17 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Experiment 19: Multithreaded UDP Chat Application</title><meta name="description" content="Multithreaded UDP Chat Application"><link rel="stylesheet" href="../style.css"></head><body><header class="top"><b><a href="../index.html" style="color:inherit">CN Lab Hub</a></b><span>Computer Networks - all 23 experiments, exam ready</span></header><main><p><a href="../index.html">&larr; All experiments</a></p>
-<h1>Experiment 19: Multithreaded UDP Chat Application</h1><p><span class="tag">Wireshark + code</span></p>
-<div class="row"><a class="btn" href="../zips/Experiment_19.zip">Download whole folder (.zip)</a>
-<a class="btn alt" href="../Experiment_19/Guide.txt" download>Guide.txt</a>
-<a class="btn alt" href="../Experiment_19/Question.txt" download>Question.txt</a></div>
-<div class="tabs"><button class="on" data-p="g">Guide</button><button data-p="q">Question</button><button data-p="c">Code / files</button></div>
-<div class="pane on" id="g"><pre>==================================================================================
+<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070b12"><title>Experiment 19: Multithreaded UDP Chat Application - CN Lab Hub</title><meta name="description" content="Multithreaded UDP Chat Application: question, step-by-step guide, code and viva answers."><meta property="og:title" content="Experiment 19: Multithreaded UDP Chat Application - CN Lab Hub"><meta property="og:description" content="Multithreaded UDP Chat Application: question, step-by-step guide, code and viva answers."><meta property="og:type" content="website"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338e1ff'/%3E%3Cstop offset='1' stop-color='%238b7bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='41' font-family='monospace' font-size='24' font-weight='900' text-anchor='middle' fill='%2306101c'%3ECN%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="../style.css"><script>try{var t=localStorage.getItem("cnhub-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script></head><body><div id="prog"></div><header class="nav"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">CN</span>CN Lab <em>Hub</em></a><span class="sp"></span><a class="navlink hide-m" href="../index.html#experiments">Experiments</a><a class="btn primary sm" href="../zips/All_Experiments.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> All (ZIP)</a><button class="icon-btn" data-theme-toggle aria-label="Toggle theme">&#9790;</button></div></header><main class="wrap">
+<div class="crumbs"><a href="../index.html">Home</a><span>/</span><a href="../index.html#experiments">Experiments</a><span>/</span><span>Experiment 19</span></div>
+<div class="ehead"><span class="tag ws">Wireshark + code</span><h1>Experiment 19: Multithreaded UDP Chat Application</h1></div>
+<div class="dl">
+ <div class="panel bigdl"><h2>Download</h2>
+  <a class="btn primary" href="../zips/Experiment_19.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download whole folder (ZIP, 13.5 KB)</a>
+  <p>One click gets the question, the guide, the code and the Wireshark (.pcapng) file for this experiment. Unzip and follow <b>Guide.txt</b>.</p></div>
+ <div class="panel"><h2>Or pick a single file</h2><div class="files"><div class="frow"><span class="fb ">JAVA</span><div class="fn"><b>Client.java</b><small>Source code &middot; 5.2 KB</small></div><a class="btn ghost sm" href="../Experiment_19/Client.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">CAP</span><div class="fn"><b>Experiment_19_capture.pcapng</b><small>Wireshark capture &middot; 1.4 KB</small></div><a class="btn ghost sm" href="../Experiment_19/Experiment_19_capture.pcapng" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb g">TXT</span><div class="fn"><b>Guide.txt</b><small>Step-by-step guide + viva &middot; 21.2 KB</small></div><a class="btn ghost sm" href="../Experiment_19/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb q">TXT</span><div class="fn"><b>Question.txt</b><small>The question / problem statement &middot; 1011 B</small></div><a class="btn ghost sm" href="../Experiment_19/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">JAVA</span><div class="fn"><b>Server.java</b><small>Source code &middot; 6 KB</small></div><a class="btn ghost sm" href="../Experiment_19/Server.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div></div>
+</div>
+
+<div class="tabs" role="tablist"><button class="on" data-p="guide">Guide</button><button data-p="question">Question</button><button data-p="code">Code &amp; files</button></div>
+<div class="pane on" id="guide"><div class="reader"><nav class="toc"><h4>Contents</h4><a href="#s1">1. TITLE AND QUESTION</a><a href="#s2">2. WHAT YOU NEED</a><a href="#s3">3. STEP-BY-STEP (RUNNING THE PROGRAMS)</a><a href="#s4">4. WIRESHARK PART</a><a href="#s5">5. COMMON ERRORS AND FIXES</a><a href="#s6">6. EXPLANATION (BEGINNER FRIENDLY)</a><a href="#s7">7. VIVA QUESTIONS AND ANSWERS</a></nav>
+ <div class="doc"><div class="bar"><b>Guide.txt</b><div><button class="btn ghost sm" data-wrap="#gt">No wrap</button><button class="btn ghost sm" data-copy="#gt">Copy guide</button><a class="btn ghost sm" href="../Experiment_19/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div>
+ <pre class="t" id="gt" data-raw="==================================================================================
 EXPERIMENT 19 : MULTITHREADED UDP CHAT APPLICATION            (GUIDE FOR BEGINNERS)
 ==================================================================================
 Read this one file top to bottom and you can redo the whole experiment in the exam.
@@ -430,8 +437,420 @@ Q35. What is the role of UTF-8 in the code?
 A35. Converts text to bytes and back in a defined encoding so every machine reads the same
      characters.
 ==================================================================================
-</pre></div>
-<div class="pane" id="q"><pre>Experiment 19: Multithreaded UDP Chat Application
+"><span class="rule"></span>
+EXPERIMENT 19 : MULTITHREADED UDP CHAT APPLICATION            (GUIDE FOR BEGINNERS)
+<span class="rule"></span>
+Read this one file top to bottom and you can redo the whole experiment in the exam.
+
+<span class="rule"></span><span class="h" id="s1">1. TITLE AND QUESTION</span>
+Title    : Experiment 19 - Multithreaded UDP Chat Application
+
+Question : To develop a multithreaded chat application using UDP sockets for message
+           exchange between multiple clients and a server.
+
+Files in this folder:
+    Server.java                    the chat server (UDP port 5001)
+    Client.java                    the chat client (start 2 or more copies)
+    Experiment_19_capture.pcapng   ready-made Wireshark capture (12 packets)
+    Question.txt                   the question
+    Guide.txt                      this file
+
+<span class="rule"></span><span class="h" id="s2">2. WHAT YOU NEED</span>
+ * Java JDK (we used JDK 23). Check: open PowerShell and type   javac -version
+   Expected:  javac 23   (any version is fine).
+ * Wireshark with Npcap (for &quot;Adapter for loopback traffic capture&quot;).
+ * THREE PowerShell windows: one for the server, two for the two chat clients.
+ * No sample files are needed (it is a text chat).
+ * Everything runs on one PC using 127.0.0.1 (this PC talking to itself).
+
+<span class="rule"></span><span class="h" id="s3">3. STEP-BY-STEP (RUNNING THE PROGRAMS)</span>
+<span class="st">STEP 1  Open PowerShell (Window 1). Go into this folder. Type exactly (with quotes):</span>
+
+            cd &quot;C:\path\to\Experiment_19&quot;
+
+<span class="st">STEP 2  Compile (one time):</span>
+
+            javac *.java
+
+        Nothing is printed when it works. Server.class and Client.class appear.
+
+<span class="st">STEP 3  If you also want the Wireshark capture (part (b) of section 4), start the</span>
+        capture now, BEFORE Step 4.
+
+<span class="st">STEP 4  START THE SERVER FIRST. In Window 1 type:</span>
+
+            java Server
+
+        You SEE:
+
+            UDP Chat Server started on port 5001
+            Waiting for clients...
+
+        Leave this window open. It prints one line for every event from now on.
+
+<span class="st">STEP 5  Open Window 2 (PowerShell). cd into the same folder (same command as Step 1).</span>
+        Start the first client:
+
+            java Client
+
+        It asks:   Enter client name:
+        Type   Alice   and press Enter. You SEE:
+
+            Enter client name: Alice
+            Type messages. Enter exit to leave.
+            You: Connected to UDP chat as Alice
+            You:
+
+        &quot;Connected to UDP chat as Alice&quot; is printed because the server answered with
+        WELCOME|Alice. The server window now shows:
+
+            Alice joined the chat.
+
+<span class="st">STEP 6  Open Window 3 (PowerShell). cd into the folder again. Start the second client:</span>
+
+            java Client
+
+        At &quot;Enter client name:&quot; type   Bob   and press Enter. You SEE
+        &quot;Connected to UDP chat as Bob&quot;. Server window shows:
+
+            Bob joined the chat.
+
+<span class="st">STEP 7  In ALICE&#x27;s window (Window 2) type   Hello Bob   and press Enter.</span>
+        BOB&#x27;s window (Window 3) immediately shows (real output):
+
+            [Alice]: Hello Bob
+            You:
+
+        Server window shows:   Alice: Hello Bob
+
+<span class="st">STEP 8  In BOB&#x27;s window type   Hi Alice   and press Enter.</span>
+        ALICE&#x27;s window shows:
+
+            [Bob]: Hi Alice
+            You:
+
+        Server shows:   Bob: Hi Alice
+
+<span class="st">STEP 9  In ALICE&#x27;s window type   How are you?   and press Enter. Bob&#x27;s window shows</span>
+        [Alice]: How are you?    Server shows: Alice: How are you?
+        (The extra &quot;You:&quot; prompts can look a little mixed up when a message arrives
+        while you are typing - that is only the display; just keep typing.)
+
+<span class="st">STEP 10 Leave: in Alice&#x27;s window type   exit   and Enter, then in Bob&#x27;s window type</span>
+        exit   and Enter. Both clients end. Server window prints:
+
+            Alice left the chat.
+            Bob left the chat.
+
+<span class="st">STEP 11 The server never ends by itself. Click on Window 1 and press Ctrl+C. (Stop the</span>
+        Wireshark capture too if you are capturing.)
+
+Real server window output of our run (for comparison):
+
+            UDP Chat Server started on port 5001
+            Waiting for clients...
+            Alice joined the chat.
+            Bob joined the chat.
+            Alice: Hello Bob
+            Bob: Hi Alice
+            Alice: How are you?
+            Alice left the chat.
+            Bob left the chat.
+
+You can start a third client (Window 4, name Carol) - every message is forwarded to all
+other clients (that is the &quot;chat room&quot; idea).
+
+<span class="rule"></span><span class="h" id="s4">4. WIRESHARK PART</span>
+Port to filter on: UDP 5001 (the server&#x27;s port).     Display filter:   udp.port == 5001
+
+(a) OPEN THE PROVIDED CAPTURE
+    1. Start Wireshark.  2. File &gt; Open &gt; Experiment_19_capture.pcapng (this folder).
+    3. In the green display-filter bar type   udp.port == 5001   and press Enter.
+    You see 12 packets. Two clients: Alice = UDP port 58933, Bob = UDP port 58934,
+    server = 5001. (Your own capture will have different random client ports.)
+
+    Pkt  Time(s)  Direction                UDP Length  Data
+    ---  -------  -----------------------  ----------  --------------------------
+     1   0.000    Alice -&gt; server (5001)       19      HELLO|Alice
+     2   0.004    server -&gt; Alice (58933)      21      WELCOME|Alice
+     3   1.514    Bob   -&gt; server               17      HELLO|Bob
+     4   1.514    server -&gt; Bob (58934)         19      WELCOME|Bob
+     5   2.504    Alice -&gt; server               27      MSG|Alice|Hello Bob
+     6   2.516    server -&gt; Bob (58934)         27      MSG|Alice|Hello Bob
+     7   3.990    Bob   -&gt; server               24      MSG|Bob|Hi Alice
+     8   3.991    server -&gt; Alice (58933)       24      MSG|Bob|Hi Alice
+     9   5.490    Alice -&gt; server               30      MSG|Alice|How are you?
+    10   5.491    server -&gt; Bob (58934)         30      MSG|Alice|How are you?
+    11   6.991    Alice -&gt; server               18      EXIT|Alice
+    12   7.492    Bob   -&gt; server               16      EXIT|Bob
+
+    (UDP Length = 8-byte UDP header + data; e.g. &quot;HELLO|Alice&quot; is 11 bytes -&gt; 19.)
+    Handy filters: only Alice&#x27;s conversation   udp.port == 58933
+                   only Bob&#x27;s conversation     udp.port == 58934
+
+    WHAT TO CLICK / EXPAND
+     * Click packet 5. Middle pane: expand &quot;User Datagram Protocol&quot; -&gt; Source Port
+       58933, Destination Port 5001, Length 27, Checksum. Only 4 fields (8 bytes).
+       No sequence numbers, no flags, no handshake.
+     * Expand &quot;Internet Protocol Version 4&quot; -&gt; 127.0.0.1 to 127.0.0.1, Protocol UDP (17).
+     * &quot;Null/Loopback&quot; is just a 4-byte header (no Ethernet/MAC on loopback).
+     * Expand &quot;Data&quot; (or look at the bottom hex pane / ASCII column): you can read
+       MSG|Alice|Hello Bob in plain text. Nothing is encrypted.
+     * Compare packet 5 and packet 6: the SAME data, but 5 goes client -&gt; server and
+       6 goes server -&gt; Bob. This is what &quot;the server relays (forwards) the message&quot;
+       looks like on the wire: 1 datagram in, 1 datagram out per receiver.
+     * Notice: there are NO ACK packets and NO SYN/FIN. Packet 11 and 12 (EXIT) are
+       single datagrams; there is no connection to close.
+     * Optional: Statistics &gt; Conversations &gt; UDP tab: 2 conversations (Alice-server,
+       Bob-server). Statistics &gt; Flow Graph shows the arrows.
+     * &quot;Follow TCP Stream&quot; does not apply (it is UDP). You may use right-click &gt;
+       Follow &gt; UDP Stream to see the text of one conversation.
+
+(b) CAPTURE IT YOURSELF
+    1. Open Wireshark. On the start screen double-click
+           Adapter for loopback traffic capture
+       (client and server are on the same PC, so Wi-Fi/Ethernet would show nothing).
+       Optional capture filter typed in the box above the list:   udp port 5001
+    2. With the capture RUNNING do Steps 4 to 10 of section 3 (start server, two
+       clients, the three messages, exit).
+    3. Click the red square (Stop).
+    4. Type   udp.port == 5001   in the display filter bar and press Enter.
+    5. Inspect the packets as in (a). If the list is empty: wrong adapter, or the
+       capture was started after the chat.
+
+<span class="rule"></span><span class="h" id="s5">5. COMMON ERRORS AND FIXES</span>
+ * &#x27;javac&#x27; is not recognized...   JDK is not installed / not on PATH. Install a JDK and
+   open a NEW PowerShell window. Check with javac -version.
+ * Error: Could not find or load main class Server (or Client)
+   You are not in the folder or did not compile. Run Step 1 and Step 2 again.
+   Type   java Server   (no .java, no .class).
+ * Server: java.net.BindException: Address already in use: Cannot bind
+   An old Server (or another program) already uses UDP port 5001. Press Ctrl+C in the
+   old server window, or end java.exe in Task Manager, then start again.
+ * Typed a message but the other client sees nothing:
+   - The sender never joined (server ignores MSG from unknown clients). The client
+     must be started AFTER the server, because the HELLO at start-up is sent only once.
+     If you started the client before the server: close the client, start the server,
+     start the client again.
+   - Only one client is running: a message is forwarded to OTHER clients only (you
+     never see your own message back).
+ * No &quot;Connected to UDP chat as ...&quot; line: the server was not running when the client
+   started (UDP gives no error message - the HELLO just disappears).
+ * Both clients show the same name: that is allowed; use different names to tell them
+   apart.
+ * Strange &quot;You:&quot; prompts: just display; the receiver thread prints while you type.
+ * Capture empty: use the loopback adapter, filter udp.port == 5001, start capture first.
+ * A message is lost (rare on loopback): that is normal UDP behaviour; nothing resends it.
+
+<span class="rule"></span><span class="h" id="s6">6. EXPLANATION (BEGINNER FRIENDLY)</span>
+THE QUESTION IN PLAIN WORDS
+Build a chat room. Several people (clients) type messages; a central program (server)
+passes each message to everybody else. It must use UDP, and it must be &quot;multithreaded&quot;
+(several things running at the same time).
+
+IMPORTANT, HONEST NOTE: &quot;PEER-TO-PEER&quot; VS CLIENT-SERVER
+Some versions of this question call it peer-to-peer. Our program is CLIENT-SERVER, not
+true peer-to-peer: clients never send to each other directly. Every message goes to the
+server (port 5001) and the server forwards it. In real peer-to-peer each program
+would talk straight to the other programs without a central server. We use the server
+because it gives one fixed address that everyone knows and it keeps the list of who is
+online. The question text itself says &quot;between multiple clients and a server&quot;, which
+is exactly what we built.
+
+UDP IN ONE PICTURE
+UDP is like posting postcards. No phone call is set up (no handshake). Every postcard
+(datagram) carries the destination address + port, may arrive late or not at all, and
+the post office never confirms delivery. So the chat gives NO guarantee and our code does
+NOT wait for ACKs. (Compare Experiment 18, TCP chat, where there are connections.)
+
+THE MESSAGES (our tiny protocol, all plain text)
+  Client -&gt; server :  HELLO|&lt;name&gt;          &quot;I am here&quot;
+  Server -&gt; client :  WELCOME|&lt;name&gt;        &quot;registered&quot;
+  Client -&gt; server :  MSG|&lt;name&gt;|&lt;text&gt;     chat text
+  Server -&gt; others :  MSG|&lt;name&gt;|&lt;text&gt;     the forwarded text
+  Client -&gt; server :  EXIT|&lt;name&gt;           &quot;I am leaving&quot;
+The &quot;|&quot; is just a separator; the code splits the text at it.
+
+HOW THE SERVER WORKS (Server.java)
+  * PORT = 5001. DatagramSocket serverSocket = new DatagramSocket(PORT) opens the port.
+  * clients = a LinkedHashMap&lt;SocketAddress,String&gt;: the &quot;address book&quot; mapping
+    (IP + port) -&gt; name. UDP has no connection list, so the server must remember who
+    joined. SocketAddress = IP address + port number of the client.
+  * main(): endless loop. serverSocket.receive(packet) waits (blocks) for a datagram
+    into a 4096-byte buffer. It copies the bytes out (so the buffer can be reused),
+    notes the sender&#x27;s SocketAddress, converts the bytes to a String (UTF-8).
+  * THREADS: for every datagram it creates a new Thread (handler) that calls
+    processMessage(). Many datagrams can therefore be handled at the same time, and
+    one slow job does not block the receiving loop. Inside the thread the code is
+    wrapped in synchronized(clients) so two threads never change the address book at the
+    same moment (thread safety).
+  * processMessage(): HELLO| -&gt; clients.put(sender, name) and reply WELCOME|name.
+    EXIT| -&gt; clients.remove(sender). MSG| -&gt; if the sender is known: loop over all
+    entries of clients and send &quot;MSG|name|text&quot; to every entry that is NOT the sender.
+  * send(): getBytes(UTF_8), new DatagramPacket(data, length, destination),
+    socket.send().
+
+HOW THE CLIENT WORKS (Client.java)
+  * Asks the name. new DatagramSocket() = one UDP socket for both sending and receiving;
+    the OS picks a free random port (e.g. 58933). HOST = 127.0.0.1, PORT = 5001.
+  * Two threads: (1) the main thread reads the keyboard with Scanner and sends the
+    text; (2) the &quot;receiver&quot; thread (daemon thread) loops on socket.receive() and prints
+    &quot;[name]: text&quot; when a MSG arrives. Two threads are needed because reading the
+    keyboard blocks - without a second thread you could not see incoming messages while
+    waiting for the user to type. setDaemon(true) means the receiver thread will not keep
+    the program alive after main ends.
+  * First action: send HELLO|&lt;name&gt;. Typing &quot;exit&quot; sends EXIT|&lt;name&gt; and ends.
+
+WHAT THE OUTPUT MEANS
+  &quot;[Alice]: Hello Bob&quot; in Bob&#x27;s window = the server received Alice&#x27;s datagram and
+  forwarded it to Bob&#x27;s address. The server&#x27;s line &quot;Alice: Hello Bob&quot; = it received it.
+
+WHAT THE WIRESHARK PICTURE MEANS
+  12 packets only: HELLO/WELCOME x2, then each chat line shows as a pair (client -&gt;
+  server, server -&gt; other client), then two EXIT datagrams. No handshake, no ACKs, no
+  FIN: UDP is connectionless. Different client ports (58933, 58934) = different
+  clients; the server always uses 5001.
+
+WHAT WE DID
+  Wrote a UDP server that keeps a client list and forwards messages using one thread per
+  datagram, and a UDP client with a sender (main) thread and a receiver thread. Ran a
+  server with two clients (Alice, Bob), exchanged three messages, and captured the traffic
+  on the loopback adapter.
+
+<span class="rule"></span><span class="h" id="s7">7. VIVA QUESTIONS AND ANSWERS</span>
+<span class="qq">Q1. What is UDP?</span>
+<span class="aa">A1. User Datagram Protocol: connectionless, unreliable, no ordering, small 8-byte header.</span>
+
+<span class="qq">Q2. TCP vs UDP?</span>
+<span class="aa">A2. TCP: connection (3-way handshake), reliable, ordered, flow/congestion control.</span>
+    UDP: no connection, no guarantee, no ordering, faster and lighter.
+
+<span class="qq">Q3. Why did you use UDP for chat? Is that a good idea?</span>
+<span class="aa">A3. The question demands UDP. It is fast and simple; chat text is small. The price: a</span>
+    message can be lost or arrive out of order and nobody is told.
+
+<span class="qq">Q4. Is your chat peer-to-peer?</span>
+<span class="aa">A4. No. It is client-server: all messages go through the server which forwards them.</span>
+    In peer-to-peer the clients would send directly to each other.
+
+<span class="qq">Q5. Why is the server needed?</span>
+<span class="aa">A5. It has a fixed known address/port, keeps the list of clients (UDP has no</span>
+    connections to remember them) and relays the messages.
+
+<span class="qq">Q6. What does &quot;multithreaded&quot; mean here?</span>
+<span class="aa">A6. Several threads run at the same time. Server: one new thread per received datagram.</span>
+    Client: one thread for typing/sending, another for receiving/printing.
+
+<span class="qq">Q7. Why does the client need two threads?</span>
+<span class="aa">A7. Scanner.nextLine() blocks until you press Enter, and socket.receive() also blocks.</span>
+    One thread cannot wait for both, so the receiver runs in its own thread.
+
+<span class="qq">Q8. What is a daemon thread?</span>
+<span class="aa">A8. A background thread that does not stop the JVM from exiting; when main ends the</span>
+    receiver thread is killed automatically.
+
+<span class="qq">Q9. What is synchronized(clients) for?</span>
+<span class="aa">A9. Mutual exclusion: only one thread at a time may modify/read the clients map</span>
+    (LinkedHashMap is not thread-safe). Without it we could get corrupted data.
+
+<span class="qq">Q10. Which classes are used?</span>
+<span class="aa">A10. DatagramSocket, DatagramPacket, InetAddress, SocketAddress, Thread, Scanner,</span>
+     LinkedHashMap, StandardCharsets.
+
+<span class="qq">Q11. What is a DatagramPacket? What does it contain?</span>
+<span class="aa">A11. One UDP datagram: a byte array, its length, and (for sending) the destination IP and</span>
+     port; after receive() it also tells the sender&#x27;s IP/port.
+
+<span class="qq">Q12. What is the difference between DatagramSocket and Socket?</span>
+<span class="aa">A12. DatagramSocket = UDP (no connection, send/receive datagrams). Socket = TCP</span>
+     (connected byte stream).
+
+<span class="qq">Q13. How does the server know the client&#x27;s address?</span>
+<span class="aa">A13. packet.getSocketAddress() of every received datagram gives the client&#x27;s IP+port; the</span>
+     server stores it in the map when it receives HELLO.
+
+<span class="qq">Q14. Which port does the client use?</span>
+<span class="aa">A14. A random free port chosen by the OS when new DatagramSocket() is created (58933 and</span>
+     58934 in our capture). The server&#x27;s port 5001 is fixed.
+
+<span class="qq">Q15. Does the server send an ACK for messages?</span>
+<span class="aa">A15. No. UDP chat has no ACKs; the client just sends and does not wait. (Contrast</span>
+     Experiment 18.)
+
+<span class="qq">Q16. What are HELLO, WELCOME, MSG and EXIT?</span>
+<span class="aa">A16. Our own application-layer messages: join request, join confirmation, chat text,</span>
+     leave notice.
+
+<span class="qq">Q17. What happens if a datagram is lost?</span>
+<span class="aa">A17. The message is lost for good; nothing retransmits it. UDP does not tell anyone.</span>
+
+<span class="qq">Q18. What happens if a client does not send EXIT (crashes)?</span>
+<span class="aa">A18. The server keeps it in the map and keeps sending datagrams to that address;</span>
+     there is no connection to detect the failure. (A real system would add timeouts.)
+
+<span class="qq">Q19. What happens if the client is started before the server?</span>
+<span class="aa">A19. The HELLO is lost, the server never learns the client, so the client&#x27;s messages</span>
+     are ignored. Restart the client after the server.
+
+<span class="qq">Q20. Why is the sender excluded when forwarding?</span>
+<span class="aa">A20. The condition !entry.getKey().equals(sender): the sender already knows what it wrote;</span>
+     so only the other clients get a copy.
+
+<span class="qq">Q21. How many packets does one chat message produce with 2 clients?</span>
+<span class="aa">A21. Two datagrams: client -&gt; server and server -&gt; the other client (packets 5 and 6).</span>
+     With N clients: 1 + (N-1).
+
+<span class="qq">Q22. What is in the UDP header?</span>
+<span class="aa">A22. Source port, destination port, length, checksum (2 bytes each = 8 bytes).</span>
+
+<span class="qq">Q23. How do you calculate the UDP length of &quot;MSG|Alice|Hello Bob&quot;?</span>
+<span class="aa">A23. The text is 19 characters; 19 + 8 = 27 (packet 5 shows Length 27).</span>
+
+<span class="qq">Q24. Why no handshake or FIN in the capture?</span>
+<span class="aa">A24. UDP is connectionless: nothing to establish or close.</span>
+
+<span class="qq">Q25. Which Wireshark filter did you use?</span>
+<span class="aa">A25. udp.port == 5001 (or udp.port == 58933 for Alice only).</span>
+
+<span class="qq">Q26. Why capture on the loopback adapter?</span>
+<span class="aa">A26. Both ends are on the same PC using 127.0.0.1, so the traffic never reaches Wi-Fi or</span>
+     Ethernet.
+
+<span class="qq">Q27. Where is the Ethernet/MAC header?</span>
+<span class="aa">A27. Not present on loopback; Wireshark shows a 4-byte Null/Loopback header, then IPv4,</span>
+     then UDP.
+
+<span class="qq">Q28. Can the data be read in Wireshark?</span>
+<span class="aa">A28. Yes, plain text (e.g. MSG|Alice|Hello Bob). No encryption is used.</span>
+
+<span class="qq">Q29. How would you make it reliable?</span>
+<span class="aa">A29. Add sequence numbers + ACK + retransmission (like Experiment 13) or simply use TCP.</span>
+
+<span class="qq">Q30. Can this server handle many clients?</span>
+<span class="aa">A30. Yes, any number joins via HELLO. But it has no authentication, no limit, no</span>
+     timeout, and no message ordering guarantee.
+
+<span class="qq">Q31. How would you make it truly peer-to-peer?</span>
+<span class="aa">A31. Each client would open its own port and send datagrams directly to the other clients&#x27;</span>
+     IP:port (they must learn each other&#x27;s addresses, e.g. from a directory server).
+
+<span class="qq">Q32. What is broadcast / multicast? Is this one of them?</span>
+<span class="aa">A32. Broadcast sends to all hosts on a LAN, multicast to a group address. Ours is neither:</span>
+     the server sends one separate unicast datagram to every other client.
+
+<span class="qq">Q33. What is the maximum datagram size? What buffer do you use?</span>
+<span class="aa">A33. Maximum 65507 data bytes. Our buffers are 4096 bytes; longer messages would be cut.</span>
+
+<span class="qq">Q34. What is the difference between this and Experiment 18?</span>
+<span class="aa">A34. 18 uses TCP (connection per client, one thread per client, ACK|n/BUSY protocol,</span>
+     handshake and FIN). 19 uses UDP (no connection, one thread per datagram, no ACKs).
+
+<span class="qq">Q35. What is the role of UTF-8 in the code?</span>
+<span class="aa">A35. Converts text to bytes and back in a defined encoding so every machine reads the same</span>
+     characters.
+<span class="rule"></span>
+</pre></div></div></div>
+<div class="pane" id="question"><div class="doc"><div class="bar"><b>Question.txt</b><div><button class="btn ghost sm" data-copy="#qt">Copy</button><a class="btn ghost sm" href="../Experiment_19/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="qt">Experiment 19: Multithreaded UDP Chat Application
 =================================================
 
 PROBLEM STATEMENT
@@ -457,8 +876,8 @@ Close the programs with Ctrl+C if they do not stop by themselves.
 
 Source files in this folder: Client.java, Server.java
 (Wireshark_Steps.txt and the .pcapng capture, if present, show how the traffic was captured.)
-</pre></div>
-<div class="pane" id="c"><div class="file"><h3>Client.java <a class="btn alt" href="../Experiment_19/Client.java" download>Download</a></h3><pre>// Experiment 19: Multithreaded UDP Chat Application
+</pre></div></div>
+<div class="pane" id="code"><div class="fileblock"><h3>Client.java</h3><div class="doc"><div class="bar"><b>Client.java</b><div><button class="btn ghost sm" data-copy="#fClientjava">Copy</button><a class="btn ghost sm" href="../Experiment_19/Client.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="fClientjava">// Experiment 19: Multithreaded UDP Chat Application
 //
 // Problem Statement:
 // To develop a multithreaded chat application using UDP sockets for message exchange between multiple clients
@@ -598,7 +1017,7 @@ public class Client {
         socket.send(packet);
     }
 }
-</pre></div><div class="file"><h3>Experiment_19_capture.pcapng <small>Open in Wireshark</small> <a class="btn alt" href="../Experiment_19/Experiment_19_capture.pcapng" download>Download</a></h3></div><div class="file"><h3>Server.java <a class="btn alt" href="../Experiment_19/Server.java" download>Download</a></h3><pre>// Experiment 19: Multithreaded UDP Chat Application
+</pre></div></div><div class="fileblock"><h3>Experiment_19_capture.pcapng <small>Open this in Wireshark (File > Open)</small></h3><a class="btn primary sm" href="../Experiment_19/Experiment_19_capture.pcapng" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download Experiment_19_capture.pcapng</a></div><div class="fileblock"><h3>Server.java</h3><div class="doc"><div class="bar"><b>Server.java</b><div><button class="btn ghost sm" data-copy="#fServerjava">Copy</button><a class="btn ghost sm" href="../Experiment_19/Server.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="fServerjava">// Experiment 19: Multithreaded UDP Chat Application
 //
 // Problem Statement:
 // To develop a multithreaded chat application using UDP sockets for message exchange between multiple clients
@@ -761,5 +1180,5 @@ public class Server {
         socket.send(packet);
     }
 }
-</pre></div></div>
-<script>document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.pane').forEach(e=>e.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on')});</script></main><footer>Free for students. Every experiment folder is self-contained: question, guide, code and the Packet Tracer / Wireshark file.</footer></body></html>
+</pre></div></div></div>
+<div class="pn"><a href="18.html"><small>&larr; Previous</small><span>Exp 18: Multithreaded TCP Chat Application</span></a><span style='flex:1'></span></div></main><footer><div class="wrap"><span>CN Lab Hub &middot; Computer Networks lab, exam ready</span><span>Question &middot; Guide &middot; Code &middot; Packet Tracer / Wireshark files</span></div></footer><div class="toast" id="toast"></div><script src="../app.js"></script></body></html>

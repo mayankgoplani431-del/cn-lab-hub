@@ -1,10 +1,17 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Experiment 8: Dynamic Routing using Single-Area OSPFv2</title><meta name="description" content="Dynamic Routing using Single-Area OSPFv2"><link rel="stylesheet" href="../style.css"></head><body><header class="top"><b><a href="../index.html" style="color:inherit">CN Lab Hub</a></b><span>Computer Networks - all 23 experiments, exam ready</span></header><main><p><a href="../index.html">&larr; All experiments</a></p>
-<h1>Experiment 8: Dynamic Routing using Single-Area OSPFv2</h1><p><span class="tag">Packet Tracer</span></p>
-<div class="row"><a class="btn" href="../zips/Experiment_8.zip">Download whole folder (.zip)</a>
-<a class="btn alt" href="../Experiment_8/Guide.txt" download>Guide.txt</a>
-<a class="btn alt" href="../Experiment_8/Question.txt" download>Question.txt</a></div><div class="note">The .pkt file was made in Cisco Packet Tracer 9.0.0 - open it in Packet Tracer 9.0 or newer (older versions refuse it). Practise by building it yourself from the Guide, then compare with the .pkt.</div>
-<div class="tabs"><button class="on" data-p="g">Guide</button><button data-p="q">Question</button><button data-p="c">Code / files</button></div>
-<div class="pane on" id="g"><pre>=====================================================================================
+<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070b12"><title>Experiment 8: Dynamic Routing using Single-Area OSPFv2 - CN Lab Hub</title><meta name="description" content="Dynamic Routing using Single-Area OSPFv2: question, step-by-step guide, code and viva answers."><meta property="og:title" content="Experiment 8: Dynamic Routing using Single-Area OSPFv2 - CN Lab Hub"><meta property="og:description" content="Dynamic Routing using Single-Area OSPFv2: question, step-by-step guide, code and viva answers."><meta property="og:type" content="website"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338e1ff'/%3E%3Cstop offset='1' stop-color='%238b7bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='41' font-family='monospace' font-size='24' font-weight='900' text-anchor='middle' fill='%2306101c'%3ECN%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="../style.css"><script>try{var t=localStorage.getItem("cnhub-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script></head><body><div id="prog"></div><header class="nav"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">CN</span>CN Lab <em>Hub</em></a><span class="sp"></span><a class="navlink hide-m" href="../index.html#experiments">Experiments</a><a class="btn primary sm" href="../zips/All_Experiments.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> All (ZIP)</a><button class="icon-btn" data-theme-toggle aria-label="Toggle theme">&#9790;</button></div></header><main class="wrap">
+<div class="crumbs"><a href="../index.html">Home</a><span>/</span><a href="../index.html#experiments">Experiments</a><span>/</span><span>Experiment 8</span></div>
+<div class="ehead"><span class="tag pt">Packet Tracer</span><h1>Experiment 8: Dynamic Routing using Single-Area OSPFv2</h1></div>
+<div class="dl">
+ <div class="panel bigdl"><h2>Download</h2>
+  <a class="btn primary" href="../zips/Experiment_8.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download whole folder (ZIP, 57.9 KB)</a>
+  <p>One click gets the question, the guide, the code and the Packet Tracer (.pkt) file for this experiment. Unzip and follow <b>Guide.txt</b>.</p></div>
+ <div class="panel"><h2>Or pick a single file</h2><div class="files"><div class="frow"><span class="fb ">TXT</span><div class="fn"><b>Commands.txt</b><small>Commands / output &middot; 4.1 KB</small></div><a class="btn ghost sm" href="../Experiment_8/Commands.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">PKT</span><div class="fn"><b>Experiment_8_OSPF_Single_Area.pkt</b><small>Cisco Packet Tracer file &middot; 46.5 KB</small></div><a class="btn ghost sm" href="../Experiment_8/Experiment_8_OSPF_Single_Area.pkt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb g">TXT</span><div class="fn"><b>Guide.txt</b><small>Step-by-step guide + viva &middot; 25.4 KB</small></div><a class="btn ghost sm" href="../Experiment_8/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb q">TXT</span><div class="fn"><b>Question.txt</b><small>The question / problem statement &middot; 1.4 KB</small></div><a class="btn ghost sm" href="../Experiment_8/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div></div>
+</div>
+<div class="note"><span>&#9888;</span><span>The <b>.pkt</b> file was saved in <b>Cisco Packet Tracer 9.0.0</b>. Open it in Packet Tracer <b>9.0 or newer</b> &ndash; older versions refuse it. Best practice: build it yourself from the Guide first, then compare with the .pkt.</span></div>
+<div class="tabs" role="tablist"><button class="on" data-p="guide">Guide</button><button data-p="question">Question</button><button data-p="code">Code &amp; files</button></div>
+<div class="pane on" id="guide"><div class="reader"><nav class="toc"><h4>Contents</h4><a href="#s1">1. TITLE AND QUESTION</a><a href="#s2">2. WHAT YOU NEED</a><a href="#s3">3. STEP-BY-STEP BUILD</a><a href="#s4">4. QUICK CHECK (using the provided .pkt)</a><a href="#s5">5. COMMON ERRORS AND FIXES</a><a href="#s6">6. EXPLANATION (BEGINNER FRIENDLY)</a><a href="#s7">7. VIVA QUESTIONS AND ANSWERS</a></nav>
+ <div class="doc"><div class="bar"><b>Guide.txt</b><div><button class="btn ghost sm" data-wrap="#gt">No wrap</button><button class="btn ghost sm" data-copy="#gt">Copy guide</button><a class="btn ghost sm" href="../Experiment_8/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div>
+ <pre class="t" id="gt" data-raw="=====================================================================================
 EXPERIMENT 8 GUIDE - DYNAMIC ROUTING USING SINGLE-AREA OSPFv2
 Cisco Packet Tracer 9 - rebuild it from scratch using only this file
 =====================================================================================
@@ -487,8 +494,484 @@ WHAT EACH TEST PROVES
  A. Static is typed by hand, no overhead, no automatic recovery; dynamic adapts.
  Q40. How do you save the configuration?
  A. write memory (copy running-config startup-config) and File &gt; Save in PT.
-</pre></div>
-<div class="pane" id="q"><pre>Experiment 8: Dynamic Routing using Single-Area OSPFv2
+"><span class="rule"></span>
+EXPERIMENT 8 GUIDE - DYNAMIC ROUTING USING SINGLE-AREA OSPFv2
+Cisco Packet Tracer 9 - rebuild it from scratch using only this file
+<span class="rule"></span>
+
+<span class="h" id="s1">1. TITLE AND QUESTION</span>
+Experiment 8: Dynamic Routing using Single-Area OSPFv2
+
+Question: Deploy dynamic routing using single-area OSPFv2 in a network of routers and
+verify the routing tables and connectivity.
+
+What we build: 3 routers in a triangle (R1, R2, R3), one PC behind each router. All
+routers run OSPF process 10 in area 0 and learn each other&#x27;s networks automatically.
+
+
+<span class="h" id="s2">2. WHAT YOU NEED</span>
+ - Cisco Packet Tracer 9 (File &gt; New).
+ - For a quick check: Experiment_8_OSPF_Single_Area.pkt in this folder.
+ - Commands.txt in this folder holds the same commands.
+
+
+<span class="h" id="s3">3. STEP-BY-STEP BUILD</span>
+
+<span class="st">STEP A - PLACE THE DEVICES</span>
+ Device bar at the bottom-left: click a category icon, pick a model, click the workspace.
+   1) Routers category      -&gt; 2911  -&gt; drop 3 routers (R1 top-left, R2 top-right, R3 bottom)
+   2) End Devices category  -&gt; PC    -&gt; drop 3 PCs (PC1 near R1, PC2 near R2, PC3 near R3)
+ No switches are needed: each PC connects straight to its router.
+
+<span class="st">STEP B - CABLES</span>
+ Click the CONNECTIONS icon (orange lightning bolt, bottom-left). Choose
+ &quot;Copper Cross-Over&quot; (dashed line) for ALL of these cables, because every link joins
+ two similar devices (router-router, PC-router). Click device 1, pick port, click
+ device 2, pick port.
+ (Packet Tracer&#x27;s Automatically Choose Connection Type, the lightning bolt at the top
+ of the cable list, also works and picks the right cable, but you still choose ports
+ yourself in the table below. Straight-through on these links may show a dead link.)
+
+   Cable  From device / port            To device / port
+   -----  ---------------------------   ---------------------------
+   1      R1 GigabitEthernet0/1         R2 GigabitEthernet0/1    (link 10.0.12.0/30)
+   2      R2 GigabitEthernet0/2         R3 GigabitEthernet0/1    (link 10.0.23.0/30)
+   3      R1 GigabitEthernet0/2         R3 GigabitEthernet0/2    (link 10.0.13.0/30)
+   4      PC1 FastEthernet0             R1 GigabitEthernet0/0    (LAN 192.168.1.0/24)
+   5      PC2 FastEthernet0             R2 GigabitEthernet0/0    (LAN 192.168.2.0/24)
+   6      PC3 FastEthernet0             R3 GigabitEthernet0/0    (LAN 192.168.3.0/24)
+
+ Link dots: start orange, then green after ~30 s (use Fast Forward Time at the bottom).
+ They stay RED (or the interface &quot;administratively down&quot;) on the router side until you
+ type &#x27;no shutdown&#x27; (and a PC link only turns green once the router port is up).
+
+<span class="st">STEP C - CONFIGURE EACH ROUTER</span>
+ Double-click the router &gt; CLI tab &gt; click inside the black window &gt; press Enter.
+   &quot;Would you like to enter the initial configuration dialog? [yes/no]:&quot;  type  no
+ Press Enter until you see  Router&gt;.   Check the window title says the right router!
+ For each router, type the lines below one per line.
+
+ ---- C1. ROUTER R1 ----
+   Router&gt; enable                        &lt;- privileged mode (Router#)
+   Router# configure terminal            &lt;- global config mode
+   Router(config)# hostname R1           &lt;- name it
+   R1(config)# no ip domain-lookup       &lt;- no slow DNS lookup on typos
+   R1(config)# interface GigabitEthernet0/0       &lt;- LAN of PC1
+   R1(config-if)# ip address 192.168.1.1 255.255.255.0   &lt;- PC1&#x27;s gateway
+   R1(config-if)# no shutdown            &lt;- turn port on
+   R1(config-if)# exit
+   R1(config)# interface GigabitEthernet0/1       &lt;- link to R2
+   R1(config-if)# ip address 10.0.12.1 255.255.255.252
+   R1(config-if)# no shutdown
+   R1(config-if)# exit
+   R1(config)# interface GigabitEthernet0/2       &lt;- link to R3
+   R1(config-if)# ip address 10.0.13.1 255.255.255.252
+   R1(config-if)# no shutdown
+   R1(config-if)# exit
+   R1(config)# router ospf 10            &lt;- start OSPF process 10 (number is local only)
+   R1(config-router)# router-id 1.1.1.1  &lt;- unique name of this router in OSPF
+   R1(config-router)# network 192.168.1.0 0.0.0.255 area 0   &lt;- run OSPF on LAN, area 0
+   R1(config-router)# network 10.0.12.0 0.0.0.3 area 0       &lt;- link to R2
+   R1(config-router)# network 10.0.13.0 0.0.0.3 area 0       &lt;- link to R3
+   R1(config-router)# passive-interface GigabitEthernet0/0   &lt;- no hellos toward the PC
+   R1(config-router)# exit
+   R1(config)# end                       &lt;- back to privileged mode
+   R1# write memory                      &lt;- save
+
+ ---- C2. ROUTER R2 ----
+   Router&gt; enable
+   Router# configure terminal
+   Router(config)# hostname R2
+   R2(config)# no ip domain-lookup
+   R2(config)# interface GigabitEthernet0/0
+   R2(config-if)# ip address 192.168.2.1 255.255.255.0
+   R2(config-if)# no shutdown
+   R2(config-if)# exit
+   R2(config)# interface GigabitEthernet0/1
+   R2(config-if)# ip address 10.0.12.2 255.255.255.252
+   R2(config-if)# no shutdown
+   R2(config-if)# exit
+   R2(config)# interface GigabitEthernet0/2
+   R2(config-if)# ip address 10.0.23.1 255.255.255.252
+   R2(config-if)# no shutdown
+   R2(config-if)# exit
+   R2(config)# router ospf 10
+   R2(config-router)# router-id 2.2.2.2
+   R2(config-router)# network 192.168.2.0 0.0.0.255 area 0
+   R2(config-router)# network 10.0.12.0 0.0.0.3 area 0
+   R2(config-router)# network 10.0.23.0 0.0.0.3 area 0
+   R2(config-router)# passive-interface GigabitEthernet0/0
+   R2(config-router)# exit
+   R2(config)# end
+   R2# write memory
+
+ ---- C3. ROUTER R3 ----
+   Router&gt; enable
+   Router# configure terminal
+   Router(config)# hostname R3
+   R3(config)# no ip domain-lookup
+   R3(config)# interface GigabitEthernet0/0
+   R3(config-if)# ip address 192.168.3.1 255.255.255.0
+   R3(config-if)# no shutdown
+   R3(config-if)# exit
+   R3(config)# interface GigabitEthernet0/1
+   R3(config-if)# ip address 10.0.23.2 255.255.255.252
+   R3(config-if)# no shutdown
+   R3(config-if)# exit
+   R3(config)# interface GigabitEthernet0/2
+   R3(config-if)# ip address 10.0.13.2 255.255.255.252
+   R3(config-if)# no shutdown
+   R3(config-if)# exit
+   R3(config)# router ospf 10
+   R3(config-router)# router-id 3.3.3.3
+   R3(config-router)# network 192.168.3.0 0.0.0.255 area 0
+   R3(config-router)# network 10.0.23.0 0.0.0.3 area 0
+   R3(config-router)# network 10.0.13.0 0.0.0.3 area 0
+   R3(config-router)# passive-interface GigabitEthernet0/0
+   R3(config-router)# exit
+   R3(config)# end
+   R3# write memory
+
+ Address summary (copy this table into your notes):
+   Router  Gi0/0 (LAN)         Gi0/1               Gi0/2              Router-ID
+   R1      192.168.1.1/24      10.0.12.1/30 (R2)   10.0.13.1/30 (R3)  1.1.1.1
+   R2      192.168.2.1/24      10.0.12.2/30 (R1)   10.0.23.1/30 (R3)  2.2.2.2
+   R3      192.168.3.1/24      10.0.23.2/30 (R2)   10.0.13.2/30 (R1)  3.3.3.3
+ Wildcard mask = inverse of subnet mask: /24 -&gt; 0.0.0.255, /30 -&gt; 0.0.0.3.
+
+<span class="st">STEP D - SET THE PC IP ADDRESSES</span>
+ Double-click the PC &gt; Desktop &gt; IP Configuration &gt; Static:
+
+   PC    IP Address      Subnet Mask      Default Gateway
+   ---   -------------   --------------   ---------------
+   PC1   192.168.1.10    255.255.255.0    192.168.1.1
+   PC2   192.168.2.10    255.255.255.0    192.168.2.1
+   PC3   192.168.3.10    255.255.255.0    192.168.3.1
+
+<span class="st">STEP E - TEST</span>
+ Wait about 1 minute (OSPF needs time to form neighbours; Fast Forward Time helps).
+ 1) PC1 &gt; Desktop &gt; Command Prompt:
+      C:\&gt; ping 192.168.3.10
+    Real Packet Tracer output (checked):
+      Pinging 192.168.3.10 with 32 bytes of data:
+      Request timed out.
+      Reply from 192.168.3.10: bytes=32 time&lt;1ms TTL=126
+      Reply from 192.168.3.10: bytes=32 time&lt;1ms TTL=126
+      Reply from 192.168.3.10: bytes=32 time&lt;1ms TTL=126
+      Ping statistics for 192.168.3.10:
+          Packets: Sent = 4, Received = 3, Lost = 1 (25% loss)
+    The FIRST ping is lost (&quot;Request timed out&quot;) because the PC and routers are still
+    doing ARP; sometimes 1-3 packets are lost. Ping again and all 4 reply. That is
+    normal, not an error. TTL 126 = 128 minus 2 routers (R1, R3).
+      C:\&gt; tracert 192.168.3.10
+      Tracing route to 192.168.3.10 over a maximum of 30 hops:
+        1   0 ms   0 ms   0 ms   192.168.1.1
+        2   0 ms   0 ms   0 ms   10.0.13.2
+        3   0 ms   0 ms   0 ms   192.168.3.10
+      Trace complete.
+    Hop 1 = R1, hop 2 = R3 (its link address 10.0.13.2), hop 3 = PC3. The direct R1-R3
+    link is used because it is the shortest path.
+ 2) R1 CLI:  show ip route ospf   (you may need to press Enter first; # prompt)
+    Real Packet Tracer output (checked; the times are just examples):
+          10.0.0.0/8 is variably subnetted, 5 subnets, 2 masks
+      O       10.0.23.0 [110/2] via 10.0.12.2, 00:01:08, GigabitEthernet0/1
+                        [110/2] via 10.0.13.2, 00:01:08, GigabitEthernet0/2
+      O    192.168.2.0 [110/2] via 10.0.12.2, 00:01:08, GigabitEthernet0/1
+      O    192.168.3.0 [110/2] via 10.0.13.2, 00:01:08, GigabitEthernet0/2
+    (PT writes the networks without the /24 or /30 on the O lines; the two 10.0.23.0
+    lines mean equal-cost paths via R2 and via R3.)
+    O = learned by OSPF, 110 = administrative distance, 2 = cost (two Gigabit hops).
+ 3) show ip ospf neighbor
+    Real Packet Tracer output (checked):
+      Neighbor ID     Pri   State           Dead Time   Address         Interface
+      2.2.2.2           1   FULL/DR         00:00:30    10.0.12.2       GigabitEthernet0/1
+      3.3.3.3           1   FULL/DR         00:00:39    10.0.13.2       GigabitEthernet0/2
+    (Both neighbours show FULL/DR here. On your screen the role may be DR, BDR or
+    DROTHER and the dead time counts down 40 to 30, so the numbers differ; the important
+    word is FULL. R1 has two neighbours.)
+ 4) show ip protocols  -&gt; &quot;Routing Protocol is ospf 10&quot;, Router ID 1.1.1.1, the three
+    networks in area 0, passive interface GigabitEthernet0/0. Real output (checked):
+      Routing Protocol is &quot;ospf 10&quot;
+        Router ID 1.1.1.1
+        Number of areas in this router is 1. 1 normal 0 stub 0 nssa
+        Maximum path: 4
+        Routing for Networks:
+          192.168.1.0 0.0.0.255 area 0
+          10.0.12.0 0.0.0.3 area 0
+          10.0.13.0 0.0.0.3 area 0
+        Passive Interface(s):
+          GigabitEthernet0/0
+        Routing Information Sources:
+          Gateway         Distance      Last Update
+          1.1.1.1              110      00:00:27
+          2.2.2.2              110      00:00:27
+          3.3.3.3              110      00:00:22
+        Distance: (default is 110)
+ 5) show ip ospf database -&gt; Router Link States for 1.1.1.1, 2.2.2.2, 3.3.3.3 (the same
+    on every router, proving all have the same map). Real output (checked):
+      Router Link States (Area 0)
+      Link ID      ADV Router   Age   Seq#         Checksum  Link count
+      1.1.1.1      1.1.1.1      93    0x80000006   0x0077e4  3
+      2.2.2.2      2.2.2.2      93    0x80000006   0x002816  3
+      3.3.3.3      3.3.3.3      88    0x80000006   0x003cf5  3
+      Net Link States (Area 0)
+      10.0.12.2    2.2.2.2      93    0x80000001   0x0009c8
+      10.0.23.2    3.3.3.3      93    0x80000001   0x00a515
+      10.0.13.2    3.3.3.3      93    0x80000002   0x00ffc7
+    (Ages and checksums differ on your screen. Net Link States = the DR&#x27;s LSAs.)
+ 6) show ip interface brief -&gt; real output (checked):
+      Interface          IP-Address    OK? Method Status                Protocol
+      GigabitEthernet0/0 192.168.1.1   YES manual up                    up
+      GigabitEthernet0/1 10.0.12.1     YES manual up                    up
+      GigabitEthernet0/2 10.0.13.1     YES manual up                    up
+      Vlan1              unassigned    YES unset  administratively down down
+    The three used ports are up/up. Vlan1 down is normal and ignored.
+
+<span class="st">STEP F - SAVE</span>
+ &#x27;write memory&#x27; on each router (done at the end of each block), then File &gt; Save.
+
+
+<span class="h" id="s4">4. QUICK CHECK (using the provided .pkt)</span>
+ Open Experiment_8_OSPF_Single_Area.pkt. Wait about 1 minute.
+   PC1 &gt; Command Prompt &gt; ping 192.168.3.10     -&gt; 1st packet &quot;Request timed out&quot;
+                                                   (ARP), then replies, TTL=126
+   PC1 &gt; tracert 192.168.3.10                   -&gt; 192.168.1.1, 10.0.13.2, 192.168.3.10
+   R1  &gt; show ip route ospf                     -&gt; O routes for 192.168.2.0/24,
+                                                   192.168.3.0/24, 10.0.23.0/30
+   R1  &gt; show ip ospf neighbor                  -&gt; 2.2.2.2 and 3.3.3.3, state FULL
+
+
+<span class="h" id="s5">5. COMMON ERRORS AND FIXES</span>
+ - Typing in the wrong router window: check the title bar. A command typed on R2
+   with R1&#x27;s addresses gives address conflicts or no neighbours.
+ - &quot;Invalid input detected at &#x27;^&#x27; marker&quot;: typo or wrong mode. &#x27;network&#x27; and
+   &#x27;router-id&#x27; only work at the (config-router)# prompt; &#x27;ip address&#x27; at (config-if)#.
+ - Links red or interface &quot;administratively down&quot;: &#x27;no shutdown&#x27; missing or typed as
+   &quot;noo shutdown&quot;. Check &#x27;show ip interface brief&#x27;.
+ - Wrong cable type: use Cross-Over for router-router and PC-router.
+ - hostname typed in Router# mode: Invalid input, go to configure terminal first.
+ - No O routes, neighbour list empty: a network statement is wrong (wrong wildcard,
+   e.g. 0.0.0.255 on a /30 link, or a typo in the network number), a mask does not
+   match on the two ends, or area numbers differ. Both ends of a link must be in the
+   same subnet and area. Compare &#x27;show ip protocols&#x27; with the table.
+ - Neighbour stuck in INIT or 2WAY/EXSTART: mask/subnet/area mismatch or the two
+   router-IDs are equal. Make router-IDs unique.
+ - Ping fails but routes exist: PC gateway or mask wrong. Re-check Desktop &gt; IP
+   Configuration. PC1 gateway must be 192.168.1.1.
+ - Router-ID does not change after you edit it: type  clear ip ospf process  (answer
+   yes) or save/reload.
+ - Typing &#x27;passive-interface&#x27; on a LINK port: neighbours will not form. Only the LAN
+   port Gi0/0 is passive.
+ - &quot;% Invalid input detected at &#x27;^&#x27; marker&quot; on a network line: you forgot a space,
+   e.g. &quot;network 192.168.1.0 0.0.0.255area 0&quot; or &quot;network192.168.1.0 ...&quot;. The line
+   must be: network &lt;number&gt; &lt;wildcard&gt; area &lt;n&gt;, with a space between every word.
+   Retype the line. Check with &#x27;show running-config | section ospf&#x27;.
+ - Console floods with &quot;%OSPF-4-ERRRCV: Received invalid packet: mismatch area ID&quot;
+   (and no FULL neighbour): one router has the wrong area, e.g. &quot;area 3&quot; instead of
+   &quot;area 0&quot; on one network line. Fix: type  no router ospf 10  (removes the whole
+   process), then redo router ospf 10, router-id, the network lines (all area 0) and
+   passive-interface. Verify with  show ip protocols  (every line says area 0), then
+   show ip ospf neighbor (FULL).
+ - Log messages (%OSPF-5-ADJCHG ...) cut into the line you are typing and make you
+   think you made a typo: stop it with
+      R1(config)# line console 0
+      R1(config-line)# logging synchronous
+      R1(config-line)# exit
+   Then the router retypes your half-typed line under each message.
+ - Typing router commands in a switch/PC window, or router commands after you renamed
+   the device: always look at the prompt (R1# or Switch#) and the window title.
+ - &quot;hostname R1&quot; must be typed in global config mode: Router(config)#. In Router#
+   it gives &quot;Invalid input&quot;.
+ - &quot;no shtdown&quot; (typo) gives an error and the port stays down; the interface stays
+   &quot;administratively down&quot; until you type exactly  no shutdown.
+ - Routes missing right after configuring: wait about a minute and try again.
+ - Router CLI: after you answer &quot;no&quot; to the initial configuration dialog, press Enter
+   and WAIT until the prompt Router&gt; appears (a few seconds) before typing &quot;enable&quot;.
+   If you type too early the first line is swallowed and every later command is
+   rejected with &quot;Invalid input&quot; at Router&gt;. Also a word the router does not know in
+   user mode (e.g. &quot;no shutdown&quot; at Router&gt;) makes it print &quot;Translating ...domain
+   server&quot; and hang for a minute: just wait (it comes back), then type  enable  first.
+   &quot;no ip domain-lookup&quot; (in config mode) prevents this hang.
+ - In Packet Tracer the devices are called Router0, Router1, PC0 ... on the screen and
+   in the window title; the hostname you type (R1, R2) changes only the CLI prompt.
+   Keep a note of which Router0/1/2 you made R1/R2/R3.
+ - First ping lost (&quot;Request timed out&quot;): normal (ARP); sometimes 1-3 packets are
+   lost. Ping again; all 4 must reply.
+
+
+<span class="h" id="s6">6. EXPLANATION (BEGINNER FRIENDLY)</span>
+THE PROBLEM
+ With 3 routers we could type static routes everywhere, but that is long and breaks if
+ a link fails. Instead we use a routing protocol: the routers talk to each other and
+ learn the paths themselves. OSPF (Open Shortest Path First) is the common one inside
+ a company. &quot;Single area&quot; means all routers are in area 0, so everything is simple.
+
+OSPF IN PLAIN WORDS
+ OSPF is a link-state protocol. Every router describes its own links (&quot;I am connected
+ to 192.168.1.0/24 and to R2 and R3&quot;) and sends this to all others. Everyone ends up
+ with the same complete map and runs the shortest-path algorithm (Dijkstra) on it.
+ Analogy: every driver gets the same city map and plans his own shortest route; with
+ RIP drivers only hear rumours from neighbours (&quot;it is 2 turns that way&quot;).
+
+AREAS
+ An area is a group of routers sharing the same map. Area 0 is the backbone. Big
+ networks have several areas, all attached to area 0, to keep the maps small. We use
+ only area 0 (&quot;single-area&quot;).
+
+ROUTER-ID
+ A unique 32-bit name (looks like an IP) for each router in OSPF. We set 1.1.1.1,
+ 2.2.2.2, 3.3.3.3. If not set, the highest loopback or interface IP is used.
+
+PROCESS ID (router ospf 10)
+ Only a local number; different routers may use different numbers and still be
+ neighbours. (Area numbers and masks must match, though.)
+
+NETWORK STATEMENT AND WILDCARD MASK
+ &#x27;network 10.0.12.0 0.0.0.3 area 0&#x27; means: &quot;any of my interfaces whose IP falls in
+ 10.0.12.0-10.0.12.3 should run OSPF in area 0 and be advertised&quot;. The wildcard mask
+ is the opposite of the subnet mask: 0 = must match, 1 = don&#x27;t care. /24 =
+ 255.255.255.0 -&gt; 0.0.0.255. /30 = 255.255.255.252 -&gt; 0.0.0.3.
+
+NEIGHBOURS AND ADJACENCY
+ Routers on a shared link send Hello packets (every 10 s on Ethernet). When they agree
+ on area, hello/dead timers, subnet and so on they become neighbours; then they exchange
+ their databases and reach state FULL = adjacency formed. Typical path: Down &gt; Init &gt;
+ 2-Way &gt; ExStart &gt; Exchange &gt; Loading &gt; Full.
+
+COST
+ The metric OSPF uses. Cost = 100 Mbps / interface bandwidth (reference), so Fast
+ Ethernet = 1... in practice Packet Tracer shows gigabit as 1. Total cost is the sum of
+ outgoing interface costs; the lowest wins. PC1 to LAN 3: link cost 1 + LAN cost 1 = 2,
+ shown as [110/2]. (110 is the administrative distance of OSPF.)
+
+DR / BDR
+ On a multi-access network (like Ethernet) routers elect a Designated Router and a
+ Backup (BDR) to exchange updates with, so not every router talks to every other.
+ Highest priority wins, then highest router-ID. On our point-to-point Ethernet links
+ it still shows up as FULL/DR or FULL/BDR.
+
+LSAs
+ Link State Advertisements: the packets that carry link information. Type 1 Router
+ LSA (a router&#x27;s own links), Type 2 Network LSA (made by the DR for a segment), Types
+ 3-5 are for other areas and external routes. All LSAs live in the link-state
+ database (show ip ospf database).
+
+PASSIVE INTERFACE
+ &#x27;passive-interface Gi0/0&#x27; stops OSPF Hellos going to the PC LAN: PCs do not need
+ them and it is safer. The LAN network is STILL advertised (because of the network
+ statement) so other routers can reach it.
+
+WHAT EACH COMMAND DOES
+ enable / configure terminal      - privileged mode / configuration mode
+ hostname R1                       - names the router
+ no ip domain-lookup               - stops DNS lookups on mistyped commands
+ interface Gi0/x                   - select a port to configure
+ ip address ip mask                - gives the port an address
+ no shutdown                       - turns the port on
+ router ospf 10                    - starts OSPF process 10
+ router-id 1.1.1.1                 - sets the OSPF identity
+ network x wildcard area 0         - choose interfaces to run OSPF and advertise
+ passive-interface Gi0/0           - no Hellos out of the LAN port
+ end / write memory                - back to #, save
+ show ip route ospf                - the routes OSPF learned (O)
+ show ip ospf neighbor             - neighbour list and state
+ show ip protocols                 - protocol, router-ID, networks, passive interfaces
+ show ip ospf database             - the link-state database
+
+WHAT EACH TEST PROVES
+ - ping PC1 -&gt; PC3: end-to-end connectivity through two routers.
+ - tracert: the exact path; the direct R1-R3 link was chosen.
+ - show ip route ospf: routers learned remote networks automatically (O routes).
+ - neighbor FULL: adjacencies are healthy.
+
+
+<span class="h" id="s7">7. VIVA QUESTIONS AND ANSWERS</span>
+<span class="qq"> Q1. What is OSPF?</span>
+<span class="aa"> A. Open Shortest Path First, a link-state interior routing protocol (open standard).</span>
+<span class="qq"> Q2. What is a link-state protocol?</span>
+<span class="aa"> A. Each router floods its link info; all build the same map and compute shortest paths.</span>
+<span class="qq"> Q3. How is it different from RIP?</span>
+<span class="aa"> A. OSPF: link-state, cost metric, fast convergence, areas, no 15-hop limit. RIP:</span>
+    distance-vector, hop count, slow, limit 15.
+<span class="qq"> Q4. What algorithm does OSPF use?</span>
+<span class="aa"> A. Dijkstra&#x27;s shortest path first (SPF).</span>
+<span class="qq"> Q5. What is an area? What is area 0?</span>
+<span class="aa"> A. A group of routers sharing a map; area 0 is the backbone all other areas attach to.</span>
+<span class="qq"> Q6. What is single-area OSPF?</span>
+<span class="aa"> A. All routers in area 0.</span>
+<span class="qq"> Q7. What is the router-id?</span>
+<span class="aa"> A. A unique 32-bit ID of the router; set manually, else highest loopback/interface IP.</span>
+<span class="qq"> Q8. What happens if two routers have the same router-id?</span>
+<span class="aa"> A. Neighbours/LSAs get confused; routing breaks. IDs must be unique.</span>
+<span class="qq"> Q9. What does &#x27;router ospf 10&#x27; mean? Must 10 match on all routers?</span>
+<span class="aa"> A. Process ID, locally significant; need not match.</span>
+<span class="qq"> Q10. What is a wildcard mask?</span>
+<span class="aa"> A. Inverse of the subnet mask: 0 bits must match, 1 bits are ignored.</span>
+<span class="qq"> Q11. Wildcard for /30 and /24?</span>
+<span class="aa"> A. 0.0.0.3 and 0.0.0.255.</span>
+<span class="qq"> Q12. What does the network command do?</span>
+<span class="aa"> A. Enables OSPF on interfaces inside that range, puts them in the area, advertises them.</span>
+<span class="qq"> Q13. What is a neighbour? An adjacency?</span>
+<span class="aa"> A. Neighbour = router that answered Hellos with matching parameters; adjacency =</span>
+    neighbour with databases exchanged (FULL).
+<span class="qq"> Q14. What must match to become neighbours?</span>
+<span class="aa"> A. Same subnet and mask, area, Hello/Dead timers, authentication, area type.</span>
+<span class="qq"> Q15. What are the OSPF packet types?</span>
+<span class="aa"> A. Hello, Database Description, Link State Request, Link State Update, LS Ack.</span>
+<span class="qq"> Q16. Hello and dead timers on Ethernet?</span>
+<span class="aa"> A. Hello 10 s, Dead 40 s.</span>
+<span class="qq"> Q17. Which multicast addresses does OSPF use?</span>
+<span class="aa"> A. 224.0.0.5 (all OSPF routers) and 224.0.0.6 (DR/BDR). Protocol number 89.</span>
+<span class="qq"> Q18. What is the cost?</span>
+<span class="aa"> A. The OSPF metric, based on bandwidth; the path with lowest total cost wins.</span>
+<span class="qq"> Q19. What does [110/2] mean?</span>
+<span class="aa"> A. 110 = administrative distance of OSPF, 2 = total cost.</span>
+<span class="qq"> Q20. What are DR and BDR?</span>
+<span class="aa"> A. Designated and Backup Designated Router elected on multi-access segments to</span>
+    reduce adjacencies; highest priority then highest router-ID wins.
+<span class="qq"> Q21. What is an LSA?</span>
+<span class="aa"> A. Link State Advertisement, the unit of information flooded between routers.</span>
+<span class="qq"> Q22. Name some LSA types.</span>
+<span class="aa"> A. 1 Router, 2 Network, 3 Summary, 4 ASBR summary, 5 External.</span>
+<span class="qq"> Q23. What is the LSDB?</span>
+<span class="aa"> A. Link-state database, the map every router holds; same inside one area.</span>
+<span class="qq"> Q24. What is a passive interface?</span>
+<span class="aa"> A. An interface that does not send/receive OSPF Hellos but is still advertised.</span>
+<span class="qq"> Q25. Why make Gi0/0 passive?</span>
+<span class="aa"> A. It faces only PCs; saves bandwidth and avoids rogue routers forming neighbours.</span>
+<span class="qq"> Q26. Why /30 on router links?</span>
+<span class="aa"> A. Only 2 hosts needed, so only 2 usable addresses, no waste.</span>
+<span class="qq"> Q27. Why is the TTL 126 in the PC1-PC3 ping?</span>
+<span class="aa"> A. 128 minus 2 routers crossed.</span>
+<span class="qq"> Q28. Why does tracert go through 10.0.13.2?</span>
+<span class="aa"> A. The direct R1-R3 link has lower cost than the route via R2.</span>
+<span class="qq"> Q29. What if the R1-R3 link fails?</span>
+<span class="aa"> A. OSPF floods the change, recomputes, and traffic goes via R2 automatically.</span>
+<span class="qq"> Q30. What does show ip ospf neighbor show?</span>
+<span class="aa"> A. Neighbour IDs, priority, state (FULL), dead time, address, interface.</span>
+<span class="qq"> Q31. Neighbour table is empty. What do you check?</span>
+<span class="aa"> A. Interfaces up/up, same subnet, network statements/wildcards, area, passive</span>
+    interface on the link, cables.
+<span class="qq"> Q32. What does show ip protocols show?</span>
+<span class="aa"> A. Running protocols, router-ID, networks advertised, passive interfaces, distance.</span>
+<span class="qq"> Q33. Administrative distance values?</span>
+<span class="aa"> A. Connected 0, static 1, EIGRP 90, OSPF 110, RIP 120.</span>
+<span class="qq"> Q34. What is convergence?</span>
+<span class="aa"> A. All routers agreeing on the same, correct routes after a change.</span>
+<span class="qq"> Q35. What is the default OSPF reference bandwidth?</span>
+<span class="aa"> A. 100 Mbps, so Fast Ethernet and Gigabit both look like cost 1 unless changed.</span>
+<span class="qq"> Q36. What are OSPF network types on Ethernet?</span>
+<span class="aa"> A. Broadcast by default (so DR/BDR election); point-to-point needs a configuration.</span>
+<span class="qq"> Q37. Why is a ping first lost?</span>
+<span class="aa"> A. ARP resolving the gateway MAC.</span>
+<span class="qq"> Q38. Why do we need the PC gateway?</span>
+<span class="aa"> A. PCs only know their LAN; they send everything else to the router.</span>
+<span class="qq"> Q39. Static vs dynamic routing?</span>
+<span class="aa"> A. Static is typed by hand, no overhead, no automatic recovery; dynamic adapts.</span>
+<span class="qq"> Q40. How do you save the configuration?</span>
+<span class="aa"> A. write memory (copy running-config startup-config) and File &gt; Save in PT.</span>
+</pre></div></div></div>
+<div class="pane" id="question"><div class="doc"><div class="bar"><b>Question.txt</b><div><button class="btn ghost sm" data-copy="#qt">Copy</button><a class="btn ghost sm" href="../Experiment_8/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="qt">Experiment 8: Dynamic Routing using Single-Area OSPFv2
 ======================================================
 
 PROBLEM STATEMENT
@@ -514,8 +997,8 @@ On a router: show ip route ospf, show ip ospf neighbor.
 Files in this folder: Commands.txt (commands to type / paste), the .pkt Packet Tracer file.
 
 NOTE: After opening the file, wait about 1 minute for OSPF to converge, then run: ping 192.168.3.10 from PC1, tracert 192.168.3.10, and on R1: show ip route (look for O routes). The first ping may lose one packet (ARP).
-</pre></div>
-<div class="pane" id="c"><div class="file"><h3>Commands.txt <a class="btn alt" href="../Experiment_8/Commands.txt" download>Download</a></h3><pre>// Experiment 8: Dynamic Routing using Single-Area OSPFv2
+</pre></div></div>
+<div class="pane" id="code"><div class="fileblock"><h3>Commands.txt</h3><div class="doc"><div class="bar"><b>Commands.txt</b><div><button class="btn ghost sm" data-copy="#fCommandstxt">Copy</button><a class="btn ghost sm" href="../Experiment_8/Commands.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="fCommandstxt">// Experiment 8: Dynamic Routing using Single-Area OSPFv2
 //
 // Problem Statement:
 // Deploy dynamic routing using single-area OSPFv2 in a network of routers and verify the routing tables and
@@ -641,5 +1124,5 @@ show ip ospf database
 show ip protocols
 // End-to-end test: from PC1&#x27;s command prompt ping PC3. Replies mean OSPF works.
 ping 192.168.3.10        // from PC1
-</pre></div><div class="file"><h3>Experiment_8_OSPF_Single_Area.pkt <small>Open in Cisco Packet Tracer</small> <a class="btn alt" href="../Experiment_8/Experiment_8_OSPF_Single_Area.pkt" download>Download</a></h3></div></div>
-<script>document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.pane').forEach(e=>e.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on')});</script></main><footer>Free for students. Every experiment folder is self-contained: question, guide, code and the Packet Tracer / Wireshark file.</footer></body></html>
+</pre></div></div><div class="fileblock"><h3>Experiment_8_OSPF_Single_Area.pkt <small>Open this in Cisco Packet Tracer 9.0 or newer</small></h3><a class="btn primary sm" href="../Experiment_8/Experiment_8_OSPF_Single_Area.pkt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download Experiment_8_OSPF_Single_Area.pkt</a></div></div>
+<div class="pn"><a href="7.html"><small>&larr; Previous</small><span>Exp 7: Selective Repeat Sliding Window Protocol</span></a><a class="next" href="9.html"><small>Next &rarr;</small><span>Exp 9: Dynamic Routing Using RIP</span></a></div></main><footer><div class="wrap"><span>CN Lab Hub &middot; Computer Networks lab, exam ready</span><span>Question &middot; Guide &middot; Code &middot; Packet Tracer / Wireshark files</span></div></footer><div class="toast" id="toast"></div><script src="../app.js"></script></body></html>

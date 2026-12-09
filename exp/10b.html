@@ -1,10 +1,17 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Experiment 10b: TCP Berkeley Sockets for Hello Message and File Transfer</title><meta name="description" content="TCP Berkeley Sockets for Hello Message and File Transfer"><link rel="stylesheet" href="../style.css"></head><body><header class="top"><b><a href="../index.html" style="color:inherit">CN Lab Hub</a></b><span>Computer Networks - all 23 experiments, exam ready</span></header><main><p><a href="../index.html">&larr; All experiments</a></p>
-<h1>Experiment 10b: TCP Berkeley Sockets for Hello Message and File Transfer</h1><p><span class="tag">Wireshark + code</span></p>
-<div class="row"><a class="btn" href="../zips/Experiment_10b.zip">Download whole folder (.zip)</a>
-<a class="btn alt" href="../Experiment_10b/Guide.txt" download>Guide.txt</a>
-<a class="btn alt" href="../Experiment_10b/Question.txt" download>Question.txt</a></div>
-<div class="tabs"><button class="on" data-p="g">Guide</button><button data-p="q">Question</button><button data-p="c">Code / files</button></div>
-<div class="pane on" id="g"><pre>=====================================================================================
+<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070b12"><title>Experiment 10b: TCP Berkeley Sockets for Hello Message and File Transfer - CN Lab Hub</title><meta name="description" content="TCP Berkeley Sockets for Hello Message and File Transfer: question, step-by-step guide, code and viva answers."><meta property="og:title" content="Experiment 10b: TCP Berkeley Sockets for Hello Message and File Transfer - CN Lab Hub"><meta property="og:description" content="TCP Berkeley Sockets for Hello Message and File Transfer: question, step-by-step guide, code and viva answers."><meta property="og:type" content="website"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338e1ff'/%3E%3Cstop offset='1' stop-color='%238b7bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='41' font-family='monospace' font-size='24' font-weight='900' text-anchor='middle' fill='%2306101c'%3ECN%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="../style.css"><script>try{var t=localStorage.getItem("cnhub-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script></head><body><div id="prog"></div><header class="nav"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">CN</span>CN Lab <em>Hub</em></a><span class="sp"></span><a class="navlink hide-m" href="../index.html#experiments">Experiments</a><a class="btn primary sm" href="../zips/All_Experiments.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> All (ZIP)</a><button class="icon-btn" data-theme-toggle aria-label="Toggle theme">&#9790;</button></div></header><main class="wrap">
+<div class="crumbs"><a href="../index.html">Home</a><span>/</span><a href="../index.html#experiments">Experiments</a><span>/</span><span>Experiment 10B</span></div>
+<div class="ehead"><span class="tag ws">Wireshark + code</span><h1>Experiment 10b: TCP Berkeley Sockets for Hello Message and File Transfer</h1></div>
+<div class="dl">
+ <div class="panel bigdl"><h2>Download</h2>
+  <a class="btn primary" href="../zips/Experiment_10b.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download whole folder (ZIP, 19.4 KB)</a>
+  <p>One click gets the question, the guide, the code and the Wireshark (.pcapng) file for this experiment. Unzip and follow <b>Guide.txt</b>.</p></div>
+ <div class="panel"><h2>Or pick a single file</h2><div class="files"><div class="frow"><span class="fb ">JAVA</span><div class="fn"><b>ClientTCP.java</b><small>Source code &middot; 11.1 KB</small></div><a class="btn ghost sm" href="../Experiment_10b/ClientTCP.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">CAP</span><div class="fn"><b>Experiment_10b_capture.pcapng</b><small>Wireshark capture &middot; 13.6 KB</small></div><a class="btn ghost sm" href="../Experiment_10b/Experiment_10b_capture.pcapng" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb g">TXT</span><div class="fn"><b>Guide.txt</b><small>Step-by-step guide + viva &middot; 28.7 KB</small></div><a class="btn ghost sm" href="../Experiment_10b/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb q">TXT</span><div class="fn"><b>Question.txt</b><small>The question / problem statement &middot; 1.1 KB</small></div><a class="btn ghost sm" href="../Experiment_10b/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">JAVA</span><div class="fn"><b>ServerTCP.java</b><small>Source code &middot; 8.1 KB</small></div><a class="btn ghost sm" href="../Experiment_10b/ServerTCP.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div></div>
+</div>
+
+<div class="tabs" role="tablist"><button class="on" data-p="guide">Guide</button><button data-p="question">Question</button><button data-p="code">Code &amp; files</button></div>
+<div class="pane on" id="guide"><div class="reader"><nav class="toc"><h4>Contents</h4><a href="#s1">1. TITLE AND QUESTION</a><a href="#s2">2. WHAT YOU NEED</a><a href="#s3">3. STEP-BY-STEP (RUNNING THE PROGRAM)</a><a href="#s4">4. WIRESHARK PART</a><a href="#s5">5. COMMON ERRORS AND FIXES</a><a href="#s6">6. EXPLANATION (BEGINNER FRIENDLY)</a><a href="#s7">7. VIVA QUESTIONS AND ANSWERS</a></nav>
+ <div class="doc"><div class="bar"><b>Guide.txt</b><div><button class="btn ghost sm" data-wrap="#gt">No wrap</button><button class="btn ghost sm" data-copy="#gt">Copy guide</button><a class="btn ghost sm" href="../Experiment_10b/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div>
+ <pre class="t" id="gt" data-raw="=====================================================================================
 GUIDE - EXPERIMENT 10b : TCP BERKELEY SOCKETS - FILE TRANSFER
 =====================================================================================
 
@@ -585,8 +592,575 @@ A34. Replace &quot;localhost&quot; in ClientTCP by the server PC&#x27;s IP addre
 =====================================================================================
 END OF GUIDE
 =====================================================================================
-</pre></div>
-<div class="pane" id="q"><pre>Experiment 10b: TCP Berkeley Sockets for Hello Message and File Transfer
+"><span class="rule"></span>
+GUIDE - EXPERIMENT 10b : TCP BERKELEY SOCKETS - FILE TRANSFER
+<span class="rule"></span>
+
+<span class="rule"></span><span class="h" id="s1">1. TITLE AND QUESTION</span>
+Experiment 10b: TCP Berkeley Sockets for Hello Message and File Transfer
+
+QUESTION (copied from Question.txt):
+  To implement client-server communication using TCP Berkeley sockets for exchanging
+  b. File Transfer
+
+(Part a, the hello message, is Experiment 10a.)
+
+<span class="rule"></span><span class="h" id="s2">2. WHAT YOU NEED</span>
+  - Java JDK installed (BOTH &quot;javac&quot; to compile and &quot;java&quot; to run).
+    Check: open PowerShell and type   javac -version
+  - Wireshark installed (for the capture part).
+  - The files in this folder (Experiment_10b):
+        ServerTCP.java                 server (start FIRST). Sends the file.
+        ClientTCP.java                 client. Asks for a file and saves a copy.
+        Question.txt, Guide.txt
+        Experiment_10b_capture.pcapng  ready-made Wireshark capture
+  - A SAMPLE TEXT FILE to transfer. The folder does not contain one, so you create
+    notes.txt in Step 2 below. (Any .txt, .pdf, .docx, .csv ... file will do.)
+  - Two PowerShell windows: one for the server, one for the client. Address 127.0.0.1
+    (this PC), port 3333.
+
+<span class="rule"></span><span class="h" id="s3">3. STEP-BY-STEP (RUNNING THE PROGRAM)</span>
+(If you also want to capture in Wireshark, start the capture first: see Section 4 (b).)
+
+<span class="st">STEP 1 - Open PowerShell and go into this folder.</span>
+  Start &gt; type PowerShell &gt; Enter. Then type (keep the quotes, &quot;3rd Year&quot; has a space;
+  change the path if your folder is elsewhere):
+
+    cd &quot;C:\path\to\Experiment_10b&quot;
+
+  You will SEE the prompt end with ...\Experiment_10b&gt;
+
+<span class="st">STEP 2 - Create the sample file notes.txt (200 lines, 11092 bytes).</span>
+  In the same PowerShell window type this ONE line exactly:
+
+    1..200 | ForEach-Object { &quot;Computer Networks lab line ${_}: TCP file transfer demo&quot; } | Set-Content notes.txt -Encoding ascii
+
+  You will SEE nothing printed. Check that the file exists and has the right size:
+
+    dir notes.txt
+
+  You will SEE a line with Length 11092 and the name notes.txt.
+  (Easier alternative: open Notepad, type a few lines, File &gt; Save As &gt; notes.txt in
+  this folder. Then your byte count will simply be different from 11092 below.)
+
+<span class="st">STEP 3 - Compile.</span>
+  Type:
+
+    javac *.java
+
+  You will SEE nothing and the prompt returns = success. ServerTCP.class and
+  ClientTCP.class now exist (type  dir  to see them).
+
+<span class="st">STEP 4 - Start the SERVER (first window).</span>
+  Type:
+
+    java ServerTCP
+
+  You will SEE (real output):
+
+<span class="rule"></span>
+        DOCUMENT &amp; TEXT FILE TRANSFER SERVER (TCP)
+<span class="rule"></span>
+    Server listening on port 3333...
+    Allowed formats: .txt, .pdf, .docx, .doc, .csv, .md, .log, .rtf
+    Blocked formats: Images, Videos, Audio, Executables
+    Waiting for client connection...
+
+  The cursor then waits. Leave this window alone.
+  IMPORTANT: the server looks for files in the folder where you started it, so you
+  must have run the cd command of Step 1 in this window.
+
+<span class="st">STEP 5 - Open a SECOND PowerShell window, go into the same folder, start the CLIENT.</span>
+  Type:
+
+    cd &quot;C:\path\to\Experiment_10b&quot;
+
+  then:
+
+    java ClientTCP
+
+  You will SEE in the client window:
+
+<span class="rule"></span>
+        DOCUMENT &amp; TEXT FILE TRANSFER CLIENT (TCP)
+<span class="rule"></span>
+    Connecting to server at localhost:3333...
+    Connected to server successfully!
+
+    Supported: .txt, .pdf, .docx, .doc, .csv, .md, .log, .rtf
+    Blocked  : Images (.png, .jpg), Videos (.mp4), Audio (.mp3)
+    Type &#x27;stop&#x27; to exit.
+
+    Enter file name to download:
+
+  and in the SERVER window a new line appears:
+
+    Client connected from: /127.0.0.1
+
+<span class="st">STEP 6 - Download an existing file (CLIENT window).</span>
+  After &quot;Enter file name to download:&quot; type this and press Enter:
+
+    notes.txt
+
+  CLIENT shows:
+
+    Transferring &#x27;notes.txt&#x27; (10.83 KB)...
+    [SUCCESS] File saved locally as: received_notes.txt
+    Total Bytes Received: 11092 / 11092 bytes
+
+    --- [PREVIEW: Text Content] ---
+    Computer Networks lab line 1: TCP file transfer demo
+    Computer Networks lab line 2: TCP file transfer demo
+      ... (lines 3 to 24) ...
+    Computer Networks lab line 25: TCP file transfer demo
+    ... (preview truncated to first 25 lines) ...
+    --- [END OF PREVIEW] ---
+
+  SERVER shows:
+
+    Client requested file: notes.txt
+    File found (11092 bytes). Sending metadata to client...
+    File &#x27;notes.txt&#x27; transferred successfully (11092 bytes sent).
+
+  A new file received_notes.txt now exists in the folder (type  dir  in a third window
+  or the same folder to see it). To prove it is an exact copy, in any PowerShell in this
+  folder type:
+
+    fc.exe /b notes.txt received_notes.txt
+
+  You will SEE:  FC: no differences encountered
+
+<span class="st">STEP 7 - Try a blocked file type (CLIENT window). Type:</span>
+
+    photo.png
+
+  (The file does not even need to exist; the server checks only the extension.)
+  CLIENT shows:
+
+    [SERVER REJECTION] File format not allowed!
+    Only text &amp; document files (.txt, .pdf, .docx, .csv, etc.) can be transferred.
+    Multimedia (images, videos, audio) and executable binaries are blocked.
+
+  SERVER shows:
+
+    Client requested file: photo.png
+    [REJECTED] &#x27;photo.png&#x27; is not a supported document/text format.
+               (Images, audio, video, and executable binaries are blocked)
+
+<span class="st">STEP 8 - Try a file that does not exist (CLIENT window). Type:</span>
+
+    missing.txt
+
+  CLIENT shows:   [SERVER ERROR] File &#x27;missing.txt&#x27; does not exist on the server!
+  SERVER shows:   Client requested file: missing.txt
+                  File &#x27;missing.txt&#x27; not found on server.
+
+<span class="st">STEP 9 - Finish (CLIENT window). Type:</span>
+
+    stop
+
+  CLIENT shows:
+
+    Exiting file transfer client...
+    Connection closed.
+
+  SERVER shows:
+
+    Client requested termination (&#x27;stop&#x27;). Closing connection...
+    Server shut down successfully.
+
+  Both programs end and the prompts return. (If one hangs, press Ctrl+C.)
+  Output above was produced by really running these steps.
+
+CLEAN UP after the experiment (optional): delete the compiled files and the copy:
+
+    del *.class
+    del received_notes.txt
+
+<span class="rule"></span><span class="h" id="s4">4. WIRESHARK PART</span>
+Server and client are on the same PC, so use the loopback adapter, not Wi-Fi/Ethernet.
+
+(a) OPEN THE PROVIDED CAPTURE
+  1. Open Wireshark. Menu File &gt; Open &gt; choose  Experiment_10b_capture.pcapng  &gt; Open.
+     You will SEE 29 packets.
+  2. In the green display-filter bar type exactly:
+
+       tcp.port == 3333
+
+     and press Enter.
+  3. To see only the packets that carry data (hides pure ACKs):
+
+       tcp.port == 3333 &amp;&amp; tcp.len &gt; 0
+
+(b) CAPTURE IT YOURSELF
+  1. Open Wireshark. On the home screen double-click
+         Adapter for loopback traffic capture
+     (Optional capture filter typed in the box above the list:  tcp port 3333).
+  2. Capture is now running. Do Section 3 Steps 4 to 9 (server first, then client; the
+     file notes.txt must already exist from Step 2). Do Steps in the same order as the
+     capture: notes.txt, photo.png, missing.txt, stop.
+  3. Click the red square (Stop).
+  4. Type the display filter   tcp.port == 3333   and press Enter.
+  5. File &gt; Save As if you want to keep it.
+  Your client port will differ from the 63217 below (the OS picks it); the server port
+  is always 3333.
+
+WHAT YOU SEE (provided capture; client port 63217 &lt;-&gt; server port 3333)
+  Pkt  Direction           Flags        Len   Meaning
+  ---  ------------------  -----------  ----  ---------------------------------------
+   1   63217 -&gt; 3333       [SYN]           0  handshake step 1
+   2   3333 -&gt; 63217       [SYN, ACK]      0  handshake step 2
+   3   63217 -&gt; 3333       [ACK]           0  handshake step 3 (connected)
+   4   63217 -&gt; 3333       [PSH, ACK]     11  request &quot;notes.txt&quot; (2 length bytes + 9)
+   5   3333 -&gt; 63217       [ACK]           0  ACK number 12 (= 1 + 11)
+   6   3333 -&gt; 63217       [PSH, ACK]     12  status &quot;FILE_FOUND&quot; (2 + 10)
+   7   63217 -&gt; 3333       [ACK]           0
+   8   3333 -&gt; 63217       [PSH, ACK]      8  file SIZE as 8 bytes (writeLong)
+   9   63217 -&gt; 3333       [ACK]           0
+  10   3333 -&gt; 63217       [PSH, ACK]   4096  file data block 1 (seq 21)
+  11   63217 -&gt; 3333       [ACK]           0  ACK number 4117
+  12   3333 -&gt; 63217       [PSH, ACK]   4096  file data block 2 (seq 4117)
+  13   63217 -&gt; 3333       [ACK]           0  ACK number 8213
+  14   3333 -&gt; 63217       [PSH, ACK]   2900  file data block 3, the rest (seq 8213)
+  15   63217 -&gt; 3333       [ACK]           0  ACK number 11113
+  16   63217 -&gt; 3333       [PSH, ACK]     11  request &quot;photo.png&quot;
+  17   3333 -&gt; 63217       [ACK]           0
+  18   3333 -&gt; 63217       [PSH, ACK]     18  reply &quot;UNSUPPORTED_TYPE&quot; (2 + 16)
+  19   63217 -&gt; 3333       [ACK]           0
+  20   63217 -&gt; 3333       [PSH, ACK]     13  request &quot;missing.txt&quot;
+  21   3333 -&gt; 63217       [ACK]           0
+  22   3333 -&gt; 63217       [PSH, ACK]     16  reply &quot;FILE_NOT_FOUND&quot; (2 + 14)
+  23   63217 -&gt; 3333       [ACK]           0
+  24   63217 -&gt; 3333       [PSH, ACK]      6  &quot;stop&quot;
+  25   3333 -&gt; 63217       [ACK]           0
+  26   63217 -&gt; 3333       [FIN, ACK]      0  client closes
+  27   3333 -&gt; 63217       [ACK]           0
+  28   3333 -&gt; 63217       [FIN, ACK]      0  server closes
+  29   63217 -&gt; 3333       [ACK]           0  last ACK. Connection closed.
+
+PACKETS TO CLICK AND FIELDS TO EXPAND
+  - Packets 1-3: click each and expand &quot;Transmission Control Protocol&quot;. Flags: SYN, then
+    SYN+ACK, then ACK. Packet 1 Options show Maximum segment size 65495, Window scale 8.
+  - Packet 4: expand Frame (55 bytes), Null/Loopback (4-byte header, no Ethernet/MAC on
+    loopback - normal), Internet Protocol Version 4 (127.0.0.1 -&gt; 127.0.0.1, protocol TCP,
+    TTL 128), Transmission Control Protocol (Seq 1, ACK 1, Len 11, flags PSH,ACK). In the
+    hex pane: 00 09 6e 6f 74 65 73 2e 74 78 74 = length 9 then &quot;notes.txt&quot;.
+  - Packet 6: bytes 00 0a 46 49 4c 45 5f 46 4f 55 4e 44 = length 10 then &quot;FILE_FOUND&quot;.
+    Its Seq is 1 (relative) because the server&#x27;s first data byte is byte 1.
+  - Packet 8: 8 data bytes  00 00 00 00 00 00 2b 54. In hexadecimal 2b54 = 11092. This is
+    the file size (Java writeLong sends a long as 8 bytes). Compare with the server
+    window (&quot;File found (11092 bytes)&quot;).
+  - Packets 10, 12, 14: the FILE DATA. Lens 4096 + 4096 + 2900 = 11092. Look at the TCP
+    Sequence Number of each: 21, 4117, 8213 (and the next would be 11113). Each is the
+    previous + the previous length (21+4096 = 4117, 4117+4096 = 8213, 8213+2900 = 11113).
+    The client&#x27;s ACKs in packets 11, 13, 15 are 4117, 8213, 11113 = &quot;I received up to
+    here&quot;. Also look at the Window size of the client&#x27;s ACKs: 61184, 57088, 54272
+    (it shrinks as received data waits to be read by the program).
+  - Packets 16/18 and 20/22: the two error replies. In the hex pane you can read
+    UNSUPPORTED_TYPE and FILE_NOT_FOUND.
+  - Packets 26-29: FIN,ACK / ACK / FIN,ACK / ACK = the four-segment close.
+
+HOW TO SEE THE FILE TEXT AND THE WHOLE DIALOGUE
+  Right-click packet 4 (or any packet with data) &gt; Follow &gt; TCP Stream (shortcut
+  Ctrl+Alt+Shift+T). A window shows the full conversation as text: notes.txt, FILE_FOUND,
+  then the file contents &quot;Computer Networks lab line 1: TCP file transfer demo&quot;,
+  &quot;... line 2: ...&quot;, ..., photo.png, UNSUPPORTED_TYPE, missing.txt, FILE_NOT_FOUND, stop.
+  (A few odd characters/dots are the 2-byte length fields and the 8-byte size.) The file
+  is readable because TCP does no encryption. Click Close and clear the extra filter if
+  you want the packet list back.
+  Tip: Statistics &gt; Conversations &gt; TCP tab shows total bytes between the two ports.
+
+WHAT TO WRITE IN THE EXAM (observations)
+  1. The application protocol is: request (file name) -&gt; status word -&gt; size (8 bytes) -&gt;
+     file data, all inside ONE TCP connection (one handshake, one close).
+  2. The server sends the file in 4096-byte blocks: 4096 + 4096 + 2900 = 11092 bytes.
+  3. Sequence numbers increase by the bytes sent (21 -&gt; 4117 -&gt; 8213 -&gt; 11113); the
+     client&#x27;s ACK numbers confirm them = reliable delivery.
+  4. Server port 3333 (fixed), client port 63217 (ephemeral).
+
+<span class="rule"></span><span class="h" id="s5">5. COMMON ERRORS AND FIXES</span>
+ &#x27;javac&#x27; is not recognized ...
+     JDK not installed / not in PATH. Install a JDK, reopen PowerShell, javac -version.
+
+ Error: Could not find or load main class ServerTCP
+     Wrong folder or not compiled. Run  dir  to see ServerTCP.class; else  javac *.java.
+
+ Could not connect to server. Make sure ServerTCP is running on port 3333.
+     The server is not started (start  java ServerTCP  FIRST in the other window).
+
+ Server Error: Address already in use: bind
+     Port 3333 is taken by an old server (maybe from another experiment). Close that
+     window or Ctrl+C it. Find it:   netstat -ano | findstr :3333   then
+     taskkill /PID &lt;number&gt; /F
+
+ [SERVER ERROR] File &#x27;xyz.txt&#x27; does not exist on the server!
+     Typo, or the file is not in the folder where the SERVER was started. Check with
+     dir.  (Remember the file is looked up in the server&#x27;s current folder.)
+
+ [SERVER REJECTION] File format not allowed!
+     Only .txt .pdf .docx .doc .rtf .odt .csv .tsv .md .log .json .xml .html are allowed.
+     Images, audio, video, .exe, .zip etc. are blocked, and any unknown extension is
+     blocked as well (even a file with no extension).
+
+ I typed the name and nothing happened / client prints Client Error: ...
+     Client Error: Connection reset / EOF means the server stopped. Restart both.
+
+ After &#x27;stop&#x27; the server closes by itself
+     Normal: this server serves ONE client and exits when told &quot;stop&quot;. Start it again for
+     another run.
+
+ Wireshark shows no packets
+     Use &quot;Adapter for loopback traffic capture&quot;, start capture BEFORE the programs, and
+     use the filter  tcp.port == 3333  (two equals signs).
+
+<span class="rule"></span><span class="h" id="s6">6. EXPLANATION (BEGINNER FRIENDLY)</span>
+6.1 What the question means
+  File transfer using TCP sockets: a client asks a server for a file by name; the server
+  reads the file from its disk and sends the bytes over a TCP connection; the client
+  writes the received bytes into a new file. &quot;Berkeley sockets&quot; = the standard socket API.
+
+6.2 Sockets and TCP in simple words
+  - IP address 127.0.0.1 = &quot;this computer&quot;. Port 3333 = which program on it (like a
+    flat number in a building).
+  - ServerSocket = a phone that is switched on, waiting for calls. accept() = pick up
+    when it rings; it BLOCKS (waits) until a client calls and returns a Socket (the call).
+  - new Socket(&quot;localhost&quot;, 3333) = dial. The TCP three-way handshake happens here.
+    &quot;localhost&quot; is just another name for 127.0.0.1.
+  - Each socket has an InputStream (bytes coming in) and an OutputStream (bytes going
+    out). DataInputStream/DataOutputStream add readUTF/writeUTF (Strings), readLong/
+    writeLong (numbers) and plain write/read for raw bytes.
+  - TCP is a byte STREAM: it has no idea where one message ends. That is why the program
+    sends the file size first, so the client knows exactly how many bytes to read.
+  - TCP is reliable: lost data is re-sent, order is kept. UDP is not.
+
+6.3 The protocol of this program (agreed by both sides)
+    client -&gt; server :  file name (writeUTF)
+    server -&gt; client :  one of three status words (writeUTF)
+         &quot;UNSUPPORTED_TYPE&quot;  -&gt; extension is not allowed. Nothing else follows.
+         &quot;FILE_NOT_FOUND&quot;    -&gt; no such file. Nothing else follows.
+         &quot;FILE_FOUND&quot;        -&gt; then the file size as 8 bytes (writeLong),
+                                then exactly that many raw file bytes.
+    client -&gt; server :  &quot;stop&quot; ends the session.
+
+6.4 ServerTCP.java (readable names, split into small methods)
+  Constants:  PORT = 3333 (where the server listens), BUFFER_SIZE = 4096 (file piece size).
+  main(String[] args)  args = command-line arguments (unused). Variables inside main:
+    serverSocket  = ServerSocket on port 3333 (the &quot;listening phone&quot;).
+    clientSocket  = Socket returned by serverSocket.accept() : the connection with the client.
+    in            = DataInputStream  : reads what the client sends (the requests).
+    out           = DataOutputStream : sends data to the client (status, size, file bytes).
+    requestedName = String : the file name received with in.readUTF().
+    e             = the Exception caught by catch (prints &quot;Server Error: ...&quot;).
+  handleRequest(requestedName, out)  answers ONE request:
+    prints &quot;Client requested file: ...&quot;, checks the type, makes a File object for the
+    name (file), and either sends the file, or writes UNSUPPORTED_TYPE / FILE_NOT_FOUND.
+  sendFile(file, requestedName, out)  sends a file that exists:
+    fileSize    = long : size of the file in bytes (file.length()).
+    fileIn      = FileInputStream : reads the file from disk.
+    buffer      = byte[4096] : the file is cut into 4096-byte pieces.
+    bytesRead   = int : number of bytes read into the buffer in this round
+                  (-1 means end of file).
+    totalSent   = long : running total of bytes sent so far.
+  isDocumentOrTextFile(fileName)  fileName = the name asked for; lowerName = the name in
+    lower case and trimmed; blockedExtensions = array of BLOCKED extensions (.mp3 .mp4
+    .png .jpg .exe .zip ...); allowedExtensions = array of ALLOWED extensions (.txt .pdf
+    .docx .doc .rtf .odt .csv .tsv .md .log .json .xml .html); extension = the extension
+    being tested in the loop. It returns false if the name ends with a blocked extension,
+    true if it ends with an allowed one, and false for anything unknown.
+
+  Flow of the server:
+   1. serverSocket = new ServerSocket(3333); print the banner; clientSocket =
+      serverSocket.accept() (waits).
+   2. Create in and out from clientSocket&#x27;s streams.
+   3. while(true): requestedName = in.readUTF()   (wait for a request).
+   4. If requestedName is &quot;stop&quot;: close in, out, clientSocket, serverSocket, print
+      &quot;Server shut down&quot;, leave the loop (program ends).
+   5. Otherwise handleRequest(): if the type is not allowed:
+      out.writeUTF(&quot;UNSUPPORTED_TYPE&quot;); flush.
+   6. Else file = new File(requestedName). If it exists and is not a folder, sendFile():
+         out.writeUTF(&quot;FILE_FOUND&quot;); out.writeLong(fileSize); flush;
+         then the loop  while ((bytesRead = fileIn.read(buffer)) != -1)
+         out.write(buffer, 0, bytesRead);   (read up to 4096 bytes from disk, send them,
+         add to the total) until the file ends; flush; close the file; print byte count.
+      Else: out.writeUTF(&quot;FILE_NOT_FOUND&quot;); flush.
+   7. Go back to step 3 for the next request.
+  (The protocol, the bytes on the wire and the output text are exactly the same as in
+  the capture; only the variable names and the method structure were made readable.)
+
+6.5 ClientTCP.java (normal names)
+  SERVER_IP = &quot;localhost&quot;, PORT = 3333           where to connect.
+  Socket s = new Socket(SERVER_IP, PORT)         connect (handshake).
+  din / dout / br                                read from server / write to server /
+                                                 read keyboard.
+  fileName = br.readLine().trim()                what you typed.
+  dout.writeUTF(fileName); dout.flush();         send the request.
+  if &quot;stop&quot;: break out of the loop, then close the streams and the socket.
+  status = din.readUTF()                         the server&#x27;s status word.
+  UNSUPPORTED_TYPE / FILE_NOT_FOUND              print an error message.
+  FILE_FOUND:
+     fileSize = din.readLong()                   read the 8 size bytes.
+     saveFileName = &quot;received_&quot; + fileName       so the original is not overwritten.
+     FileOutputStream fos                        writes the new file.
+     byte[] buffer = new byte[4096]              receive buffer (4 KB).
+     while (totalRead &lt; fileSize) {              keep reading until all bytes arrived:
+         toRead = min(4096, fileSize - totalRead)   never read past the end of this file,
+                                                    otherwise we would swallow the next reply;
+         bytesRead = din.read(buffer, 0, toRead)    blocks; returns what has arrived;
+         fos.write(buffer, 0, bytesRead);           save it;
+         totalRead += bytesRead; }
+     close the file, print &quot;[SUCCESS] ...&quot; and the counts, then displayFileSummary()
+     shows a preview: first 25 lines for .txt/.csv/.log/.md; for .docx it unzips the file
+     (a .docx is a zip) and prints the text inside word/document.xml; for .pdf it only
+     says the PDF was received intact.
+  formatBytes() turns 11092 into &quot;10.83 KB&quot; (11092 / 1024 = 10.83).
+
+6.6 What the output means
+  &quot;Transferring &#x27;notes.txt&#x27; (10.83 KB)&quot; = size learned from the 8-byte header.
+  &quot;Total Bytes Received: 11092 / 11092&quot; = received equals expected -&gt; complete copy.
+  The server&#x27;s &quot;transferred successfully (11092 bytes sent)&quot; matches the client count.
+
+6.7 What the Wireshark packets mean
+  Handshake (1-3), then four request/response pairs, then close (26-29). The three big
+  packets 10, 12, 14 are the file: the server sends 4096-byte blocks (our buffer size)
+  and the last block is the remainder 2900. The ACKs from the client (11, 13, 15) confirm
+  each block; Seq/ACK numbers are byte counters.
+
+6.8 What we did
+  Created a sample text file, compiled the programs, started the server then the client,
+  downloaded notes.txt (saved as received_notes.txt, identical), tested a blocked file
+  type and a missing file, quit with &quot;stop&quot;, and used Wireshark on the loopback adapter
+  to see the handshake, the request/status words, the 4096-byte data segments and the close.
+
+<span class="rule"></span><span class="h" id="s7">7. VIVA QUESTIONS AND ANSWERS</span>
+<span class="qq">Q1. What is a socket?</span>
+<span class="aa">A1. One end of a two-way link between programs, identified by IP address + port number.</span>
+
+<span class="qq">Q2. What are Berkeley sockets?</span>
+<span class="aa">A2. The standard socket API (socket, bind, listen, accept, connect, send, recv) from BSD</span>
+    Unix at UC Berkeley; Java&#x27;s Socket / ServerSocket use the same model.
+
+<span class="qq">Q3. ServerSocket vs Socket?</span>
+<span class="aa">A3. ServerSocket listens and accepts; Socket is a live connection for sending/receiving.</span>
+
+<span class="qq">Q4. What does accept() do? What is a blocking call?</span>
+<span class="aa">A4. accept() waits until a client connects. A blocking call stops the program until the</span>
+    event happens. Other blocking calls here: readUTF(), read(), readLine().
+
+<span class="qq">Q5. Why start the server first?</span>
+<span class="aa">A5. Otherwise the client gets &quot;Connection refused&quot; because nobody listens on port 3333.</span>
+
+<span class="qq">Q6. TCP vs UDP?</span>
+<span class="aa">A6. TCP: connection oriented, reliable, ordered, flow/congestion control. UDP:</span>
+    connectionless, no guarantee, faster. File transfer needs TCP because every byte matters.
+
+<span class="qq">Q7. Why is TCP used for file transfer?</span>
+<span class="aa">A7. It guarantees complete, in-order, error-checked delivery; a lost byte would corrupt</span>
+    the file.
+
+<span class="qq">Q8. Explain the three-way handshake.</span>
+<span class="aa">A8. SYN (client) -&gt; SYN+ACK (server) -&gt; ACK (client). Packets 1, 2, 3 of the capture.</span>
+
+<span class="qq">Q9. How is the connection closed?</span>
+<span class="aa">A9. FIN/ACK in each direction (four segments): packets 26-29.</span>
+
+<span class="qq">Q10. What is a port? Which ones did we use?</span>
+<span class="aa">A10. A 16-bit number (0-65535) selecting the program on a host. Server 3333 (fixed),</span>
+     client 63217 (ephemeral, given by the OS).
+
+<span class="qq">Q11. What is 127.0.0.1 / localhost?</span>
+<span class="aa">A11. The loopback address - the computer itself. Traffic never leaves the PC.</span>
+
+<span class="qq">Q12. Why use the loopback adapter in Wireshark and why no Ethernet header?</span>
+<span class="aa">A12. Packets only travel inside the PC. Loopback frames have just a 4-byte Null/Loopback</span>
+     header, no MAC addresses.
+
+<span class="qq">Q13. What are the input and output streams?</span>
+<span class="aa">A13. Byte flows attached to the socket: getInputStream() for receiving, getOutputStream()</span>
+     for sending.
+
+<span class="qq">Q14. Why DataInputStream/DataOutputStream?</span>
+<span class="aa">A14. For readUTF/writeUTF and readLong/writeLong so we can send strings and numbers with</span>
+     a defined format, plus read/write for raw bytes.
+
+<span class="qq">Q15. What does writeUTF send?</span>
+<span class="aa">A15. A 2-byte length followed by the text bytes. &quot;notes.txt&quot; -&gt; 00 09 + 9 bytes = 11 bytes.</span>
+
+<span class="qq">Q16. Why send the file size first?</span>
+<span class="aa">A16. TCP is a byte stream with no message boundaries. The size tells the client exactly</span>
+     how many bytes belong to the file so it knows when to stop reading.
+
+<span class="qq">Q17. How is the file size sent and how many bytes is it?</span>
+<span class="aa">A17. With writeLong: 8 bytes, big-endian. 00 00 00 00 00 00 2b 54 = 0x2b54 = 11092.</span>
+
+<span class="qq">Q18. Why a buffer of 4096 bytes?</span>
+<span class="aa">A18. Reading/sending in blocks is much faster than byte by byte, and does not need the</span>
+     whole file in memory. 4096 (4 KB) is a common disk/memory block size.
+
+<span class="qq">Q19. Why did the file go in three packets 4096 + 4096 + 2900?</span>
+<span class="aa">A19. The server writes in 4096-byte chunks; 11092 = 2 x 4096 + 2900. (TCP could split or</span>
+     merge differently; on loopback it kept our chunk sizes.)
+
+<span class="qq">Q20. Why does the client use min(buffer.length, fileSize - totalRead)?</span>
+<span class="aa">A20. So it never reads bytes that belong to the next server reply. read() may also return</span>
+     fewer bytes than asked, hence the while loop with a running total.
+
+<span class="qq">Q21. What does flush() do?</span>
+<span class="aa">A21. Forces buffered output onto the network. Without it the receiver might wait forever.</span>
+
+<span class="qq">Q22. How are errors reported to the client?</span>
+<span class="aa">A22. Status words: UNSUPPORTED_TYPE for blocked/unknown file types, FILE_NOT_FOUND for</span>
+     missing files, FILE_FOUND for success.
+
+<span class="qq">Q23. Why are images etc. blocked?</span>
+<span class="aa">A23. It is a design rule of this program: only documents and text are allowed; the server</span>
+     checks the extension against a blocked list and an allowed list.
+
+<span class="qq">Q24. Why is the saved file called received_notes.txt?</span>
+<span class="aa">A24. So that the copy does not overwrite the original when client and server run in the</span>
+     same folder.
+
+<span class="qq">Q25. How do you check the copy is correct?</span>
+<span class="aa">A25. &quot;Total Bytes Received: 11092 / 11092&quot; and fc.exe /b notes.txt received_notes.txt</span>
+     reports no differences.
+
+<span class="qq">Q26. What are sequence and ACK numbers? Show an example.</span>
+<span class="aa">A26. Byte counters. Server data segments have Seq 21, 4117, 8213; client ACKs 4117, 8213,</span>
+     11113 = next byte expected. 21 + 4096 = 4117.
+
+<span class="qq">Q27. What is the TCP window size?</span>
+<span class="aa">A27. Number of bytes the receiver can still buffer (flow control). Client window shrank</span>
+     61184 -&gt; 57088 -&gt; 54272 while the file arrived.
+
+<span class="qq">Q28. What does the PSH flag mean?</span>
+<span class="aa">A28. &quot;Deliver this data to the application now&quot;. Set on our data packets because of flush.</span>
+
+<span class="qq">Q29. Can the data be read in Wireshark? Is it secure?</span>
+<span class="aa">A29. Yes, Follow &gt; TCP Stream shows the text; it is not encrypted. Use TLS for security.</span>
+
+<span class="qq">Q30. How would you serve many clients?</span>
+<span class="aa">A30. accept() in a loop, one Thread per Socket. This server accepts only one client.</span>
+
+<span class="qq">Q31. How would you send a binary file such as a PDF? Does it work?</span>
+<span class="aa">A31. Yes, the program sends raw bytes, so .pdf and .docx work (the client prints a</span>
+     summary). The bytes are copied unchanged.
+
+<span class="qq">Q32. What happens if the server dies during the transfer?</span>
+<span class="aa">A32. The client&#x27;s read() returns -1 or throws an exception; the file would be incomplete</span>
+     (the client prints Total Bytes Received less than the expected size).
+
+<span class="qq">Q33. How does the server program keep its code readable?</span>
+<span class="aa">A33. Meaningful names (serverSocket, clientSocket, in, out, requestedName, fileSize,</span>
+     buffer ...) and three small methods: handleRequest() answers one request,
+     sendFile() sends the file, isDocumentOrTextFile() checks the extension.
+
+<span class="qq">Q34. How do you run it on two different PCs?</span>
+<span class="aa">A34. Replace &quot;localhost&quot; in ClientTCP by the server PC&#x27;s IP address; both on the same</span>
+     network; allow port 3333 in the firewall.
+<span class="rule"></span>
+END OF GUIDE
+<span class="rule"></span>
+</pre></div></div></div>
+<div class="pane" id="question"><div class="doc"><div class="bar"><b>Question.txt</b><div><button class="btn ghost sm" data-copy="#qt">Copy</button><a class="btn ghost sm" href="../Experiment_10b/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="qt">Experiment 10b: TCP Berkeley Sockets for Hello Message and File Transfer
 ========================================================================
 
 PROBLEM STATEMENT
@@ -613,8 +1187,8 @@ Close the programs with Ctrl+C if they do not stop by themselves.
 
 Source files in this folder: ClientTCP.java, ServerTCP.java
 (Wireshark_Steps.txt and the .pcapng capture, if present, show how the traffic was captured.)
-</pre></div>
-<div class="pane" id="c"><div class="file"><h3>ClientTCP.java <a class="btn alt" href="../Experiment_10b/ClientTCP.java" download>Download</a></h3><pre>// Experiment 10b: TCP Berkeley Sockets for Hello Message and File Transfer
+</pre></div></div>
+<div class="pane" id="code"><div class="fileblock"><h3>ClientTCP.java</h3><div class="doc"><div class="bar"><b>ClientTCP.java</b><div><button class="btn ghost sm" data-copy="#fClientTCPjava">Copy</button><a class="btn ghost sm" href="../Experiment_10b/ClientTCP.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="fClientTCPjava">// Experiment 10b: TCP Berkeley Sockets for Hello Message and File Transfer
 //
 // Problem Statement:
 // To implement client-server communication using TCP Berkeley sockets for exchanging
@@ -853,7 +1427,7 @@ public class ClientTCP {
         return String.format(&quot;%.2f %sB&quot;, bytes / Math.pow(1024, exp), unit);
     }
 }
-</pre></div><div class="file"><h3>Experiment_10b_capture.pcapng <small>Open in Wireshark</small> <a class="btn alt" href="../Experiment_10b/Experiment_10b_capture.pcapng" download>Download</a></h3></div><div class="file"><h3>ServerTCP.java <a class="btn alt" href="../Experiment_10b/ServerTCP.java" download>Download</a></h3><pre>// Experiment 10b: TCP Berkeley Sockets for Hello Message and File Transfer
+</pre></div></div><div class="fileblock"><h3>Experiment_10b_capture.pcapng <small>Open this in Wireshark (File > Open)</small></h3><a class="btn primary sm" href="../Experiment_10b/Experiment_10b_capture.pcapng" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download Experiment_10b_capture.pcapng</a></div><div class="fileblock"><h3>ServerTCP.java</h3><div class="doc"><div class="bar"><b>ServerTCP.java</b><div><button class="btn ghost sm" data-copy="#fServerTCPjava">Copy</button><a class="btn ghost sm" href="../Experiment_10b/ServerTCP.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="fServerTCPjava">// Experiment 10b: TCP Berkeley Sockets for Hello Message and File Transfer
 //
 // Problem Statement:
 // To implement client-server communication using TCP Berkeley sockets for exchanging
@@ -1028,5 +1602,5 @@ public class ServerTCP {
         return false;
     }
 }
-</pre></div></div>
-<script>document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.pane').forEach(e=>e.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on')});</script></main><footer>Free for students. Every experiment folder is self-contained: question, guide, code and the Packet Tracer / Wireshark file.</footer></body></html>
+</pre></div></div></div>
+<div class="pn"><a href="10a.html"><small>&larr; Previous</small><span>Exp 10A: TCP Berkeley Sockets for Hello Message and File Tr</span></a><a class="next" href="11a.html"><small>Next &rarr;</small><span>Exp 11A: TCP Socket Programming for Arithmetic and Trigonom</span></a></div></main><footer><div class="wrap"><span>CN Lab Hub &middot; Computer Networks lab, exam ready</span><span>Question &middot; Guide &middot; Code &middot; Packet Tracer / Wireshark files</span></div></footer><div class="toast" id="toast"></div><script src="../app.js"></script></body></html>
