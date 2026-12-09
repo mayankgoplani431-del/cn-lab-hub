@@ -3,346 +3,553 @@
 <div class="ehead"><span class="tag pt">Packet Tracer</span><h1>Experiment 2(a): Setting Up Small Computer Networks and Hands-on Networking</h1></div>
 <div class="dl">
  <div class="panel bigdl"><h2>Download</h2>
-  <a class="btn primary" href="../zips/Experiment_2a.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download whole folder (ZIP, 59 KB)</a>
+  <a class="btn primary" href="../zips/Experiment_2a.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download whole folder (ZIP, 62.6 KB)</a>
   <p>One click gets the question, the guide, the code and the Packet Tracer (.pkt) file for this experiment. Unzip and follow <b>Guide.txt</b>.</p></div>
- <div class="panel"><h2>Or pick a single file</h2><div class="files"><div class="frow"><span class="fb ">TXT</span><div class="fn"><b>Commands.txt</b><small>Commands / output &middot; 3.9 KB</small></div><a class="btn ghost sm" href="../Experiment_2a/Commands.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">PKT</span><div class="fn"><b>Experiment_2a_Wired_Wireless_LAN.pkt</b><small>Cisco Packet Tracer file &middot; 46.4 KB</small></div><a class="btn ghost sm" href="../Experiment_2a/Experiment_2a_Wired_Wireless_LAN.pkt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb g">TXT</span><div class="fn"><b>Guide.txt</b><small>Step-by-step guide + viva &middot; 25.5 KB</small></div><a class="btn ghost sm" href="../Experiment_2a/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb q">TXT</span><div class="fn"><b>Question.txt</b><small>The question / problem statement &middot; 1.9 KB</small></div><a class="btn ghost sm" href="../Experiment_2a/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div></div>
+ <div class="panel"><h2>Or pick a single file</h2><div class="files"><div class="frow"><span class="fb ">TXT</span><div class="fn"><b>Commands.txt</b><small>Commands / output &middot; 3.9 KB</small></div><a class="btn ghost sm" href="../Experiment_2a/Commands.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">PKT</span><div class="fn"><b>Experiment_2a_Wired_Wireless_LAN.pkt</b><small>Cisco Packet Tracer file &middot; 46.4 KB</small></div><a class="btn ghost sm" href="../Experiment_2a/Experiment_2a_Wired_Wireless_LAN.pkt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb g">TXT</span><div class="fn"><b>Guide.txt</b><small>Step-by-step guide + viva &middot; 36.7 KB</small></div><a class="btn ghost sm" href="../Experiment_2a/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb q">TXT</span><div class="fn"><b>Question.txt</b><small>The question / problem statement &middot; 2.1 KB</small></div><a class="btn ghost sm" href="../Experiment_2a/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div></div>
 </div>
 <div class="note"><span>&#9888;</span><span>The <b>.pkt</b> file was saved in <b>Cisco Packet Tracer 9.0.0</b>. Open it in Packet Tracer <b>9.0 or newer</b> &ndash; older versions refuse it. Best practice: build it yourself from the Guide first, then compare with the .pkt.</span></div>
 <div class="tabs" role="tablist"><button class="on" data-p="guide">Guide</button><button data-p="question">Question</button><button data-p="code">Code &amp; files</button></div>
-<div class="pane on" id="guide"><div class="reader"><nav class="toc"><h4>Contents</h4><a href="#s1">1. QUESTION</a><a href="#s2">2. WHAT YOU NEED</a><a href="#s3">3. STEP-BY-STEP</a><a href="#s4">4. WIRESHARK / PACKET TRACER PART</a><a href="#s5">5. COMMON ERRORS AND FIXES</a><a href="#s6">6. EXPLANATION (PLAIN WORDS)</a><a href="#s7">7. VIVA QUESTIONS AND ANSWERS</a></nav>
+<div class="pane on" id="guide"><div class="reader"><nav class="toc"><h4>Contents</h4><a href="#s1">1. QUESTION</a><a href="#s2">2. WHAT YOU NEED (OPEN THESE FIRST)</a><a href="#s3">3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)</a><a href="#s4">4. EXPECTED RESULT AND CHECKLIST</a><a href="#s5">5. COMMON ERRORS AND FIXES</a><a href="#s6">6. UNDERSTAND THE ASSIGNMENT (HOW WE IMPLEMENTED IT AND THE CONCEPTS)</a><a href="#s7">7. VIVA QUESTIONS AND ANSWERS</a></nav>
  <div class="doc"><div class="bar"><b>Guide.txt</b><div><button class="btn ghost sm" data-wrap="#gt">No wrap</button><button class="btn ghost sm" data-copy="#gt">Copy guide</button><a class="btn ghost sm" href="../Experiment_2a/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div>
  <pre class="t" id="gt" data-raw="=====================================================================================
-EXPERIMENT 2(a) - SETTING UP A SMALL WIRED AND WIRELESS LAN AND HANDS-ON NETWORK COMMANDS
-(Cisco Packet Tracer + Windows Command Prompt)
-Beginner guide: build it from scratch, or just open the .pkt and run the pings
+EXPERIMENT 2(a) - GUIDE
+SMALL WIRED + WIRELESS LAN (HUB / SWITCH / ACCESS POINT) AND HANDS-ON NETWORK COMMANDS
+Cisco Packet Tracer 9 + Windows Command Prompt - every click and every command, in order
 =====================================================================================
 
 1. QUESTION
------------
-Set up a small wired and wireless network of 2 to 4 computers using a Hub/Switch/Access
-Point. This includes installation of LAN cards, preparation of cables, installation and
-configuration of an access point, assigning unique IP addresses and use of the ping
-utility. Practise the network commands ping, pathping, ipconfig/ifconfig, arp, netstat,
-nbtstat, nslookup, route, traceroute/tracert and nmap.
+------------------------------------------------------------
+Official requirement (Setting up small computer networks and hands-on networking commands):
+
+  &quot;Set up a small wired and wireless network of 2 to 4 computers using Hub/Switch/Access
+   point. It includes installation of LAN Cards, Preparation of Cables/ Installation and
+   Configuration of Access Point, Assigning unique IP addresses and use of ping utility.
+   Hands on for network commands - ping, pathping, ipconfig/ifconfig, arp, netstat,
+   nbtstat, nslookup, route, traceroute/tracert, nmap.&quot;
+
+Plan in one sentence: in Packet Tracer build a LAN with 1 switch, 1 hub, 4 PCs, 1 access
+point and 2 Wi-Fi laptops (fit the wireless LAN card, make the cables, configure the AP,
+give every device a unique IP, prove it with ping); then run every listed command in the
+Windows Command Prompt (Part B of section 3).
+
+Where each phrase of the question is shown:
+  - Hub / Switch / Access point ............ Steps 2, 4, 5 (all three are in the network)
+  - Installation of LAN cards .............. Step 3 (wireless card WPC300N swapped into laptops)
+  - Preparation of cables .................. Step 4 (straight-through and cross-over table)
+  - Installation + configuration of the AP . Step 5 and 6 (SSID, WPA2, laptops join)
+  - Unique IP addresses .................... Step 7
+  - Use of ping utility .................... Step 8
+  - ping, pathping, ipconfig/ifconfig, arp, netstat, nbtstat, nslookup, route,
+    traceroute/tracert, nmap ............... Part B, Steps 12 to 24
 
 
-2. WHAT YOU NEED
-----------------
-  - Cisco Packet Tracer (the free simulator from Cisco NetAcad). Student version is fine.
-  - Windows Command Prompt (for the command practice). nmap is optional: install it from
-    nmap.org if you want to run the last command.
+2. WHAT YOU NEED (OPEN THESE FIRST)
+------------------------------------------------------------
+Tools (check each one before you start):
+  - Cisco Packet Tracer 9 (free, from Cisco NetAcad). Start it from the Start menu;
+    Help &gt; About shows the version (9.0.0 was used for this guide).
+  - Windows Command Prompt (real PC commands). Check:   cmd /?   -&gt; prints the help text.
+    Open it with: Windows key, type  cmd , press Enter.
+  - nmap (OPTIONAL, a separate download from nmap.org, about 30 MB; not part of Windows).
+    Check:   nmap --version   -&gt; &quot;Nmap version 7.xx&quot;. If it says &quot;&#x27;nmap&#x27; is not
+    recognized&quot;, nmap is not installed: see Step 24 (the other nine commands do not
+    need it, and the Packet Tracer part does not need it).
+
 Files in this folder (Experiment_2a):
-  - Experiment_2a_Wired_Wireless_LAN.pkt   the finished Packet Tracer network
-  - Commands.txt                           the commands with one-line explanations
-  - Question.txt                           the question
-(The Word report CN_Assignment_02A.docx uses the same network. Its settings are repeated
- here: SSID CN-LAB-62, channel 6, WPA2-PSK, AES, pass phrase cnlab@62.)
+  - Experiment_2a_Wired_Wireless_LAN.pkt   the finished Packet Tracer network (open it if
+                                           you only want to show the result: Quick Way)
+  - Commands.txt                           all the commands with one-line explanations
+  - Question.txt                           the question, devices and IP table
+  - Guide.txt                              this file
+
+Which window to open for what:
+  - Packet Tracer ........ Part A (Steps 1 to 11).
+  - A normal Windows Command Prompt or PowerShell ........ Part B (Steps 12 to 24).
+    To open PowerShell inside this folder: open the folder in File Explorer, click the
+    address bar, type  powershell  and press Enter. The generic form is:
+        cd &quot;C:\path\to\Experiment_2a&quot;
+    (Part B commands do not need any file from the folder; any prompt works.)
 
 
-3. STEP-BY-STEP
----------------
+3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
+------------------------------------------------------------
+No Wireshark is used in this experiment. Text after // is a comment: do not type it.
 
-QUICK WAY (just open the file and run the pings)
-  1. Double-click Experiment_2a_Wired_Wireless_LAN.pkt (or in Packet Tracer: File &gt; Open).
-     You see a switch in the middle, a hub below it, an access point on the right, 4 PCs
-     and 2 laptops. Wait about 10-20 seconds: the link lights on the cables turn from
-     orange to GREEN and the laptops show dotted Wi-Fi lines to the access point.
-     (If lights stay orange click the &quot;Fast Forward Time&quot; button below the workspace, or
-     wait. Do NOT edit anything.)
-  2. Click PC0 (left click once on the icon). A window opens. Click the tab Desktop, then
-     the icon Command Prompt. A black window with the prompt  C:\&gt;  appears.
-  3. Type the following one at a time, pressing Enter after each:
-         ping 192.168.10.12
-     Expected (wired, PC1 on the switch):
-         Pinging 192.168.10.12 with 32 bytes of data:
-         Reply from 192.168.10.12: bytes=32 time&lt;1ms TTL=128
-         ... (4 replies)
-         Ping statistics for 192.168.10.12:
-             Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)
-         ping 192.168.10.13
-     (through the hub to PC2; same kind of replies)
-         ping 192.168.10.21
-     (wireless, Laptop0; the replies take a few ms longer than the wired ones)
-     The FIRST ping after opening the file may show &quot;Request timed out.&quot; for the first
-     packet or two, because the computers first have to find each other&#x27;s MAC address
-     (ARP) and the wireless link has to come up. Just run the command a second time: you
-     should get 4 of 4 replies (0% loss).
-  4. Also try from Laptop0 (click it &gt; Desktop &gt; Command Prompt):
-         ping 192.168.10.14
-     (a wireless host reaching a PC behind the hub).
+=== QUICK WAY (only to show the finished network; skip to Step 1 to build) ===
+  Q1. Double-click Experiment_2a_Wired_Wireless_LAN.pkt (or in Packet Tracer: File &gt; Open).
+      You see a switch in the middle, a hub below it, an access point on the right, 4 PCs
+      and 2 laptops. Wait 10-20 seconds until the link dots on the cables turn from orange
+      to GREEN and the laptops show dotted Wi-Fi lines to the access point. (If they stay
+      orange click the &quot;Fast Forward Time&quot; button below the workspace. Edit nothing.)
+  Q2. Click PC0 once -&gt; tab Desktop -&gt; icon Command Prompt (black window, prompt C:\&gt;).
+  Q3. Type each line, Enter after each:
+        ping 192.168.10.12
+        ping 192.168.10.13
+        ping 192.168.10.21
+      Expected: &quot;Reply from ...: bytes=32 time&lt;1ms TTL=128&quot; x4 for the wired ones; the
+      wireless one takes a few ms. The first ping may show &quot;Request timed out.&quot; once or
+      twice (ARP + Wi-Fi start): run it again, you get 4 of 4.
 
-BUILD-FROM-SCRATCH WAY
-Packet Tracer screen: the big white area is the workspace. The bottom-left box has the
-device categories (icons) and the box next to it lists the devices of the chosen
-category. The bottom row of icons in &quot;Network Devices&quot; etc. are the categories.
+=== PART A - BUILD THE LAN IN PACKET TRACER ===
 
-Step 1. Start Packet Tracer and begin with an empty workspace (File &gt; New).
-Step 2. Place the devices. For each one: click the category in the bottom-left box, click
-   the device in the next box, then click once on the workspace to drop it.
-     Device                Category (bottom-left)          Device name to click
-     Switch0               Network Devices &gt; Switches      2960 (the 24-port 2960-24TT)
-     Hub0                  Network Devices &gt; Hubs          Hub-PT
-     PC0, PC1, PC2, PC3    End Devices                     PC (PC-PT)
-     AccessPoint0          Network Devices &gt; Wireless      AccessPoint-PT
-     Laptop0, Laptop1      End Devices                     Laptop (Laptop-PT)
-   Place PC0 and PC1 left of the switch, the access point to its right, the hub below
-   it, PC2 and PC3 below the hub, the laptops far right.
-   Names (PC0, Switch0 ...) are given automatically. To rename click the name under the
-   icon or use the device&#x27;s Config tab.
+Step 1. WHERE: Packet Tracer. Start it. Use File &gt; New for an empty workspace (the big
+    white area is the workspace; the bottom-left box holds the CATEGORY icons and the box
+    beside it lists the DEVICES of the chosen category).
 
-Step 3. Install the wireless card in each laptop (this is the &quot;installation of LAN card&quot;
-   part). A new laptop has a WIRED card; we swap it for the WIRELESS WPC300N.
-   a) Double-click Laptop0 (a window opens) and click the PHYSICAL tab (first tab). On the
-      left is the list &quot;MODULES&quot;; the laptop picture is in the middle (use Zoom In above
-      the picture to see the small power button and the card slot).
-   b) Click the round power button on the laptop picture to turn the laptop OFF (the
-      green light goes dark). You cannot change cards while it is on.
-   c) Drag the wired card (PT-LAPTOP-NM-1CFE) out of the slot in the laptop picture and
-      drop it onto the MODULES list on the left. The slot is empty now.
-   d) In the MODULES list click  WPC300N  (it is the FIRST item of the list; click it
-      and the text box at the bottom says &quot;Linksys-WPC300N module ... 2.4GHz wireless
-      interface&quot;). Drag it from the list into the empty slot on the laptop picture.
-      (Do not pick PT-LAPTOP-NM-1W; that is a different wireless card.)
-   e) Click the power button again to turn the laptop ON.
-   f) Repeat for Laptop1.
-   Confirm: Config tab &gt; left list INTERFACE shows  Wireless0  (and Bluetooth). In the
-   packaged .pkt both laptops already have the WPC300N installed (checked: Laptop0
-   Physical tab, Config &gt; Wireless0 and Desktop &gt; PC Wireless &quot;Wireless-N Notebook
-   Adapter, Model WPC300N, Adapter is Active&quot;).
+Step 2. Place the devices. For each one: click the category icon (bottom-left), click the
+    model in the box next to it, then click once on the workspace to drop it.
+      Device                Category icon (bottom-left)       Model to click
+      Switch0               Network Devices &gt; Switches        2960 (the 2960-24TT)
+      Hub0                  Network Devices &gt; Hubs            Hub-PT
+      PC0, PC1, PC2, PC3    End Devices                       PC (PC-PT)
+      AccessPoint0          Network Devices &gt; Wireless        AccessPoint-PT
+      Laptop0, Laptop1      End Devices                       Laptop (Laptop-PT)
+    Layout: PC0 and PC1 left of the switch, the access point to its right, the hub below
+    it, PC2 and PC3 below the hub, the two laptops far right. Names (PC0, Switch0 ...)
+    are given automatically.
 
-Step 4. Cables (Connections category: the lightning bolt icon). Select the cable type,
-   click the first device, choose the port from the pop-up list, click the second device,
-   choose its port.
-     Cable                       From                 To
-     Copper Straight-Through     PC0 FastEthernet0    Switch0 FastEthernet0/1
-     Copper Straight-Through     PC1 FastEthernet0    Switch0 FastEthernet0/2
-     Copper Cross-Over           Hub0 Port 0          Switch0 FastEthernet0/3
-     Copper Straight-Through     PC2 FastEthernet0    Hub0 Port 1
-     Copper Straight-Through     PC3 FastEthernet0    Hub0 Port 2
-     Copper Straight-Through     AccessPoint0 Port 0  Switch0 FastEthernet0/4
-   The Copper Straight-Through cable is the solid black line; Copper Cross-Over is the
-   dashed black line. Rule: unlike devices (PC to switch, PC to hub, AP to switch) use
-   straight-through; like devices (hub to switch, switch to switch, PC to PC) use
-   cross-over. (Modern switches would auto-sense, but Packet Tracer follows the rule.)
-   Cable lights: orange for some seconds, then green = link is up. The laptops need no
-   cable. (In the packaged .pkt the hub-to-switch cable is drawn dashed = cross-over,
-   the others are solid = straight-through; checked on screen.)
+Step 3. INSTALL THE LAN CARD (wireless) in each laptop. A new laptop has a WIRED card; we
+    swap it for the WIRELESS card WPC300N.
+    a) Double-click Laptop0 -&gt; window opens -&gt; tab PHYSICAL (first tab). On the left is the
+       list MODULES; the laptop picture is in the middle (use Zoom In above the picture to
+       see the power button and card slot).
+    b) Click the round power button on the laptop picture: the laptop turns OFF (green
+       light goes dark). You cannot swap cards while it is ON.
+    c) Drag the wired card (PT-LAPTOP-NM-1CFE) out of the slot and drop it on the MODULES
+       list on the left. The slot is empty.
+    d) In MODULES click WPC300N (the FIRST item; the text box at the bottom says
+       &quot;Linksys-WPC300N module ... 2.4GHz wireless interface&quot;). Drag it into the empty
+       slot. (Do not choose PT-LAPTOP-NM-1W, a different wireless card.)
+    e) Click the power button again: the laptop is ON.
+    f) Repeat a) to e) for Laptop1.
+    Check: Config tab &gt; left list INTERFACE shows Wireless0 (and Bluetooth).
 
-Step 5. Configure the access point (the &quot;installation and configuration of an access
-   point&quot; part).
-   a) Double-click AccessPoint0 &gt; Config tab (middle of the three tabs Physical, Config,
-      Attributes). The left list has GLOBAL (Settings) and INTERFACE (Port 0, Port 1).
-      Click  Port 1  (the wireless port; Port 0 is the wired Ethernet port).
-   b) Port Status: tick &quot;On&quot;. SSID box: delete &quot;Default&quot; and type  CN-LAB-62
-      (SSID = the Wi-Fi network name).
-   c) &quot;2.4 GHz Channel&quot;: 6  (Coverage Range 140 m is the default).
-   d) Authentication radio buttons are  Disabled / WEP / WPA-PSK / WPA2-PSK : choose
-      WPA2-PSK. In the box &quot;PSK Pass Phrase&quot; type  cnlab@62 . Encryption Type = AES.
-   (Checked on the packaged .pkt: Port 1 shows SSID CN-LAB-62, channel 6, WPA2-PSK,
-   pass phrase cnlab@62, AES.)
-   (Commands.txt suggests a simple SSID such as CNLab without security; both work. If you
-   leave security off, the laptops connect without any pass phrase. The SSID and key must
-   be IDENTICAL on the laptops.)
+Step 4. PREPARE THE CABLES. Click the CONNECTIONS icon (orange lightning bolt, bottom-left).
+    Choose the cable type, click the first device, pick the port from the pop-up list,
+    click the second device, pick its port.
+      #  Cable type                 From device : port         To device : port
+      1  Copper Straight-Through    PC0 : FastEthernet0        Switch0 : FastEthernet0/1
+      2  Copper Straight-Through    PC1 : FastEthernet0        Switch0 : FastEthernet0/2
+      3  Copper Cross-Over          Hub0 : Port 0              Switch0 : FastEthernet0/3
+      4  Copper Straight-Through    PC2 : FastEthernet0        Hub0 : Port 1
+      5  Copper Straight-Through    PC3 : FastEthernet0        Hub0 : Port 2
+      6  Copper Straight-Through    AccessPoint0 : Port 0      Switch0 : FastEthernet0/4
+    Straight-through is the solid black line; Cross-Over is the dashed black line.
+    Rule: unlike devices (PC-switch, PC-hub, AP-switch) = straight-through; like devices
+    (hub-switch, switch-switch, PC-PC) = cross-over. The laptops need no cable (Wi-Fi).
+    Wait until all link dots are GREEN (orange first; click Fast Forward Time to hurry).
+    GOTCHA: hub-to-switch must be the dashed Cross-Over, or PC2/PC3 cannot reach anyone.
 
-Step 6. Connect each laptop to the access point.
-   a) Double-click Laptop0 &gt; Config tab &gt; in the left list under INTERFACE click
-      Wireless0 (do NOT use the Bluetooth entry).
-   b) SSID = CN-LAB-62; Authentication radio buttons (Disabled, WEP, WPA-PSK, WPA2-PSK,
-      WPA, WPA2, 802.1X): choose WPA2-PSK; PSK Pass Phrase = cnlab@62; Encryption Type =
-      AES. (Port Status must be ticked On.)
-   c) After a few seconds a dotted line appears between the laptop and the access point.
-   d) Repeat for Laptop1.
-   Alternative: Desktop tab &gt; PC Wireless icon (the Linksys &quot;Wireless-N Notebook
-   Adapter&quot; window with three tabs: Link Information, Connect, Profiles). Link
-   Information says &quot;You have successfully connected to the access point&quot; and &quot;Adapter
-   is Active&quot; when it works; on the Connect tab you refresh the list of networks, pick
-   CN-LAB-62 and press Connect (Connect tab not tested). (The Config &gt; Wireless0 way is simpler.)
+Step 5. CONFIGURE THE ACCESS POINT.
+    a) Double-click AccessPoint0 -&gt; tab Config. In the left list click Port 1 (the wireless
+       port; Port 0 is the wired port).
+    b) Port Status: tick On. In the SSID box delete &quot;Default&quot; and type:
+           CN-LAB-62
+    c) 2.4 GHz Channel: 6.
+    d) Authentication radio buttons (Disabled / WEP / WPA-PSK / WPA2-PSK): choose WPA2-PSK.
+       In &quot;PSK Pass Phrase&quot; type:
+           cnlab@62
+       Encryption Type = AES.
+    (If you prefer no password: leave Authentication = Disabled and use SSID CNLab; the
+    laptops then need no pass phrase. SSID and key must be IDENTICAL on the laptops.)
 
-Step 7. Assign IP addresses (the &quot;unique IP addresses&quot; part). Click the device &gt;
-   Desktop tab &gt; IP Configuration &gt; choose the radio button &quot;Static&quot; and type:
-     Device    IP Address       Subnet Mask      Default Gateway
-     PC0       192.168.10.11    255.255.255.0    192.168.10.1
-     PC1       192.168.10.12    255.255.255.0    192.168.10.1
-     PC2       192.168.10.13    255.255.255.0    192.168.10.1
-     PC3       192.168.10.14    255.255.255.0    192.168.10.1
-     Laptop0   192.168.10.21    255.255.255.0    192.168.10.1
-     Laptop1   192.168.10.22    255.255.255.0    192.168.10.1
-   How to type: click in the IP Address box, type the address; click the Subnet Mask box
-   (it often fills 255.255.255.0 by itself after you click; check it); type the Default
-   Gateway. Close the window - the settings are saved automatically.
-   On laptops you can also set the IP on Config &gt; Wireless0 (IP Configuration: Static,
-   IPv4 Address, Subnet Mask) and the gateway on Config &gt; Settings (Default Gateway).
-   On laptops the IP Configuration page shows the Wireless0 interface.
-   All six addresses share the network part 192.168.10 and have a different last number
-   (.11 .12 .13 .14 .21 .22) - that is why they can talk. There is no router in this
-   network, so the gateway .1 is only a placeholder; the pings stay inside the LAN.
-   Check with: Desktop &gt; Command Prompt &gt;
-         ipconfig
-   Expected (PC0):
-         FastEthernet0 Connection:(default port)
-            Link-local IPv6 Address.........: FE80::...
-            IPv6 Address....................: ::
-            IPv4 Address....................: 192.168.10.11
-            Subnet Mask.....................: 255.255.255.0
-            Default Gateway.................: 192.168.10.1
+Step 6. CONNECT EACH LAPTOP TO THE ACCESS POINT.
+    a) Double-click Laptop0 -&gt; tab Config -&gt; left list INTERFACE -&gt; click Wireless0 (NOT
+       Bluetooth).
+    b) SSID = CN-LAB-62; Authentication = WPA2-PSK; PSK Pass Phrase = cnlab@62; Encryption
+       Type = AES. Port Status must be ticked On.
+    c) After a few seconds a dotted line appears between the laptop and the access point.
+    d) Repeat for Laptop1.
+    Alternative: Desktop tab &gt; PC Wireless &gt; tab Link Information; when it works it says
+    &quot;You have successfully connected to the access point&quot; and &quot;Adapter is Active&quot;.
 
-Step 8. Test with ping (Desktop &gt; Command Prompt). From PC0:
-         ping 192.168.10.12      switch, wired        -&gt; 4 replies
-         ping 192.168.10.13      through the hub      -&gt; 4 replies
-         ping 192.168.10.21      wireless Laptop0     -&gt; 4 replies
-         ping 192.168.10.22      wireless Laptop1     -&gt; 4 replies
-   From Laptop0:  ping 192.168.10.14  and  ping 192.168.10.11.
-   First ping can time out once (ARP + wireless start). Run again. Success looks like
-         Reply from 192.168.10.21: bytes=32 time=17ms TTL=128
-         Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)
-   Real results seen on the packaged .pkt (checked): PC0 -&gt; 192.168.10.12 and .13 (wired,
-   hub): time&lt;1ms or 1ms, TTL=128, 0% loss. PC0 -&gt; Laptop0 .21 and Laptop1 .22
-   (wireless): time 11-30 ms, TTL=128, 0% loss. Laptop0 -&gt; PC3 .14 and PC0 .11:
-   4 of 4 replies, time 11-23 ms, TTL=128. Laptop0 ipconfig shows &quot;Wireless0
-   Connection&quot;, IPv4 192.168.10.21, mask 255.255.255.0, gateway 192.168.10.1 (and an
-   unused &quot;Bluetooth Connection&quot; with 0.0.0.0).
-   Optional &quot;Simulation&quot; mode (bottom-right clock icon): click it, send a ping with the
-   Add Simple PDU (closed envelope) tool, press Play and watch the packets: through the
-   hub every port receives the frame; through the switch only the right port.
-Step 9. Save: File &gt; Save As &gt; Experiment_2a_Wired_Wireless_LAN.pkt.
+Step 7. ASSIGN UNIQUE IP ADDRESSES. For each device: double-click it -&gt; tab Desktop -&gt;
+    IP Configuration -&gt; radio button Static -&gt; fill IPv4 Address, Subnet Mask, Default
+    Gateway:
+      Device    IPv4 Address     Subnet Mask      Default Gateway
+      PC0       192.168.10.11    255.255.255.0    192.168.10.1
+      PC1       192.168.10.12    255.255.255.0    192.168.10.1
+      PC2       192.168.10.13    255.255.255.0    192.168.10.1
+      PC3       192.168.10.14    255.255.255.0    192.168.10.1
+      Laptop0   192.168.10.21    255.255.255.0    192.168.10.1
+      Laptop1   192.168.10.22    255.255.255.0    192.168.10.1
+    GOTCHA: click in the IPv4 box, type the address; the mask box often fills in
+    255.255.255.0 by itself - still check it and type it by hand if it is empty. Close the
+    window; settings are saved automatically. On laptops the page shows the Wireless0
+    interface (or set it on Config &gt; Wireless0 and the gateway on Config &gt; Settings).
+    There is no router, so gateway .1 is only a placeholder; pings stay inside the LAN.
+    Check: Desktop &gt; Command Prompt, type
+        ipconfig
+    You should see (PC0):
+        FastEthernet0 Connection:(default port)
+           Link-local IPv6 Address.........: FE80::...
+           IPv6 Address....................: ::
+           IPv4 Address....................: 192.168.10.11
+           Subnet Mask.....................: 255.255.255.0
+           Default Gateway.................: 192.168.10.1
+
+Step 8. TEST WITH PING. WHERE: PC0 &gt; Desktop &gt; Command Prompt. Type each line, Enter:
+        ping 192.168.10.12      // PC1 through the switch, wired
+        ping 192.168.10.13      // PC2 through the hub
+        ping 192.168.10.21      // Laptop0, wireless
+        ping 192.168.10.22      // Laptop1, wireless
+    From Laptop0 (Laptop0 &gt; Desktop &gt; Command Prompt):
+        ping 192.168.10.14
+        ping 192.168.10.11
+    You should see (real results on the packaged .pkt):
+        Pinging 192.168.10.12 with 32 bytes of data:
+        Reply from 192.168.10.12: bytes=32 time&lt;1ms TTL=128   (x4)
+        Ping statistics for 192.168.10.12:
+            Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)
+    Wired and hub: time&lt;1ms or 1ms, TTL=128. Wireless (.21, .22): time 11-30 ms, TTL=128,
+    0% loss. Laptop0 -&gt; .14 and .11: 4 of 4 replies, 11-23 ms.
+    GOTCHA: the FIRST ping can show &quot;Request timed out.&quot; for 1-3 packets (ARP learning and
+    Wi-Fi start). Run the same ping again: 4 of 4 replies.
+    On Laptop0 &quot;ipconfig&quot; shows &quot;Wireless0 Connection&quot;, IPv4 192.168.10.21, mask
+    255.255.255.0, gateway 192.168.10.1 (and an unused &quot;Bluetooth Connection&quot; 0.0.0.0).
+
+Step 9. SHOW THE SWITCH LEARNING (MAC table). WHERE: Switch0 -&gt; tab CLI -&gt; click in the
+    black area, press Enter. If it asks [yes/no] type no and Enter until you see Switch&gt;.
+    Type ONE LINE AT A TIME:
+        enable
+        show mac address-table
+    You should see lines with VLAN 1, MAC addresses, Type DYNAMIC, and Ports Fa0/1,
+    Fa0/2, Fa0/3 ... (after the pings). Make sure the window title says Switch0 before
+    typing (never type router commands into a switch window: it only renames the switch).
+
+Step 10. OPTIONAL - SEE HUB VS SWITCH. Click the &quot;Simulation&quot; tab (bottom-right clock
+    icon). Choose Add Simple PDU (closed envelope icon), click PC0 then PC1; press Play
+    (or Capture/Forward). Through the switch only the right port gets the frame; through
+    the hub (PC2 -&gt; PC3) every hub port receives it. Switch back to Realtime when done.
+
+Step 11. SAVE. File &gt; Save As &gt; file name Experiment_2a_Wired_Wireless_LAN.pkt &gt; Save.
+
+=== PART B - HANDS-ON NETWORK COMMANDS (Windows Command Prompt) ===
+WHERE: a real Windows Command Prompt (Windows key, type cmd, Enter). Packet Tracer&#x27;s own
+Command Prompt supports only ping, ipconfig, arp, tracert, nslookup and netstat in a
+reduced form; pathping, nbtstat, route print and nmap work only on the real PC. The
+output below is typical Windows output; your own addresses, MAC addresses and times will
+differ (shown with x). ifconfig and traceroute are the Linux/macOS twins of ipconfig and
+tracert (see the note at the end of this part). Press Enter after every command.
+
+Step 12. ping - is the other host alive, and how fast?
+        ping 127.0.0.1
+    (loopback = your own TCP/IP stack; no cable involved.) You should see:
+        Pinging 127.0.0.1 with 32 bytes of data:
+        Reply from 127.0.0.1: bytes=32 time&lt;1ms TTL=128
+        Reply from 127.0.0.1: bytes=32 time&lt;1ms TTL=128
+        Reply from 127.0.0.1: bytes=32 time&lt;1ms TTL=128
+        Reply from 127.0.0.1: bytes=32 time&lt;1ms TTL=128
+        Ping statistics for 127.0.0.1:
+            Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),
+        Approximate round trip times in milli-seconds:
+            Minimum = 0ms, Maximum = 0ms, Average = 0ms
+    Then a neighbour and the internet (replace with a real address of your lab LAN):
+        ping 192.168.10.12
+        ping google.com
+    ping google.com also proves DNS works: the name is converted to an IP, replies show
+    e.g. &quot;Reply from 142.250.x.x: bytes=32 time=18ms TTL=117&quot; (TTL below 128 = routers crossed).
+    Useful option:  ping -n 10 google.com  (10 packets)   ping -t 127.0.0.1 (until Ctrl+C).
+
+Step 13. ipconfig / ipconfig /all - the PC&#x27;s own IP settings.
+        ipconfig
+        ipconfig /all
+    You should see, for each adapter (Wi-Fi shown):
+        Wireless LAN adapter Wi-Fi:
+           Description . . . . . . . . . . . : Intel(R) Wi-Fi 6 AX201 160MHz
+           Physical Address. . . . . . . . . : XX-XX-XX-XX-XX-XX      &lt;- MAC
+           DHCP Enabled. . . . . . . . . . . : Yes
+           IPv4 Address. . . . . . . . . . . : 192.168.1.x(Preferred)
+           Subnet Mask . . . . . . . . . . . : 255.255.255.0
+           Default Gateway . . . . . . . . . : 192.168.1.1
+           DHCP Server . . . . . . . . . . . : 192.168.1.1
+           DNS Servers . . . . . . . . . . . : 192.168.1.1
+    Shows IP, mask, gateway, MAC (Physical Address), DNS and DHCP. Other useful forms:
+    ipconfig /release, ipconfig /renew (new DHCP address), ipconfig /flushdns.
+
+Step 14. arp -a - the IP-to-MAC table (ARP cache) learnt by this PC.
+    First ping the gateway so there is an entry, then:
+        ping 192.168.1.1
+        arp -a
+    You should see:
+        Interface: 192.168.1.x --- 0x14
+          Internet Address      Physical Address      Type
+          192.168.1.1           xx-xx-xx-xx-xx-xx     dynamic
+          192.168.1.255         ff-ff-ff-ff-ff-ff     static
+          224.0.0.22            01-00-5e-00-00-16     static
+    dynamic = learnt by an ARP request; static = fixed entries (broadcast, multicast).
+    In Packet Tracer (PC0 &gt; Command Prompt) arp -a lists the PCs you pinged.
+
+Step 15. netstat - open ports and connections.
+        netstat -an
+        netstat -r
+        netstat -s
+    netstat -an output:
+        Active Connections
+          Proto  Local Address          Foreign Address        State
+          TCP    0.0.0.0:135            0.0.0.0:0              LISTENING
+          TCP    0.0.0.0:445            0.0.0.0:0              LISTENING
+          TCP    192.168.1.x:50321      142.250.x.x:443        ESTABLISHED
+          TCP    192.168.1.x:50330      52.x.x.x:443           TIME_WAIT
+          UDP    0.0.0.0:5353           *:*
+    LISTENING = a service waiting for connections; ESTABLISHED = live connection;
+    TIME_WAIT = closing. -n = numbers instead of names. netstat -r prints the routing
+    table (same as route print); netstat -s prints per-protocol statistics (IPv4, ICMP,
+    TCP, UDP counters: packets received, segments retransmitted ...).
+    netstat -ano also shows the PID (process id) of each connection.
+
+Step 16. nbtstat - NetBIOS names (old Windows name service).
+        nbtstat -n
+    You should see:
+        Ethernet:
+        Node IpAddress: [192.168.1.x] Scope Id: []
+                    NetBIOS Local Name Table
+           Name               Type         Status
+        ---------------------------------------------
+        MYPC           &lt;00&gt;  UNIQUE      Registered
+        WORKGROUP      &lt;00&gt;  GROUP       Registered
+        MYPC           &lt;20&gt;  UNIQUE      Registered
+    On a PC without NetBIOS names (Wi-Fi/virtual adapters) each adapter says
+    &quot;No names in cache&quot;: that is a normal answer. nbtstat -A 192.168.1.5 lists the names
+    of ANOTHER host by IP; nbtstat -c shows the name cache; nbtstat -r the resolutions.
+    (Not available in Packet Tracer.)
+
+Step 17. nslookup - ask the DNS server.
+        nslookup google.com
+    You should see:
+        Server:  dns.google                  (or your router, e.g. UnKnown / 192.168.1.1)
+        Address:  8.8.8.8
+
+        Non-authoritative answer:
+        Name:    google.com
+        Addresses:  2404:6800:xxxx::200e
+                    142.250.x.x
+    Server/Address = the DNS server asked; Name/Addresses = the answer (IPv6 and IPv4).
+    Reverse lookup:  nslookup 8.8.8.8   -&gt; Name: dns.google.
+    Choose another server:  nslookup google.com 1.1.1.1
+    In Packet Tracer the PC command prompt has nslookup too (needs a DNS server).
+
+Step 18. route print - the routing table.
+        route print
+    You should see (IPv4 part):
+        ===========================================================================
+        Interface List
+         20...xx xx xx xx xx xx ......Intel(R) Wi-Fi 6 AX201 160MHz
+          1...........................Software Loopback Interface 1
+        ===========================================================================
+        IPv4 Route Table
+        Active Routes:
+        Network Destination        Netmask          Gateway       Interface  Metric
+                  0.0.0.0          0.0.0.0      192.168.1.1    192.168.1.x     35
+                127.0.0.0        255.0.0.0         On-link         127.0.0.1    331
+            192.168.1.0    255.255.255.0         On-link      192.168.1.x    291
+    0.0.0.0/0.0.0.0 = the DEFAULT ROUTE (anything not listed goes to the gateway);
+    On-link = directly connected network; metric = cost (lower is preferred).
+    Other forms:  route print -4   (IPv4 only);  route add / route delete change entries
+    (need an Administrator prompt: do not use them in the exam unless asked).
+
+Step 19. tracert - every router between you and the destination.
+        tracert google.com
+    You should see:
+        Tracing route to google.com [142.250.x.x]
+        over a maximum of 30 hops:
+          1     2 ms     1 ms     2 ms  192.168.1.1
+          2     6 ms     5 ms     5 ms  10.x.x.x
+          3    12 ms    11 ms    12 ms  203.x.x.x
+          4     *        *        *     Request timed out.
+          5    18 ms    17 ms    18 ms  142.250.x.x
+        Trace complete.
+    One line per router (hop) with three round-trip times. &quot;*&quot; = no answer from that hop
+    (many routers ignore it; the trace goes on). Option -d skips name lookup (faster).
+    Linux/macOS: traceroute google.com.   In Packet Tracer: tracert 192.168.20.11 etc.
+
+Step 20. pathping - ping + tracert combined (slow: about 4-5 minutes).
+        pathping -n google.com
+    (-n = no names, faster.) First it prints the route like tracert:
+        Tracing route to google.com [142.250.x.x]
+        over a maximum of 30 hops:
+          0  MYPC [192.168.1.x]
+          1  192.168.1.1
+          2  10.x.x.x
+        Computing statistics for 50 seconds...
+    Wait. Then it prints one table:
+                    Source to Here   This Node/Link
+        Hop  RTT    Lost/Sent = Pct  Lost/Sent = Pct  Address
+          0                                           MYPC [192.168.1.x]
+                                    0/ 100 =  0%   |
+          1    2ms     0/ 100 =  0%     0/ 100 =  0%  192.168.1.1
+        Trace complete.
+    It measures the % packet loss at every hop for 25 seconds per hop. If it seems stuck
+    just wait; stop it with Ctrl+C (you lose the table).
+
+Step 21. Show the same commands inside Packet Tracer (small version). WHERE: PC0 &gt;
+    Desktop &gt; Command Prompt in the .pkt: type
+        ping 192.168.10.12
+        arp -a
+        ipconfig /all
+        tracert 192.168.10.12
+        netstat
+    arp -a shows the pinged IPs with MAC addresses (dynamic). tracert shows one hop (the
+    destination itself) because there is no router.
+
+Step 22. Run them in a different order if the examiner asks: ping -&gt; ipconfig /all -&gt;
+    arp -a -&gt; netstat -an -&gt; nslookup -&gt; route print -&gt; tracert -&gt; pathping -&gt; nbtstat -n
+    -&gt; nmap. All are independent of each other.
+
+Step 23. Linux/macOS twins (only if the examiner asks, not needed on Windows):
+        ifconfig            // twin of ipconfig  (newer Linux: ip addr)
+        traceroute google.com   // twin of tracert
+        arp -a, netstat -tulpn, nslookup, ping -c 4 host   // similar to Windows
+
+Step 24. nmap - port scanner (OPTIONAL download, honest note).
+    nmap is NOT part of Windows. To use it: download the Windows installer from nmap.org
+    (about 30 MB), install it, then open a NEW Command Prompt (so the PATH is updated).
+    Check:
+        nmap --version
+    You should see &quot;Nmap version 7.xx ( https://nmap.org )&quot;. If you see &quot;&#x27;nmap&#x27; is not
+    recognized as an internal or external command&quot;, it is not installed (or the old
+    Command Prompt is still open). If it is installed but not on PATH, run it with the
+    full path, e.g.  &quot;C:\Program Files (x86)\Nmap\nmap.exe&quot; -p 1-100 127.0.0.1
+    Scan only your own PC or lab hosts. Typical commands and output:
+        nmap -p 1-100 127.0.0.1
+        Starting Nmap 7.xx ( https://nmap.org ) at 2026-xx-xx xx:xx
+        Nmap scan report for localhost (127.0.0.1)
+        Host is up (0.00s latency).
+        Not shown: 98 closed tcp ports (reset)
+        PORT    STATE SERVICE
+        80/tcp  open  http
+        135/tcp open  msrpc
+        Nmap done: 1 IP address (1 host up) scanned in 1.5 seconds
+    (Open ports differ per machine; a PC with nothing listening shows all ports closed.)
+    Other forms:  nmap 192.168.10.0/24 (list live hosts), nmap -sn 192.168.1.0/24 (ping
+    scan only), nmap -sV &lt;IP&gt; (service versions), nmap -O &lt;IP&gt; (guess the OS; needs
+    Administrator). If you cannot install nmap, say so honestly: the other nine commands
+    are demonstrated; nmap is only the port scanner.
 
 
-   WINDOWS COMMANDS TO PRACTISE (type in Windows Command Prompt - Start, type cmd, Enter)
-   (Packet Tracer&#x27;s own Command Prompt supports only ping, ipconfig, arp, tracert,
-    nslookup and netstat in a reduced form; pathping, nbtstat, route print and nmap work
-    only on the real Windows PC.) Text after // is a comment: do not type it.
-   ping 127.0.0.1               // own TCP/IP stack. Expected: 4 replies &quot;Reply from
-                                // 127.0.0.1: bytes=32 time&lt;1ms TTL=128&quot;
-   ping 192.168.10.12           // another PC (use a real address of your lab LAN)
-   ping google.com              // internet + DNS: name is converted to IP, replies show
-                                // TTL e.g. 113 (128 minus the routers crossed)
-   pathping google.com          // takes about 4 minutes; ping + tracert: lists routers
-                                // and the % packet loss at each hop. Add -n to skip names.
-   ipconfig /all                // IP, mask, gateway, MAC (Physical Address), DNS, DHCP
-   arp -a                       // IP -&gt; MAC table learnt by this PC (dynamic/static)
-   netstat -an                  // open ports (LISTENING) and connections (ESTABLISHED,
-                                // TIME_WAIT) in numbers
-   netstat -r                   // routing table
-   netstat -s                   // statistics per protocol (IP, ICMP, TCP, UDP)
-   nbtstat -n                   // NetBIOS names registered on this PC
-   nslookup google.com          // asks the DNS server: Server/Address of the DNS used,
-                                // then Name: google.com and Addresses: ...
-   route print                  // routing table: network destination, netmask, gateway,
-                                // interface, metric; 0.0.0.0 = default route
-   tracert google.com           // every router (hop) with three round-trip times; &quot;*&quot;
-                                // means no answer from that hop
-   nmap -p 1-100 &lt;IP&gt;           // port scan of ports 1-100: lists open ports (e.g. 80/tcp
-                                // open http). Needs nmap installed; scan only your own
-                                // machines or lab hosts
-   ifconfig is the Linux/macOS twin of ipconfig; traceroute is the Linux twin of tracert.
-
-
-4. WIRESHARK / PACKET TRACER PART
----------------------------------
-Packet Tracer part (this experiment is done in Packet Tracer; no Wireshark needed):
-   - Topology: Switch0 center; PC0, PC1 on Fa0/1 and Fa0/2; AccessPoint0 on Fa0/4;
-     Hub0 on Fa0/3 (cross-over) with PC2 on Port 1, PC3 on Port 2; Laptop0 and Laptop1
-     wireless (WPC300N) associated with the AP.
-   - Show the link lights green, the dotted Wi-Fi lines, then the ping results.
-   - Useful helpers: Desktop &gt; Command Prompt on any device; &quot;Inspect&quot; (magnifier)
-     &gt; MAC Table on the switch shows which MAC is learnt on which port; hover the mouse
-     over a device to see its IP/port summary.
-   - Switch CLI (click Switch0 &gt; CLI tab) to show the MAC table:
-         enable
-         show mac address-table
-     Expected: lines with VLAN 1, MAC addresses, Type DYNAMIC, Ports Fa0/1... after the
-     pings. (The saved lab sets the switch name to LAB-SW.)
-   Optional Wireshark on the real PC (not part of this simulation): capture on Wi-Fi with
-   filter  icmp  while running  ping &lt;gateway&gt;  to see ICMP echo request (type 8) and
-   reply (type 0).
+4. EXPECTED RESULT AND CHECKLIST
+------------------------------------------------------------
+Tick these:
+  [ ] Packet Tracer shows 1 switch, 1 hub, 4 PCs, 1 access point, 2 laptops; all cable
+      dots are GREEN; both laptops have dotted Wi-Fi lines to AccessPoint0.
+  [ ] The laptops have the WPC300N card (Config shows Wireless0); the AP shows SSID
+      CN-LAB-62, channel 6, WPA2-PSK, AES.
+  [ ] Six unique IPs in 192.168.10.0/24 (.11 .12 .13 .14 .21 .22), mask 255.255.255.0.
+  [ ] ping PC0 -&gt; .12 (switch), .13 (hub), .21/.22 (wireless): 4 of 4 replies, TTL=128;
+      0% loss (the first attempt may lose 1-3 packets: repeat).
+  [ ] show mac address-table on the switch lists learnt MAC addresses (DYNAMIC).
+  [ ] Windows commands run and explained: ping, ipconfig /all, arp -a, netstat -an/-r/-s,
+      nbtstat -n, nslookup, route print, tracert, pathping (and nmap if installed).
+  [ ] The .pkt saved.
+Show the examiner: the network screen, one wired ping, one wireless ping, the ipconfig
+output, and each command from Part B with a one-line meaning.
 
 
 5. COMMON ERRORS AND FIXES
---------------------------
-- Link light stays orange/red: wrong cable type or device powered off. Hub to switch
-  needs CROSS-OVER; PC to switch needs STRAIGHT-THROUGH. Delete the wire (Delete tool,
-  red X) and redraw it.
-- Laptop has no Wi-Fi / no Wireless0: the WPC300N is not installed. Power OFF the laptop,
-  remove the wired module, insert WPC300N, power ON.
-- Cannot drag the module in: the laptop is still ON.
-- No dotted line from laptop to AP: SSID, authentication or pass phrase differs (case
-  sensitive) or the laptop is out of range; fix Config &gt; Wireless0.
-- &quot;Request timed out&quot; for every ping: wrong or duplicate IP, different network part
-  (192.168.10 must be the same on all), mask not 255.255.255.0, or the link is still
-  orange; wait or click Fast Forward Time.
-- First ping shows one or two timeouts then replies: normal (ARP and wireless start).
-- &quot;Destination host unreachable&quot;: the address is not in the same network and there is no
-  router.
-- Ping to PC behind the hub fails: check the hub-to-switch cable is cross-over.
-- Two devices with the same IP: change one; each device needs a unique address.
-- Commands not recognised in Packet Tracer (pathping, nbtstat, nmap, route): not
-  supported there; run them in Windows Command Prompt.
-- &quot;&#x27;nmap&#x27; is not recognized&quot;: install nmap and reopen Command Prompt.
-- pathping seems stuck: it computes statistics for 25 s per hop (a few minutes); wait.
-- Packet Tracer says the file was made by a newer version: open it in the same or a
-  newer Packet Tracer.
+------------------------------------------------------------
+- Link dot stays orange/red -&gt; wrong cable or device off -&gt; Hub to switch needs CROSS-OVER;
+  PC to switch/hub needs STRAIGHT-THROUGH. Delete the wire (red X Delete tool) and redraw.
+- Laptop has no Wi-Fi / no Wireless0 -&gt; WPC300N not installed -&gt; power OFF the laptop,
+  drag the wired module out, drag WPC300N in, power ON.
+- Cannot drag the module in -&gt; the laptop is still ON -&gt; click the power button first.
+- No dotted line from laptop to AP -&gt; SSID/authentication/pass phrase differ (case
+  sensitive) or the AP Port 1 is Off -&gt; fix Config &gt; Wireless0 and AP Port 1 (tick On).
+- &quot;Request timed out&quot; on every ping -&gt; wrong/duplicate IP, different network part (all
+  must start 192.168.10), mask not 255.255.255.0, or the link is still orange -&gt; fix IPs,
+  wait, or click Fast Forward Time.
+- First ping shows 1-3 timeouts then replies -&gt; normal (ARP and Wi-Fi start) -&gt; run again.
+- &quot;Destination host unreachable&quot; -&gt; address is in another network and there is no
+  router -&gt; use an address in 192.168.10.x.
+- Ping to a PC behind the hub fails -&gt; hub-to-switch cable is not cross-over.
+- Two devices have the same IP -&gt; change one; each device needs a unique address.
+- Commands not recognised in Packet Tracer (pathping, nbtstat, nmap, route) -&gt; not
+  supported there -&gt; run them in the Windows Command Prompt.
+- &quot;&#x27;nmap&#x27; is not recognized&quot; -&gt; nmap not installed or PATH not refreshed -&gt; install it from
+  nmap.org and open a NEW Command Prompt, or run it with its full path.
+- pathping seems stuck -&gt; it computes 25 s per hop -&gt; wait a few minutes.
+- Typing router commands (hostname, interface ...) into the switch window -&gt; it renames the
+  switch or gives &quot;% Invalid input&quot;: check the window title/prompt first. hostname only
+  works after  configure terminal.
+- First line typed in a CLI after the setup dialog is lost -&gt; wait for the Switch&gt;/Router&gt;
+  prompt before typing.
+- Packet Tracer says the file was made by a newer version -&gt; open it in the same or newer
+  Packet Tracer.
 
 
-6. EXPLANATION (PLAIN WORDS)
-----------------------------
-What the problem means
-  Build a tiny network like a lab: some computers joined by cable through a hub or switch
-  and some joined by Wi-Fi through an access point, give each a unique address, prove they
-  can talk using ping, and learn the standard commands that technicians use to look at
-  and debug a network.
-
-Analogy: a LAN is a street. Each computer is a house; the IP address is the house
-  number (unique), the subnet mask says which numbers belong to this street (first three
+6. UNDERSTAND THE ASSIGNMENT (HOW WE IMPLEMENTED IT AND THE CONCEPTS)
+------------------------------------------------------------
+(a) THE CONCEPTS, FROM ZERO
+  A LAN is a street. Each computer is a house; the IP address is the house number
+  (unique), the subnet mask says which numbers belong to this street (first three
   numbers 192.168.10). The hub is a loudspeaker: whatever one house says is repeated to
   every house. The switch is a smart postman: it learns which house is behind which door
   and delivers the message only there. The access point is the Wi-Fi door of the street.
   The default gateway is the exit of the street to other streets.
 
-Components
-  LAN card (NIC): the network socket in a computer; has a unique 48-bit MAC address.
-  Hub: layer 1 repeater; sends every incoming signal out of all other ports (one
-       collision domain, half duplex, no intelligence).
-  Switch: layer 2; learns source MAC addresses in a MAC table and forwards frames only to
-       the right port (each port its own collision domain).
-  Access point: layer 2 bridge between Wi-Fi clients and the wired LAN; has an SSID.
-  Straight-through cable: pin 1 to pin 1 (same colour order at both ends) for unlike
-       devices; cross-over swaps transmit and receive pairs, for like devices.
-  SSID: the name of the Wi-Fi network. WPA2-PSK with AES: modern Wi-Fi password security.
-  Static IP: typed by hand; DHCP would give it automatically.
-  Subnet mask 255.255.255.0 = /24: the first 24 bits are the network, the last 8 bits
-       the host (so 192.168.10.1 to .254 are usable, .0 is the network, .255 the
-       broadcast).
+  Components
+    LAN card (NIC): the network socket in a computer; has a unique 48-bit MAC address.
+    Hub: layer 1 repeater; sends every incoming signal out of all other ports (one
+         collision domain, half duplex, no intelligence).
+    Switch: layer 2; learns source MAC addresses in a MAC table and forwards frames only
+         to the right port (each port its own collision domain).
+    Access point: layer 2 bridge between Wi-Fi clients and the wired LAN; has an SSID.
+    Straight-through cable: same colour order at both ends, for unlike devices;
+         cross-over swaps the transmit and receive pairs, for like devices.
+    SSID: the Wi-Fi network name. WPA2-PSK with AES: modern Wi-Fi password security.
+    Static IP: typed by hand; DHCP gives it automatically.
 
-How the pings work
-  ping sends an ICMP Echo Request to the target; the target answers with an Echo Reply.
-  The time shown is the round trip. TTL = hop counter; Windows PCs start at 128, so a
-  TTL of 128 means the target is on the same LAN (no router). Wired ping is below 1 ms;
-  wireless takes a few ms. The first ping is slower/lost because the PC first sends an ARP
-  broadcast asking &quot;who has 192.168.10.12?&quot; and the owner replies with its MAC address.
-  The switch learns MAC addresses as frames pass. The hub repeats everything.
+  Subnet arithmetic (worked example)
+    255.255.255.0 = /24: first 24 bits network, last 8 bits host.
+      192.168.10.21 AND 255.255.255.0 = 192.168.10.0  (network address)
+      host range .1 to .254 (254 usable); .0 = network, .255 = broadcast.
+    Two hosts talk directly only if the AND with the mask gives the same network.
 
-What we did
-  Placed the devices, swapped the laptops&#x27; cards to wireless, cabled the wired parts,
-  set the access point&#x27;s SSID and security, set the same SSID on laptops, gave every
-  device a unique IP in 192.168.10.0/24, and checked connectivity with ping between
-  wired, hub and wireless devices. 0% loss on all pings proves the whole LAN works.
+  Ping, TTL and ARP
+    ping sends an ICMP Echo Request (type 8); the target answers with Echo Reply (type 0).
+    The time is the round trip. TTL is a hop counter; Windows PCs start at 128 and every
+    router subtracts 1, so TTL=128 means &quot;same LAN, no router&quot;. Before the first ping
+    the PC sends an ARP broadcast &quot;who has 192.168.10.12?&quot; and the owner replies with its
+    MAC; that is why the first ping can lose packets. The switch learns MAC addresses as
+    frames pass; the hub repeats everything.
+      PC0 --ARP broadcast--&gt; all   |   PC1 --ARP reply (its MAC)--&gt; PC0   |   then ICMP.
 
-What each command shows
-  ping         is the other host alive and how fast; ping 127.0.0.1 tests your own stack.
-  pathping     ping + tracert combined: every router and the packet loss at each.
-  ipconfig /all   all adapter settings: IP, mask, gateway, MAC, DNS, DHCP. (Linux: ifconfig)
-  arp -a       IP-to-MAC table; shows the ARP entries made by the pings.
-  netstat      connections and listening ports (-a all, -n numbers, -r routes, -s stats).
-  nbtstat -n   NetBIOS (old Windows name) table of this PC.
-  nslookup     asks DNS: name to IP (A/AAAA) or IP to name.
-  route print  the routing table (where packets are sent; 0.0.0.0 = default gateway).
-  tracert      path to a host, one line per router, using increasing TTL values.
-               (Linux: traceroute)
-  nmap         port scanner: finds which ports/services are open on a host.
+(b) HOW WE IMPLEMENTED IT
+    - Devices: switch (wired star), hub (shared segment), access point (wireless), 4 PCs
+      (two on the switch, two on the hub), 2 laptops (wireless).
+    - &quot;Installation of LAN cards&quot;: the laptops&#x27; wired module was swapped for the wireless
+      WPC300N (power off, remove, insert, power on).
+    - &quot;Preparation of cables&quot;: straight-through for unlike devices, one cross-over for
+      hub to switch (table in Step 4).
+    - &quot;Installation and configuration of an access point&quot;: AP Port 1 On, SSID CN-LAB-62,
+      channel 6 (2.4 GHz), WPA2-PSK, AES, pass phrase cnlab@62; laptops use the same.
+    - &quot;Unique IP addresses&quot;: all six in 192.168.10.0/24, mask 255.255.255.0, gateway .1
+      (placeholder; there is no router).
+    - &quot;Use of ping&quot;: wired, hub and wireless pings with 0% loss prove the whole LAN.
+    - Part B uses the real Windows commands.
+
+(c) WHAT EACH COMMAND SHOWS (field by field)
+    ping        alive? how fast? TTL = hops left; 127.0.0.1 tests your own stack.
+    pathping    ping + tracert: every router and the packet loss at each.
+    ipconfig /all  IP, mask, gateway, MAC (Physical Address), DNS, DHCP. (Linux: ifconfig)
+    arp -a      IP-to-MAC table; dynamic = learnt by ARP, static = fixed.
+    netstat     connections and listening ports (-a all, -n numbers, -r routes, -s stats).
+    nbtstat -n  NetBIOS (old Windows name) table of this PC.
+    nslookup    asks DNS: name to IP (A/AAAA) or IP to name.
+    route print the routing table (0.0.0.0 = default route via the gateway).
+    tracert     the path, one line per router, using TTL 1, 2, 3 ...(Linux: traceroute)
+    nmap        port scanner: which ports/services are open on a host.
+    Ping results: time&lt;1ms wired, 11-30 ms wireless, TTL 128 = no router crossed.
+
+(d) COMPARISONS
+    Hub vs switch: hub = loudspeaker (shared, collisions); switch = postman (per port).
+    Wired vs wireless: cable is faster and more stable; Wi-Fi is convenient but slower, and
+    needs SSID + security. Static vs DHCP: static for servers/printers, DHCP for users.
+    tracert vs pathping: tracert = path only; pathping = path + loss statistics (slow).
+    ipconfig (Windows) = ifconfig (Linux); tracert = traceroute.
 
 
 7. VIVA QUESTIONS AND ANSWERS
------------------------------
+------------------------------------------------------------
 Q1. What is a LAN?
 A1. Local Area Network: computers in a small area (room/lab) connected to share data.
 Q2. Difference between hub, switch and router?
@@ -425,328 +632,547 @@ Q34. How do you verify connectivity quickly in an exam?
 A34. ipconfig to see own IP, then ping other PCs; 4 replies and 0% loss.
 Q35. What would you change to connect to the internet?
 A35. Add a router (the default gateway 192.168.10.1) with a link to the ISP.
+Q36. What does the default route 0.0.0.0 in route print mean?
+A36. Any destination not matched by a more specific route is sent to the default gateway.
+Q37. What do LISTENING, ESTABLISHED and TIME_WAIT mean in netstat?
+A37. Waiting for connections; live connection; connection closing and waiting for stray
+     packets.
+Q38. Which ports are 80, 443, 53, 22, 21?
+A38. HTTP, HTTPS, DNS, SSH, FTP.
+Q39. What do the three times and the &quot;*&quot; in tracert mean?
+A39. Three probe round-trip times per hop; &quot;*&quot; = no reply to that probe (the router
+     ignores or drops it).
+Q40. What is the difference between a switch and an access point?
+A40. A switch joins wired devices; an access point joins wireless devices to the wired LAN.
 "><span class="rule"></span>
-EXPERIMENT 2(a) - SETTING UP A SMALL WIRED AND WIRELESS LAN AND HANDS-ON NETWORK COMMANDS
-(Cisco Packet Tracer + Windows Command Prompt)
-Beginner guide: build it from scratch, or just open the .pkt and run the pings
+EXPERIMENT 2(a) - GUIDE
+SMALL WIRED + WIRELESS LAN (HUB / SWITCH / ACCESS POINT) AND HANDS-ON NETWORK COMMANDS
+Cisco Packet Tracer 9 + Windows Command Prompt - every click and every command, in order
 <span class="rule"></span>
 
 <span class="h" id="s1">1. QUESTION</span>
-Set up a small wired and wireless network of 2 to 4 computers using a Hub/Switch/Access
-Point. This includes installation of LAN cards, preparation of cables, installation and
-configuration of an access point, assigning unique IP addresses and use of the ping
-utility. Practise the network commands ping, pathping, ipconfig/ifconfig, arp, netstat,
-nbtstat, nslookup, route, traceroute/tracert and nmap.
+Official requirement (Setting up small computer networks and hands-on networking commands):
+
+  &quot;Set up a small wired and wireless network of 2 to 4 computers using Hub/Switch/Access
+   point. It includes installation of LAN Cards, Preparation of Cables/ Installation and
+   Configuration of Access Point, Assigning unique IP addresses and use of ping utility.
+   Hands on for network commands - ping, pathping, ipconfig/ifconfig, arp, netstat,
+   nbtstat, nslookup, route, traceroute/tracert, nmap.&quot;
+
+Plan in one sentence: in Packet Tracer build a LAN with 1 switch, 1 hub, 4 PCs, 1 access
+point and 2 Wi-Fi laptops (fit the wireless LAN card, make the cables, configure the AP,
+give every device a unique IP, prove it with ping); then run every listed command in the
+Windows Command Prompt (Part B of section 3).
+
+Where each phrase of the question is shown:
+  - Hub / Switch / Access point ............ Steps 2, 4, 5 (all three are in the network)
+  - Installation of LAN cards .............. Step 3 (wireless card WPC300N swapped into laptops)
+  - Preparation of cables .................. Step 4 (straight-through and cross-over table)
+  - Installation + configuration of the AP . Step 5 and 6 (SSID, WPA2, laptops join)
+  - Unique IP addresses .................... Step 7
+  - Use of ping utility .................... Step 8
+  - ping, pathping, ipconfig/ifconfig, arp, netstat, nbtstat, nslookup, route,
+    traceroute/tracert, nmap ............... Part B, Steps 12 to 24
 
 
-<span class="h" id="s2">2. WHAT YOU NEED</span>
-  - Cisco Packet Tracer (the free simulator from Cisco NetAcad). Student version is fine.
-  - Windows Command Prompt (for the command practice). nmap is optional: install it from
-    nmap.org if you want to run the last command.
+<span class="h" id="s2">2. WHAT YOU NEED (OPEN THESE FIRST)</span>
+Tools (check each one before you start):
+  - Cisco Packet Tracer 9 (free, from Cisco NetAcad). Start it from the Start menu;
+    Help &gt; About shows the version (9.0.0 was used for this guide).
+  - Windows Command Prompt (real PC commands). Check:   cmd /?   -&gt; prints the help text.
+    Open it with: Windows key, type  cmd , press Enter.
+  - nmap (OPTIONAL, a separate download from nmap.org, about 30 MB; not part of Windows).
+    Check:   nmap --version   -&gt; &quot;Nmap version 7.xx&quot;. If it says &quot;&#x27;nmap&#x27; is not
+    recognized&quot;, nmap is not installed: see Step 24 (the other nine commands do not
+    need it, and the Packet Tracer part does not need it).
+
 Files in this folder (Experiment_2a):
-  - Experiment_2a_Wired_Wireless_LAN.pkt   the finished Packet Tracer network
-  - Commands.txt                           the commands with one-line explanations
-  - Question.txt                           the question
-(The Word report CN_Assignment_02A.docx uses the same network. Its settings are repeated
- here: SSID CN-LAB-62, channel 6, WPA2-PSK, AES, pass phrase cnlab@62.)
+  - Experiment_2a_Wired_Wireless_LAN.pkt   the finished Packet Tracer network (open it if
+                                           you only want to show the result: Quick Way)
+  - Commands.txt                           all the commands with one-line explanations
+  - Question.txt                           the question, devices and IP table
+  - Guide.txt                              this file
+
+Which window to open for what:
+  - Packet Tracer ........ Part A (Steps 1 to 11).
+  - A normal Windows Command Prompt or PowerShell ........ Part B (Steps 12 to 24).
+    To open PowerShell inside this folder: open the folder in File Explorer, click the
+    address bar, type  powershell  and press Enter. The generic form is:
+        cd &quot;C:\path\to\Experiment_2a&quot;
+    (Part B commands do not need any file from the folder; any prompt works.)
 
 
-<span class="h" id="s3">3. STEP-BY-STEP</span>
+<span class="h" id="s3">3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)</span>
+No Wireshark is used in this experiment. Text after // is a comment: do not type it.
 
-QUICK WAY (just open the file and run the pings)
-  1. Double-click Experiment_2a_Wired_Wireless_LAN.pkt (or in Packet Tracer: File &gt; Open).
-     You see a switch in the middle, a hub below it, an access point on the right, 4 PCs
-     and 2 laptops. Wait about 10-20 seconds: the link lights on the cables turn from
-     orange to GREEN and the laptops show dotted Wi-Fi lines to the access point.
-     (If lights stay orange click the &quot;Fast Forward Time&quot; button below the workspace, or
-     wait. Do NOT edit anything.)
-  2. Click PC0 (left click once on the icon). A window opens. Click the tab Desktop, then
-     the icon Command Prompt. A black window with the prompt  C:\&gt;  appears.
-  3. Type the following one at a time, pressing Enter after each:
-         ping 192.168.10.12
-     Expected (wired, PC1 on the switch):
-         Pinging 192.168.10.12 with 32 bytes of data:
-         Reply from 192.168.10.12: bytes=32 time&lt;1ms TTL=128
-         ... (4 replies)
-         Ping statistics for 192.168.10.12:
-             Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)
-         ping 192.168.10.13
-     (through the hub to PC2; same kind of replies)
-         ping 192.168.10.21
-     (wireless, Laptop0; the replies take a few ms longer than the wired ones)
-     The FIRST ping after opening the file may show &quot;Request timed out.&quot; for the first
-     packet or two, because the computers first have to find each other&#x27;s MAC address
-     (ARP) and the wireless link has to come up. Just run the command a second time: you
-     should get 4 of 4 replies (0% loss).
-  4. Also try from Laptop0 (click it &gt; Desktop &gt; Command Prompt):
-         ping 192.168.10.14
-     (a wireless host reaching a PC behind the hub).
+=== QUICK WAY (only to show the finished network; skip to Step 1 to build) ===
+<span class="qq">  Q1. Double-click Experiment_2a_Wired_Wireless_LAN.pkt (or in Packet Tracer: File &gt; Open).</span>
+      You see a switch in the middle, a hub below it, an access point on the right, 4 PCs
+      and 2 laptops. Wait 10-20 seconds until the link dots on the cables turn from orange
+      to GREEN and the laptops show dotted Wi-Fi lines to the access point. (If they stay
+      orange click the &quot;Fast Forward Time&quot; button below the workspace. Edit nothing.)
+<span class="qq">  Q2. Click PC0 once -&gt; tab Desktop -&gt; icon Command Prompt (black window, prompt C:\&gt;).</span>
+<span class="qq">  Q3. Type each line, Enter after each:</span>
+        ping 192.168.10.12
+        ping 192.168.10.13
+        ping 192.168.10.21
+      Expected: &quot;Reply from ...: bytes=32 time&lt;1ms TTL=128&quot; x4 for the wired ones; the
+      wireless one takes a few ms. The first ping may show &quot;Request timed out.&quot; once or
+      twice (ARP + Wi-Fi start): run it again, you get 4 of 4.
 
-BUILD-FROM-SCRATCH WAY
-Packet Tracer screen: the big white area is the workspace. The bottom-left box has the
-device categories (icons) and the box next to it lists the devices of the chosen
-category. The bottom row of icons in &quot;Network Devices&quot; etc. are the categories.
+=== PART A - BUILD THE LAN IN PACKET TRACER ===
 
-<span class="st">Step 1. Start Packet Tracer and begin with an empty workspace (File &gt; New).</span>
-<span class="st">Step 2. Place the devices. For each one: click the category in the bottom-left box, click</span>
-   the device in the next box, then click once on the workspace to drop it.
-     Device                Category (bottom-left)          Device name to click
-     Switch0               Network Devices &gt; Switches      2960 (the 24-port 2960-24TT)
-     Hub0                  Network Devices &gt; Hubs          Hub-PT
-     PC0, PC1, PC2, PC3    End Devices                     PC (PC-PT)
-     AccessPoint0          Network Devices &gt; Wireless      AccessPoint-PT
-     Laptop0, Laptop1      End Devices                     Laptop (Laptop-PT)
-   Place PC0 and PC1 left of the switch, the access point to its right, the hub below
-   it, PC2 and PC3 below the hub, the laptops far right.
-   Names (PC0, Switch0 ...) are given automatically. To rename click the name under the
-   icon or use the device&#x27;s Config tab.
+<span class="st">Step 1. WHERE: Packet Tracer. Start it. Use File &gt; New for an empty workspace (the big</span>
+    white area is the workspace; the bottom-left box holds the CATEGORY icons and the box
+    beside it lists the DEVICES of the chosen category).
 
-<span class="st">Step 3. Install the wireless card in each laptop (this is the &quot;installation of LAN card&quot;</span>
-   part). A new laptop has a WIRED card; we swap it for the WIRELESS WPC300N.
-   a) Double-click Laptop0 (a window opens) and click the PHYSICAL tab (first tab). On the
-      left is the list &quot;MODULES&quot;; the laptop picture is in the middle (use Zoom In above
-      the picture to see the small power button and the card slot).
-   b) Click the round power button on the laptop picture to turn the laptop OFF (the
-      green light goes dark). You cannot change cards while it is on.
-   c) Drag the wired card (PT-LAPTOP-NM-1CFE) out of the slot in the laptop picture and
-      drop it onto the MODULES list on the left. The slot is empty now.
-   d) In the MODULES list click  WPC300N  (it is the FIRST item of the list; click it
-      and the text box at the bottom says &quot;Linksys-WPC300N module ... 2.4GHz wireless
-      interface&quot;). Drag it from the list into the empty slot on the laptop picture.
-      (Do not pick PT-LAPTOP-NM-1W; that is a different wireless card.)
-   e) Click the power button again to turn the laptop ON.
-   f) Repeat for Laptop1.
-   Confirm: Config tab &gt; left list INTERFACE shows  Wireless0  (and Bluetooth). In the
-   packaged .pkt both laptops already have the WPC300N installed (checked: Laptop0
-   Physical tab, Config &gt; Wireless0 and Desktop &gt; PC Wireless &quot;Wireless-N Notebook
-   Adapter, Model WPC300N, Adapter is Active&quot;).
+<span class="st">Step 2. Place the devices. For each one: click the category icon (bottom-left), click the</span>
+    model in the box next to it, then click once on the workspace to drop it.
+      Device                Category icon (bottom-left)       Model to click
+      Switch0               Network Devices &gt; Switches        2960 (the 2960-24TT)
+      Hub0                  Network Devices &gt; Hubs            Hub-PT
+      PC0, PC1, PC2, PC3    End Devices                       PC (PC-PT)
+      AccessPoint0          Network Devices &gt; Wireless        AccessPoint-PT
+      Laptop0, Laptop1      End Devices                       Laptop (Laptop-PT)
+    Layout: PC0 and PC1 left of the switch, the access point to its right, the hub below
+    it, PC2 and PC3 below the hub, the two laptops far right. Names (PC0, Switch0 ...)
+    are given automatically.
 
-<span class="st">Step 4. Cables (Connections category: the lightning bolt icon). Select the cable type,</span>
-   click the first device, choose the port from the pop-up list, click the second device,
-   choose its port.
-     Cable                       From                 To
-     Copper Straight-Through     PC0 FastEthernet0    Switch0 FastEthernet0/1
-     Copper Straight-Through     PC1 FastEthernet0    Switch0 FastEthernet0/2
-     Copper Cross-Over           Hub0 Port 0          Switch0 FastEthernet0/3
-     Copper Straight-Through     PC2 FastEthernet0    Hub0 Port 1
-     Copper Straight-Through     PC3 FastEthernet0    Hub0 Port 2
-     Copper Straight-Through     AccessPoint0 Port 0  Switch0 FastEthernet0/4
-   The Copper Straight-Through cable is the solid black line; Copper Cross-Over is the
-   dashed black line. Rule: unlike devices (PC to switch, PC to hub, AP to switch) use
-   straight-through; like devices (hub to switch, switch to switch, PC to PC) use
-   cross-over. (Modern switches would auto-sense, but Packet Tracer follows the rule.)
-   Cable lights: orange for some seconds, then green = link is up. The laptops need no
-   cable. (In the packaged .pkt the hub-to-switch cable is drawn dashed = cross-over,
-   the others are solid = straight-through; checked on screen.)
+<span class="st">Step 3. INSTALL THE LAN CARD (wireless) in each laptop. A new laptop has a WIRED card; we</span>
+    swap it for the WIRELESS card WPC300N.
+    a) Double-click Laptop0 -&gt; window opens -&gt; tab PHYSICAL (first tab). On the left is the
+       list MODULES; the laptop picture is in the middle (use Zoom In above the picture to
+       see the power button and card slot).
+    b) Click the round power button on the laptop picture: the laptop turns OFF (green
+       light goes dark). You cannot swap cards while it is ON.
+    c) Drag the wired card (PT-LAPTOP-NM-1CFE) out of the slot and drop it on the MODULES
+       list on the left. The slot is empty.
+    d) In MODULES click WPC300N (the FIRST item; the text box at the bottom says
+       &quot;Linksys-WPC300N module ... 2.4GHz wireless interface&quot;). Drag it into the empty
+       slot. (Do not choose PT-LAPTOP-NM-1W, a different wireless card.)
+    e) Click the power button again: the laptop is ON.
+    f) Repeat a) to e) for Laptop1.
+    Check: Config tab &gt; left list INTERFACE shows Wireless0 (and Bluetooth).
 
-<span class="st">Step 5. Configure the access point (the &quot;installation and configuration of an access</span>
-   point&quot; part).
-   a) Double-click AccessPoint0 &gt; Config tab (middle of the three tabs Physical, Config,
-      Attributes). The left list has GLOBAL (Settings) and INTERFACE (Port 0, Port 1).
-      Click  Port 1  (the wireless port; Port 0 is the wired Ethernet port).
-   b) Port Status: tick &quot;On&quot;. SSID box: delete &quot;Default&quot; and type  CN-LAB-62
-      (SSID = the Wi-Fi network name).
-   c) &quot;2.4 GHz Channel&quot;: 6  (Coverage Range 140 m is the default).
-   d) Authentication radio buttons are  Disabled / WEP / WPA-PSK / WPA2-PSK : choose
-      WPA2-PSK. In the box &quot;PSK Pass Phrase&quot; type  cnlab@62 . Encryption Type = AES.
-   (Checked on the packaged .pkt: Port 1 shows SSID CN-LAB-62, channel 6, WPA2-PSK,
-   pass phrase cnlab@62, AES.)
-   (Commands.txt suggests a simple SSID such as CNLab without security; both work. If you
-   leave security off, the laptops connect without any pass phrase. The SSID and key must
-   be IDENTICAL on the laptops.)
+<span class="st">Step 4. PREPARE THE CABLES. Click the CONNECTIONS icon (orange lightning bolt, bottom-left).</span>
+    Choose the cable type, click the first device, pick the port from the pop-up list,
+    click the second device, pick its port.
+      #  Cable type                 From device : port         To device : port
+      1  Copper Straight-Through    PC0 : FastEthernet0        Switch0 : FastEthernet0/1
+      2  Copper Straight-Through    PC1 : FastEthernet0        Switch0 : FastEthernet0/2
+      3  Copper Cross-Over          Hub0 : Port 0              Switch0 : FastEthernet0/3
+      4  Copper Straight-Through    PC2 : FastEthernet0        Hub0 : Port 1
+      5  Copper Straight-Through    PC3 : FastEthernet0        Hub0 : Port 2
+      6  Copper Straight-Through    AccessPoint0 : Port 0      Switch0 : FastEthernet0/4
+    Straight-through is the solid black line; Cross-Over is the dashed black line.
+    Rule: unlike devices (PC-switch, PC-hub, AP-switch) = straight-through; like devices
+    (hub-switch, switch-switch, PC-PC) = cross-over. The laptops need no cable (Wi-Fi).
+    Wait until all link dots are GREEN (orange first; click Fast Forward Time to hurry).
+    GOTCHA: hub-to-switch must be the dashed Cross-Over, or PC2/PC3 cannot reach anyone.
 
-<span class="st">Step 6. Connect each laptop to the access point.</span>
-   a) Double-click Laptop0 &gt; Config tab &gt; in the left list under INTERFACE click
-      Wireless0 (do NOT use the Bluetooth entry).
-   b) SSID = CN-LAB-62; Authentication radio buttons (Disabled, WEP, WPA-PSK, WPA2-PSK,
-      WPA, WPA2, 802.1X): choose WPA2-PSK; PSK Pass Phrase = cnlab@62; Encryption Type =
-      AES. (Port Status must be ticked On.)
-   c) After a few seconds a dotted line appears between the laptop and the access point.
-   d) Repeat for Laptop1.
-   Alternative: Desktop tab &gt; PC Wireless icon (the Linksys &quot;Wireless-N Notebook
-   Adapter&quot; window with three tabs: Link Information, Connect, Profiles). Link
-   Information says &quot;You have successfully connected to the access point&quot; and &quot;Adapter
-   is Active&quot; when it works; on the Connect tab you refresh the list of networks, pick
-   CN-LAB-62 and press Connect (Connect tab not tested). (The Config &gt; Wireless0 way is simpler.)
+<span class="st">Step 5. CONFIGURE THE ACCESS POINT.</span>
+    a) Double-click AccessPoint0 -&gt; tab Config. In the left list click Port 1 (the wireless
+       port; Port 0 is the wired port).
+    b) Port Status: tick On. In the SSID box delete &quot;Default&quot; and type:
+           CN-LAB-62
+    c) 2.4 GHz Channel: 6.
+    d) Authentication radio buttons (Disabled / WEP / WPA-PSK / WPA2-PSK): choose WPA2-PSK.
+       In &quot;PSK Pass Phrase&quot; type:
+           cnlab@62
+       Encryption Type = AES.
+    (If you prefer no password: leave Authentication = Disabled and use SSID CNLab; the
+    laptops then need no pass phrase. SSID and key must be IDENTICAL on the laptops.)
 
-<span class="st">Step 7. Assign IP addresses (the &quot;unique IP addresses&quot; part). Click the device &gt;</span>
-   Desktop tab &gt; IP Configuration &gt; choose the radio button &quot;Static&quot; and type:
-     Device    IP Address       Subnet Mask      Default Gateway
-     PC0       192.168.10.11    255.255.255.0    192.168.10.1
-     PC1       192.168.10.12    255.255.255.0    192.168.10.1
-     PC2       192.168.10.13    255.255.255.0    192.168.10.1
-     PC3       192.168.10.14    255.255.255.0    192.168.10.1
-     Laptop0   192.168.10.21    255.255.255.0    192.168.10.1
-     Laptop1   192.168.10.22    255.255.255.0    192.168.10.1
-   How to type: click in the IP Address box, type the address; click the Subnet Mask box
-   (it often fills 255.255.255.0 by itself after you click; check it); type the Default
-   Gateway. Close the window - the settings are saved automatically.
-   On laptops you can also set the IP on Config &gt; Wireless0 (IP Configuration: Static,
-   IPv4 Address, Subnet Mask) and the gateway on Config &gt; Settings (Default Gateway).
-   On laptops the IP Configuration page shows the Wireless0 interface.
-   All six addresses share the network part 192.168.10 and have a different last number
-   (.11 .12 .13 .14 .21 .22) - that is why they can talk. There is no router in this
-   network, so the gateway .1 is only a placeholder; the pings stay inside the LAN.
-   Check with: Desktop &gt; Command Prompt &gt;
-         ipconfig
-   Expected (PC0):
-         FastEthernet0 Connection:(default port)
-            Link-local IPv6 Address.........: FE80::...
-            IPv6 Address....................: ::
-            IPv4 Address....................: 192.168.10.11
-            Subnet Mask.....................: 255.255.255.0
-            Default Gateway.................: 192.168.10.1
+<span class="st">Step 6. CONNECT EACH LAPTOP TO THE ACCESS POINT.</span>
+    a) Double-click Laptop0 -&gt; tab Config -&gt; left list INTERFACE -&gt; click Wireless0 (NOT
+       Bluetooth).
+    b) SSID = CN-LAB-62; Authentication = WPA2-PSK; PSK Pass Phrase = cnlab@62; Encryption
+       Type = AES. Port Status must be ticked On.
+    c) After a few seconds a dotted line appears between the laptop and the access point.
+    d) Repeat for Laptop1.
+    Alternative: Desktop tab &gt; PC Wireless &gt; tab Link Information; when it works it says
+    &quot;You have successfully connected to the access point&quot; and &quot;Adapter is Active&quot;.
 
-<span class="st">Step 8. Test with ping (Desktop &gt; Command Prompt). From PC0:</span>
-         ping 192.168.10.12      switch, wired        -&gt; 4 replies
-         ping 192.168.10.13      through the hub      -&gt; 4 replies
-         ping 192.168.10.21      wireless Laptop0     -&gt; 4 replies
-         ping 192.168.10.22      wireless Laptop1     -&gt; 4 replies
-   From Laptop0:  ping 192.168.10.14  and  ping 192.168.10.11.
-   First ping can time out once (ARP + wireless start). Run again. Success looks like
-         Reply from 192.168.10.21: bytes=32 time=17ms TTL=128
-         Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)
-   Real results seen on the packaged .pkt (checked): PC0 -&gt; 192.168.10.12 and .13 (wired,
-   hub): time&lt;1ms or 1ms, TTL=128, 0% loss. PC0 -&gt; Laptop0 .21 and Laptop1 .22
-   (wireless): time 11-30 ms, TTL=128, 0% loss. Laptop0 -&gt; PC3 .14 and PC0 .11:
-   4 of 4 replies, time 11-23 ms, TTL=128. Laptop0 ipconfig shows &quot;Wireless0
-   Connection&quot;, IPv4 192.168.10.21, mask 255.255.255.0, gateway 192.168.10.1 (and an
-   unused &quot;Bluetooth Connection&quot; with 0.0.0.0).
-   Optional &quot;Simulation&quot; mode (bottom-right clock icon): click it, send a ping with the
-   Add Simple PDU (closed envelope) tool, press Play and watch the packets: through the
-   hub every port receives the frame; through the switch only the right port.
-<span class="st">Step 9. Save: File &gt; Save As &gt; Experiment_2a_Wired_Wireless_LAN.pkt.</span>
+<span class="st">Step 7. ASSIGN UNIQUE IP ADDRESSES. For each device: double-click it -&gt; tab Desktop -&gt;</span>
+    IP Configuration -&gt; radio button Static -&gt; fill IPv4 Address, Subnet Mask, Default
+    Gateway:
+      Device    IPv4 Address     Subnet Mask      Default Gateway
+      PC0       192.168.10.11    255.255.255.0    192.168.10.1
+      PC1       192.168.10.12    255.255.255.0    192.168.10.1
+      PC2       192.168.10.13    255.255.255.0    192.168.10.1
+      PC3       192.168.10.14    255.255.255.0    192.168.10.1
+      Laptop0   192.168.10.21    255.255.255.0    192.168.10.1
+      Laptop1   192.168.10.22    255.255.255.0    192.168.10.1
+    GOTCHA: click in the IPv4 box, type the address; the mask box often fills in
+    255.255.255.0 by itself - still check it and type it by hand if it is empty. Close the
+    window; settings are saved automatically. On laptops the page shows the Wireless0
+    interface (or set it on Config &gt; Wireless0 and the gateway on Config &gt; Settings).
+    There is no router, so gateway .1 is only a placeholder; pings stay inside the LAN.
+    Check: Desktop &gt; Command Prompt, type
+        ipconfig
+    You should see (PC0):
+        FastEthernet0 Connection:(default port)
+           Link-local IPv6 Address.........: FE80::...
+           IPv6 Address....................: ::
+           IPv4 Address....................: 192.168.10.11
+           Subnet Mask.....................: 255.255.255.0
+           Default Gateway.................: 192.168.10.1
+
+<span class="st">Step 8. TEST WITH PING. WHERE: PC0 &gt; Desktop &gt; Command Prompt. Type each line, Enter:</span>
+        ping 192.168.10.12      // PC1 through the switch, wired
+        ping 192.168.10.13      // PC2 through the hub
+        ping 192.168.10.21      // Laptop0, wireless
+        ping 192.168.10.22      // Laptop1, wireless
+    From Laptop0 (Laptop0 &gt; Desktop &gt; Command Prompt):
+        ping 192.168.10.14
+        ping 192.168.10.11
+    You should see (real results on the packaged .pkt):
+        Pinging 192.168.10.12 with 32 bytes of data:
+        Reply from 192.168.10.12: bytes=32 time&lt;1ms TTL=128   (x4)
+        Ping statistics for 192.168.10.12:
+            Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)
+    Wired and hub: time&lt;1ms or 1ms, TTL=128. Wireless (.21, .22): time 11-30 ms, TTL=128,
+    0% loss. Laptop0 -&gt; .14 and .11: 4 of 4 replies, 11-23 ms.
+    GOTCHA: the FIRST ping can show &quot;Request timed out.&quot; for 1-3 packets (ARP learning and
+    Wi-Fi start). Run the same ping again: 4 of 4 replies.
+    On Laptop0 &quot;ipconfig&quot; shows &quot;Wireless0 Connection&quot;, IPv4 192.168.10.21, mask
+    255.255.255.0, gateway 192.168.10.1 (and an unused &quot;Bluetooth Connection&quot; 0.0.0.0).
+
+<span class="st">Step 9. SHOW THE SWITCH LEARNING (MAC table). WHERE: Switch0 -&gt; tab CLI -&gt; click in the</span>
+    black area, press Enter. If it asks [yes/no] type no and Enter until you see Switch&gt;.
+    Type ONE LINE AT A TIME:
+        enable
+        show mac address-table
+    You should see lines with VLAN 1, MAC addresses, Type DYNAMIC, and Ports Fa0/1,
+    Fa0/2, Fa0/3 ... (after the pings). Make sure the window title says Switch0 before
+    typing (never type router commands into a switch window: it only renames the switch).
+
+<span class="st">Step 10. OPTIONAL - SEE HUB VS SWITCH. Click the &quot;Simulation&quot; tab (bottom-right clock</span>
+    icon). Choose Add Simple PDU (closed envelope icon), click PC0 then PC1; press Play
+    (or Capture/Forward). Through the switch only the right port gets the frame; through
+    the hub (PC2 -&gt; PC3) every hub port receives it. Switch back to Realtime when done.
+
+<span class="st">Step 11. SAVE. File &gt; Save As &gt; file name Experiment_2a_Wired_Wireless_LAN.pkt &gt; Save.</span>
+
+=== PART B - HANDS-ON NETWORK COMMANDS (Windows Command Prompt) ===
+WHERE: a real Windows Command Prompt (Windows key, type cmd, Enter). Packet Tracer&#x27;s own
+Command Prompt supports only ping, ipconfig, arp, tracert, nslookup and netstat in a
+reduced form; pathping, nbtstat, route print and nmap work only on the real PC. The
+output below is typical Windows output; your own addresses, MAC addresses and times will
+differ (shown with x). ifconfig and traceroute are the Linux/macOS twins of ipconfig and
+tracert (see the note at the end of this part). Press Enter after every command.
+
+<span class="st">Step 12. ping - is the other host alive, and how fast?</span>
+        ping 127.0.0.1
+    (loopback = your own TCP/IP stack; no cable involved.) You should see:
+        Pinging 127.0.0.1 with 32 bytes of data:
+        Reply from 127.0.0.1: bytes=32 time&lt;1ms TTL=128
+        Reply from 127.0.0.1: bytes=32 time&lt;1ms TTL=128
+        Reply from 127.0.0.1: bytes=32 time&lt;1ms TTL=128
+        Reply from 127.0.0.1: bytes=32 time&lt;1ms TTL=128
+        Ping statistics for 127.0.0.1:
+            Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),
+        Approximate round trip times in milli-seconds:
+            Minimum = 0ms, Maximum = 0ms, Average = 0ms
+    Then a neighbour and the internet (replace with a real address of your lab LAN):
+        ping 192.168.10.12
+        ping google.com
+    ping google.com also proves DNS works: the name is converted to an IP, replies show
+    e.g. &quot;Reply from 142.250.x.x: bytes=32 time=18ms TTL=117&quot; (TTL below 128 = routers crossed).
+    Useful option:  ping -n 10 google.com  (10 packets)   ping -t 127.0.0.1 (until Ctrl+C).
+
+<span class="st">Step 13. ipconfig / ipconfig /all - the PC&#x27;s own IP settings.</span>
+        ipconfig
+        ipconfig /all
+    You should see, for each adapter (Wi-Fi shown):
+        Wireless LAN adapter Wi-Fi:
+           Description . . . . . . . . . . . : Intel(R) Wi-Fi 6 AX201 160MHz
+           Physical Address. . . . . . . . . : XX-XX-XX-XX-XX-XX      &lt;- MAC
+           DHCP Enabled. . . . . . . . . . . : Yes
+           IPv4 Address. . . . . . . . . . . : 192.168.1.x(Preferred)
+           Subnet Mask . . . . . . . . . . . : 255.255.255.0
+           Default Gateway . . . . . . . . . : 192.168.1.1
+           DHCP Server . . . . . . . . . . . : 192.168.1.1
+           DNS Servers . . . . . . . . . . . : 192.168.1.1
+    Shows IP, mask, gateway, MAC (Physical Address), DNS and DHCP. Other useful forms:
+    ipconfig /release, ipconfig /renew (new DHCP address), ipconfig /flushdns.
+
+<span class="st">Step 14. arp -a - the IP-to-MAC table (ARP cache) learnt by this PC.</span>
+    First ping the gateway so there is an entry, then:
+        ping 192.168.1.1
+        arp -a
+    You should see:
+        Interface: 192.168.1.x --- 0x14
+          Internet Address      Physical Address      Type
+          192.168.1.1           xx-xx-xx-xx-xx-xx     dynamic
+          192.168.1.255         ff-ff-ff-ff-ff-ff     static
+          224.0.0.22            01-00-5e-00-00-16     static
+    dynamic = learnt by an ARP request; static = fixed entries (broadcast, multicast).
+    In Packet Tracer (PC0 &gt; Command Prompt) arp -a lists the PCs you pinged.
+
+<span class="st">Step 15. netstat - open ports and connections.</span>
+        netstat -an
+        netstat -r
+        netstat -s
+    netstat -an output:
+        Active Connections
+          Proto  Local Address          Foreign Address        State
+          TCP    0.0.0.0:135            0.0.0.0:0              LISTENING
+          TCP    0.0.0.0:445            0.0.0.0:0              LISTENING
+          TCP    192.168.1.x:50321      142.250.x.x:443        ESTABLISHED
+          TCP    192.168.1.x:50330      52.x.x.x:443           TIME_WAIT
+          UDP    0.0.0.0:5353           *:*
+    LISTENING = a service waiting for connections; ESTABLISHED = live connection;
+    TIME_WAIT = closing. -n = numbers instead of names. netstat -r prints the routing
+    table (same as route print); netstat -s prints per-protocol statistics (IPv4, ICMP,
+    TCP, UDP counters: packets received, segments retransmitted ...).
+    netstat -ano also shows the PID (process id) of each connection.
+
+<span class="st">Step 16. nbtstat - NetBIOS names (old Windows name service).</span>
+        nbtstat -n
+    You should see:
+        Ethernet:
+        Node IpAddress: [192.168.1.x] Scope Id: []
+                    NetBIOS Local Name Table
+           Name               Type         Status
+<span class="rule"></span>
+        MYPC           &lt;00&gt;  UNIQUE      Registered
+        WORKGROUP      &lt;00&gt;  GROUP       Registered
+        MYPC           &lt;20&gt;  UNIQUE      Registered
+    On a PC without NetBIOS names (Wi-Fi/virtual adapters) each adapter says
+    &quot;No names in cache&quot;: that is a normal answer. nbtstat -A 192.168.1.5 lists the names
+    of ANOTHER host by IP; nbtstat -c shows the name cache; nbtstat -r the resolutions.
+    (Not available in Packet Tracer.)
+
+<span class="st">Step 17. nslookup - ask the DNS server.</span>
+        nslookup google.com
+    You should see:
+        Server:  dns.google                  (or your router, e.g. UnKnown / 192.168.1.1)
+        Address:  8.8.8.8
+
+        Non-authoritative answer:
+        Name:    google.com
+        Addresses:  2404:6800:xxxx::200e
+                    142.250.x.x
+    Server/Address = the DNS server asked; Name/Addresses = the answer (IPv6 and IPv4).
+    Reverse lookup:  nslookup 8.8.8.8   -&gt; Name: dns.google.
+    Choose another server:  nslookup google.com 1.1.1.1
+    In Packet Tracer the PC command prompt has nslookup too (needs a DNS server).
+
+<span class="st">Step 18. route print - the routing table.</span>
+        route print
+    You should see (IPv4 part):
+<span class="rule"></span>
+        Interface List
+         20...xx xx xx xx xx xx ......Intel(R) Wi-Fi 6 AX201 160MHz
+          1...........................Software Loopback Interface 1
+<span class="rule"></span>
+        IPv4 Route Table
+        Active Routes:
+        Network Destination        Netmask          Gateway       Interface  Metric
+                  0.0.0.0          0.0.0.0      192.168.1.1    192.168.1.x     35
+                127.0.0.0        255.0.0.0         On-link         127.0.0.1    331
+            192.168.1.0    255.255.255.0         On-link      192.168.1.x    291
+    0.0.0.0/0.0.0.0 = the DEFAULT ROUTE (anything not listed goes to the gateway);
+    On-link = directly connected network; metric = cost (lower is preferred).
+    Other forms:  route print -4   (IPv4 only);  route add / route delete change entries
+    (need an Administrator prompt: do not use them in the exam unless asked).
+
+<span class="st">Step 19. tracert - every router between you and the destination.</span>
+        tracert google.com
+    You should see:
+        Tracing route to google.com [142.250.x.x]
+        over a maximum of 30 hops:
+          1     2 ms     1 ms     2 ms  192.168.1.1
+          2     6 ms     5 ms     5 ms  10.x.x.x
+          3    12 ms    11 ms    12 ms  203.x.x.x
+          4     *        *        *     Request timed out.
+          5    18 ms    17 ms    18 ms  142.250.x.x
+        Trace complete.
+    One line per router (hop) with three round-trip times. &quot;*&quot; = no answer from that hop
+    (many routers ignore it; the trace goes on). Option -d skips name lookup (faster).
+    Linux/macOS: traceroute google.com.   In Packet Tracer: tracert 192.168.20.11 etc.
+
+<span class="st">Step 20. pathping - ping + tracert combined (slow: about 4-5 minutes).</span>
+        pathping -n google.com
+    (-n = no names, faster.) First it prints the route like tracert:
+        Tracing route to google.com [142.250.x.x]
+        over a maximum of 30 hops:
+          0  MYPC [192.168.1.x]
+          1  192.168.1.1
+          2  10.x.x.x
+        Computing statistics for 50 seconds...
+    Wait. Then it prints one table:
+                    Source to Here   This Node/Link
+        Hop  RTT    Lost/Sent = Pct  Lost/Sent = Pct  Address
+          0                                           MYPC [192.168.1.x]
+                                    0/ 100 =  0%   |
+          1    2ms     0/ 100 =  0%     0/ 100 =  0%  192.168.1.1
+        Trace complete.
+    It measures the % packet loss at every hop for 25 seconds per hop. If it seems stuck
+    just wait; stop it with Ctrl+C (you lose the table).
+
+<span class="st">Step 21. Show the same commands inside Packet Tracer (small version). WHERE: PC0 &gt;</span>
+    Desktop &gt; Command Prompt in the .pkt: type
+        ping 192.168.10.12
+        arp -a
+        ipconfig /all
+        tracert 192.168.10.12
+        netstat
+    arp -a shows the pinged IPs with MAC addresses (dynamic). tracert shows one hop (the
+    destination itself) because there is no router.
+
+<span class="st">Step 22. Run them in a different order if the examiner asks: ping -&gt; ipconfig /all -&gt;</span>
+    arp -a -&gt; netstat -an -&gt; nslookup -&gt; route print -&gt; tracert -&gt; pathping -&gt; nbtstat -n
+    -&gt; nmap. All are independent of each other.
+
+<span class="st">Step 23. Linux/macOS twins (only if the examiner asks, not needed on Windows):</span>
+        ifconfig            // twin of ipconfig  (newer Linux: ip addr)
+        traceroute google.com   // twin of tracert
+        arp -a, netstat -tulpn, nslookup, ping -c 4 host   // similar to Windows
+
+<span class="st">Step 24. nmap - port scanner (OPTIONAL download, honest note).</span>
+    nmap is NOT part of Windows. To use it: download the Windows installer from nmap.org
+    (about 30 MB), install it, then open a NEW Command Prompt (so the PATH is updated).
+    Check:
+        nmap --version
+    You should see &quot;Nmap version 7.xx ( https://nmap.org )&quot;. If you see &quot;&#x27;nmap&#x27; is not
+    recognized as an internal or external command&quot;, it is not installed (or the old
+    Command Prompt is still open). If it is installed but not on PATH, run it with the
+    full path, e.g.  &quot;C:\Program Files (x86)\Nmap\nmap.exe&quot; -p 1-100 127.0.0.1
+    Scan only your own PC or lab hosts. Typical commands and output:
+        nmap -p 1-100 127.0.0.1
+        Starting Nmap 7.xx ( https://nmap.org ) at 2026-xx-xx xx:xx
+        Nmap scan report for localhost (127.0.0.1)
+        Host is up (0.00s latency).
+        Not shown: 98 closed tcp ports (reset)
+        PORT    STATE SERVICE
+        80/tcp  open  http
+        135/tcp open  msrpc
+        Nmap done: 1 IP address (1 host up) scanned in 1.5 seconds
+    (Open ports differ per machine; a PC with nothing listening shows all ports closed.)
+    Other forms:  nmap 192.168.10.0/24 (list live hosts), nmap -sn 192.168.1.0/24 (ping
+    scan only), nmap -sV &lt;IP&gt; (service versions), nmap -O &lt;IP&gt; (guess the OS; needs
+    Administrator). If you cannot install nmap, say so honestly: the other nine commands
+    are demonstrated; nmap is only the port scanner.
 
 
-   WINDOWS COMMANDS TO PRACTISE (type in Windows Command Prompt - Start, type cmd, Enter)
-   (Packet Tracer&#x27;s own Command Prompt supports only ping, ipconfig, arp, tracert,
-    nslookup and netstat in a reduced form; pathping, nbtstat, route print and nmap work
-    only on the real Windows PC.) Text after // is a comment: do not type it.
-   ping 127.0.0.1               // own TCP/IP stack. Expected: 4 replies &quot;Reply from
-                                // 127.0.0.1: bytes=32 time&lt;1ms TTL=128&quot;
-   ping 192.168.10.12           // another PC (use a real address of your lab LAN)
-   ping google.com              // internet + DNS: name is converted to IP, replies show
-                                // TTL e.g. 113 (128 minus the routers crossed)
-   pathping google.com          // takes about 4 minutes; ping + tracert: lists routers
-                                // and the % packet loss at each hop. Add -n to skip names.
-   ipconfig /all                // IP, mask, gateway, MAC (Physical Address), DNS, DHCP
-   arp -a                       // IP -&gt; MAC table learnt by this PC (dynamic/static)
-   netstat -an                  // open ports (LISTENING) and connections (ESTABLISHED,
-                                // TIME_WAIT) in numbers
-   netstat -r                   // routing table
-   netstat -s                   // statistics per protocol (IP, ICMP, TCP, UDP)
-   nbtstat -n                   // NetBIOS names registered on this PC
-   nslookup google.com          // asks the DNS server: Server/Address of the DNS used,
-                                // then Name: google.com and Addresses: ...
-   route print                  // routing table: network destination, netmask, gateway,
-                                // interface, metric; 0.0.0.0 = default route
-   tracert google.com           // every router (hop) with three round-trip times; &quot;*&quot;
-                                // means no answer from that hop
-   nmap -p 1-100 &lt;IP&gt;           // port scan of ports 1-100: lists open ports (e.g. 80/tcp
-                                // open http). Needs nmap installed; scan only your own
-                                // machines or lab hosts
-   ifconfig is the Linux/macOS twin of ipconfig; traceroute is the Linux twin of tracert.
-
-
-<span class="h" id="s4">4. WIRESHARK / PACKET TRACER PART</span>
-Packet Tracer part (this experiment is done in Packet Tracer; no Wireshark needed):
-   - Topology: Switch0 center; PC0, PC1 on Fa0/1 and Fa0/2; AccessPoint0 on Fa0/4;
-     Hub0 on Fa0/3 (cross-over) with PC2 on Port 1, PC3 on Port 2; Laptop0 and Laptop1
-     wireless (WPC300N) associated with the AP.
-   - Show the link lights green, the dotted Wi-Fi lines, then the ping results.
-   - Useful helpers: Desktop &gt; Command Prompt on any device; &quot;Inspect&quot; (magnifier)
-     &gt; MAC Table on the switch shows which MAC is learnt on which port; hover the mouse
-     over a device to see its IP/port summary.
-   - Switch CLI (click Switch0 &gt; CLI tab) to show the MAC table:
-         enable
-         show mac address-table
-     Expected: lines with VLAN 1, MAC addresses, Type DYNAMIC, Ports Fa0/1... after the
-     pings. (The saved lab sets the switch name to LAB-SW.)
-   Optional Wireshark on the real PC (not part of this simulation): capture on Wi-Fi with
-   filter  icmp  while running  ping &lt;gateway&gt;  to see ICMP echo request (type 8) and
-   reply (type 0).
+<span class="h" id="s4">4. EXPECTED RESULT AND CHECKLIST</span>
+Tick these:
+  [ ] Packet Tracer shows 1 switch, 1 hub, 4 PCs, 1 access point, 2 laptops; all cable
+      dots are GREEN; both laptops have dotted Wi-Fi lines to AccessPoint0.
+  [ ] The laptops have the WPC300N card (Config shows Wireless0); the AP shows SSID
+      CN-LAB-62, channel 6, WPA2-PSK, AES.
+  [ ] Six unique IPs in 192.168.10.0/24 (.11 .12 .13 .14 .21 .22), mask 255.255.255.0.
+  [ ] ping PC0 -&gt; .12 (switch), .13 (hub), .21/.22 (wireless): 4 of 4 replies, TTL=128;
+      0% loss (the first attempt may lose 1-3 packets: repeat).
+  [ ] show mac address-table on the switch lists learnt MAC addresses (DYNAMIC).
+  [ ] Windows commands run and explained: ping, ipconfig /all, arp -a, netstat -an/-r/-s,
+      nbtstat -n, nslookup, route print, tracert, pathping (and nmap if installed).
+  [ ] The .pkt saved.
+Show the examiner: the network screen, one wired ping, one wireless ping, the ipconfig
+output, and each command from Part B with a one-line meaning.
 
 
 <span class="h" id="s5">5. COMMON ERRORS AND FIXES</span>
-- Link light stays orange/red: wrong cable type or device powered off. Hub to switch
-  needs CROSS-OVER; PC to switch needs STRAIGHT-THROUGH. Delete the wire (Delete tool,
-  red X) and redraw it.
-- Laptop has no Wi-Fi / no Wireless0: the WPC300N is not installed. Power OFF the laptop,
-  remove the wired module, insert WPC300N, power ON.
-- Cannot drag the module in: the laptop is still ON.
-- No dotted line from laptop to AP: SSID, authentication or pass phrase differs (case
-  sensitive) or the laptop is out of range; fix Config &gt; Wireless0.
-- &quot;Request timed out&quot; for every ping: wrong or duplicate IP, different network part
-  (192.168.10 must be the same on all), mask not 255.255.255.0, or the link is still
-  orange; wait or click Fast Forward Time.
-- First ping shows one or two timeouts then replies: normal (ARP and wireless start).
-- &quot;Destination host unreachable&quot;: the address is not in the same network and there is no
-  router.
-- Ping to PC behind the hub fails: check the hub-to-switch cable is cross-over.
-- Two devices with the same IP: change one; each device needs a unique address.
-- Commands not recognised in Packet Tracer (pathping, nbtstat, nmap, route): not
-  supported there; run them in Windows Command Prompt.
-- &quot;&#x27;nmap&#x27; is not recognized&quot;: install nmap and reopen Command Prompt.
-- pathping seems stuck: it computes statistics for 25 s per hop (a few minutes); wait.
-- Packet Tracer says the file was made by a newer version: open it in the same or a
-  newer Packet Tracer.
+- Link dot stays orange/red -&gt; wrong cable or device off -&gt; Hub to switch needs CROSS-OVER;
+  PC to switch/hub needs STRAIGHT-THROUGH. Delete the wire (red X Delete tool) and redraw.
+- Laptop has no Wi-Fi / no Wireless0 -&gt; WPC300N not installed -&gt; power OFF the laptop,
+  drag the wired module out, drag WPC300N in, power ON.
+- Cannot drag the module in -&gt; the laptop is still ON -&gt; click the power button first.
+- No dotted line from laptop to AP -&gt; SSID/authentication/pass phrase differ (case
+  sensitive) or the AP Port 1 is Off -&gt; fix Config &gt; Wireless0 and AP Port 1 (tick On).
+- &quot;Request timed out&quot; on every ping -&gt; wrong/duplicate IP, different network part (all
+  must start 192.168.10), mask not 255.255.255.0, or the link is still orange -&gt; fix IPs,
+  wait, or click Fast Forward Time.
+- First ping shows 1-3 timeouts then replies -&gt; normal (ARP and Wi-Fi start) -&gt; run again.
+- &quot;Destination host unreachable&quot; -&gt; address is in another network and there is no
+  router -&gt; use an address in 192.168.10.x.
+- Ping to a PC behind the hub fails -&gt; hub-to-switch cable is not cross-over.
+- Two devices have the same IP -&gt; change one; each device needs a unique address.
+- Commands not recognised in Packet Tracer (pathping, nbtstat, nmap, route) -&gt; not
+  supported there -&gt; run them in the Windows Command Prompt.
+- &quot;&#x27;nmap&#x27; is not recognized&quot; -&gt; nmap not installed or PATH not refreshed -&gt; install it from
+  nmap.org and open a NEW Command Prompt, or run it with its full path.
+- pathping seems stuck -&gt; it computes 25 s per hop -&gt; wait a few minutes.
+- Typing router commands (hostname, interface ...) into the switch window -&gt; it renames the
+  switch or gives &quot;% Invalid input&quot;: check the window title/prompt first. hostname only
+  works after  configure terminal.
+- First line typed in a CLI after the setup dialog is lost -&gt; wait for the Switch&gt;/Router&gt;
+  prompt before typing.
+- Packet Tracer says the file was made by a newer version -&gt; open it in the same or newer
+  Packet Tracer.
 
 
-<span class="h" id="s6">6. EXPLANATION (PLAIN WORDS)</span>
-What the problem means
-  Build a tiny network like a lab: some computers joined by cable through a hub or switch
-  and some joined by Wi-Fi through an access point, give each a unique address, prove they
-  can talk using ping, and learn the standard commands that technicians use to look at
-  and debug a network.
-
-Analogy: a LAN is a street. Each computer is a house; the IP address is the house
-  number (unique), the subnet mask says which numbers belong to this street (first three
+<span class="h" id="s6">6. UNDERSTAND THE ASSIGNMENT (HOW WE IMPLEMENTED IT AND THE CONCEPTS)</span>
+(a) THE CONCEPTS, FROM ZERO
+  A LAN is a street. Each computer is a house; the IP address is the house number
+  (unique), the subnet mask says which numbers belong to this street (first three
   numbers 192.168.10). The hub is a loudspeaker: whatever one house says is repeated to
   every house. The switch is a smart postman: it learns which house is behind which door
   and delivers the message only there. The access point is the Wi-Fi door of the street.
   The default gateway is the exit of the street to other streets.
 
-Components
-  LAN card (NIC): the network socket in a computer; has a unique 48-bit MAC address.
-  Hub: layer 1 repeater; sends every incoming signal out of all other ports (one
-       collision domain, half duplex, no intelligence).
-  Switch: layer 2; learns source MAC addresses in a MAC table and forwards frames only to
-       the right port (each port its own collision domain).
-  Access point: layer 2 bridge between Wi-Fi clients and the wired LAN; has an SSID.
-  Straight-through cable: pin 1 to pin 1 (same colour order at both ends) for unlike
-       devices; cross-over swaps transmit and receive pairs, for like devices.
-  SSID: the name of the Wi-Fi network. WPA2-PSK with AES: modern Wi-Fi password security.
-  Static IP: typed by hand; DHCP would give it automatically.
-  Subnet mask 255.255.255.0 = /24: the first 24 bits are the network, the last 8 bits
-       the host (so 192.168.10.1 to .254 are usable, .0 is the network, .255 the
-       broadcast).
+  Components
+    LAN card (NIC): the network socket in a computer; has a unique 48-bit MAC address.
+    Hub: layer 1 repeater; sends every incoming signal out of all other ports (one
+         collision domain, half duplex, no intelligence).
+    Switch: layer 2; learns source MAC addresses in a MAC table and forwards frames only
+         to the right port (each port its own collision domain).
+    Access point: layer 2 bridge between Wi-Fi clients and the wired LAN; has an SSID.
+    Straight-through cable: same colour order at both ends, for unlike devices;
+         cross-over swaps the transmit and receive pairs, for like devices.
+    SSID: the Wi-Fi network name. WPA2-PSK with AES: modern Wi-Fi password security.
+    Static IP: typed by hand; DHCP gives it automatically.
 
-How the pings work
-  ping sends an ICMP Echo Request to the target; the target answers with an Echo Reply.
-  The time shown is the round trip. TTL = hop counter; Windows PCs start at 128, so a
-  TTL of 128 means the target is on the same LAN (no router). Wired ping is below 1 ms;
-  wireless takes a few ms. The first ping is slower/lost because the PC first sends an ARP
-  broadcast asking &quot;who has 192.168.10.12?&quot; and the owner replies with its MAC address.
-  The switch learns MAC addresses as frames pass. The hub repeats everything.
+  Subnet arithmetic (worked example)
+    255.255.255.0 = /24: first 24 bits network, last 8 bits host.
+      192.168.10.21 AND 255.255.255.0 = 192.168.10.0  (network address)
+      host range .1 to .254 (254 usable); .0 = network, .255 = broadcast.
+    Two hosts talk directly only if the AND with the mask gives the same network.
 
-What we did
-  Placed the devices, swapped the laptops&#x27; cards to wireless, cabled the wired parts,
-  set the access point&#x27;s SSID and security, set the same SSID on laptops, gave every
-  device a unique IP in 192.168.10.0/24, and checked connectivity with ping between
-  wired, hub and wireless devices. 0% loss on all pings proves the whole LAN works.
+  Ping, TTL and ARP
+    ping sends an ICMP Echo Request (type 8); the target answers with Echo Reply (type 0).
+    The time is the round trip. TTL is a hop counter; Windows PCs start at 128 and every
+    router subtracts 1, so TTL=128 means &quot;same LAN, no router&quot;. Before the first ping
+    the PC sends an ARP broadcast &quot;who has 192.168.10.12?&quot; and the owner replies with its
+    MAC; that is why the first ping can lose packets. The switch learns MAC addresses as
+    frames pass; the hub repeats everything.
+      PC0 --ARP broadcast--&gt; all   |   PC1 --ARP reply (its MAC)--&gt; PC0   |   then ICMP.
 
-What each command shows
-  ping         is the other host alive and how fast; ping 127.0.0.1 tests your own stack.
-  pathping     ping + tracert combined: every router and the packet loss at each.
-  ipconfig /all   all adapter settings: IP, mask, gateway, MAC, DNS, DHCP. (Linux: ifconfig)
-  arp -a       IP-to-MAC table; shows the ARP entries made by the pings.
-  netstat      connections and listening ports (-a all, -n numbers, -r routes, -s stats).
-  nbtstat -n   NetBIOS (old Windows name) table of this PC.
-  nslookup     asks DNS: name to IP (A/AAAA) or IP to name.
-  route print  the routing table (where packets are sent; 0.0.0.0 = default gateway).
-  tracert      path to a host, one line per router, using increasing TTL values.
-               (Linux: traceroute)
-  nmap         port scanner: finds which ports/services are open on a host.
+(b) HOW WE IMPLEMENTED IT
+    - Devices: switch (wired star), hub (shared segment), access point (wireless), 4 PCs
+      (two on the switch, two on the hub), 2 laptops (wireless).
+    - &quot;Installation of LAN cards&quot;: the laptops&#x27; wired module was swapped for the wireless
+      WPC300N (power off, remove, insert, power on).
+    - &quot;Preparation of cables&quot;: straight-through for unlike devices, one cross-over for
+      hub to switch (table in Step 4).
+    - &quot;Installation and configuration of an access point&quot;: AP Port 1 On, SSID CN-LAB-62,
+      channel 6 (2.4 GHz), WPA2-PSK, AES, pass phrase cnlab@62; laptops use the same.
+    - &quot;Unique IP addresses&quot;: all six in 192.168.10.0/24, mask 255.255.255.0, gateway .1
+      (placeholder; there is no router).
+    - &quot;Use of ping&quot;: wired, hub and wireless pings with 0% loss prove the whole LAN.
+    - Part B uses the real Windows commands.
+
+(c) WHAT EACH COMMAND SHOWS (field by field)
+    ping        alive? how fast? TTL = hops left; 127.0.0.1 tests your own stack.
+    pathping    ping + tracert: every router and the packet loss at each.
+    ipconfig /all  IP, mask, gateway, MAC (Physical Address), DNS, DHCP. (Linux: ifconfig)
+    arp -a      IP-to-MAC table; dynamic = learnt by ARP, static = fixed.
+    netstat     connections and listening ports (-a all, -n numbers, -r routes, -s stats).
+    nbtstat -n  NetBIOS (old Windows name) table of this PC.
+    nslookup    asks DNS: name to IP (A/AAAA) or IP to name.
+    route print the routing table (0.0.0.0 = default route via the gateway).
+    tracert     the path, one line per router, using TTL 1, 2, 3 ...(Linux: traceroute)
+    nmap        port scanner: which ports/services are open on a host.
+    Ping results: time&lt;1ms wired, 11-30 ms wireless, TTL 128 = no router crossed.
+
+(d) COMPARISONS
+    Hub vs switch: hub = loudspeaker (shared, collisions); switch = postman (per port).
+    Wired vs wireless: cable is faster and more stable; Wi-Fi is convenient but slower, and
+    needs SSID + security. Static vs DHCP: static for servers/printers, DHCP for users.
+    tracert vs pathping: tracert = path only; pathping = path + loss statistics (slow).
+    ipconfig (Windows) = ifconfig (Linux); tracert = traceroute.
 
 
 <span class="h" id="s7">7. VIVA QUESTIONS AND ANSWERS</span>
@@ -832,6 +1258,18 @@ What each command shows
 <span class="aa">A34. ipconfig to see own IP, then ping other PCs; 4 replies and 0% loss.</span>
 <span class="qq">Q35. What would you change to connect to the internet?</span>
 <span class="aa">A35. Add a router (the default gateway 192.168.10.1) with a link to the ISP.</span>
+<span class="qq">Q36. What does the default route 0.0.0.0 in route print mean?</span>
+<span class="aa">A36. Any destination not matched by a more specific route is sent to the default gateway.</span>
+<span class="qq">Q37. What do LISTENING, ESTABLISHED and TIME_WAIT mean in netstat?</span>
+<span class="aa">A37. Waiting for connections; live connection; connection closing and waiting for stray</span>
+     packets.
+<span class="qq">Q38. Which ports are 80, 443, 53, 22, 21?</span>
+<span class="aa">A38. HTTP, HTTPS, DNS, SSH, FTP.</span>
+<span class="qq">Q39. What do the three times and the &quot;*&quot; in tracert mean?</span>
+<span class="aa">A39. Three probe round-trip times per hop; &quot;*&quot; = no reply to that probe (the router</span>
+     ignores or drops it).
+<span class="qq">Q40. What is the difference between a switch and an access point?</span>
+<span class="aa">A40. A switch joins wired devices; an access point joins wireless devices to the wired LAN.</span>
 </pre></div></div></div>
 <div class="pane" id="question"><div class="doc"><div class="bar"><b>Question.txt</b><div><button class="btn ghost sm" data-copy="#qt">Copy</button><a class="btn ghost sm" href="../Experiment_2a/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="qt">Experiment 2(a): Setting Up Small Computer Networks and Hands-on Networking
 ===========================================================================
@@ -856,7 +1294,7 @@ Test: on PC0 open Desktop &gt; Command Prompt and run
 The first ping after opening the file may lose a packet while ARP and the wireless link come up; run it twice.
 Replies mean the wired and wireless LAN work. The Windows commands to practise (ping, pathping, ipconfig /all, arp -a, netstat, nbtstat, nslookup, route print, tracert, nmap) are listed in Commands.txt.
 
-Files in this folder: Commands.txt (commands to type / paste), the .pkt Packet Tracer file.
+Files in this folder: Guide.txt (click-by-click run-sheet, explanation, viva), Commands.txt (commands to type / paste), Question.txt, the .pkt Packet Tracer file. nmap is an optional separate download (nmap.org); the other commands need nothing extra.
 </pre></div></div>
 <div class="pane" id="code"><div class="fileblock"><h3>Commands.txt</h3><div class="doc"><div class="bar"><b>Commands.txt</b><div><button class="btn ghost sm" data-copy="#fCommandstxt">Copy</button><a class="btn ghost sm" href="../Experiment_2a/Commands.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="fCommandstxt">// Experiment 2(a): Setting Up Small Computer Networks and Hands-on Networking
 //

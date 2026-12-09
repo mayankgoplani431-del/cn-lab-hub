@@ -1,174 +1,176 @@
 ==================================================================================
-EXPERIMENT 18 : MULTITHREADED TCP CHAT APPLICATION            (GUIDE FOR BEGINNERS)
+EXPERIMENT 18 - GUIDE
+MULTITHREADED TCP CHAT (Server + 2 Clients in Java) WITH WIRESHARK
+Do it in the exam from this one file, then use sections 6-7 to answer the examiner
 ==================================================================================
-Read this one file top to bottom and you can redo the whole experiment in the exam.
 
-----------------------------------------------------------------------------------
-1. TITLE AND QUESTION
-----------------------------------------------------------------------------------
-Title    : Experiment 18 - Multithreaded TCP Chat Application
+1. QUESTION
+--------------------------------------------------------------------------------
+Official wording (list of experiments):
+  "Write a program using TCP Berkeley socket primitives for wired /wireless network for
+   Multithreaded chat. Demonstrate the packets captured traces using Wireshark/Fiddler
+   for traffic analysis tool in peer to peer mode."
+(Question.txt: develop a multithreaded chat application using TCP sockets that enables
+clients to exchange messages through a server.)
 
-Question : To develop a multithreaded chat application using TCP sockets that enables
-           clients to exchange messages through a server.
+PLAN (one sentence): a Java TCP server (port 5000) starts one thread per client; two clients
+(Alice and Bob) connect, chat through the server, the server delays each ACK by 10 seconds
+and rejects a second message meanwhile (BUSY); Wireshark captures the handshakes, the chat
+lines and the ACK gap, on loopback (one PC) or on Wi-Fi/Ethernet (two PCs).
 
+
+2. WHAT YOU NEED (OPEN THESE FIRST)
+--------------------------------------------------------------------------------
+Tools (check each one):
+  - JDK.        Check:  javac -version     You should see: javac 23 (any version is fine)
+  - Wireshark + Npcap (tick "Support loopback" at install). Start Menu > Wireshark shows
+    an adapter list containing "Adapter for loopback traffic capture".
+  - THREE PowerShell windows, all inside the folder. Open each one: open the folder in
+    File Explorer, click the address bar, type  powershell  and press Enter (three times).
+    Or in each:
+        cd "C:\path\to\Experiment_18"
+    The prompt must end with  ...\Experiment_18>
+  - Nothing else may be using TCP port 5000 (close other experiments' servers).
 Files in this folder:
-    Server.java                    the chat server (TCP port 5000)
-    Client.java                    the chat client (start 2 or more copies)
-    Experiment_18_capture.pcapng   ready-made Wireshark capture (38 packets)
-    Question.txt                   the question
-    Guide.txt                      this file
+  Server.java                    the chat server (TCP port 5000)
+  Client.java                    the chat client (run 2 or more copies)
+  Experiment_18_capture.pcapng   READY Wireshark capture (38 packets) - File > Open it
+  Question.txt                   the question
+  Guide.txt                      this file
+No sample/data files are needed (text chat). Window plan:
+  Window 1 = SERVER      Window 2 = CLIENT "Alice"      Window 3 = CLIENT "Bob"
+  plus Wireshark (a fourth window). Arrange them so that you can see all four.
 
-----------------------------------------------------------------------------------
-2. WHAT YOU NEED
-----------------------------------------------------------------------------------
- * Java JDK (we used JDK 23). Check: open PowerShell and type   javac -version
-   Expected:  javac 23   (any version is fine).
- * Wireshark with Npcap (for "Adapter for loopback traffic capture").
- * THREE PowerShell windows: one for the server, two for the two clients.
- * No sample files needed (text chat). Everything uses 127.0.0.1 (this same PC).
- * Nothing else may be using TCP port 5000 (close other experiments' servers).
+RULE OF THUMB FOR EVERY CAPTURE: 1) START capture  2) RUN the programs  3) STOP capture
+4) type a DISPLAY filter + Enter  5) click ONE packet and expand it. A display filter only
+hides packets; if you started the capture too late, run the chat again.
 
-----------------------------------------------------------------------------------
-3. STEP-BY-STEP (RUNNING THE PROGRAMS)
-----------------------------------------------------------------------------------
-STEP 1  Open PowerShell (Window 1). Go into this folder. Type exactly (with quotes):
 
-            cd "C:\path\to\Experiment_18"
+3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
+--------------------------------------------------------------------------------
+PART A - ON ONE PC (loopback 127.0.0.1)
 
-STEP 2  Compile (one time):
+Step 1.  PowerShell window 1: check you are in the folder:
+    dir
+         You should see Server.java, Client.java, Guide.txt ...
 
-            javac *.java
+Step 2.  PowerShell window 1: compile both files (one time):
+    javac *.java
+         Press Enter. Nothing is printed when it works. Server.class, Client.class and
+         Server$ClientHandler.class appear.
 
-        Nothing is printed if it worked. Server.class, Client.class and
-        Server$ClientHandler.class are created.
+Step 3.  Start Wireshark FIRST (before the programs). On the home screen DOUBLE-CLICK
+             Adapter for loopback traffic capture
+         (client and server are on the same PC, Wi-Fi/Ethernet would show nothing).
+         Optional CAPTURE filter, typed into the box above the adapter list BEFORE the
+         double-click:   tcp port 5000
+         The red Stop square at the top left is active = capturing.
 
-STEP 3  For the Wireshark part (b) start the capture now, BEFORE Step 4 (see section 4).
+Step 4.  Wireshark: click the green bar ("Apply a display filter") and type
+    tcp.port == 5000
+         Press Enter (the bar is green when valid).
 
-STEP 4  START THE SERVER FIRST. In Window 1 type:
+Step 5.  PowerShell window 1: START THE SERVER FIRST.
+    java Server
+         You should see:
+    TCP Chat Server started on port 5000
+    Waiting for clients...
+         Leave this window open and do not type in it.
 
-            java Server
+Step 6.  PowerShell window 2 (inside the folder): start the first client.
+    java Client
+         It asks:  Enter client name:  Type this and press Enter:
+    Alice
+         You should see:
+    Enter client name: Alice
+    Send a message. Type exit to quit.
+    You: Connected as Alice
+         The server window now shows:
+    New client connected.
+    Alice joined the chat.
 
-        You SEE:
+Step 7.  PowerShell window 3 (inside the folder): start the second client.
+    java Client
+         At "Enter client name:" type:
+    Bob
+         You should see "Connected as Bob". The server window shows:
+    New client connected.
+    Bob joined the chat.
 
-            TCP Chat Server started on port 5000
-            Waiting for clients...
+Step 8.  NORMAL MESSAGE. Click window 2 (Alice) and, after the "You:" prompt, type:
+    Hello Bob
+         Press Enter. Alice's window prints:
+    Waiting for server response...
+         Bob's window instantly prints:
+    [Alice]: Hello Bob
+         The server window prints:
+    Alice sent: Hello Bob
+    Global chat locked for 10 seconds.
+         After exactly 10 seconds Alice's window prints:
+    ACK received for message 1. You may send the next message.
+         and the server prints:
+    ACK sent to Alice for message 1
+    Global chat unlocked.
 
-        Leave it open.
+Step 9.  BUSY DEMO (the interesting part). Send  Hello Bob  from Alice again (repeat step
+         8), and WITHIN 10 SECONDS click window 3 (Bob) and type:
+    Hi from Bob
+         Press Enter. Bob's window prints:
+    Waiting for server response...
+    MESSAGE REJECTED: Server is busy waiting for another message's ACK.
+    Please try sending again.
+         The server window prints:
+    Rejected message from Bob: another message awaits ACK.
+         The message was NOT forwarded to Alice. Wait until Alice's ACK line appears and
+         the server prints "Global chat unlocked." (Skip this step if the examiner wants
+         only a normal chat; the sequence numbers in later messages shift by one.)
 
-STEP 5  Open Window 2. cd into the same folder (Step 1 command). Type:
+Step 10. RETRY. In Bob's window type:
+    Hi again
+         Press Enter. Alice's window shows  [Bob]: Hi again  and Bob's window shows, 10 s
+         later,
+    ACK received for message 2. You may send the next message.
+         The server prints:
+    Bob sent: Hi again
+    Global chat locked for 10 seconds.
+    ACK sent to Bob for message 2
+    Global chat unlocked.
+         (Bob's message number is 2 because the rejected one used number 1; each client
+         counts its own messages.)
 
-            java Client
+Step 11. LEAVE. In Alice's window type  exit  and Enter; do the same in Bob's window. Both
+         clients end. (The server prints nothing for a normal exit; for a client killed
+         with Ctrl+C it prints "<name> disconnected.")
 
-        It asks   Enter client name:   Type   Alice   and press Enter. You SEE:
-
-            Enter client name: Alice
-            Send a message. Type exit to quit.
-            You: Connected as Alice
-
-        Server window now shows:
-
-            New client connected.
-            Alice joined the chat.
-
-STEP 6  Open Window 3. cd into the folder. Type   java Client   , name:   Bob   . You SEE
-        "Connected as Bob". Server window shows:
-
-            New client connected.
-            Bob joined the chat.
-
-STEP 7  NORMAL MESSAGE. In ALICE's window (after the "You:" prompt) type   Hello Bob
-        and press Enter. Alice's window prints:
-
-            Waiting for server response...
-
-        Bob's window instantly prints:
-
-            [Alice]: Hello Bob
-
-        Server window prints:
-
-            Alice sent: Hello Bob
-            Global chat locked for 10 seconds.
-
-        The server now deliberately waits 10 seconds. After exactly 10 seconds Alice's
-        window prints:
-
-            ACK received for message 1. You may send the next message.
-
-        and the server prints:
-
-            ACK sent to Alice for message 1
-            Global chat unlocked.
-
-STEP 8  BUSY DEMO (the interesting part). Send  Hello Bob  from Alice again (or do
-        Step 7 again), and WITHIN 10 SECONDS go to BOB's window and type
-        Hi from Bob   and press Enter. Bob's window prints:
-
-            Waiting for server response...
-            MESSAGE REJECTED: Server is busy waiting for another message's ACK.
-            Please try sending again.
-
-        Server window prints:
-
-            Rejected message from Bob: another message awaits ACK.
-
-        (Real run: server printed it about 5 ms after Bob pressed Enter.) The
-        message was NOT forwarded to Alice. Wait until Alice's ACK appears and the server
-        prints "Global chat unlocked.".
-
-STEP 9  RETRY. In Bob's window type   Hi again   and press Enter. Now it is accepted:
-        Alice's window shows   [Bob]: Hi again   and Bob's window shows, 10 s later,
-
-            ACK received for message 2. You may send the next message.
-
-        Server prints:
-            Bob sent: Hi again
-            Global chat locked for 10 seconds.
-            ACK sent to Bob for message 2
-            Global chat unlocked.
-        (Bob's message number is 2 because the rejected one used number 1; each client
-        counts its own messages.)
-
-STEP 10 Leave. In Alice's window type   exit   and Enter. Do the same in Bob's window.
-        Both clients end. (The server prints nothing for a normal exit - it just forgets
-        the client. If a client is killed with Ctrl+C the server prints
-        "<name> disconnected.")
-
-STEP 11 Stop the server: click Window 1 and press Ctrl+C. (If a client is still open it
-        prints "Server connection closed.".)
+Step 12. Wireshark: click the red Stop square (capture stops). File > Save As > file name
+         Experiment_18_mine.pcapng > Save.
+         Then stop the server: click window 1 and press Ctrl+C. (If a client is still open
+         it prints "Server connection closed.")
+         The whole run takes about 40 seconds. IMPORTANT: while a client shows "Waiting for
+         server response..." its keyboard is busy for about 10 s; what you type then is read
+         after the ACK.
 
 Real output of the server window in our test run:
+    TCP Chat Server started on port 5000
+    Waiting for clients...
+    New client connected.
+    Alice joined the chat.
+    New client connected.
+    Bob joined the chat.
+    Alice sent: Hello Bob
+    Global chat locked for 10 seconds.
+    Rejected message from Bob: another message awaits ACK.
+    ACK sent to Alice for message 1
+    Global chat unlocked.
+    Bob sent: Hi again
+    Global chat locked for 10 seconds.
+    ACK sent to Bob for message 2
+    Global chat unlocked.
 
-            TCP Chat Server started on port 5000
-            Waiting for clients...
-            New client connected.
-            Alice joined the chat.
-            New client connected.
-            Bob joined the chat.
-            Alice sent: Hello Bob
-            Global chat locked for 10 seconds.
-            Rejected message from Bob: another message awaits ACK.
-            ACK sent to Alice for message 1
-            Global chat unlocked.
-            Bob sent: Hi again
-            Global chat locked for 10 seconds.
-            ACK sent to Bob for message 2
-            Global chat unlocked.
-
-IMPORTANT: while a client shows "Waiting for server response..." its keyboard
-loop is blocked (about 10 s). Whatever you type then is kept and read after the ACK.
-
-----------------------------------------------------------------------------------
-4. WIRESHARK PART
-----------------------------------------------------------------------------------
-Port to filter on: TCP 5000 (the server's port).     Display filter:   tcp.port == 5000
-Only the chat lines (hide handshakes and empty ACKs):  tcp.port == 5000 && tcp.len > 0
-
-(a) OPEN THE PROVIDED CAPTURE
-    1. Start Wireshark.  2. File > Open > Experiment_18_capture.pcapng (this folder).
-    3. Click the green display-filter bar, type   tcp.port == 5000   and press Enter.
-    38 packets. Two clients: Alice = TCP port 63235, Bob = TCP port 63236, server 5000.
-    (Your own capture will have other random client ports.)
+Step 13. Wireshark: read the capture. (Or open the ready file: File > Open >
+         Experiment_18_capture.pcapng, then type  tcp.port == 5000  + Enter.) The list shows
+         38 packets in the ready file. Alice = client port 63235, Bob = 63236, server 5000
+         (your own capture has other random client ports):
 
     Pkt  Time(s)  Direction           Flags      Len  What
     ---  -------  ------------------  ---------  ---  -----------------------------------
@@ -193,64 +195,122 @@ Only the chat lines (hide handshakes and empty ACKs):  tcp.port == 5000 && tcp.l
     (The other packets - 5, 7, 9, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30 - are plain TCP
     ACKs with Len=0 that confirm the data of the packet before.)
 
-    HOW TO READ IT
-     * Click packet 1 and expand "Transmission Control Protocol": Source Port 63235,
-       Destination Port 5000, Flags: SYN. Packet 2 has SYN+ACK, packet 3 ACK = the
-       3-way handshake. Packets 8-10 are the same for Bob -> two different client ports
-       but the same server port 5000. That proves the server accepts several clients at
-       once (one thread per client).
-     * Click packet 4, bottom pane (bytes/ASCII) or expand the last line "Data":
-       48 45 4c 4c 4f 7c 41 6c 69 63 65 0d 0a = "HELLO|Alice" + CR LF (the line end;
-       that is why Len = 13: 11 characters + 2).
-     * Packets 15 and 17: the same text goes in (MSG|1|Hello Bob) and out to the other
-       client with the sender's name instead of the number (MSG|Alice|Hello Bob).
-     * Packet 21: "BUSY|1" comes 5 ms after Bob's packet 19 -> the rejection.
-     * Packet 23: "ACK|1" arrives 10.0 s after packet 15 -> the programmed 10 s delay.
-       In the packet list watch the "Time" column (View > Time Display Format > Seconds
-       Since Beginning of Capture) or open the Time details under "Frame".
-     * Expand "Internet Protocol Version 4": 127.0.0.1 -> 127.0.0.1, Protocol TCP (6).
-       "Null/Loopback": 4-byte header only, no Ethernet/MAC on loopback.
-     * In the TCP section also see: Sequence Number, Acknowledgment Number, Window size
-       and "TCP payload". The ACK number of the reply = sequence number + payload
-       length (packet 4: seq 1, len 13 -> packet 5 ack 14).
+Step 14. Wireshark: try each small filter, one at a time (type, Enter, look, next):
+    tcp.port == 5000                           the whole chat (all clients)
+    tcp.port == 5000 && tcp.len > 0            only the chat lines (hides handshakes and
+                                               empty ACKs)
+    tcp.flags.syn == 1 && tcp.flags.ack == 0   the connection requests: one per client
+    tcp.flags.fin == 1                         the closing packets
+    tcp.port == 63235                          only Alice's connection (use YOUR port)
+    tcp.port == 63236                          only Bob's connection (use YOUR port)
+    ip.addr == 127.0.0.1                       everything on the loopback address
+    frame contains "BUSY"                      the rejection packet
+    frame contains "ACK|"                      the application ACKs
+    frame contains "Hello"                     the packets carrying the text Hello
 
-    FOLLOW TCP STREAM: right-click packet 4 > Follow > TCP Stream (Ctrl+Alt+Shift+T).
-    You see Alice's whole conversation as text (one side in red, the other in blue):
+Step 15. Wireshark: click packet 1 and expand (triangle on each line): Frame,
+         Null/Loopback, Internet Protocol Version 4, Transmission Control Protocol.
+         Check: Source Port 63235, Destination Port 5000, Flags: SYN. Packet 2 has
+         SYN+ACK, packet 3 ACK = the 3-way handshake; packets 8-10 are the same for Bob:
+         two client ports, same server port 5000 = the server serves several clients at
+         once (one thread per client). IPv4 shows 127.0.0.1 -> 127.0.0.1, Protocol TCP (6);
+         "Null/Loopback" is a 4-byte header, no Ethernet/MAC on loopback.
 
-        HELLO|Alice
-        WELCOME|Alice
-        MSG|1|Hello Bob
-        ACK|1
-        MSG|Bob|Hi again
+Step 16. Wireshark: read the text. Click packet 4 and look at the bottom pane (bytes/
+         ASCII) or expand the last line "Data": 48 45 4c 4c 4f 7c 41 6c 69 63 65 0d 0a =
+         "HELLO|Alice" + CR LF (Len = 13 = 11 characters + 2). Packets 15 and 17: the
+         same text goes in (MSG|1|Hello Bob) and out to the other client with the sender's
+         name instead of the number (MSG|Alice|Hello Bob). Packet 21: "BUSY|1" comes 5 ms
+         after Bob's packet 19. Packet 23: "ACK|1" arrives 10.0 s after packet 15 (watch
+         the Time column; View > Time Display Format > Seconds Since Beginning of
+         Capture). In the TCP section see Sequence Number, Acknowledgment Number, Window
+         size: the reply's ACK number = sequence number + payload length (packet 4: seq 1,
+         len 13 -> packet 5 ack 14).
 
-    Change "Stream" at the bottom (0 -> 1) to see Bob's connection:
+Step 17. Wireshark: FOLLOW TCP STREAM. Right-click packet 4 > Follow > TCP Stream (or
+         Ctrl+Alt+Shift+T). A window shows Alice's whole conversation as text (one side
+         red, the other blue):
+    HELLO|Alice
+    WELCOME|Alice
+    MSG|1|Hello Bob
+    ACK|1
+    MSG|Bob|Hi again
+         Change the "Stream" box at the bottom-right of that window (0 -> 1) to see Bob's
+         connection:
+    HELLO|Bob
+    WELCOME|Bob
+    MSG|Alice|Hello Bob
+    MSG|1|Hi from Bob
+    BUSY|1
+    MSG|2|Hi again
+    ACK|2
+         Click Close; retype the filter tcp.port == 5000 to see the list again.
 
-        HELLO|Bob
-        WELCOME|Bob
-        MSG|Alice|Hello Bob
-        MSG|1|Hi from Bob
-        BUSY|1
-        MSG|2|Hi again
-        ACK|2
+Step 18. Wireshark extras: Statistics > Conversations > TCP tab (2 TCP conversations: one
+         per client); Statistics > Flow Graph (arrows over time: the 10-second gaps).
 
-    Filters for a single client:  tcp.port == 63235 (Alice)   tcp.port == 63236 (Bob)
-    Nice extras: Statistics > Flow Graph (arrows over time: shows the 10-second gaps),
-    Statistics > Conversations > TCP tab (2 TCP conversations).
+PART B - ON TWO MACHINES (server on PC-1, clients on PC-2, wired or wireless)
+Both PCs must be on the same network (same Wi-Fi, or both cabled to the same
+switch/router). The client source file has the server address written in it, so we edit one
+line.
+Step 19. PC-1 (server PC): find its address.
+    ipconfig
+         Read IPv4 Address under "Wireless LAN adapter Wi-Fi" or "Ethernet adapter Ethernet",
+         e.g. 192.168.88.50 (call it <SERVER-IP>).
+Step 20. PC-2: check that PC-1 is reachable:
+    ping <SERVER-IP>
+         You should see replies. (If "Request timed out": firewall/other network.)
+Step 21. PC-1: copy the folder, open PowerShell in it, compile and start the server:
+    javac *.java
+    java Server
+         When Windows Defender Firewall asks "Allow Java to communicate...", tick Private
+         networks and click Allow access. (No pop-up and PC-2 cannot connect: open an
+         Administrator PowerShell on PC-1 and type
+    netsh advfirewall firewall add rule name="Exp18" dir=in action=allow protocol=TCP localport=5000
+         and remove it after the demo with
+    netsh advfirewall firewall delete rule name="Exp18"  )
+Step 22. PC-2: copy the folder. Open Client.java in Notepad and change the line
+    private static final String HOST = "127.0.0.1";
+         so that the text between the quotes is <SERVER-IP>, e.g.
+    private static final String HOST = "192.168.88.50";
+         Save (Ctrl+S). Then in PowerShell in that folder:
+    javac Client.java
+    java Client
+         Enter a name (Alice). Open a second PowerShell on PC-2 (or use another PC-3 with
+         the same edited file) and start  java Client  with the name Bob.
+Step 23. Wireshark on PC-1 (or PC-2): double-click the REAL adapter (Wi-Fi or Ethernet) -
+         NOT loopback, because the traffic now leaves the PC. Display filter:
+    tcp.port == 5000
+         or, to be even narrower,
+    ip.addr == <SERVER-IP> && tcp.port == 5000
+         Chat as in steps 8-11. In the packets you now see Ethernet II with the two PCs'
+         MAC addresses (instead of Null/Loopback) and the real IPs. Stop, save, read like
+         steps 13-17. (Needs two machines; our own test used one PC, so this part is not
+         run in our test run.)
 
-(b) CAPTURE IT YOURSELF
-    1. Open Wireshark. Double-click   Adapter for loopback traffic capture
-       (client and server are on the same PC; Wi-Fi/Ethernet would show nothing).
-       Optional capture filter in the box above the adapter list:   tcp port 5000
-    2. WITH THE CAPTURE RUNNING do Steps 4 to 10 of section 3 (server, Alice, Bob, the
-       messages including the BUSY demo, exit). The whole thing takes about 40 s.
-    3. Click the red square (Stop).
-    4. Type   tcp.port == 5000   in the display filter bar, press Enter.
-    5. Inspect and Follow TCP Stream as in (a). Your client ports will differ.
-    If nothing shows: wrong adapter, or capture started too late - start again.
+Step 24. Clean up: del *.class if the teacher wants a clean folder, and restore HOST to
+         "127.0.0.1" in Client.java.
 
-----------------------------------------------------------------------------------
+
+4. EXPECTED RESULT AND CHECKLIST
+--------------------------------------------------------------------------------
+Tick these:
+  [ ] Server prints "TCP Chat Server started on port 5000" and "Alice joined the chat.",
+      "Bob joined the chat.".
+  [ ] Bob's window shows  [Alice]: Hello Bob; Alice later shows "ACK received for message 1"
+      after about 10 seconds.
+  [ ] The busy demo shows "MESSAGE REJECTED: Server is busy..." and the retry succeeds.
+  [ ] Wireshark (tcp.port == 5000) shows two handshakes to port 5000 (two client ports),
+      readable lines HELLO|, WELCOME|, MSG|, ACK|, BUSY|, and FIN packets at the end.
+  [ ] "ACK|1" appears about 10 s after "MSG|1|Hello Bob"; "BUSY|1" about 5 ms after the
+      rejected message.
+  [ ] Follow TCP Stream shows both conversations as text.
+Show the examiner: three windows (server, Alice, Bob) and the Wireshark list with
+filter tcp.port == 5000, one expanded packet, the Follow TCP Stream window.
+
+
 5. COMMON ERRORS AND FIXES
-----------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
  * 'javac' is not recognized...   JDK missing or not on PATH. Install it, open a NEW
    PowerShell, check with javac -version.
  * Error: Could not find or load main class Server / Client   Wrong folder or not
@@ -273,8 +333,30 @@ Only the chat lines (hide handshakes and empty ACKs):  tcp.port == 5000 && tcp.l
  * Capture empty: use the loopback adapter, filter tcp.port == 5000, start capture first.
 
 ----------------------------------------------------------------------------------
-6. EXPLANATION (BEGINNER FRIENDLY)
-----------------------------------------------------------------------------------
+ * Two-machine test: "Connection timed out" in Client -> wrong HOST in Client.java (re-edit,
+   recompile with javac Client.java), server not running, or the firewall blocks TCP 5000
+   (allow Java on Private networks, or the netsh rule of Step 21). Check with
+   ping <SERVER-IP> first.
+ * Two-machine test: nothing in Wireshark -> you captured on loopback; use Wi-Fi/Ethernet.
+ * You changed Client.java but nothing changed: you did not recompile (javac Client.java).
+ * Wireshark shows nothing for the second window's client: both clients must connect while
+   the capture runs; filter tcp.port == 5000 shows both.
+
+
+6. UNDERSTAND THE ASSIGNMENT (HOW WE IMPLEMENTED IT AND THE CONCEPTS)
+--------------------------------------------------------------------------------
+THE PICTURE OF THE WHOLE SYSTEM
+
+        Alice (Window 2)                 SERVER (Window 1)                 Bob (Window 3)
+        port 63235 (random)              port 5000 (fixed)                 port 63236 (random)
+     +------------------+          +--------------------------+         +------------------+
+     | main thread:     |  TCP     | main thread: accept() in |   TCP   | main thread:     |
+     |  keyboard -> send|<-------->| a loop; per client one   |<------->|  keyboard -> send|
+     | receiver thread: |          | ClientHandler thread     |         | receiver thread: |
+     |  prints incoming |          | (reads lines, broadcasts)|         |  prints incoming |
+     +------------------+          +--------------------------+         +------------------+
+   Every message goes client -> server -> other clients. Clients never connect to each other.
+
 THE QUESTION IN PLAIN WORDS
 Make a chat room. Many people (clients) connect to one central program (server).
 Whatever one person types, the server passes on to the others. "Multithreaded" means the
@@ -363,8 +445,27 @@ WHAT WE DID
   to show the handshakes, the text protocol and the 10-second ACK gap.
 
 ----------------------------------------------------------------------------------
+
+THE MESSAGE FLOW OF ONE CHAT MESSAGE (what you saw in the windows and in Wireshark)
+   Alice types "Hello Bob"
+   1. Client: sequence++ (=1), sends  MSG|1|Hello Bob   (packet 15)
+   2. Server ClientHandler(Alice): globalLock free? yes -> messagePending = true,
+      broadcast to Bob  MSG|Alice|Hello Bob   (packet 17), sleep 10 s ("locked")
+   3. Bob's receiver thread prints  [Alice]: Hello Bob
+   4. After 10 s the server sends  ACK|1  to Alice (packet 23) and unlocks
+   5. Alice's receiver thread sets the reply and notifyAll(); the main thread wakes and prints
+      "ACK received for message 1".
+   If Bob had sent in step 2-4: his handler finds messagePending = true and answers BUSY|1
+   at once (packet 21).
+
+REAL-LIFE COMPARISON
+   TCP chat = a switchboard operator (server) holding a separate phone line (connection) to
+   every person; it carries sentences from one line to the others and only allows one
+   "registered letter" to be in transit at a time (stop-and-wait with BUSY).
+
+
 7. VIVA QUESTIONS AND ANSWERS
-----------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
 Q1. What is TCP?
 A1. Transmission Control Protocol: connection-oriented, reliable, ordered byte stream with
     flow and congestion control.
@@ -499,3 +600,12 @@ Q35. What would be different with UDP (Experiment 19)?
 A35. No connections or handshake, server keeps a client address list, one datagram per
      message, no ACK/BUSY, and no delivery guarantee.
 ==================================================================================
+Q36. How do you run the chat on two computers?
+A36. Server on PC-1 (java Server), on PC-2 change HOST in Client.java to PC-1's IP, recompile,
+    run java Client; allow TCP 5000 in the firewall; capture on Wi-Fi/Ethernet, not loopback.
+Q37. Which filter shows only the chat lines, and which one shows both clients' handshakes?
+A37. tcp.port == 5000 && tcp.len > 0 (chat lines); tcp.flags.syn == 1 && tcp.flags.ack == 0
+    (the two connection requests).
+Q38. What changes in the packets when the chat runs across two machines?
+A38. Loopback's Null header is replaced by Ethernet II with the two MAC addresses; IP
+    addresses are the real LAN addresses; the TCP part (ports, flags, payload) is the same.

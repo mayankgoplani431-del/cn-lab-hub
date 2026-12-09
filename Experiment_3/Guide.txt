@@ -1,203 +1,190 @@
 =====================================================================================
-GUIDE - EXPERIMENT 3 : ERROR DETECTION AND CORRECTION USING HAMMING CODE
+EXPERIMENT 3 - GUIDE
+ERROR DETECTION AND CORRECTION USING HAMMING CODE (7/8-bit ASCII)
+Part A: C++ program    Part B: Java peer-to-peer sender/receiver + Wireshark (port 6003)
 =====================================================================================
 
-1. QUESTION (copied from Question.txt)
+1. QUESTION
 -------------------------------------------------------------------------------------
-Write a program for error detection and correction for 7/8-bit ASCII codes using
-Hamming code. Demonstrate the packets captured traces using Wireshark Packet Analyzer
-Tool for peer to peer mode.
+Official list: "Write a program for error detection and correction for 7/8 bits ASCII
+codes using Hamming Codes or CRC. Demonstrate the packets captured traces using
+Wireshark Packet Analyzer Tool for peer to peer mode."
+(Hamming code is chosen for this experiment; CRC is Experiment 4.)
+
+PLAN:
+ - PART A: a C++ program (HammingCode.cpp) that encodes 7-bit ASCII (or 4-bit) data with
+   Hamming code, lets you damage one bit, then detects and corrects it.
+ - PART B: two Java programs (Hamming_Sender + Hamming_Receiver) that act as two peers
+   and exchange the code words over TCP (127.0.0.1, port 6003); Wireshark captures
+   the packets (peer to peer mode).
+ ("7/8-bit ASCII": a normal ASCII letter has 7 bits. For an 8-bit character the program
+  uses the low 7 bits, e.g. 'A' = 01000001 -> 1000001.)
 
 
-2. WHAT YOU NEED
+2. WHAT YOU NEED (OPEN THESE FIRST)
 -------------------------------------------------------------------------------------
- - Windows PC with MinGW g++ (already installed here: g++ MinGW.org GCC-6.3.0-1 6.3.0).
-   Check with:   g++ --version
- - Java JDK (javac and java) for the peer-to-peer part.  Check with:   javac -version
- - Wireshark with the Npcap "Adapter for loopback traffic capture" (to open/capture the
-   packets). No internet needed.
+Check each tool in PowerShell:
+
+    g++ --version       -> first line like:  g++ (MinGW.org GCC-6.3.0-1) 6.3.0
+    javac -version      -> javac 17.0.x (any version is fine)
+    java -version       -> java version "17.0.x" (any version is fine)
+
+ - Wireshark with Npcap (loopback support). Start menu -> type Wireshark -> it opens. On
+   its start screen you must see an entry "Adapter for loopback traffic capture".
+   (Without it, 127.0.0.1 traffic cannot be captured; see section 5.)
 
 Files in this folder (Experiment_3):
    HammingCode.cpp              standalone C++ program (encode + decode in one program)
    Hamming_Sender.java          peer 1: encodes text into 11-bit Hamming code words, can flip
-                                one bit on purpose, sends them over TCP (127.0.0.1, port 6003)
+                                one bit on purpose, sends them over TCP to 127.0.0.1 port 6003
    Hamming_Receiver.java        peer 2: listens on port 6003, finds the error position,
                                 corrects it, prints the recovered text
    Experiment_3_capture.pcapng  ready-made Wireshark capture of the peer-to-peer run (22 packets)
    Question.txt                 the question and short run instructions
    Guide.txt                    this file
+Both parts use the SAME code word layout, so results agree ('A' = 1000001 ->
+00100001001 in both). No other file has to be created; everything is already here.
 
-The guide has two parts: PART A = standalone C++ program, PART B = peer to peer (sender +
-receiver over TCP) captured with Wireshark. Both use the SAME code word layout, so the
-results agree (e.g. 'A' = 1000001 -> 00100001001 in both).
-
-
-3. STEP-BY-STEP
--------------------------------------------------------------------------------------
-PART A - STANDALONE C++ PROGRAM (HammingCode.cpp)
-
-Step 1. Open PowerShell and go to this folder. Type:
+How to open PowerShell INSIDE the folder: open the Experiment_3 folder in File Explorer
+-> click the address bar -> type  powershell  -> press Enter. Or in any PowerShell window:
 
     cd "C:\path\to\Experiment_3"
 
-   (Or open the folder in File Explorer, click the address bar, type powershell, Enter.)
+(put your real folder path in the quotes). For Part B you need TWO PowerShell windows,
+both opened this way (call them Window 1 and Window 2).
 
-Step 2. Compile. Type:
+
+3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
+-------------------------------------------------------------------------------------
+------ PART A - C++ PROGRAM (HammingCode.cpp), no network, no Wireshark ------
+
+Step 1. PowerShell window 1 (inside Experiment_3). Compile:
 
     g++ HammingCode.cpp -o HammingCode.exe
 
-   Nothing is printed when it works; HammingCode.exe appears in the folder.
+   You should see: nothing printed. HammingCode.exe appears in the folder.
 
-Step 3. Run. Type:
+Step 2. Run it:
 
     .\HammingCode.exe
 
-   You see:   ===== HAMMING ERROR CORRECTION =====
-              Enter 4-bit or 7-bit binary data:
+   You should see:
+        ===== HAMMING ERROR CORRECTION =====
+        Enter 4-bit or 7-bit binary data:
 
-Step 4. Type the data bits and press Enter. For the question (7-bit ASCII) use the
-   letter A = 65 = 1000001:
+Step 3. Type the 7 ASCII bits of the letter A (65 = 1000001) and press Enter:
 
     1000001
 
-   You see the SENDER block:
+   You should see the SENDER block:
         Original Data : 1000001
         Hamming Code  : 00100001001
+   and then the prompt "Enter received code:".
 
-Step 5. At "Enter received code:" type the code the receiver gets.
-   (a) No error - type the same code:
+Step 4. (a) NO ERROR: type the same code word and press Enter:
 
     00100001001
 
+   You should see:
         No error detected.
         Corrected Code: 00100001001
         Original Data : 1000001
 
-   (b) Make an error - run again (Step 3) with 1000001 and type the code with bit 7
-       flipped (the 7th digit from the left changed 0 -> 1):
+Step 5. (b) WITH ERROR: start again (.\HammingCode.exe), type 1000001 and Enter, and at
+   "Enter received code:" type the code with the 7th digit from the left flipped (0 -> 1):
 
     00100011001
 
+   You should see:
         Error detected at bit: 7
         Error corrected.
         Corrected Code: 00100001001
         Original Data : 1000001
+   The program found WHICH bit (7) was wrong, flipped it back and removed the parity
+   bits to give back the original data.
 
-   The program found WHICH bit (7) was wrong, flipped it back, and removed the
-   parity bits to give back the original data.
-
-REAL RUNS (copied from the real program)
-
- Run A - 7-bit data, no error
-        Enter 4-bit or 7-bit binary data: 1000001
-        Original Data : 1000001
-        Hamming Code  : 00100001001
-        Enter received code: 00100001001
-        No error detected.
-        Corrected Code: 00100001001
-        Original Data : 1000001
-
- Run B - 7-bit data, error in data bit (position 7)    received: 00100011001
-        Error detected at bit: 7
-        Error corrected.
-        Corrected Code: 00100001001
-        Original Data : 1000001
-
- Run C - error in a PARITY bit (position 1 = p1), received: 10100001001
+Step 6. More runs to show the examiner (each time start .\HammingCode.exe again):
+   - Error in a PARITY bit: data 1000001, received 10100001001
         Error detected at bit: 1
         Error corrected.
         Corrected Code: 00100001001
         Original Data : 1000001
-        Same for p8: received 00100000001 -> Error detected at bit: 8.
-        A data bit at position 9: received 00100001101 -> Error detected at bit: 9.
-
- Run D - error in position 3, received: 00000001001
-        Error detected at bit: 3
-        Corrected Code: 00100001001   Original Data : 1000001
-
- Run E - TWO wrong bits (positions 1 and 2), received: 11100001001
+     (p8: received 00100000001 -> Error detected at bit: 8. A data bit at position 9:
+      received 00100001101 -> Error detected at bit: 9.)
+   - TWO wrong bits (positions 1 and 2): data 1000001, received 11100001001
         Error detected at bit: 3        <- WRONG position (Hamming fixes only ONE bit)
         Corrected Code: 11000001001
-        Original Data : 0000001         <- wrong data: 2-bit errors cannot be corrected
-
- Run F - bad length, e.g. data 101
-        Only 4-bit or 7-bit binary data is allowed!
-        (typing a received code of the wrong length prints:  Invalid received code!)
-
- Other 7-bit examples (computed by the program):
-        a = 1100001  ->  Hamming Code 10111001001
-        0000000 -> 00000000000 ;  1111111 -> 11111111111 ;  0100001 -> 01011001001
- A real ASCII 8-bit character: use the low 7 bits (e.g. 'A' = 01000001 -> 1000001).
-
- Run G - 4-bit data (Hamming(7,4)), no error: data 1011
-        Enter 4-bit or 7-bit binary data: 1011
-        Original Data : 1011
+        Original Data : 0000001         <- wrong data
+   - 4-bit data (Hamming(7,4)): data 1011
         Hamming Code  : 0110011
-        Enter received code: 0110011
-        No error detected.
-        Corrected Code: 0110011
-        Original Data : 1011
-
- Run H - 4-bit data, one wrong bit (position 6), received: 0110001
+     received 0110011 -> No error detected. received 0110001 (bit 6 flipped) ->
         Error detected at bit: 6
         Error corrected.
         Corrected Code: 0110011
         Original Data : 1011
-        Every position 1 to 7 works the same way (data 1011, code 0110011):
-          1110011 -> bit 1     0010011 -> bit 2     0100011 -> bit 3    0111011 -> bit 4
-          0110111 -> bit 5     0110001 -> bit 6     0110010 -> bit 7
-        (each is corrected back to 0110011 and the data 1011 is recovered).
-
- Run I - 4-bit data, TWO wrong bits (positions 1 and 2), received: 1010011
-        Error detected at bit: 3        <- WRONG position (only ONE bit can be fixed)
-        Corrected Code: 1000011
-        Original Data : 0011            <- wrong data
-
- All 16 four-bit inputs and their code words (this program's real output):
+   - Bad length, data 101:   Only 4-bit or 7-bit binary data is allowed!
+     (a received code of the wrong length prints:  Invalid received code!)
+   Other 7-bit examples (computed by the program):
+        a = 1100001  ->  10111001001      0000000 -> 00000000000
+        1111111 -> 11111111111            0100001 -> 01011001001
+   All 16 four-bit inputs and their code words:
         0000 -> 0000000    0001 -> 1101001    0010 -> 0101010    0011 -> 1000011
         0100 -> 1001100    0101 -> 0100101    0110 -> 1100110    0111 -> 0001111
         1000 -> 1110000    1001 -> 0011001    1010 -> 1011010    1011 -> 0110011
         1100 -> 0111100    1101 -> 1010101    1110 -> 0010110    1111 -> 1111111
- Tested: every one of the 16 four-bit words (and all 128 seven-bit words) is accepted
- as "No error detected", and a flip of any single bit (7 positions for 4-bit data, 11
- for 7-bit data) is found at the right position and corrected (1664 checks, 0 failures).
+   Every single-bit error (positions 1-7 for 4-bit data: 1110011 -> bit 1, 0010011 ->
+   bit 2, 0100011 -> bit 3, 0111011 -> bit 4, 0110111 -> bit 5, 0110001 -> bit 6,
+   0110010 -> bit 7) is found and corrected (tested: 1664 checks, 0 failures).
 
 
-PART B - PEER TO PEER OVER TCP (Hamming_Sender.java + Hamming_Receiver.java)
+------ PART B - PEER TO PEER OVER TCP (Hamming_Sender + Hamming_Receiver) ------
 
-The sender is one program, the receiver is another. They talk over TCP on this PC
-(127.0.0.1, port 6003). Each ASCII character becomes one 11-bit code word that is sent as
-one text line. You need TWO PowerShell windows.
-
-Step B1. In BOTH windows go to this folder:
-
-    cd "C:\path\to\Experiment_3"
-
-Step B2. Compile (in one window, once). Nothing is printed when it works:
+Step 7. COMPILE. PowerShell window 1 (inside Experiment_3):
 
     javac Hamming_Sender.java Hamming_Receiver.java
 
-   (javac *.java also works, it compiles every .java file in the folder.)
-   It creates Hamming_Sender.class and Hamming_Receiver.class.
+   You should see: nothing printed. Hamming_Sender.class and Hamming_Receiver.class
+   appear in the folder. (javac *.java also works.)
 
-Step B3. (Optional, for Wireshark) start the capture NOW, see section 4, so that the
-   handshake is recorded. Skip this step if you only want to run the programs.
+Step 8. OPEN THE SECOND WINDOW. Open a second PowerShell inside Experiment_3 (Explorer
+   address bar -> powershell -> Enter, or cd "C:\path\to\Experiment_3"). Window 1 will
+   run the receiver, Window 2 the sender.
 
-Step B4. Window 1 - start the RECEIVER FIRST:
+Step 9. START WIRESHARK FIRST (so that the handshake is recorded):
+   a) Start menu -> Wireshark -> click it. The start screen lists the adapters.
+   b) Find the box "...using this capture filter" (above the adapter list, shows
+      "Enter a capture filter ..."). Click in it and type this EXACT text (it records only
+      this experiment):
+
+    tcp port 6003
+
+      (the box turns green when the filter is valid.)
+   c) Double-click "Adapter for loopback traffic capture" in the list.
+      (For traffic between two PCs you would use "Wi-Fi" or "Ethernet" instead, but here
+      both programs run on this PC, so ONLY the loopback adapter shows the packets.)
+   d) The packet list opens and stays empty (nothing is running yet). Leave Wireshark open.
+
+Step 10. WINDOW 1 - start the RECEIVER FIRST (it must wait for the sender):
 
     java Hamming_Receiver
 
-   You see:
+   Press Enter. You should see (and then it just waits, cursor sits there = normal):
         ===== HAMMING RECEIVER (peer to peer) =====
         Receiver is listening on port 6003...
-   It now waits (the cursor just sits there). That is normal.
 
-Step B5. Window 2 - start the SENDER:
+Step 11. WINDOW 2 - start the SENDER (CLEAN transmission, nothing corrupted):
 
     java Hamming_Sender
 
-   Type the text Hi and Enter, then 0 (= do not corrupt anything) and Enter.
-   Real screen (what you type is the text after each colon):
+   Press Enter. At the first question type the text Hi and press Enter:
+
+    Hi
+
+   At "Which character number to corrupt" type 0 (= corrupt nothing) and press Enter:
+
+    0
+
+   You should see in Window 2:
         ===== HAMMING SENDER (peer to peer) =====
         Enter text to send (ASCII): Hi
         Character 'H'  ASCII 72  7-bit 1001000  Hamming code 00110010000
@@ -207,7 +194,7 @@ Step B5. Window 2 - start the SENDER:
         Sent code word 2: 01101011001
         All code words sent. Connection closed.
 
-   Window 1 (receiver) now shows, for the CLEAN transmission:
+   Window 1 (receiver) now shows:
         Sender connected: /127.0.0.1
 
         --- Code word 1 ---
@@ -226,10 +213,23 @@ Step B5. Window 2 - start the SENDER:
 
         Sender closed the connection.
         Recovered message  : Hi
-   The receiver program then ends by itself (one sender per run).
+   The receiver ends by itself (it serves one sender per run), so its prompt returns.
 
-Step B6. Run again (receiver first, then sender) but now CORRUPT one bit: type Hi, then
-   2 (character number 2 = 'i'), then 7 (bit position 7):
+Step 12. SECOND RUN WITH A CORRUPTED BIT (Wireshark keeps capturing, do not stop it).
+   Window 1: start the receiver again FIRST:
+
+    java Hamming_Receiver
+
+   Window 2: start the sender, then type  Hi  Enter,  2  Enter (character number 2 = 'i'),
+   7  Enter (bit position 7):
+
+    java Hamming_Sender
+
+    Hi
+    2
+    7
+
+   You should see in Window 2:
         Enter text to send (ASCII): Hi
         Character 'H'  ASCII 72  7-bit 1001000  Hamming code 00110010000
         Character 'i'  ASCII 105  7-bit 1101001  Hamming code 01101011001
@@ -240,7 +240,7 @@ Step B6. Run again (receiver first, then sender) but now CORRUPT one bit: type H
         Sent code word 2: 01101001001
         All code words sent. Connection closed.
 
-   Receiver (Window 1) for the CORRUPTED transmission:
+   Window 1 (receiver):
         --- Code word 1 ---
         Received code word : 00110010000
         Syndrome           : 0  -> No error detected.
@@ -257,58 +257,86 @@ Step B6. Run again (receiver first, then sender) but now CORRUPT one bit: type H
 
         Sender closed the connection.
         Recovered message  : Hi
-
    The channel damaged bit 7 of 'i', the receiver computed syndrome 7, flipped bit 7 back
-   and still recovered the right character, so the message is 'Hi' in both runs.
-   You can try any bit position 1-11 (also parity bits 1, 2, 4, 8). Flipping TWO bits is
-   not possible here; Hamming code corrects only ONE bit per code word (see Run E/I above).
+   and still recovered 'i'. You may try any bit position 1-11 (also parity bits 1, 2, 4, 8).
+   Only ONE bit per code word can be corrected.
 
-The code word agrees with Part A: the C++ program given data 1001000 prints Hamming Code
-00110010000, and for 1101001 it prints 01101011001; typing 01101001001 as the received code
-gives "Error detected at bit: 7" there as well.
+Step 13. STOP THE CAPTURE. In Wireshark click the red square (Stop) in the toolbar.
+   You should now see about 22 packets (11 per run) in the packet list (columns: No.,
+   Time, Source, Destination, Protocol, Length, Info).
 
-How the Java programs work (short):
- - Hamming_Sender: reads the text; for each character takes the low 7 bits (ASCII),
-   encode() computes p1,p2,p4,p8 with even parity and builds
-   p1 p2 d0 p4 d1 d2 d3 p8 d4 d5 d6 (the same layout as HammingCode.cpp); optionally flips
-   one bit; opens a TCP Socket to 127.0.0.1:6003 and sends each code word with println
-   (the text plus CR LF); then closes the socket.
- - Hamming_Receiver: opens a ServerSocket on port 6003, accept() waits for the sender,
-   reads line by line, findErrorPosition() XORs the bits of each parity group (the same
-   idea as in HammingCode.cpp), the failing checks add up to the error position, the bit
-   is flipped, the parity bits (positions 1,2,4,8) are removed and the remaining 7 bits are
-   turned back into a character.
+Step 14. SHOW ONLY OUR TRAFFIC. In the green display filter bar (just below the toolbar)
+   click, type this and press Enter:
 
+    tcp.port == 6003
 
-4. WIRESHARK PART
--------------------------------------------------------------------------------------
-The peer-to-peer run (Part B) is real network traffic (TCP on the loopback adapter), so
-Wireshark can show it. The standalone C++ program (Part A) produces no packets.
+   (Display filter = hides packets after capture; capture filter "tcp port 6003" from
+   Step 9 decided what was recorded at all.) Other filters to show the examiner (type each
+   in the green bar, Enter; clear with the X at the right end of the bar):
 
-A ready capture is in this folder: Experiment_3_capture.pcapng (22 packets, two TCP
-connections: first the clean run, then the run with bit 7 of 'i' flipped, both with the text Hi).
+    ip.addr == 127.0.0.1             all packets from/to this PC (loopback)
+    tcp.flags.syn == 1               only the handshake opening packets (SYN and SYN-ACK)
+    tcp.flags.fin == 1               only the closing packets (FIN)
+    tcp.len > 0                      only packets that carry data (the code words)
+    tcp.stream eq 0                  only the first connection (clean run)
+    tcp.stream eq 1                  only the second connection (corrupted run)
+    frame contains "01101001001"     the one packet with the damaged code word
+    frame contains "01101011001"     the packet with the correct code word of 'i'
 
-Option 1 - just open the ready capture:
-   Double-click Experiment_3_capture.pcapng (or open Wireshark -> File -> Open).
+Step 15. READ THE PACKETS (what to point at):
+   - Frames 1-3 = SYN, SYN+ACK, ACK = the TCP 3-way handshake (sender port is random,
+     e.g. 61322; the receiver is always 6003).
+   - Click the first PSH,ACK frame (Info shows [PSH, ACK] ... Len=13): this is the code
+     word of 'H'. Frame 6 = code word of 'i' (clean). The ACK frames after them are the
+     receiver's acknowledgements. FIN,ACK frames close the connection.
+   - In the middle pane (Packet Details) click the small arrow to expand:
+        Frame            - length of the captured packet
+        Null/Loopback    - the 4-byte loopback header (there is no real Ethernet on
+                           loopback; on Wi-Fi you would see Ethernet II with MAC addresses)
+        Internet Protocol Version 4 - Source 127.0.0.1, Destination 127.0.0.1
+        Transmission Control Protocol - Source Port, Destination Port (6003), Seq, Ack,
+                           Flags (SYN/ACK/PSH/FIN), Len: 13
+        Data             - the payload
+   - Bottom pane (Packet Bytes): for a data frame you see 30 30 31 31 30 30 31 30 30 30
+     30 0d 0a on the left and 00110010000 on the right: the code word as ASCII text plus
+     CR LF (0d 0a). 11 digits + 2 = 13 bytes.
+   - Right-click a data frame -> Follow -> TCP Stream. A window opens that shows the text
+     sent (00110010000 and 01101011001). Close it with the "Close" button or Back.
+     Then type tcp.stream eq 1 in the filter bar, follow that stream too: it shows
+     00110010000 and 01101001001 - the damaged bit 7 is visible in the capture.
+   - Compare the 'i' frame of the clean run with the 'i' frame of the corrupted run
+     (frame 6 versus frame 17): the two code words differ in exactly one position, the
+     7th digit. That is the single-bit error the receiver corrected.
+   - Wireshark shows the data as it was sent. The correction happens inside the receiver
+     program, not in the network.
 
-Option 2 - capture it yourself:
-   1. Open Wireshark. On the start screen double-click "Adapter for loopback traffic
-      capture" (this is the Npcap loopback adapter; traffic to 127.0.0.1 only appears there).
-      Better: type  tcp port 6003  into the "Capture filter" box before starting, so that
-      only this experiment is recorded.
-   2. Capturing starts. Now run Part B: start the receiver, then the sender (Steps B4-B6).
-   3. After the sender prints "Connection closed", click the red Stop square.
-   4. In the display filter bar (green bar at the top) type:   tcp.port == 6003   and Enter.
-   5. File -> Save As... to keep the capture, e.g. Experiment_3_capture.pcapng.
-   Command-line alternative (needs no mouse):
+Step 16. SAVE THE CAPTURE. In Wireshark: menu File -> Save As... -> in "File name" type
+   Experiment_3_capture (type pcapng) -> choose the Experiment_3 folder -> Save.
+   (If a file with this name exists, choose another name such as my_capture3.)
+
+Step 17. OR USE THE READY FILE. If you cannot capture (for example no Npcap), open the
+   ready file instead: Wireshark -> File -> Open -> pick Experiment_3_capture.pcapng from
+   this folder -> Open. Then continue from Step 14 (filters).
+
+Step 18. (optional, command line, no mouse) read the ready capture in PowerShell:
+
+    & "C:\Program Files\Wireshark\tshark.exe" -r Experiment_3_capture.pcapng -T fields -e frame.number -e frame.len -e tcp.srcport -e tcp.dstport -e tcp.flags.str -e tcp.len
+    & "C:\Program Files\Wireshark\tshark.exe" -r Experiment_3_capture.pcapng -z "follow,tcp,ascii,0" -q
+
+   You should see (second command):
+        Follow: tcp,ascii   Filter: tcp.stream eq 0
+        Node 0: 127.0.0.1:61322    Node 1: 127.0.0.1:6003
+        13
+        00110010000
+        13
+        01101011001
+   (use ,1 instead of ,0 for the corrupted run: 00110010000 and 01101001001).
+   To capture from the command line instead of the GUI:
       & "C:\Program Files\Wireshark\dumpcap.exe" -i "\Device\NPF_Loopback" -f "tcp port 6003" -w Experiment_3_capture.pcapng
-      (Ctrl+C to stop; run  & "C:\Program Files\Wireshark\dumpcap.exe" -D  to list adapters.)
-      and read it:  & "C:\Program Files\Wireshark\tshark.exe" -r Experiment_3_capture.pcapng
+      (Ctrl+C to stop; & "C:\Program Files\Wireshark\dumpcap.exe" -D lists the adapters.)
 
-What the ready capture shows (display filter tcp.port == 6003). The sender's port is chosen
-by Windows at random each run (here 61322 for the clean run, 61323 for the corrupted run), the
-receiver is always 6003. Your port numbers and frame lengths for the 3-way handshake can differ
-slightly; the structure is the same. Frame length includes the 4-byte loopback header.
+TABLE OF THE READY CAPTURE (filter tcp.port == 6003). Frame length includes the 4-byte
+loopback header; your port numbers can differ a little, the structure is the same.
 
  Clean run (TCP stream 0, sender port 61322):
    Frame  Len  Direction        Flags     What it is
@@ -323,37 +351,26 @@ slightly; the structure is the same. Frame length includes the 4-byte loopback h
    9      44   6003 -> 61322    ACK       receiver acknowledges the FIN
    10     44   6003 -> 61322    FIN, ACK  receiver closes its side
    11     44   61322 -> 6003    ACK       last ACK, connection finished
-
  Corrupted run (TCP stream 1, sender port 61323), frames 12-22: the same pattern.
-   12-14 handshake (SYN, SYN-ACK, ACK)
-   15    57   DATA 00110010000   ('H', not damaged)
-   17    57   DATA 01101001001   ('i' with bit 7 flipped; the correct word was 01101011001)
-   19-22 FIN / ACK / FIN / ACK
-   Frames 16 and 18 are the ACKs of the data frames, 19 is the sender's FIN.
+   12-14 handshake; 15 DATA 00110010000 ('H', not damaged); 17 DATA 01101001001 ('i' with
+   bit 7 flipped; the correct word was 01101011001); 16 and 18 are the ACKs; 19-22 FIN/ACK.
 
-How to look at it in Wireshark:
- - Click frame 4, look at the middle pane: "Transmission Control Protocol ... Len: 13" and
-   at the bottom (bytes pane) the payload 30 30 31 31 30 30 31 30 30 30 30 0d 0a, which is
-   the ASCII text "00110010000" followed by CR LF. The 11 digits are the Hamming code word.
- - Right-click a data frame -> Follow -> TCP Stream: you see the lines sent
-   (00110010000 and 01101011001). Filter tcp.stream eq 1 and follow it to see
-   00110010000 and 01101001001: the damaged bit 7 is visible in the capture.
- - Compare frame 6 (clean) with frame 17 (corrupted): the two words differ in exactly one
-   position (the 7th digit, 1 -> 0). That is the single-bit error the receiver corrected.
- - Handshake = frames 1-3 (SYN, SYN-ACK, ACK); close = FIN frames (8, 10).
- - Note: the capture is the channel. The Hamming correction happens inside the receiver
-   program, not in the network: Wireshark shows the wrong bits exactly as they were sent.
 
-Same thing in the terminal (all real output from this capture):
-   & "C:\Program Files\Wireshark\tshark.exe" -r Experiment_3_capture.pcapng -T fields -e frame.number -e frame.len -e tcp.srcport -e tcp.dstport -e tcp.flags.str -e tcp.len
-   & "C:\Program Files\Wireshark\tshark.exe" -r Experiment_3_capture.pcapng -z "follow,tcp,ascii,0" -q
-        Follow: tcp,ascii   Filter: tcp.stream eq 0
-        Node 0: 127.0.0.1:61322    Node 1: 127.0.0.1:6003
-        13
-        00110010000
-        13
-        01101011001
-   (the same command with ,1 instead of ,0 shows stream 1: 00110010000 and 01101001001)
+4. EXPECTED RESULT AND CHECKLIST
+-------------------------------------------------------------------------------------
+Tick these:
+ [ ] Part A: data 1000001 gives Hamming Code 00100001001.
+ [ ] Part A: received 00100001001 -> "No error detected."; received 00100011001 ->
+     "Error detected at bit: 7", corrected, original data 1000001.
+ [ ] Part B clean run: receiver prints Syndrome 0 for both code words, "Recovered message : Hi".
+ [ ] Part B corrupted run: Syndrome 7 for code word 2, corrected, "Recovered message : Hi".
+ [ ] Wireshark (filter tcp.port == 6003): SYN, SYN-ACK, ACK, then PSH-ACK data frames of
+     13 bytes each, ACKs, FIN/ACK close - twice (stream 0 and stream 1).
+ [ ] Follow TCP Stream shows 00110010000 / 01101011001 (stream 0) and 00110010000 /
+     01101001001 (stream 1); they differ in the 7th digit of the second line.
+ [ ] The capture is saved (File -> Save As) or the ready Experiment_3_capture.pcapng is open.
+Show the examiner: the programs' output, the Wireshark window with the filter, the
+handshake, one data frame with its bytes, and Follow TCP Stream.
 
 
 5. COMMON ERRORS AND FIXES
@@ -363,258 +380,329 @@ Same thing in the terminal (all real output from this capture):
  - 'HammingCode.exe' is not recognized -> in PowerShell write the .\ :
        .\HammingCode.exe
  - "Permission denied" while linking -> the old .exe is still running; close it.
- - "Only 4-bit or 7-bit binary data is allowed!" -> you typed a different number of
-   bits, or a character other than 0/1. For an ASCII letter type exactly 7 bits.
- - "Invalid received code!" -> the received code must be 7 digits (for 4-bit data)
-   or 11 digits (for 7-bit data), 0 and 1 only, no spaces.
- - Error position in the message "outside the received code": more than one bit was
-   wrong; Hamming can fix only a single bit.
+ - "Only 4-bit or 7-bit binary data is allowed!" -> you typed a different number of bits,
+   or a character other than 0/1. For an ASCII letter type exactly 7 bits.
+ - "Invalid received code!" -> the received code must be 7 digits (for 4-bit data) or 11
+   digits (for 7-bit data), 0 and 1 only, no spaces.
+ - "Error position outside the received code" -> more than one bit was wrong; Hamming can
+   fix only a single bit.
  - 'javac' or 'java' is not recognized -> the JDK is not installed or not in PATH; open a
    new PowerShell window after installing it, check with  javac -version.
  - Sender prints "Cannot connect. Start Hamming_Receiver first." -> the receiver is not
-   running yet. Start java Hamming_Receiver in the first window, wait for "listening", then
-   start the sender.
- - Receiver prints "Address already in use" / "Error: Address already in use: bind" -> an old
-   receiver is still running on port 6003 (or another program uses it). Close the old window
-   (Ctrl+C) and run it again.
+   running yet. Start java Hamming_Receiver in Window 1, wait for "listening", then start
+   the sender.
+ - Receiver prints "Address already in use" / "Error: Address already in use: bind" -> an
+   old receiver is still running on port 6003. Close the old window (Ctrl+C in it) and run
+   it again.
  - "Error: Could not find or load main class Hamming_Sender" -> you are not inside the
    Experiment_3 folder, or you did not compile (run javac again).
- - The receiver window stays silent after "listening" -> that is normal until you start the sender.
+ - The receiver window stays silent after "listening" -> normal until the sender runs.
  - Wireshark shows no packets -> you captured on Wi-Fi/Ethernet instead of "Adapter for
-   loopback traffic capture", or the capture filter/display filter has the wrong port (use 6003).
-   If the loopback adapter is missing, Npcap was installed without loopback support.
- - You see the capture of the wrong run -> clear the capture or save it under another name,
-   and always start the capture BEFORE the sender, otherwise the SYN packets are missing.
+   loopback traffic capture", or the filter has the wrong port (use 6003). If the loopback
+   adapter is missing in the list, Npcap was installed without loopback support (re-run the
+   Npcap installer and tick "Support loopback traffic").
+ - SYN packets are missing -> you started the capture AFTER the sender. Start Wireshark's
+   capture first, then the receiver, then the sender.
+ - You see packets of an earlier run -> File -> Close (Don't save) and start a new capture, or
+   save under another name.
 
 
-6. EXPLANATION
+6. UNDERSTAND THE ASSIGNMENT (HOW WE IMPLEMENTED IT AND THE CONCEPTS)
 -------------------------------------------------------------------------------------
-What does the question mean?
+(a) THE CONCEPT FROM ZERO
    When data travels, noise can flip a bit. Hamming code adds a few extra check bits
-   (parity bits) so the receiver can detect an error AND know exactly which bit is
-   wrong, and fix it. ASCII characters have 7 bits (or 8 with a parity bit), so we
-   show it for a 7-bit character.
-   Analogy: you tell a friend 3 numbers and also tell them 3 "check sums". If one
-   number is mis-heard, the sums that disagree point to the culprit.
+   (parity bits) so the receiver can detect an error AND know exactly which bit is wrong,
+   and fix it (forward error correction). ASCII characters have 7 bits (or 8 with a
+   parity bit), so we show it for a 7-bit character.
+   Analogy: you tell a friend 3 numbers and also tell them 3 "check sums". If one number
+   is mis-heard, the sums that disagree point to the culprit.
 
-How many parity bits?  Smallest r with  2^r >= m + r + 1.
-   4 data bits: r = 3  (7-bit code word, Hamming(7,4)).
-   7 data bits: r = 4  (11-bit code word).  (8 data bits would need r = 4, 12 bits.)
+   How many parity bits? Smallest r with  2^r >= m + r + 1  (m = data bits).
+      4 data bits: r = 3 (7-bit code word, Hamming(7,4)).
+      7 data bits: r = 4 (11-bit code word).  (8 data bits would need r = 4, 12 bits.)
 
-Where do the parity bits go?  Positions that are powers of 2: 1, 2, 4, 8. Data bits
+   Where do the parity bits go? Positions that are powers of 2: 1, 2, 4, 8. Data bits
    fill the other positions: 3, 5, 6, 7, 9, 10, 11 (for 4 data bits only 3, 5, 6, 7).
-   Positions are counted from 1, from the LEFT of the code word. The first data bit
-   you type (d0) goes to the first free position, the next one to the next, and so on.
-   Each parity bit p(n) checks the positions whose binary number has the bit n set:
+   Positions are counted from 1, from the LEFT of the code word. Each parity bit p(n)
+   checks the positions whose binary number has the bit n set:
         p1 : positions 1,3,5,7,9,11      (binary xxx1)
         p2 : positions 2,3,6,7,10,11     (binary xx1x)
         p4 : positions 4,5,6,7           (binary x1xx)
         p8 : positions 8,9,10,11         (binary 1xxx)
    Even parity: choose each parity bit so that the number of 1s in its group is even.
-   For 4 data bits only p1, p2, p4 exist (the groups are cut at position 7):
-        p1 : positions 1,3,5,7     p2 : positions 2,3,6,7     p4 : positions 4,5,6,7
+   For 4 data bits only p1, p2, p4 exist (groups cut at position 7):
+        p1 : 1,3,5,7     p2 : 2,3,6,7     p4 : 4,5,6,7
 
-WORKED EXAMPLE (data 1000001, the letter A):
-   Data bits  d0..d6 = 1 0 0 0 0 0 1 go to positions 3,5,6,7,9,10,11.
-   Position:   1  2  3  4  5  6  7  8  9  10 11
-   Content:    p1 p2 1  p4 0  0  0  p8 0  0  1
-   p1 = bits at 3,5,7,9,11 = 1,0,0,0,1  -> two 1s -> p1 = 0
-   p2 = bits at 3,6,7,10,11 = 1,0,0,0,1 -> p2 = 0
-   p4 = bits at 5,6,7        = 0,0,0     -> p4 = 0
-   p8 = bits at 9,10,11      = 0,0,1     -> one 1 -> p8 = 1
-   Code word: 0 0 1 0 0 0 0 1 0 0 1 = 00100001001  (matches the program)
+   Picture of the layout (7 data bits, 11 positions):
+        position:  1  2  3  4  5  6  7  8  9  10 11
+        content :  p1 p2 d0 p4 d1 d2 d3 p8 d4 d5 d6
 
-WORKED EXAMPLE, 4 bits (data 1011):
-   Data bits  d0..d3 = 1 0 1 1 go to positions 3,5,6,7.
-   Position:   1  2  3  4  5  6  7
-   Content:    p1 p2 1  p4 0  1  1
-   p1 = bits at 3,5,7 = 1,0,1 -> two 1s   -> p1 = 0
-   p2 = bits at 3,6,7 = 1,1,1 -> three 1s -> p2 = 1
-   p4 = bits at 5,6,7 = 0,1,1 -> two 1s   -> p4 = 0
-   Code word: 0 1 1 0 0 1 1 = 0110011  (matches the program)
-   Receiver, received 0110001 (position 6 flipped): check1 (1,3,5,7) = 0,1,0,1 -> 0;
-   check2 (2,3,6,7) = 1,1,0,1 -> 1; check4 (4,5,6,7) = 0,0,0,1 -> 1. Read check4 check2
-   check1 = 110 binary = 6 -> bit 6 is wrong -> flip it -> 0110011.
+   WORKED EXAMPLE (data 1000001, the letter A):
+      Data bits d0..d6 = 1 0 0 0 0 0 1 go to positions 3,5,6,7,9,10,11.
+      Position:   1  2  3  4  5  6  7  8  9  10 11
+      Content:    p1 p2 1  p4 0  0  0  p8 0  0  1
+      p1 = bits at 3,5,7,9,11 = 1,0,0,0,1  -> two 1s -> p1 = 0
+      p2 = bits at 3,6,7,10,11 = 1,0,0,0,1 -> p2 = 0
+      p4 = bits at 5,6,7        = 0,0,0     -> p4 = 0
+      p8 = bits at 9,10,11      = 0,0,1     -> one 1 -> p8 = 1
+      Code word: 0 0 1 0 0 0 0 1 0 0 1 = 00100001001  (matches the program)
 
-   Receiver, 7-bit example, error in position 7 (received 00100011001): recompute the four checks
-   over the received bits (all bits in each group, including the parity bit):
-   check1 (1,3,5,7,9,11) = 0,1,0,1,0,1 -> three 1s -> 1
-   check2 (2,3,6,7,10,11)= 0,1,0,1,0,1 -> 1
-   check4 (4,5,6,7)      = 0,0,0,1     -> 1
-   check8 (8,9,10,11)    = 1,0,0,1     -> 0
-   Read check8 check4 check2 check1 = 0111 binary = 7  -> bit 7 is wrong -> flip it.
-   If all checks are 0 -> number 0 -> no error.
+   WORKED EXAMPLE, 4 bits (data 1011):
+      Data bits d0..d3 = 1 0 1 1 go to positions 3,5,6,7.
+      Position:   1  2  3  4  5  6  7
+      Content:    p1 p2 1  p4 0  1  1
+      p1 = bits at 3,5,7 = 1,0,1 -> two 1s   -> p1 = 0
+      p2 = bits at 3,6,7 = 1,1,1 -> three 1s -> p2 = 1
+      p4 = bits at 5,6,7 = 0,1,1 -> two 1s   -> p4 = 0
+      Code word: 0 1 1 0 0 1 1 = 0110011  (matches the program)
+      Receiver, received 0110001 (position 6 flipped): check1 (1,3,5,7) = 0,1,0,1 -> 0;
+      check2 (2,3,6,7) = 1,1,0,1 -> 1; check4 (4,5,6,7) = 0,0,0,1 -> 1. Read check4 check2
+      check1 = 110 binary = 6 -> bit 6 is wrong -> flip it -> 0110011.
 
-How the code works (HammingCode.cpp):
- - parity(a,b,c,d): XORs four '0'/'1' characters. XOR gives 1 for an odd number of 1s,
-   which is exactly the even-parity bit to add.
- - hammingEncode(data): if the data has 4 bits it builds 7 bits (p1,p2,p4) with the
-   layout  p1 p2 d0 p4 d1 d2 d3 ; otherwise 11 bits using p1,p2,p4,p8 with the layout
-   p1 p2 d0 p4 d1 d2 d3 p8 d4 d5 d6. In both cases the data bits keep the order in
-   which they were typed (an earlier version of the 4-bit branch stored them reversed,
-   which made its parity bits disagree with the receiver; this is fixed).
- - findErrorPosition(code): loops parityPosition = 1,2,4,8...; for each, XORs all bits
-   whose position has that bit set ((position & parityPosition) != 0). Each failed
-   check adds its weight (1,2,4,8) to  error  -> the final number is the position.
- - hammingDecode(code): if error==0 prints "No error detected."; if error <= length it
-   prints "Error detected at bit: N", flips code[N-1] (strings count from 0) and
-   prints "Error corrected."; else prints "Error position is outside the received code."
- - extractData(code): removes positions that are powers of 2 (the test
-   (position & (position-1)) == 0) to give back the data.
- - isBinary(): checks only 0/1. main(): reads data, shows Original Data and Hamming
-   Code (SENDER), asks the received code (RECEIVER), then decodes and prints.
+   Receiver, 7-bit example, error in position 7 (received 00100011001): recompute the four
+   checks over the received bits (all bits in each group, including the parity bit):
+      check1 (1,3,5,7,9,11)  = 0,1,0,1,0,1 -> three 1s -> 1
+      check2 (2,3,6,7,10,11) = 0,1,0,1,0,1 -> 1
+      check4 (4,5,6,7)       = 0,0,0,1     -> 1
+      check8 (8,9,10,11)     = 1,0,0,1     -> 0
+      Read check8 check4 check2 check1 = 0111 binary = 7 -> bit 7 is wrong -> flip it.
+      If all checks are 0 -> number 0 -> no error.
 
-What the output means: "Hamming Code" is what is transmitted; you type the "received
-   code" yourself (flip a bit to simulate noise); the receiver reports the position,
-   fixes it and prints the corrected code and the original data.
+   Peer to peer mode: two programs on equal footing exchange data directly with each other
+   over a TCP connection, with no middle server. One peer sends (Hamming_Sender), the
+   other receives (Hamming_Receiver). The "noisy channel" is simulated by the sender
+   flipping one bit. Wireshark sits on the loopback adapter and records every packet of
+   that connection.
 
-What "peer to peer mode" means here: two programs on equal footing exchange data
-   directly with each other over a TCP connection, with no middle server. One peer sends
-   (Hamming_Sender), the other receives (Hamming_Receiver). The "noisy channel" is
-   simulated by the sender flipping one bit. Wireshark sits on the loopback adapter and
-   records every packet of that connection: the TCP 3-way handshake, the code words as
-   plain text in the payload, the ACKs and the FIN closing.
+   TCP in one picture (what Wireshark shows):
+        Sender (random port)                      Receiver (6003)
+            |---- SYN ---------------------------->|   1. 3-way handshake
+            |<--- SYN, ACK ------------------------|
+            |---- ACK ---------------------------->|
+            |---- PSH,ACK  "00110010000\r\n" ----->|   2. data (one line per character)
+            |<--- ACK -----------------------------|
+            |---- PSH,ACK  "01101011001\r\n" ----->|
+            |<--- ACK -----------------------------|
+            |---- FIN, ACK ----------------------->|   3. connection close
+            |<--- ACK -----------------------------|
+            |<--- FIN, ACK ------------------------|
+            |---- ACK ---------------------------->|
 
-What we did: compiled with g++, ran with a 7-bit ASCII value, typed the same code
-   (no error), typed a code with one bit changed (error found and corrected), and
-   showed that two errors cannot be corrected. Then compiled the Java sender/receiver,
-   sent the text Hi once cleanly and once with bit 7 of 'i' flipped, captured both on the
-   loopback adapter with capture filter tcp port 6003 and read the code words in the
-   TCP payload of frames 4, 6, 15 and 17.
+(b) HOW WE IMPLEMENTED IT
+   PART A - HammingCode.cpp, in blocks:
+    - parity(a,b,c,d): XORs four '0'/'1' characters. XOR gives 1 for an odd number of 1s,
+      which is exactly the even-parity bit to add.
+    - hammingEncode(data): if the data has 4 bits it builds 7 bits (p1,p2,p4) with the
+      layout  p1 p2 d0 p4 d1 d2 d3 ; otherwise 11 bits using p1,p2,p4,p8 with the layout
+      p1 p2 d0 p4 d1 d2 d3 p8 d4 d5 d6. The data bits keep the order in which they were
+      typed.
+    - findErrorPosition(code): loops parityPosition = 1,2,4,8...; for each, XORs all bits
+      whose position has that bit set ((position & parityPosition) != 0). Each failed check
+      adds its weight (1,2,4,8) to  error  -> the final number is the position (the
+      syndrome).
+    - hammingDecode(code): if error == 0 prints "No error detected."; if error <= length it
+      prints "Error detected at bit: N", flips code[N-1] (strings count from 0) and prints
+      "Error corrected."; else prints "Error position is outside the received code."
+    - extractData(code): removes positions that are powers of 2 (the test
+      (position & (position-1)) == 0) to give back the data.
+    - isBinary(): checks only 0/1. main(): reads data, shows Original Data and Hamming Code
+      (SENDER), asks the received code (RECEIVER), then decodes and prints.
+   PART B - the Java programs:
+    - Hamming_Sender: reads the text; for each character takes the low 7 bits (ASCII);
+      encode() computes p1,p2,p4,p8 with even parity and builds
+      p1 p2 d0 p4 d1 d2 d3 p8 d4 d5 d6 (same layout as HammingCode.cpp); optionally flips
+      one bit (your "character number" and "bit position" answers); opens a TCP Socket to
+      127.0.0.1:6003 and sends each code word with println (text plus CR LF); closes.
+    - Hamming_Receiver: opens a ServerSocket on port 6003, accept() waits for the sender,
+      reads line by line, findErrorPosition() XORs the bits of each parity group, the failing
+      checks add up to the error position (syndrome), that bit is flipped, the parity bits
+      (positions 1,2,4,8) are removed and the remaining 7 bits become a character again.
+   Why the receiver is started first: a server must be listening (accept) before a client
+   can connect; otherwise the sender prints "Cannot connect".
+
+(c) WHAT THE OUTPUT PROVES
+   - "Syndrome 7" = the failing parity checks 1+2+4 = 7: the 7th bit is wrong. Syndrome 0 =
+     all checks passed = no error.
+   - Same code word in the program and in the Wireshark payload (e.g. 01101011001) proves
+     the program really sent what we think it sent; the one-digit difference between the
+     clean and the corrupted frame is the injected error.
+   - Wireshark fields: SYN/SYN-ACK/ACK = connection set-up; Len: 13 = 11 digits + CR LF;
+     PSH = push the data to the application; ACK numbers confirm received bytes; FIN = close.
+   - Why 13 bytes: each bit is sent as a text character '0' or '1' (0x30/0x31) so the code
+     word is readable in Wireshark. A real link would send the 11 bits as bits.
+   - Wireshark shows the data as sent; the correction is done by the receiver program
+     afterwards, not by the network.
+
+(d) REAL-LIFE AND COMPARISONS
+   - Hamming code (forward error correction) is used in ECC RAM, satellites, deep-space
+     links where re-sending is costly.
+   - Hamming corrects 1 bit but needs extra bits; CRC (Experiment 4) only detects but
+     catches bursts cheaply; parity detects 1 bit only. TCP itself also has a checksum:
+     a really damaged packet would be dropped by TCP, which is why the errors here are
+     made inside the application data (the program flips the bit before sending).
+   - Loopback (127.0.0.1) never leaves the PC; capturing between two PCs on Wi-Fi would
+     show an Ethernet II header with MAC addresses instead of Null/Loopback.
+
+   What we did: compiled with g++, ran with a 7-bit ASCII value, typed the same code (no
+   error), typed a code with one bit changed (error found and corrected), and showed that
+   two errors cannot be corrected. Then compiled the Java sender/receiver, sent the text Hi
+   once cleanly and once with bit 7 of 'i' flipped, captured both on the loopback adapter
+   with capture filter tcp port 6003 and read the code words in the TCP payload of frames
+   4, 6, 15 and 17.
 
 
 7. VIVA QUESTIONS AND ANSWERS
 -------------------------------------------------------------------------------------
-Q1. What is Hamming code?
-A1. An error-correcting code that adds parity bits at power-of-2 positions so that a
-    single-bit error can be located and corrected.
+ Q1. What is Hamming code?
+ A1. An error-correcting code that adds parity bits at power-of-2 positions so that a
+     single-bit error can be located and corrected.
 
-Q2. Who invented it?
-A2. Richard W. Hamming (Bell Labs, 1950).
+ Q2. Who invented it?
+ A2. Richard W. Hamming (Bell Labs, 1950).
 
-Q3. What is the Hamming distance?
-A3. The number of bit positions in which two code words differ. Hamming code has
-    minimum distance 3.
+ Q3. What is the Hamming distance?
+ A3. The number of bit positions in which two code words differ. Hamming code has minimum
+     distance 3.
 
-Q4. How many errors can it detect and correct?
-A4. Detects up to 2 errors, corrects 1 (distance 3: d-1 detect, (d-1)/2 correct).
-    (Plain Hamming(7,4) may mis-correct a 2-bit error - Run E.)
+ Q4. How many errors can it detect and correct?
+ A4. Detects up to 2 errors, corrects 1 (distance 3: d-1 detect, (d-1)/2 correct). (Plain
+     Hamming(7,4) may mis-correct a 2-bit error.)
 
-Q5. What is a parity bit? Even vs odd parity?
-A5. An extra bit making the count of 1s even (even parity) or odd (odd parity). This
-    program uses even parity.
+ Q5. What is a parity bit? Even vs odd parity?
+ A5. An extra bit making the count of 1s even (even parity) or odd (odd parity). This
+     program uses even parity.
 
-Q6. How many parity bits for 7 data bits?
-A6. 4, because 2^4 = 16 >= 7 + 4 + 1 = 12. (2^3 = 8 is < 11, not enough.)
+ Q6. How many parity bits for 7 data bits?
+ A6. 4, because 2^4 = 16 >= 7 + 4 + 1 = 12. (2^3 = 8 is < 11, not enough.)
 
-Q7. Formula?
-A7. 2^r >= m + r + 1, m = data bits, r = parity bits.
+ Q7. Formula?
+ A7. 2^r >= m + r + 1, m = data bits, r = parity bits.
 
-Q8. Why are parity bits at positions 1, 2, 4, 8?
-A8. Each such position has exactly one binary 1 bit, so each parity bit takes part in
-    only its own group of positions; the failing checks add up to the error position.
+ Q8. Why are parity bits at positions 1, 2, 4, 8?
+ A8. Each such position has exactly one binary 1 bit, so each parity bit takes part in only
+     its own group of positions; the failing checks add up to the error position.
 
-Q9. What does the syndrome / error word mean?
-A9. The binary number formed by the parity checks (check8 check4 check2 check1); it
-    is the position of the wrong bit, 0 = no error.
+ Q9. What does the syndrome / error word mean?
+ A9. The binary number formed by the parity checks (check8 check4 check2 check1); it is
+     the position of the wrong bit, 0 = no error.
 
-Q10. Which positions does p4 check?
-A10. 4,5,6,7 (and 12,13,... in longer codes).
+ Q10. Which positions does p4 check?
+ A10. 4,5,6,7 (and 12,13,... in longer codes).
 
-Q11. Code length for 7 data bits? For 4 data bits?
-A11. 11 bits; 7 bits (Hamming(7,4)).
+ Q11. Code length for 7 data bits? For 4 data bits?
+ A11. 11 bits; 7 bits (Hamming(7,4)).
 
-Q12. How does the receiver know a parity bit itself is wrong?
-A12. It treats it like any bit: the syndrome equals the parity bit's position (1,2,4,8).
+ Q12. How does the receiver know a parity bit itself is wrong?
+ A12. It treats it like any bit: the syndrome equals the parity bit's position (1,2,4,8).
 
-Q13. What happens if 2 bits are changed?
-A13. The result is a wrong position, so the program "corrects" a wrong bit (Run E).
-    Hamming(7,4) cannot reliably handle 2 errors; extended Hamming (extra overall
-    parity) can detect them.
+ Q13. What happens if 2 bits are changed?
+ A13. The result is a wrong position, so the program "corrects" a wrong bit. Hamming(7,4)
+      cannot reliably handle 2 errors; extended Hamming (extra overall parity) can detect
+      them.
 
-Q14. What does  (position & parityPosition)  do in the code?
-A14. Bitwise AND tests whether the position number contains that parity bit
-    (e.g. 7 = 111 contains 1, 2 and 4).
+ Q14. What does  (position & parityPosition)  do in the code?
+ A14. Bitwise AND tests whether the position number contains that parity bit (e.g.
+      7 = 111 contains 1, 2 and 4).
 
-Q15. Why  code[errorPosition - 1] ?
-A15. Hamming positions count from 1, but C++ string indexes start at 0.
+ Q15. Why  code[errorPosition - 1] ?
+ A15. Hamming positions count from 1, but C++ string indexes start at 0.
 
-Q16. Why does the code use XOR?
-A16. XOR of bits = 1 when the number of 1s is odd, which is the even-parity bit.
+ Q16. Why does the code use XOR?
+ A16. XOR of bits = 1 when the number of 1s is odd, which is the even-parity bit.
 
-Q17. What does extractData do?
-A17. Removes the bits at power-of-2 positions, leaving only the data bits.
+ Q17. What does extractData do?
+ A17. Removes the bits at power-of-2 positions, leaving only the data bits.
 
-Q18. Why does the program accept only 4 or 7 bits?
-A18. Hamming(7,4) for 4 data bits and an 11-bit code for 7-bit ASCII; other lengths
-    would need other parity layouts that the program does not have.
+ Q18. Why does the program accept only 4 or 7 bits?
+ A18. Hamming(7,4) for 4 data bits and an 11-bit code for 7-bit ASCII; other lengths would
+      need other parity layouts that the program does not have.
 
-Q19. What is 7-bit vs 8-bit ASCII?
-A19. Standard ASCII uses 7 bits (0-127); the 8th bit is sometimes a parity bit or used
-    for extended characters. We encode the 7 bits.
+ Q19. What is 7-bit vs 8-bit ASCII?
+ A19. Standard ASCII uses 7 bits (0-127); the 8th bit is sometimes a parity bit or used for
+      extended characters. We encode the 7 bits.
 
-Q20. Hamming code vs CRC?
-A20. Hamming can correct 1-bit errors (forward error correction) but costs more bits;
-    CRC only detects errors, but catches burst errors cheaply.
+ Q20. Hamming code vs CRC?
+ A20. Hamming can correct 1-bit errors (forward error correction) but costs more bits; CRC
+      only detects errors, but catches burst errors cheaply.
 
-Q21. What is FEC and when is it used?
-A21. Forward error correction: the receiver fixes the error without asking for a
-    resend; used in memory (ECC RAM), satellite, where retransmission is costly.
+ Q21. What is FEC and when is it used?
+ A21. Forward error correction: the receiver fixes the error without asking for a resend;
+      used in memory (ECC RAM) and satellite links, where retransmission is costly.
 
-Q22. What is the code rate of the 11-bit code?
-A22. 7/11 data per transmitted bit (about 64 percent).
+ Q22. What is the code rate of the 11-bit code?
+ A22. 7/11 data per transmitted bit (about 64 percent).
 
-Q23. Code word for data 1000001?
-A23. 00100001001 (p1=0, p2=0, p4=0, p8=1).
+ Q23. Code word for data 1000001?
+ A23. 00100001001 (p1=0, p2=0, p4=0, p8=1).
 
-Q24. In Run B, why did it say bit 7?
-A24. Checks 1, 2 and 4 failed (1+2+4 = 7); check 8 passed.
+ Q24. In the 7-bit example, why did it say bit 7?
+ A24. Checks 1, 2 and 4 failed (1+2+4 = 7); check 8 passed.
 
-Q25. Which bit would a flipped p8 give?
-A25. Only check8 fails -> syndrome 8 -> "Error detected at bit: 8".
+ Q25. Which bit would a flipped p8 give?
+ A25. Only check8 fails -> syndrome 8 -> "Error detected at bit: 8".
 
-Q26. What if the error is in the parity bit - is the data still correct?
-A26. Yes; the program flips the parity bit back and the extracted data is unchanged.
+ Q26. What if the error is in a parity bit - is the data still correct?
+ A26. Yes; the program flips the parity bit back and the extracted data is unchanged.
 
-Q27. What is the code word for 4-bit data 1011 and how is it built?
-A27. 0110011. Layout p1 p2 d0 p4 d1 d2 d3 = p1 p2 1 p4 0 1 1; even parity gives
-    p1 = 1^0^1 = 0, p2 = 1^1^1 = 1, p4 = 0^1^1 = 0.
+ Q27. What is the code word for 4-bit data 1011 and how is it built?
+ A27. 0110011. Layout p1 p2 d0 p4 d1 d2 d3 = p1 p2 1 p4 0 1 1; even parity gives
+      p1 = 1^0^1 = 0, p2 = 1^1^1 = 1, p4 = 0^1^1 = 0.
 
-Q28. What happens in the 4-bit case if bit 6 of 0110011 is flipped?
-A28. check4 = 1, check2 = 1, check1 = 0 -> 110 binary = 6, so "Error detected at bit: 6"
-    and the program flips bit 6 back.
+ Q28. What happens in the 4-bit case if bit 6 of 0110011 is flipped?
+ A28. check4 = 1, check2 = 1, check1 = 0 -> 110 binary = 6, so "Error detected at bit: 6"
+      and the program flips bit 6 back.
 
+ Q29. What does "peer to peer mode" mean in this experiment?
+ A29. Two programs (sender and receiver) talk directly to each other over a TCP connection
+      on equal terms, without a central server in between. Here: Hamming_Sender connects to
+      Hamming_Receiver on 127.0.0.1 port 6003.
 
-Q29. What does "peer to peer mode" mean in this experiment?
-A29. Two programs (sender and receiver) talk directly to each other over a TCP connection on
-    equal terms, without a central server in between. Here: Hamming_Sender connects to
-    Hamming_Receiver on 127.0.0.1 port 6003.
+ Q30. Which protocol and port carry the code words, and why TCP?
+ A30. TCP, receiver port 6003 (the sender gets a random port such as 61322). TCP gives a
+      reliable, ordered byte stream, so the experiment can focus on the bit errors we
+      create ourselves (TCP's own checksum would otherwise drop a really corrupted packet).
 
-Q30. Which protocol and port carry the code words, and why TCP?
-A30. TCP, receiver port 6003 (the sender gets a random port such as 61322). TCP gives a
-    reliable, ordered byte stream, so the experiment can focus on the bit errors we create
-    ourselves (TCP's own checksum would otherwise drop a really corrupted packet).
+ Q31. What do you see in Wireshark for one run, in order?
+ A31. Frames 1-3: SYN, SYN-ACK, ACK (3-way handshake). Then one PSH-ACK data frame per code
+      word (13 bytes = 11 digits + CR LF), each followed by an ACK from the receiver. At the
+      end FIN-ACK from each side with their ACKs (connection close).
 
-Q31. What do you see in Wireshark for one run, in order?
-A31. Frames 1-3: SYN, SYN-ACK, ACK (3-way handshake). Then one PSH-ACK data frame per code
-    word (13 bytes = 11 digits + CR LF), each followed by an ACK from the receiver. At the
-    end FIN-ACK from each side with their ACKs (connection close).
+ Q32. Where is the Hamming code word visible in the capture, and how do you show the error?
+ A32. In the TCP payload (bytes pane or Follow TCP Stream) as plain ASCII digits, e.g.
+      01101011001 in the clean run and 01101001001 in the corrupted run. They differ in the
+      7th digit: that is the flipped bit. Wireshark shows the data as sent; the correction
+      is done by the receiver program afterwards.
 
-Q32. Where is the Hamming code word visible in the capture, and how do you show the error?
-A32. In the TCP payload (bytes pane or Follow TCP Stream) as plain ASCII digits, e.g.
-    01101011001 in the clean run and 01101001001 in the corrupted run. They differ in the
-    7th digit: that is the flipped bit. Wireshark shows the data as sent; the correction
-    is done by the receiver program afterwards.
+ Q33. Why does Wireshark not capture this on the Wi-Fi/Ethernet adapter?
+ A33. 127.0.0.1 traffic never leaves the PC; it goes through the loopback interface, so you
+      must capture on "Adapter for loopback traffic capture" (Npcap loopback).
 
-Q33. Why does Wireshark not capture this on the Wi-Fi/Ethernet adapter?
-A33. 127.0.0.1 traffic never leaves the PC; it goes through the loopback interface, so you
-    must capture on "Adapter for loopback traffic capture" (Npcap loopback).
+ Q34. What capture filter and display filter did you use?
+ A34. Capture filter  tcp port 6003  (decided before capturing, Berkeley Packet Filter
+      syntax); display filter  tcp.port == 6003  (applied to what is already captured).
 
-Q34. What capture filter and display filter did you use?
-A34. Capture filter  tcp port 6003  (decided before capturing, Berkeley Packet Filter
-    syntax); display filter  tcp.port == 6003  (applied to what is already captured).
+ Q35. Why is the frame 13 bytes of TCP data although a code word has only 11 bits?
+ A35. The code word is sent as 11 text characters (one byte each) plus the line end CR LF
+      (2 bytes) = 13 bytes. Each bit is a character '0' or '1' (0x30 / 0x31), so the code
+      word is readable in Wireshark. A real link would send the 11 bits as bits.
 
-Q35. Why is the frame 13 bytes of TCP data although a code word has only 11 bits?
-A35. The code word is sent as 11 text characters (one byte each) plus the line end CR LF
-    (2 bytes) = 13 bytes. Each bit is a character '0' or '1' (0x30 / 0x31), so the code word
-    is readable in Wireshark. A real link would send the 11 bits as bits, not as text.
+ Q36. What is the difference between a capture filter and a display filter?
+ A36. A capture filter (BPF, e.g. tcp port 6003) is set before starting and decides which
+      packets are stored. A display filter (e.g. tcp.port == 6003) only hides packets that
+      are already captured and can be changed any time.
+
+ Q37. What are SYN, ACK, PSH and FIN?
+ A37. TCP flags: SYN = open a connection (synchronise sequence numbers), ACK = acknowledge
+      received data, PSH = deliver the data to the application now, FIN = close my side.
+
+ Q38. Why is the sender's port different every time but the receiver's always 6003?
+ A38. The server (receiver) listens on a fixed, agreed port; the client (sender) gets a
+      random temporary (ephemeral) port from the operating system for each connection.
+
+ Q39. Which layers do you see in the Wireshark detail pane for this capture?
+ A39. Frame, Null/Loopback (instead of Ethernet), IPv4 (127.0.0.1 to 127.0.0.1), TCP and the
+      Data (our code word).
+
+ Q40. Does Wireshark show that the error was corrected?
+ A40. No. It shows only the packets as sent (including the damaged bit); the correction
+      is done by the receiver program.

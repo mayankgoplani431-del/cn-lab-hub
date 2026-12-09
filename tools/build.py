@@ -278,7 +278,7 @@ def fmt_guide(text):
         nxt = lines[i + 1].strip() if i + 1 < n else ""
         if re.fullmatch(r"[=\-]{8,}", s):
             out.append('<span class="rule"></span>')
-        elif re.match(r"^\d{1,2}\.\s+[A-Z].{2,90}$", s) and re.fullmatch(r"-{8,}", nxt):
+        elif re.match(r"^\d{1,2}\.\s+[A-Z].{2,90}$", ln.rstrip()) and re.fullmatch(r"-{8,}", nxt):
             hid = f"s{len(toc) + 1}"
             toc.append((hid, s))
             out.append(f'<span class="h" id="{hid}">{esc(s)}</span>')

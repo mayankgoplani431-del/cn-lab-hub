@@ -21,4 +21,4 @@ Test: on PC0 open Desktop > Command Prompt and run
 The first ping after opening the file may lose a packet while ARP and the wireless link come up; run it twice.
 Replies mean the wired and wireless LAN work. The Windows commands to practise (ping, pathping, ipconfig /all, arp -a, netstat, nbtstat, nslookup, route print, tracert, nmap) are listed in Commands.txt.
 
-Files in this folder: Commands.txt (commands to type / paste), the .pkt Packet Tracer file.
+Files in this folder: Guide.txt (click-by-click run-sheet, explanation, viva), Commands.txt (commands to type / paste), Question.txt, the .pkt Packet Tracer file. nmap is an optional separate download (nmap.org); the other commands need nothing extra.

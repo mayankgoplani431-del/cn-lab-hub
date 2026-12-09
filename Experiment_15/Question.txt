@@ -21,6 +21,6 @@ Test: on PC-A1 open Desktop > Command Prompt and run
     ping 192.168.10.202
     tracert 192.168.10.202
 
-Files in this folder: Commands.txt (commands to type / paste), the .pkt Packet Tracer file.
+Files in this folder: Guide.txt (click-by-click run-sheet, concepts, viva), Commands.txt (commands to type / paste), the .pkt Packet Tracer file.
 
 NOTE: The first ping may lose a few packets while ARP warms up; run it again. Test: from PC-A1 ping 192.168.10.202, then tracert 192.168.10.202.

@@ -7,20 +7,23 @@ To develop a multithreaded chat application using UDP sockets for message exchan
 
 HOW TO RUN
 ----------
-Open TWO terminal windows (PowerShell or Command Prompt). In BOTH, go to this folder:
+The full click-by-click steps (Wireshark filters, two clients, two machines) are in Guide.txt.
+Open THREE terminal windows (PowerShell). In ALL of them go to this folder:
     cd "<path to>\CN_Final_Submission\Experiment_19"
 
 Step 1 - compile once (any one window):
     javac *.java
 
-Step 2 - Window 1: start the SERVER FIRST (it must be running before the CLIENT):
+Step 2 - start Wireshark on "Adapter for loopback traffic capture" (display filter: udp.port == 5001).
+
+Step 3 - Window 1: start the SERVER FIRST:
     java Server
 
-Step 3 - Window 2: start the CLIENT:
+Step 4 - Window 2 and Window 3: start a CLIENT in each and give different names (Alice, Bob), then chat:
     java Client
-
-Start the CLIENT in TWO (or more) separate windows (Window 2 and Window 3), enter a different name in each and chat. Type exit to leave.
-Close the programs with Ctrl+C if they do not stop by themselves.
+Every message is forwarded to the other clients (no ACK in UDP).
+Type exit to leave. Stop the server with Ctrl+C. Stop the Wireshark capture and apply the filter.
+To run on two machines: change HOST in Client.java to the server PC's IP, recompile, capture on Wi-Fi/Ethernet.
 
 Source files in this folder: Client.java, Server.java
-(Wireshark_Steps.txt and the .pcapng capture, if present, show how the traffic was captured.)
+Ready capture: Experiment_19_capture.pcapng

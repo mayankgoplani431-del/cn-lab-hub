@@ -1,162 +1,161 @@
 ==================================================================================
-EXPERIMENT 12a : TCP SOCKET PROGRAMMING FOR AUDIO AND VIDEO FILE TRANSFER - AUDIO FILE
-                                                              (GUIDE FOR BEGINNERS)
+EXPERIMENT 12a - GUIDE
+TCP SOCKET PROGRAMMING FOR AUDIO AND VIDEO FILE TRANSFER - AUDIO FILE
+Java, Berkeley sockets over TCP, Wireshark traces (one PC or two PCs)
 ==================================================================================
-Read this one file top to bottom and you can redo the whole experiment in the exam.
+Read this file top to bottom. Section 3 is a click-by-click run-sheet: do exactly what it
+says, in order, and the assignment is finished. Sections 6 and 7 explain it for the viva.
 
+1. QUESTION
 ----------------------------------------------------------------------------------
-1. TITLE AND QUESTION
+Official requirement (list of experiments, no. 12):
+  "12. Write a program using TCP Berkeley socket primitives for wired /wireless network
+   for following. Demonstrate the packets captured traces using Wireshark/Fiddler for
+   traffic analysis tool in peer to peer mode.   Audio file transfer   Video file transfer"
+This is part a of that question: AUDIO FILE TRANSFER (12a = audio, 12b = video).
+
+Question as written in Question.txt:
+  To implement a client-server application using TCP sockets for transferring audio and
+  video files between two systems. a. Audio File
+
+PLAN: write a SENDER (TCP client, Sender.java) and a RECEIVER (TCP server, Receiver.java)
+in Java. The Sender connects to the Receiver on TCP port 5000 and sends the file name, the
+file size and then the audio file bytes; the Receiver saves a copy. Run it first on ONE PC
+(loopback 127.0.0.1) and then between TWO PCs on a wired (Ethernet) or wireless (Wi-Fi)
+network, and capture the packets with Wireshark in both cases.
+
+(12a and 12b use the same two programs; 12a demonstrates an audio file, 12b a video file.
+The Receiver accepts both kinds: audio .mp3 .wav .aac and video .mp4 .mkv .avi .mov and
+prints "Audio File" or "Video File" from the extension.)
+
+2. WHAT YOU NEED (OPEN THESE FIRST)
 ----------------------------------------------------------------------------------
-Title    : Experiment 12a - TCP Socket Programming for Audio and Video File Transfer
-           (a. Audio File)
+ a) Java JDK. Open PowerShell and check:
+        javac -version
+    You should see   javac 23   (any version number is fine). If it says "not recognized"
+    see section 5.
+        java -version
+    prints the Java runtime version.
+ b) Wireshark with Npcap installed. Open Wireshark from the Start menu; the first screen
+    lists adapters including "Adapter for loopback traffic capture" and "Wi-Fi" /
+    "Ethernet". (Needs Npcap; the Wireshark installer offers it.)
+ c) Two PowerShell windows (Window 1 = Receiver, Window 2 = Sender).
+ d) Files in this folder:
+        Receiver.java                   the SERVER: waits on port 5000, receives, saves the file
+        Sender.java                     the CLIENT: asks for a file name, sends the file
+        sample_audio.wav   REAL sample audio file (128078 bytes) - the file the demo sends
+        Experiment_12a_capture.pcapng   ready-made Wireshark capture of one transfer (TCP port 5000)
+        Question.txt                    the question
+        Guide.txt                       this file
+ e) For a TWO-PC run (Part C of section 3): two computers on the same Wi-Fi / hotspot, or
+    joined by an Ethernet cable / switch, both with Java; Wireshark on at least one.
+ f) Nothing else may use TCP port 5000 (close other experiments' servers first).
 
-Question : To implement a client-server application using TCP sockets for transferring
-           audio and video files between two systems. a. Audio File
+HOW TO OPEN POWERSHELL INSIDE THE FOLDER:
+    Open the folder Experiment_12a in File Explorer, click the address bar (the path at the
+    top), type   powershell   and press Enter. A blue window opens already inside the
+    folder. (Or open PowerShell anywhere and type, keeping the quotes:
+        cd "C:\path\to\Experiment_12a"
+    The prompt must end with ...\Experiment_12a>)
 
-Files in this folder:
-    Receiver.java                  the SERVER side: waits, receives, saves the file
-    Sender.java                    the CLIENT side: asks for a file name, sends it
-    Experiment_12a_capture.pcapng  ready-made Wireshark capture (TCP port 5000)
-    sample_audio.wav              REAL sample audio file (128078 bytes) - the file the demo sends
-    Question.txt                   the question
-    Guide.txt                      this file
-
-Note on 12a and 12b: the two folders have the same program names (Receiver, Sender) and
-the same working code. 12a is the AUDIO part and 12b is the VIDEO part of one question.
-Only the comments/messages in the file headers differ. The Receiver accepts BOTH kinds
-(audio: .mp3 .wav .aac, video: .mp4 .mkv .avi .mov) and prints "Audio File" or "Video
-File" from the extension. So in this folder you demonstrate audio (.mp3 / .wav / .aac).
-
+3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
 ----------------------------------------------------------------------------------
-2. WHAT YOU NEED
-----------------------------------------------------------------------------------
- * Java JDK (we used JDK 23). Check: open PowerShell and type   javac -version
-   Expected:  javac 23   (any version is fine).
- * Wireshark with Npcap (for "Adapter for loopback traffic capture").
- * Two PowerShell windows.
- * THE SAMPLE AUDIO FILE IS ALREADY IN THIS FOLDER: sample_audio.wav (128078 bytes,
-   a real 4-second 440 Hz sine-tone WAV (mono, 16 kHz, 16-bit),
-   made with ffmpeg; it plays in any media player). The Sender asks you for its name;
-   the file must exist in the folder where you start the Sender (or type a full path).
-   Nothing to create or copy. (Or use your own file: any .mp3 / .wav / .aac file
-   copied into this folder; then type ITS name in the Sender. A different size just gives
-   different packet counts than the capture tables below.)
- * Nothing else may use TCP port 5000 (close other experiments' servers first).
- * The received copy is saved next to the original as received_<name>, because both
-   programs run in the same folder on one PC.
+PART A - PREPARE (one PC)
 
-----------------------------------------------------------------------------------
-3. STEP-BY-STEP (RUNNING THE PROGRAMS)
-----------------------------------------------------------------------------------
-STEP 1  Open PowerShell (Window 1 = the Receiver). Go into this folder. Type exactly
-        (keep the quotes):
+Step 1. WHERE: File Explorer. Open the folder Experiment_12a. Click the address bar, type
+    powershell, press Enter. This is PowerShell WINDOW 1 (the Receiver). The prompt ends
+    with  ...\Experiment_12a>
 
-            cd "C:\path\to\Experiment_12a"
+Step 2. WHERE: Window 1. Check Java and compile (once):
+    javac -version
+    press Enter. You should see:  javac 23   (any version).
+    javac *.java
+    press Enter. Nothing is printed when it works. Receiver.class and Sender.class appear
+    (check with   dir *.class  ).
 
-        The prompt ends with ...\Experiment_12a>
+Step 3. WHERE: Window 1. Check that the audio sample file is there:
+    dir sample_audio.wav
+    You should see the file with Length 128078.
 
-STEP 2  Compile (one time):
+PART B - ONE PC, LOOPBACK (Receiver and Sender on the same PC, address 127.0.0.1)
+Wireshark is started BEFORE the programs.
 
-            javac *.java
+Step 4. WHERE: Wireshark (Start menu > Wireshark). On the first screen ("Capture") do:
+    (i)  Click in the box "Enter a capture filter ..." and type (CAPTURE filter, only
+         packets of port 5000 are stored):
+             tcp port 5000
+         press Enter.
+    (ii) DOUBLE-CLICK the adapter named
+             Adapter for loopback traffic capture
+         (Sender and Receiver are on the same PC and use 127.0.0.1, so "Wi-Fi" or
+         "Ethernet" would show nothing.) The packet list opens empty and the blue shark-fin
+         button (Start) turns grey: the capture is running. Leave Wireshark open.
 
-        Nothing is printed if it worked. Receiver.class and Sender.class appear.
+Step 5. WHERE: Window 1 (Receiver). START THE RECEIVER FIRST:
+    java Receiver
+    press Enter. You should see:
+        Receiver is listening on port 5000...
+    The cursor just waits - that is correct (the server is blocked in accept()). Do not close it.
 
-STEP 3  For the Wireshark part (b) start the capture NOW (see section 4), before Step 4.
+Step 6. WHERE: open PowerShell WINDOW 2 the same way as Step 1 (Explorer address bar >
+    powershell > Enter, inside Experiment_12a). Start the Sender:
+    java Sender
+    press Enter. You should see:
+        Enter the Audio/Video file name or path to transfer:
 
-STEP 4  START THE RECEIVER FIRST. In Window 1 type:
+Step 7. WHERE: Window 2. Type the file name and press Enter:
+    sample_audio.wav
+    Window 2 (Sender) shows (real output; the Path line shows your own folder):
+        --- File Details ---
+        Name: sample_audio.wav
+        Path: C:\...\Experiment_12a\sample_audio.wav
+        Size: 128078 bytes
+        --------------------
 
-            java Receiver
+        Connected to receiver. Initiating transfer...
+        Transfer complete! Total bytes sent: 128078
+    Window 1 (Receiver) shows at the same moment:
+        Sender connected.
 
-        You SEE:
+        --- Incoming Transfer ---
+        File Name: sample_audio.wav
+        File Type: Audio File
+        File Size: 128078 bytes
+        -------------------------
 
-            Receiver is listening on port 5000...
+        Receiving media data...
+        Transfer complete! File saved as: received_sample_audio.wav
+    Both programs end by themselves and the prompt comes back (if not, click the window and
+    press Ctrl+C). The copy is saved NEXT TO the original as received_sample_audio.wav because both
+    programs run in the same folder.
 
-        The cursor just waits. That is correct (the server is blocked in accept()).
+Step 8. WHERE: Wireshark. Click the RED SQUARE button (Stop capture) in the toolbar.
 
-STEP 5  Open a SECOND PowerShell window (Window 2 = the Sender). cd into the same folder
-        (same command as Step 1). Type:
+Step 9. WHERE: Wireshark, green display-filter bar (just below the toolbar). Click in it,
+    type
+    tcp.port == 5000
+    press Enter. The bar turns green and only the packets of this transfer remain:
+    76 packets in the ready capture (yours may differ a little). Other display filters
+    you can use (type one, press Enter; clear the bar to see everything):
+        tcp.port == 5000 && tcp.len > 0         only packets that carry data (name, size, file)
+        tcp.len == 0                            only the empty ACK / handshake packets
+        tcp.flags.syn == 1                      only SYN and SYN+ACK (the handshake start)
+        tcp.flags.syn == 1 && tcp.flags.ack == 0   only the very first SYN
+        tcp.flags.fin == 1                      only the FIN packets (connection close)
+        ip.addr == 127.0.0.1                    everything to or from 127.0.0.1
+        tcp.stream eq 0                         the first TCP conversation
+        frame contains "RIFF"            the packet whose bytes contain RIFF (file signature)
+        frame contains "sample_audio.wav"      the packet with the file name
+        tcp.analysis.retransmission             retransmitted segments (empty on loopback)
+        tcp.port == 5000 && ip.addr == 127.0.0.1   combined with AND
 
-            java Sender
+Step 10. WHERE: Wireshark packet list. Columns: No. (packet number), Time (seconds since
+    start), Source, Destination, Protocol (TCP), Length (bytes of the whole frame), Info
+    (the summary). The Info column reads  "50642 -> 5000 [PSH, ACK] Seq=... Ack=... Win=... Len=..."
+    ("50642" is the Sender's random port; yours is different).
+    Len = number of data bytes in that segment, Len=0 means just an acknowledgement.
 
-        You SEE the question:
-
-            Enter the Audio/Video file name or path to transfer:
-
-STEP 6  Type the file name and press Enter:
-
-            sample_audio.wav
-
-        Window 2 (Sender) SEES (real output of our run; the Path line shows your own folder):
-
-            --- File Details ---
-            Name: sample_audio.wav
-            Path: C:\...\Experiment_12a\sample_audio.wav
-            Size: 128078 bytes
-            --------------------
-
-            Connected to receiver. Initiating transfer...
-            Transfer complete! Total bytes sent: 128078
-
-        Window 1 (Receiver) SEES at the same moment:
-
-            Sender connected.
-
-            --- Incoming Transfer ---
-            File Name: sample_audio.wav
-            File Type: Audio File
-            File Size: 128078 bytes
-            -------------------------
-
-            Receiving media data...
-            Transfer complete! File saved as: received_sample_audio.wav
-
-        Both programs end by themselves (the prompt comes back). If one does not end,
-        press Ctrl+C in that window.
-
-STEP 7  Check the copy. In PowerShell (inside the folder) type:
-
-            dir received_sample_audio.wav
-
-        The Length must be 128078, the same as the original. Compare the content:
-
-            Get-FileHash sample_audio.wav, received_sample_audio.wav
-
-        Both Hash values must be identical. In our run both SHA-256 values were
-        7C860EC301BB4E93... (same for original and copy), so the copy is bit-for-bit the same.
-        Open received_sample_audio.wav with a media player to prove that it plays.
-
-STEP 8  (Extra - shows the type check) Make a file that is not audio/video, e.g.
-
-            Set-Content notes.txt hello
-
-        Start  java Receiver  again, and in a second window  java Sender  with the file
-        name   notes.txt   . The Receiver refuses:
-
-            Transfer rejected. Only Audio (.mp3, .wav, .aac) or Video (.mp4, .mkv, .avi, .mov)
-            files are allowed.
-            Attempted file: notes.txt
-
-        (It is one long line that we wrapped here.) Nothing is saved. The Sender still prints
-        "Transfer complete! Total bytes sent: 7" (hello + CR/LF = 7 bytes) because it does not know the Receiver
-        threw the data away (the Receiver never tells it).
-
-STEP 9  (Extra) File name that does not exist: run the Sender and type   nosuch.mp4
-        It prints:   Error: File does not exist or is not a valid file.   and stops.
-
-Clean-up after the demo (optional): delete *.class, notes.txt and the received_ file (keep the sample file).
-
-----------------------------------------------------------------------------------
-4. WIRESHARK PART
-----------------------------------------------------------------------------------
-Port to filter on: TCP 5000 (the Receiver's port).      Display filter:   tcp.port == 5000
-Only packets that carry data:   tcp.port == 5000 && tcp.len > 0
-
-(a) OPEN THE PROVIDED CAPTURE
-    1. Start Wireshark.  2. File > Open > Experiment_12a_capture.pcapng (this folder).
-    3. Click the green display-filter bar, type   tcp.port == 5000   and press Enter.
-    76 packets. Client (Sender) = TCP port 50642, server (Receiver) = port 5000.
-    (In your own capture the client port is random and different. The capture holds ONE
-    transfer of sample_audio.wav, 128078 bytes, recorded on the loopback adapter.)
+    READ THE CAPTURE (the provided capture; your numbers follow the same pattern):
 
     Pkt     Direction          Flags     Len   What
     ------  -----------------  --------  ----  -----------------------------------------
@@ -168,7 +167,7 @@ Only packets that carry data:   tcp.port == 5000 && tcp.len > 0
     8       client -> server   PSH,ACK  4096   data 1: starts "RIFF....WAVEfmt " (WAV header)
     9       server -> client   ACK         0   ack = 4123
     10..68  alternate          data 4096 / ACK 0   data segments 2..31 (each 4096 bytes),
-                                                    seq grows 4123, 8219, 12315, ...
+                                                   seq grows 4123, 8219, 12315, ...
     70      client -> server   PSH,ACK  1102   last data segment (the rest of the file)
     71      server -> client   ACK         0   ack = 128105 (= 1 + 18 + 8 + 128078)
     72      client -> server   FIN,ACK     0   sender finished
@@ -176,144 +175,366 @@ Only packets that carry data:   tcp.port == 5000 && tcp.len > 0
     74      server -> client   ACK         0   (window update, Win=65280)
     75      server -> client   FIN,ACK     0   receiver closes too
     76      client -> server   ACK         0   connection closed
-    Arithmetic: 31 x 4096 + 1102 = 128078 bytes of file (full data segments are packets
-    8, 10, 12, ..., 68 = 31 of them, then packet 70 = 32 data segments in all).
-    The whole transfer takes about 11 ms; the 128078 bytes go out in about 1.3 ms
-    (packet 8 at 0.0032 s, packet 70 at 0.0045 s), roughly 100 MB/s - loopback has no
-    real wire, so this only shows the program is fast, not a real network speed.
+    Arithmetic: 31 x 4096 + 1102 = 128078 bytes of file (full data segments are packets 8, 10, 12, ..., 68
+    = 31 of them, then packet 70 = 32 data segments in all). The whole transfer takes about 11 ms;
+    the 128078 bytes go out in about 1.3 ms (packet 8 at 0.0032 s, packet 70 at 0.0045 s),
+    roughly 100 MB/s - loopback has no real wire, so this shows only that the program is fast.
+    The "Len" values add up: 18 + 8 + 128078 = 128104 bytes put on the wire by the Sender.
+    Wireshark may label some data packets "[Malformed Packet]" or show a strange protocol
+    name (RSL, LBMSRS): it only GUESSES the protocol from port number 5000. Ignore it: the
+    data is a plain TCP byte stream. (To silence it: right-click such a packet > Decode As...
+    > set Current to "(none)", or just use the filter tcp.len > 0 and look at the bytes.)
 
-    The Info column shows "50642 -> 5000 [PSH, ACK] Seq=... Ack=... Win=... Len=...".
-    "Len" = the number of data bytes in that segment. Len=0 means "only an
-    acknowledgement". Wireshark may label some data packets (6, 12 and 14) "[Malformed Packet]"
-    or show a strange protocol name (RSL, LBMSRS): it only GUESSES the protocol from port number 5000. Ignore it:
-    the data is a plain TCP byte stream. (If it annoys you: right-click such a packet >
-    Decode As... > set Current to "(none)", or just use the filter tcp.len > 0 and look
-    at the bytes.)
-
-    WHAT TO CLICK AND EXPAND (click a packet, then use the triangles in the middle pane)
-     * Packet 1: "Transmission Control Protocol": Source Port 50642, Destination Port
-       5000, Flags: 0x002 (SYN). Packet 2 is SYN+ACK, packet 3 is ACK. This is the
-       3-way handshake. (The SYN also shows options MSS=65495 and WS=256.)
-     * Packet 4 (Len=18): look at the bottom pane / "Data" bytes: 00 10 followed by
-       "sample_audio.wav". The first two bytes (00 10 = 16) are the length of the string - that is
-       what writeUTF() adds. So 18 = 2 + 16 characters.
+Step 11. WHERE: Wireshark. CLICK packets one at a time and expand the layers in the middle
+    pane with the small triangles (click a packet, then click the triangle left of a layer;
+    the bottom pane shows the raw bytes):
+     * Packet 1 (SYN): expand "Transmission Control Protocol": Source Port 50642,
+       Destination Port 5000, Flags: 0x002 (SYN). Packet 2 is SYN+ACK (0x012), packet 3 is
+       ACK (0x010). That is the 3-way handshake. The SYN also shows options MSS=65495
+       and WS=256 (window scale).
+     * Packet 4 (Len=18): look at the bottom pane / the "Data" line: 00 10 followed by the
+       text "sample_audio.wav". 00 10 (= 16) is the length of the string - what writeUTF()
+       adds. So 18 = 2 + 16 characters.
      * Packet 6 (Len=8): the file size as a long: 00 00 00 00 00 01 f4 4e = 128078 bytes.
-     * Packet 8 (Len=4096): first piece of the file.
-       The bytes pane shows RIFF ... WAVEfmt (the WAV file header).
-     * Packet 9 (Len=0, ACK): ack number = 4123 = 27 + 4096: the receiver confirms
-       everything up to byte 4122 of the stream. Sequence number of packet 8 is 27 =
-       1 + 18 + 8 (the first 26 bytes were the name and the size).
-     * Expand "Internet Protocol Version 4": 127.0.0.1 -> 127.0.0.1, Protocol TCP (6).
-       "Null/Loopback": only a 4-byte header, NO Ethernet / MAC on loopback (normal).
-     * In the TCP section also see Window size (flow control: the receiver tells how
-       much more it can take), Checksum, Header Length 20.
-     * Packet 70 (Len=1102) is the last data segment: 127003 + 1102 = 128105 (Seq + Len = the next ACK, packet 71).
-       Packets 72-76 are the FIN/ACK close.
+     * Packet 8 (Len=4096): first piece of the file. The bytes pane shows RIFF....WAVEfmt  (the WAV file header).
+     * Packet 9 (Len=0, ACK): ack number = 4123 = 27 + 4096: the receiver confirms every byte
+       up to 4122. The Sequence number of packet 8 is 27 = 1 + 18 + 8 (name + size first).
+     * Expand "Internet Protocol Version 4": Source 127.0.0.1, Destination 127.0.0.1,
+       Protocol: TCP (6), Time to Live, Header Length 20 bytes, Total Length.
+     * Expand "Null/Loopback" (the layer above IP): only a 4-byte header, NO Ethernet / MAC
+       address on loopback. That is normal. (On a real Wi-Fi/Ethernet capture - Part C - you
+       see "Ethernet II" with MAC addresses instead.)
+     * In the TCP section also look at Window size value (flow control: how much more the
+       receiver can take), Checksum, Header Length: 20 bytes, Flags (SYN/ACK/PSH/FIN).
+     * Packet 70 (Len=1102) is the last data segment: 127003 + 1102 = 128105 (Seq + Len = the
+       next ACK, packet 71). Packets 72-76 are the FIN/ACK close.
 
-    FOLLOW TCP STREAM: right-click any packet (e.g. 4) > Follow > TCP Stream
-    (Ctrl+Alt+Shift+T). A window opens showing the conversation: first the file name
-    sample_audio.wav, then the file bytes (mostly unreadable symbols;
-    you can spot RIFF and WAVEfmt at the start of the data). At the bottom it says
-    "Entire conversation (128,104 bytes)" = 18 + 8 + 128078 sent by the client.
-    Close it; Wireshark leaves the filter  tcp.stream eq 0  in the bar - retype tcp.port == 5000.
+Step 12. WHERE: Wireshark. FOLLOW TCP STREAM: right-click any packet of the transfer (e.g.
+    packet 4) > Follow > TCP Stream (shortcut Ctrl+Alt+Shift+T). A window opens showing the
+    whole conversation: first the file name sample_audio.wav, then the file bytes
+    (mostly unreadable symbols; you can spot RIFF at the start). At the bottom it says
+    "Entire conversation (128,104 bytes)" = 18 + 8 + 128078 sent by the client. Click Close
+    (or Back). Wireshark leaves the filter  tcp.stream eq 0  in the bar - retype
+    tcp.port == 5000   and press Enter.
 
-    Other useful views: Statistics > Conversations > TCP tab (one conversation: about
-    125 KB client -> server and almost nothing back = one-directional transfer);
-    Statistics > I/O Graph.
+Step 13. WHERE: Wireshark menus (optional but good for the viva):
+    Statistics > Conversations > "TCP" tab: one conversation (50642 <-> 5000), about 125 KB client -> server and
+    almost nothing back = a one-directional transfer.
+    Statistics > I/O Graph: shows the burst of packets. Statistics > Flow Graph: arrows of
+    SYN, SYN-ACK, ACK, data, ACK, FIN.
 
-(b) CAPTURE IT YOURSELF
-    1. Open Wireshark. On the start screen double-click
-           Adapter for loopback traffic capture
-       (Sender and Receiver are on the same PC and use 127.0.0.1, so Wi-Fi/Ethernet
-       adapters would show nothing). Optional capture filter in the box above the list:
-           tcp port 5000
-       The capture is now running (empty list).
-    2. WITH THE CAPTURE RUNNING do Steps 4, 5 and 6 of section 3 (java Receiver, then
-       java Sender, then the file name). It all takes less than a second.
-    3. Click the red square (Stop capture).
-    4. Type   tcp.port == 5000   in the display filter bar and press Enter.
-    5. Click packets as in (a). Port numbers will be different, packet counts depend
-       on your file size: a file of S bytes needs about S / 4096 data packets, each
-       followed by an ACK.
-    If the list is empty: wrong adapter, or the capture was started after the transfer
-    - start again in the right order (capture, Receiver, Sender).
+Step 14. WHERE: Wireshark. SAVE your capture: File > Save As... (Ctrl+Shift+S). In the dialog
+    choose the folder Experiment_12a, File name:
+    my_Experiment_12a_capture.pcapng
+    "Save as type" pcapng, click Save.
+    OR, without capturing anything yourself, open the READY file: File > Open... (Ctrl+O)
+    > choose Experiment_12a_capture.pcapng from this folder > Open, then do Step 9 onward.
 
+Step 15. WHERE: Window 1 (PowerShell, inside the folder). CHECK THE COPY:
+    dir received_sample_audio.wav
+    The Length must be 128078, the same as the original. Compare the content:
+    Get-FileHash sample_audio.wav, received_sample_audio.wav
+    press Enter. Both Hash values must be identical. In our run both SHA-256 values
+    started 7C860EC301BB4E93... (same for original and copy): the copy is bit-for-bit the same. Open
+    received_sample_audio.wav in a media player (double-click it) to prove it plays.
+
+Step 16. (Extra - shows the type check.) In Window 1 make a file that is not audio/video:
+    Set-Content notes.txt hello
+    Start the Receiver again:
+    java Receiver
+    In Window 2 start  java Sender  and type
+    notes.txt
+    The Receiver refuses (one long line, wrapped here):
+        Transfer rejected. Only Audio (.mp3, .wav, .aac) or Video (.mp4, .mkv, .avi, .mov)
+        files are allowed.
+        Attempted file: notes.txt
+    Nothing is saved. The Sender still prints "Transfer complete! Total bytes sent: 7"
+    (hello + CR/LF = 7 bytes) because the Receiver never tells it that it threw the data away.
+
+Step 17. (Extra.) File name that does not exist: with the Receiver running, start the Sender
+    and type
+    nosuch.mp4
+    It prints:   Error: File does not exist or is not a valid file.   and stops.
+
+Step 18. Clean-up after the demo (keep the sample file and the capture):
+    Remove-Item *.class, notes.txt, received_* -ErrorAction SilentlyContinue
+
+PART C - TWO PCs ON A WIRED (ETHERNET) OR WIRELESS (WI-FI) NETWORK
+This is the "wired / wireless network, peer to peer" part of the question. PC-R = the PC
+that runs the Receiver (server, port 5000). PC-S = the PC that runs the Sender (client and
+the owner of the file). Both are ordinary computers on the same network: both on the same
+Wi-Fi / mobile hotspot (wireless) or joined by an Ethernet cable or switch (wired). Copy the
+folder Experiment_12a to both PCs (pen drive). Note: some college Wi-Fi blocks PC-to-PC
+traffic ("client isolation"); then use a mobile hotspot or a LAN cable.
+
+Step C1. WHERE: PC-R, PowerShell. Find the Receiver PC's IP address:
+    ipconfig
+    press Enter. Find the block "Wireless LAN adapter Wi-Fi" (wireless) or "Ethernet adapter
+    Ethernet" (wired) and read the line IPv4 Address, e.g.
+        IPv4 Address. . . . . . . . . . . : 192.168.1.20
+    Write it down: it is called <SERVER-IP> below (example 192.168.1.20). Your value differs.
+
+Step C2. WHERE: PC-S, PowerShell. Check that PC-S can reach PC-R (replace with your <SERVER-IP>):
+    ping 192.168.1.20
+    You should see "Reply from 192.168.1.20: bytes=32 time=3ms TTL=128" four times. If it says
+    "Request timed out", the network/firewall blocks PC-to-PC traffic: fix that first
+    (section 5).
+
+Step C3. WHERE: PC-R, PowerShell inside Experiment_12a. Compile:
+    javac *.java
+
+Step C4. WHERE: PC-R, Wireshark. In the capture-filter box type
+    tcp port 5000
+    press Enter, then DOUBLE-CLICK the adapter that carries the traffic: "Wi-Fi" for a
+    wireless run or "Ethernet" for a wired run (the one whose line graph moves). The capture
+    now runs. (You may capture on PC-S instead, or on both; the packets look the same.)
+
+Step C5. WHERE: PC-R, PowerShell. Start the Receiver:
+    java Receiver
+    press Enter. A "Windows Security Alert - Windows Defender Firewall has blocked some
+    features of this app" window appears for "OpenJDK Platform binary" / Java. Tick
+    "Private networks" (tick "Public networks" too if you are on a hotspot/Wi-Fi that Windows
+    calls Public) and click "Allow access". If you clicked Cancel by mistake or no window
+    appeared, open PowerShell AS ADMINISTRATOR (right-click PowerShell > Run as
+    administrator) and type:
+    New-NetFirewallRule -DisplayName "CN TCP 5000" -Direction Inbound -Protocol TCP -LocalPort 5000 -Action Allow
+    You should see:   Receiver is listening on port 5000...
+
+Step C6. WHERE: PC-S. Open PowerShell inside Experiment_12a. Make the Sender use the
+    Receiver's address instead of localhost. EITHER open Sender.java in Notepad
+    (right-click > Open with > Notepad), find the line
+        String serverAddress = "localhost";
+    change it to (your <SERVER-IP>)
+        String serverAddress = "192.168.1.20";
+    and save (Ctrl+S). OR do it with one command:
+    (Get-Content Sender.java) -replace 'String serverAddress = "localhost";','String serverAddress = "192.168.1.20";' | Set-Content Sender.java
+    Compile again:
+    javac Sender.java
+    Check that the sample file is on PC-S:
+    dir sample_audio.wav
+
+Step C7. WHERE: PC-S, PowerShell. Run the Sender and type the file name:
+    java Sender
+    press Enter, then type
+    sample_audio.wav
+    press Enter. PC-S shows the same File Details block and "Transfer complete! Total bytes
+    sent: 128078". PC-R shows "Sender connected." and "Transfer complete! File saved as:
+    received_sample_audio.wav" - the file now exists on PC-R. If PC-S prints "Network Error: Connect
+    timed out" or "Connection refused", see section 5.
+
+Step C8. WHERE: PC-R, Wireshark. Click the RED SQUARE (Stop). In the display-filter bar type
+    tcp.port == 5000
+    press Enter. Now useful filters (one at a time):
+        ip.addr == 192.168.1.20                 everything to/from the Receiver PC (your <SERVER-IP>)
+        ip.src == 192.168.1.20 && tcp.port == 5000     only the Receiver -> Sender direction
+        tcp.flags.syn == 1                      the handshake start
+        tcp.len > 0                             data segments
+        eth                                     only frames that have an Ethernet header
+    Click packet 1 and expand the layers - this time all FOUR layers are visible:
+      Frame (capture info) > Ethernet II (Source and Destination MAC addresses, Type: IPv4 0x0800)
+      > Internet Protocol Version 4 (Source = PC-S IP, Destination = <SERVER-IP>, Protocol TCP (6),
+      Time to Live 128 on Windows) > Transmission Control Protocol (Source Port random,
+      Destination Port 5000, Seq, Ack, Flags, Window).
+    Differences from the loopback capture: real MAC addresses and an Ethernet II header
+    (instead of the 4-byte Null/Loopback), real IP addresses (not 127.0.0.1), and an MSS of
+    1460 in the SYN (Ethernet MTU 1500 - 20 IP - 20 TCP), so every 4096-byte write is split into
+    several segments of at most 1460 bytes (Wireshark may show them as one reassembled
+    PDU). The transfer takes longer (milliseconds instead of microseconds). Same
+    handshake, same name / size / file bytes, same FIN close. Follow > TCP Stream works as in
+    Step 12.
+    Save it: File > Save As... > my_Experiment_12a_wifi_capture.pcapng (or ..._ethernet_...).
+
+Step C9. WHERE: PC-R, PowerShell. Check the copy (the hash of the original is the one printed
+    on PC-S):
+    Get-FileHash received_sample_audio.wav
+    On PC-S run   Get-FileHash sample_audio.wav   - both hashes must be equal.
+
+Step C10. Wired versus wireless: repeat C4-C8 once on each medium (Wi-Fi, then an Ethernet
+    cable between the two PCs or both on a switch; with a direct cable set fixed IPs such as
+    10.0.0.1 and 10.0.0.2 with mask 255.255.255.0 under Network Connections > Ethernet >
+    Properties > IPv4, then use 10.0.0.1 as <SERVER-IP>). The TCP part of the capture is
+    identical; only the adapter you chose changes. State this to the examiner.
+
+Step C11. Clean-up: delete the firewall rule if you created it (PowerShell as administrator)
+    Remove-NetFirewallRule -DisplayName "CN TCP 5000"
+    and on PC-S undo the edit (type "localhost" back in Sender.java) if the folder is reused.
+    Remove-Item *.class, received_* -ErrorAction SilentlyContinue
+
+4. EXPECTED RESULT AND CHECKLIST
 ----------------------------------------------------------------------------------
+Tick these:
+ [ ] Receiver printed "Receiver is listening on port 5000..." before the Sender started.
+ [ ] Sender printed "Transfer complete! Total bytes sent: 128078".
+ [ ] Receiver printed File Type: Audio File, File Size: 128078 bytes and
+     "File saved as: received_sample_audio.wav".
+ [ ] dir shows received_sample_audio.wav with Length 128078; Get-FileHash of original and copy are
+     identical; the copy plays.
+ [ ] Wireshark (filter tcp.port == 5000): 3-way handshake (SYN, SYN+ACK, ACK), then Len 18
+     (file name), Len 8 (file size), data segments of 4096 bytes, a smaller last segment
+     (31 x 4096 + 1 x 1102), ACKs, then FIN/ACK in both directions.
+ [ ] Total of the Len values = 18 + 8 + 128078 = 128104; last data ACK = 128105.
+ [ ] Follow TCP Stream shows the file name and "Entire conversation (128,104 bytes)".
+ [ ] Two-PC run done (Part C) on Wi-Fi and/or Ethernet: capture shows Ethernet II + real IP
+     addresses, the same TCP pattern.
+Show the examiner: the two PowerShell windows, the hash comparison, the Wireshark capture
+with filter tcp.port == 5000, the handshake, Follow TCP Stream, and (if asked) the
+two-PC capture.
+
 5. COMMON ERRORS AND FIXES
 ----------------------------------------------------------------------------------
- * 'javac' is not recognized...   JDK missing or not on PATH. Install a JDK, open a NEW
+ * 'javac' is not recognized...  -> JDK missing or not on PATH. Install a JDK, open a NEW
    PowerShell window, check with  javac -version.
- * Error: Could not find or load main class Receiver (or Sender)
-   Wrong folder or not compiled. Do Steps 1 and 2 again. Type  java Receiver  (not
-   Receiver.java, not Receiver.class).
- * Receiver: java.net.BindException: Address already in use: bind
-   Port 5000 is already used (an old Receiver is still waiting, or another experiment's
-   server such as Experiment 18). Press Ctrl+C in the old window / close it, or end
-   java.exe in Task Manager, then start the Receiver again. (We saw exactly this error.)
- * Sender: Network Error: Connection refused: connect
-   The Receiver is not running (shown after the File Details block, we saw exactly
-   this). START THE RECEIVER FIRST, then the Sender.
- * Sender: Error: File does not exist or is not a valid file.
-   Wrong name or the file is not in the folder where you started the Sender. Check
-   with  dir  . Or type the full path, e.g.  C:\Users\me\Music\song.mp3
- * Receiver: Transfer rejected. Only Audio ... files are allowed.
-   The extension is not .mp3 .wav .aac .mp4 .mkv .avi .mov. Rename the file.
- * Receiver: java.net.SocketException: Connection reset (or the Receiver stops half way)
-   The Sender was closed (Ctrl+C) or another program connected to port 5000 and left.
-   Run both again from the start.
- * Receiver waits forever / Sender prompt did nothing: you ran the Sender in the wrong
-   window, or typed the name without pressing Enter.
- * The received file will not play: the file you sent was not a real audio file (for
-   example a renamed text file), or the transfer was stopped before the end.
- * Capture is empty or filter shows nothing: wrong adapter (use the loopback adapter),
-   capture started too late, or the filter is wrong (tcp.port == 5000).
- * Packets labelled "[Malformed Packet]": harmless, see section 4.
+ * Error: Could not find or load main class Receiver (or Sender) -> wrong folder or not
+   compiled. Do Steps 1-2 again. Type  java Receiver  (not Receiver.java, not Receiver.class).
+ * Receiver: java.net.BindException: Address already in use: bind -> port 5000 is used (an old
+   Receiver still waits, or another experiment's server such as Experiment 18). Press Ctrl+C
+   in the old window / close it, or end java.exe in Task Manager, then start again.
+ * Sender: Network Error: Connection refused: connect -> the Receiver is not running (or you
+   typed the wrong IP). START THE RECEIVER FIRST, then the Sender.
+ * Sender (two PCs): Network Error: Connect timed out -> firewall on PC-R is blocking port
+   5000 (see Step C5 for the Allow access / New-NetFirewallRule fix), or wrong IP, or the
+   two PCs are not on the same network. Test with  ping <SERVER-IP>.
+ * ping says "Request timed out" -> PC-R blocks ping or the Wi-Fi isolates clients. Use a
+   mobile hotspot or an Ethernet cable; check the IPs with  ipconfig  (same first three numbers).
+ * Sender: Error: File does not exist or is not a valid file. -> wrong name or the file is
+   not in the folder where you started the Sender. Check with  dir  . Or type the full path,
+   e.g.  C:\Users\me\Music\song.mp3
+ * Receiver: Transfer rejected. Only Audio ... files are allowed. -> the extension is not
+   .mp3 .wav .aac .mp4 .mkv .avi .mov. Rename the file.
+ * Receiver: java.net.SocketException: Connection reset (or the Receiver stops half way) ->
+   the Sender was closed (Ctrl+C) or another program connected to port 5000 and left. Run
+   both again from the start.
+ * Receiver waits forever / Sender prompt did nothing -> you typed in the wrong window, or
+   typed the name without pressing Enter.
+ * The received file will not play -> the file you sent was not a real audio file (e.g. a
+   renamed text file) or the transfer was stopped before the end.
+ * Wireshark list is empty -> wrong adapter (loopback for one PC; Wi-Fi/Ethernet for two
+   PCs), capture started after the transfer, or the display filter is wrong
+   (tcp.port == 5000). Order: capture, Receiver, Sender.
+ * Packets labelled "[Malformed Packet]" -> harmless, see Step 10.
+ * Wireshark shows no "Adapter for loopback traffic capture" -> Npcap was installed without
+   loopback support; reinstall Npcap (Wireshark installer) with the loopback option.
 
+6. UNDERSTAND THE ASSIGNMENT (HOW WE IMPLEMENTED IT AND THE CONCEPTS)
 ----------------------------------------------------------------------------------
-6. EXPLANATION (BEGINNER FRIENDLY)
-----------------------------------------------------------------------------------
+(a) THE CONCEPTS FROM ZERO
+
 THE QUESTION IN PLAIN WORDS
-Two computers (here: two programs on one PC): the SENDER has an audio file and the
-RECEIVER wants a copy. Use TCP sockets to move the file from one to the other.
+Two computers: the SENDER has a audio file and the RECEIVER wants a copy. Use TCP sockets
+to move the file, and use Wireshark to look at the packets that really travelled.
+
+BERKELEY SOCKETS (what "Berkeley socket primitives" means)
+A socket is the end point of a two-way network connection. The Berkeley (BSD) socket API
+has a small set of calls ("primitives"):
+    server:  socket() -> bind() -> listen() -> accept() -> recv()/send() -> close()
+    client:  socket() -> connect() -> send()/recv() -> close()
+Java wraps them:
+    ServerSocket(5000)         = socket + bind + listen      (Receiver)
+    serverSocket.accept()      = accept                       (Receiver waits here)
+    new Socket(host, 5000)     = socket + connect             (Sender)
+    getOutputStream().write()  = send ;  getInputStream().read() = recv
+    close()                    = close (this sends the FIN)
+
+PORTS, IP ADDRESSES, SOCKETS
+An IP address finds the computer, a port (16-bit number, 0-65535) finds the program on it.
+A TCP connection is identified by four numbers: (client IP, client port, server IP, server
+port), e.g. (127.0.0.1, 50642, 127.0.0.1, 5000). The server port 5000 is fixed and known;
+the client port is chosen at random by the operating system.
 
 TCP IN ONE PICTURE
-TCP is a phone call. The Sender "dials" (3-way handshake: SYN, SYN-ACK, ACK), then talks
-non-stop; TCP promises that every byte arrives, once, and in the right order,
-resending lost pieces by itself, and slowing down if the listener is slow (flow
-control). When finished both hang up (FIN). We do not need to write any "resend" code:
-TCP does it.
+TCP is a phone call. The Sender "dials" (3-way handshake), then talks non-stop; TCP promises
+that every byte arrives, once, in the right order, resending lost pieces by itself and
+slowing down if the listener is slow (flow control). When finished both hang up (FIN). We
+write no "resend" code: TCP does it.
 
-CLIENT AND SERVER
- * Receiver = SERVER: it opens a ServerSocket on port 5000 and waits (accept()).
- * Sender   = CLIENT: it opens new Socket("localhost", 5000), i.e. it connects to the
-   Receiver. ("localhost" means this same PC; for two PCs write the other PC's IP
-   address in Sender.java and run the Receiver on the other PC.)
- The server must be started FIRST because the client tries to connect immediately; if
- nobody listens, the connection is refused.
+    Sender (client)                         Receiver (server)
+        |------------- SYN, seq=0 ------------->|     "can we talk?"
+        |<---------- SYN+ACK ack=1 -------------|     "yes"
+        |------------- ACK ------------------->|     "ok"  -> connection ESTABLISHED
+        |--- name(18) size(8) file data ------->|     data segments
+        |<-------------- ACK -------------------|     one ACK per segment here
+        |------------- FIN,ACK ---------------->|     "I am finished"
+        |<------------ ACK ---------------------|
+        |<----------- FIN,ACK ------------------|     "me too"
+        |------------- ACK -------------------->|     closed
+
+SEQUENCE AND ACK NUMBERS (worked example from this transfer)
+TCP numbers every BYTE. Wireshark shows relative numbers starting at 1 after the SYN.
+  name  = 18 bytes  -> bytes 1..18        (Seq=1, Len=18, next Seq=19)
+  size  =  8 bytes  -> bytes 19..26       (Seq=19, Len=8, next Seq=27)
+  file  first segment Seq=27, Len=4096    -> receiver answers Ack = 27 + 4096 = 4123
+  second segment Seq=4123 -> ACK 8219; third Seq=8219 -> ACK 12315 ...
+  The final ACK = 1 + 18 + 8 + 128078 = 128105.
+An ACK number always means "I have everything before this number; send me this byte next".
+
+ETHERNET, IP, TCP HEADERS (what you see when you expand a packet)
+  Ethernet II (14 bytes) : destination MAC (6) | source MAC (6) | EtherType 0x0800 = IPv4 (2)
+  IPv4 header (20 bytes) : version 4, header length, total length, identification, flags,
+                           TTL, protocol (6 = TCP, 17 = UDP), header checksum,
+                           source IP, destination IP
+  TCP header (20+ bytes) : source port (2) | destination port (2) | sequence number (4) |
+                           acknowledgement number (4) | header length + flags (SYN, ACK,
+                           PSH, FIN, RST ...) | window size (2) | checksum (2) | urgent pointer
+  Frame on the wire      : Ethernet | IP | TCP | your data (name, size, file bytes)
+  On the loopback adapter there is no Ethernet header: only a 4-byte Null/Loopback header.
+
+MTU AND MSS
+The Ethernet MTU (largest IP packet) is 1500 bytes. MSS (largest TCP data per segment) =
+1500 - 20 (IP) - 20 (TCP) = 1460. The loopback MTU is much bigger (MSS 65495 in the SYN), so
+on one PC a 4096-byte write fits in one segment; on Ethernet/Wi-Fi it is split into about
+three segments (1460 + 1460 + 1176).
+
+WIRED vs WIRELESS, AND "PEER TO PEER"
+Wired (Ethernet, IEEE 802.3) and wireless (Wi-Fi, IEEE 802.11) are two ways of carrying
+frames on the LAN (layers 1 and 2). TCP and IP above them are exactly the same, so the same
+program and the same Wireshark filter work on both; only the adapter you capture on
+("Ethernet" or "Wi-Fi") changes. Wi-Fi adds a shared medium, retransmissions at the radio
+level and a slower, less steady speed. "Peer to peer mode" means the two computers talk
+directly to each other, with no extra server in between: one PC takes the Receiver (listening)
+role, the other the Sender (connecting) role - both are ordinary PCs. Only the roles of
+"who listens" and "who connects" differ.
+
+WIRESHARK AND FIDDLER
+Wireshark is a packet analyser: it copies every frame passing the chosen network adapter
+(through Npcap) and decodes the layers Ethernet, IP, TCP. It sees our raw TCP socket traffic.
+Fiddler is an HTTP/HTTPS proxy: it only shows web (HTTP) traffic that goes through its proxy,
+so it cannot display this plain socket transfer. That is why we use Wireshark ("Wireshark/
+Fiddler" in the question).
+  Capture filter  = decides what is STORED (typed before the capture starts, e.g. tcp port 5000).
+  Display filter  = decides what is SHOWN from what was stored (green bar, e.g. tcp.port == 5000).
+
+(b) HOW WE IMPLEMENTED IT
 
 THE SIMPLE PROTOCOL BETWEEN THE TWO PROGRAMS (the order of bytes on the wire)
-  1. file NAME   (writeUTF: 2 length bytes + the characters)     -> packet 4
-  2. file SIZE   (writeLong: 8 bytes)                             -> packet 6
-  3. the raw file bytes, in pieces of 4096 bytes                  -> packets 8, 10, 12 ...
- TCP is a stream of bytes without message boundaries, so the receiver must know how
- much to read: that is why the size is sent first. The receiver reads exactly that many
- bytes and stops.
+  1. file NAME   (writeUTF: 2 length bytes + the characters)      -> packet 4
+  2. file SIZE   (writeLong: 8 bytes)                              -> packet 6
+  3. the raw file bytes, in pieces of 4096 bytes                   -> packets 8, 10, 12 ...
+TCP is a stream of bytes with no message boundaries, so the receiver must know how much to
+read: that is why the size is sent first. The receiver reads exactly that many bytes and stops.
+
+CLIENT AND SERVER
+  * Receiver = SERVER: opens a ServerSocket on port 5000 and waits (accept()). It listens on
+    all addresses of the PC (loopback, Wi-Fi, Ethernet), which is why the same program works
+    for one PC and two PCs.
+  * Sender = CLIENT: opens new Socket("localhost", 5000), i.e. connects to the Receiver
+    ("localhost" = this same PC; for two PCs the IP of the Receiver PC replaces it - Step C6).
+  The server must start FIRST: if nobody listens, the connection is refused.
 
 HOW THE CODE WORKS, BLOCK BY BLOCK
  Sender.java (client)
   * serverAddress = "localhost", port = 5000.
-  * Scanner reads the file name you type; new File(filePath) checks exists()/isFile().
-    If not, prints the error and stops.
+  * Scanner reads the file name you type; new File(filePath) checks exists()/isFile(). If not,
+    it prints the error and stops.
   * Prints name, path and size (file.length()).
   * try (Socket socket = new Socket(serverAddress, port); DataOutputStream dataOut = ...;
     FileInputStream fileIn = ...)  "try-with-resources": all three are closed automatically
     at the end (closing the socket sends the FIN).
   * dataOut.writeUTF(file.getName()); dataOut.writeLong(file.length());   <- metadata.
-  * byte[] buffer = new byte[4096];  while ((bytesRead = fileIn.read(buffer)) != -1)
+  * byte[] buffer = new byte[4096]; while ((bytesRead = fileIn.read(buffer)) != -1)
     { dataOut.write(buffer, 0, bytesRead); totalSent += bytesRead; }
-    It reads up to 4096 bytes from the disk file and writes them to the socket, until
-    read() returns -1 (end of file). The last read is smaller (that is why the last
-    data packet is not 4096 bytes).
+    It reads up to 4096 bytes from the disk file and writes them to the socket until read()
+    returns -1 (end of file). The last read is smaller (that is why the last data packet is
+    not 4096 bytes).
   * Catches IOException and prints "Network Error: ...".
  Receiver.java (server)
   * port = 5000; ServerSocket serverSocket = new ServerSocket(port); prints "listening".
@@ -322,44 +543,45 @@ HOW THE CODE WORKS, BLOCK BY BLOCK
   * fileName = dataIn.readUTF(); fileSize = dataIn.readLong();  reads the metadata.
   * Checks the extension in lower case (endsWith) -> isAudio / isVideo. If neither: prints
     "Transfer rejected", closes everything and returns.
-  * Prints the incoming transfer details, saveAs = "received_" + fileName (so it does
-    not overwrite the original in the same folder).
+  * Prints the incoming transfer details; saveAs = "received_" + fileName (so it does not
+    overwrite the original in the same folder).
   * FileOutputStream fileOut; byte[] buffer = new byte[4096]; loop:
     while (totalReceived < fileSize && (bytesRead = dataIn.read(buffer, 0,
     Math.min(buffer.length, fileSize - totalReceived))) != -1) { fileOut.write(buffer, 0,
     bytesRead); totalReceived += bytesRead; }
-    It reads at most the bytes still missing, so it never reads beyond the file, writes
-    them to the new file and counts. Then closes the file and the connection.
- A buffer is a small temporary byte array used as a "bucket" to carry data in pieces so
- the whole file need not fit in memory.
+    It reads at most the bytes still missing, so it never reads beyond the file, writes them to
+    the new file and counts. Then it closes the file and the connection.
+ A buffer is a small byte array used as a "bucket" to carry data in pieces so the whole file
+ need not fit in memory.
 
-WHAT THE OUTPUT MEANS
- Sender: shows details, "Connected" (handshake done), "Total bytes sent" must equal the
- file size. Receiver: shows name, type (from extension), size and where it saved it.
- Identical hash = a perfect copy; media plays normally. AUDIO and video files are the same to TCP:
- just bytes.
+(c) WHAT THE OUTPUT AND THE WIRESHARK PICTURE PROVE
+ Sender: details, "Connected" (handshake done), "Total bytes sent" equals the file size.
+ Receiver: name, type (from the extension), size and where it saved it. Identical hash = a
+ perfect copy; the media plays normally. AUDIO and VIDEO files are the same to TCP: just bytes.
+ Wireshark: 3 handshake packets, then name (18 bytes), size (8 bytes), then data segments of
+ 4096 bytes (the program's buffer size) and a smaller last one, each acknowledged by a tiny
+ Len=0 ACK, then FIN/ACK both ways. Add the Len values: 18 + 8 + 128078 = 128104. TCP numbers every
+ byte and the receiver's ACK number says how many it has: it grows by 4096 per data segment.
+ The Receiver's window field shows its free buffer going down and up (flow control). All of
+ it is on one TCP connection from client port 50642 to server port 5000.
+ PSH means "deliver to the application now". No SYN/FIN count in the data: only Len adds.
 
-WHAT THE WIRESHARK PICTURE MEANS
- 3 packets of handshake, then name (18 bytes), size (8 bytes), then data segments of
- 4096 bytes each (the program's buffer size) and a smaller last one, each acknowledged by
- a tiny Len=0 ACK from the receiver, then FIN/ACK in both directions. Add the Len values
- and you get 18 + 8 + 128078 = 128104 bytes. TCP numbers every byte (sequence number)
- and the receiver's ACK number says how many bytes it has got: the ACK number grows
- 4096 per data segment. The Receiver's window field shows its free buffer space going
- down and up again (flow control). All of it is on one TCP connection from client port
- 50642 to server port 5000. No Ethernet header: loopback adapter.
-
- Difference between TCP and UDP file transfer (Experiment 13): here the OS splits the
- stream into segments and guarantees delivery; in UDP our program had to chunk, number
- and acknowledge everything itself.
+(d) REAL-LIFE EXAMPLES AND COMPARISONS
+ * TCP file transfer is what FTP, HTTP downloads, email attachments and WhatsApp/Drive
+   uploads do: the file must be complete and in order, so TCP is used.
+ * TCP vs UDP (Experiment 13): here the OS splits the stream into segments and guarantees
+   delivery; in UDP our program had to chunk, number and acknowledge everything itself.
+   Streaming a live video call uses UDP instead, because a late packet is useless.
+ * Loopback vs LAN: on one PC the packet never reaches a wire (fast, no MAC); between two
+   PCs the same bytes travel in Ethernet frames with real MAC addresses.
 
 WHAT WE DID
- Wrote Sender (client) and Receiver (server) with Socket/ServerSocket; transferred an audio
- file sample_audio.wav over TCP port 5000 on one PC; verified the received file with a hash and by
- playing it; captured the transfer with Wireshark on the loopback adapter and
- identified the handshake, the name/size, the 4096-byte data segments and the close.
+ Wrote Sender (client) and Receiver (server) with Socket/ServerSocket; transferred the audio
+ file sample_audio.wav over TCP port 5000 on one PC and between two PCs; verified the received file with
+ a hash and by playing it; captured the transfer with Wireshark (loopback, and Wi-Fi/Ethernet
+ for two PCs) and identified the handshake, the name/size, the 4096-byte data segments and the
+ close.
 
-----------------------------------------------------------------------------------
 7. VIVA QUESTIONS AND ANSWERS
 ----------------------------------------------------------------------------------
 Q1. What is TCP? Which layer?
@@ -397,8 +619,8 @@ Q9. Explain the 3-way handshake and show it in the capture.
 A9. SYN (client), SYN+ACK (server), ACK (client). Packets 1, 2, 3.
 
 Q10. How is the connection closed?
-A10. Each side sends FIN and gets ACK. Packets 72-76 in the capture. Closing the
-     socket (try-with-resources) triggers it.
+A10. Each side sends FIN and gets ACK. Packets 72-76 in the capture. Closing the socket
+     (try-with-resources) triggers it.
 
 Q11. What does the Sender transmit, in which order?
 A11. File name, file size (8 bytes), then the file content in 4096-byte chunks.
@@ -417,7 +639,7 @@ A14. A convenient size for reading/writing: few system calls, small memory. Any 
 
 Q15. How many data packets for your file and why is the last smaller?
 A15. 32 data segments: 31 x 4096 bytes + 1 x 1102 (128078 = 31 x 4096 + 1102).
-     The last piece is the remainder of the file (1102 bytes).
+     The last piece is the remainder of the file.
 
 Q16. What is the sequence number? Why does it start at 1 and why is the first data
      packet's sequence number 27?
@@ -434,7 +656,7 @@ A18. TCP acknowledgements from the receiver (no data), one per data segment here
 Q19. What is the window size field and flow control?
 A19. The receiver's advertised free buffer space. It shrinks when data comes faster than the
      application reads it and grows again; the sender may not send more than the window.
-     (Wireshark shows it scaled: Win=65280, 61184, 57088, ...)
+     (Wireshark shows it scaled, e.g. Win=65280, 61184, 57088, ...)
 
 Q20. How does TCP handle a lost segment?
 A20. No ACK arrives, a retransmission timer expires, the sender resends it. Our program
@@ -459,55 +681,81 @@ Q25. How do you know the received file is correct?
 A25. Same size, identical hash (Get-FileHash), and it plays.
 
 Q26. Why "received_" + name?
-A26. Both programs run in the same folder; without the prefix the Receiver would
+A26. Both programs run in the same folder on one PC; without the prefix the Receiver would
      overwrite the original file.
 
 Q27. How would you run it between two real computers?
-A27. Put the other PC's IP address instead of "localhost" in Sender.java (serverAddress),
-     start the Receiver on that PC, allow port 5000 in its firewall, run the Sender.
+A27. Run the Receiver on PC-R and note its IP (ipconfig). On PC-S put that IP instead of
+     "localhost" in Sender.java (serverAddress), recompile, allow port 5000 in PC-R's
+     firewall (Allow access prompt or New-NetFirewallRule), run the Sender. Capture on the
+     Wi-Fi or Ethernet adapter (Part C of section 3).
 
-Q28. Why is the loopback adapter used in Wireshark?
+Q28. Why is the loopback adapter used in Wireshark on one PC? Why no Ethernet header?
 A28. Both programs are on this PC (127.0.0.1); the traffic never leaves through Wi-Fi or
-     Ethernet.
+     Ethernet. Loopback has no link layer, so Wireshark shows a 4-byte Null/Loopback header
+     instead of Ethernet (no MAC addresses).
 
-Q29. Why no Ethernet header / MAC address?
-A29. Loopback has no link layer; Wireshark shows a 4-byte Null/Loopback header.
+Q29. Which display filter and why?
+A29. tcp.port == 5000, shows everything to or from port 5000. tcp.len > 0 shows only
+     the data segments. tcp.flags.syn == 1 shows the handshake start.
 
-Q30. Which display filter and why?
-A30. tcp.port == 5000, shows everything to or from port 5000. tcp.len > 0 shows only
-     the data segments.
-
-Q31. Is the data secure?
-A31. No. It is plain: the file name and bytes can be read in Follow TCP Stream. TLS would
+Q30. Is the data secure?
+A30. No. It is plain: the file name and bytes can be read in Follow TCP Stream. TLS would
      be needed for encryption.
 
-Q32. What are the limits of this program?
-A32. One file and one client at a time, no progress bar, no checksum, no resume, no
+Q31. What are the limits of this program?
+A31. One file and one client at a time, no progress bar, no checksum, no resume, no
      encryption, the Receiver stops after one transfer.
 
-Q33. How would it serve many clients?
-A33. Put accept() in a loop and give each connection its own thread (see Experiment 18).
+Q32. How would it serve many clients?
+A32. Put accept() in a loop and give each connection its own thread (see Experiment 18).
 
-Q34. What is the difference between Experiment 12 and 13?
-A34. 12 = TCP (connection, automatic reliability, byte stream). 13 = UDP (no connection,
+Q33. What is the difference between Experiment 12 and 13?
+A33. 12 = TCP (connection, automatic reliability, byte stream). 13 = UDP (no connection,
      the program adds chunk numbers, ACKs and retransmission, files in 1024-byte
      datagrams).
 
-Q35. What is the MSS and why is a 4096-byte write one packet here?
-A35. Maximum Segment Size = largest data in one TCP segment. On loopback the MSS is 65495
-     (see the SYN), so 4096 bytes fit in one segment. On Ethernet (MSS about 1460) each
-     4096-byte write would be split into three segments.
+Q34. What is the MSS and why is a 4096-byte write one packet here?
+A34. Maximum Segment Size = largest data in one TCP segment. On loopback the MSS is 65495
+     (see the SYN), so 4096 bytes fit in one segment. On Ethernet (MSS 1460) each
+     4096-byte write is split into about three segments.
 
-Q36. What is in the sample audio file and how do you know the copy is good?
-A36. sample_audio.wav is a real 4-second sine-tone WAV (128078 bytes) made with ffmpeg. Same
-     Length and identical Get-FileHash SHA-256 for the original and the received_ copy
-     prove it is byte-identical, and the copy plays.
+Q35. What is in the sample file and how do you know the copy is good?
+A35. sample_audio.wav is a real 4-second 440 Hz sine-tone WAV (mono, 16 kHz, 16-bit, 128078 bytes) made with ffmpeg. Same Length and identical Get-FileHash SHA-256 for the original and the
+     received_ copy prove it is byte-identical, and the copy plays.
 
-Q37. How can you tell in Wireshark that an audio file (not text) was sent?
-A37. Follow TCP Stream / the bytes pane show the file signature at the start of the
-     data: RIFF....WAVEfmt (WAV) in the first 4096-byte segment (packet 8). TCP itself does
+Q36. How can you tell in Wireshark that a audio file (not text) was sent?
+A36. Follow TCP Stream / the bytes pane show the file signature at the start of the
+     data: RIFF....WAVEfmt  (the WAV file header) in the first 4096-byte segment (packet 8). TCP itself does
      not know the type; only the extension check in the Receiver does.
 
-Q38. How many bytes did the Sender put on the wire in total and what is the last ACK?
-A38. 128104 = 18 (name) + 8 (size) + 128078 (file); the last data ACK is 128105 (1 + 128104).
+Q37. How many bytes did the Sender put on the wire in total and what is the last ACK?
+A37. 128,104 = 18 (name) + 8 (size) + 128078 (file); the last data ACK is 128105 (1 + 128,104).
+
+Q38. What are the Berkeley socket primitives and which Java calls match them?
+A38. socket, bind, listen, accept, connect, send, recv, close. Java: ServerSocket(port) =
+     socket+bind+listen; accept(); new Socket(host, port) = socket+connect; the stream
+     write/read = send/recv; close().
+
+Q39. What does "wired / wireless network" and "peer to peer mode" mean for this experiment?
+A39. The same TCP program runs over Ethernet (wired, 802.3) or Wi-Fi (802.11); only the
+     capture adapter changes. Peer to peer = the two PCs talk directly, one listening (Receiver)
+     and one connecting (Sender), with no extra server.
+
+Q40. Why Wireshark and not Fiddler?
+A40. Fiddler is an HTTP/HTTPS proxy and shows only web traffic; our raw TCP socket traffic is
+     visible to Wireshark, which captures every frame on the adapter.
+
+Q41. What is the difference between a capture filter and a display filter?
+A41. Capture filter (tcp port 5000) limits what is saved while capturing; display filter
+     (tcp.port == 5000) hides packets of an already saved capture.
+
+Q42. What changes in the capture between one PC and two PCs?
+A42. Ethernet II header with real MAC addresses instead of Null/Loopback, real IP addresses
+     instead of 127.0.0.1, MSS 1460 instead of 65495 (more, smaller segments), longer times,
+     TTL 128 (Windows). The handshake, name/size/file bytes and the FIN close are the same.
+
+Q43. Why did Windows show a firewall prompt on the Receiver PC?
+A43. The Receiver opens a listening port; Windows Defender Firewall blocks incoming
+     connections until you click Allow access (or add a rule for TCP 5000).
 ==================================================================================

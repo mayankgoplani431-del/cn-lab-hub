@@ -1,246 +1,262 @@
 ==================================================================================
-EXPERIMENT 13 : UDP SOCKET PROGRAMMING FOR FILE TRANSFER      (GUIDE FOR BEGINNERS)
+EXPERIMENT 13 - GUIDE
+UDP SOCKET PROGRAMMING FOR FILE TRANSFER (SCRIPT, TEXT, AUDIO, VIDEO)
+Java, Berkeley sockets over UDP, Wireshark traces (one PC or two PCs)
 ==================================================================================
-Read this one file top to bottom and you can redo the whole experiment in the exam.
+Read this file top to bottom. Section 3 is a click-by-click run-sheet: do exactly what it
+says, in order, and the assignment is finished. Sections 6 and 7 explain it for the viva.
 
+1. QUESTION
 ----------------------------------------------------------------------------------
-1. TITLE AND QUESTION
+Official requirement (list of experiments, no. 13):
+  "13) Write a program using UDP Berkeley Sockets for wired/wireless network to enable
+   file transfer (Script, Text, Audio and Video one file each) between two machines.
+   Demonstrate the packets captured traces using Wireshark/Fiddler for traffic analysis
+   tool in peer to peer mode."
+
+Question as written in Question.txt:
+  To implement client-server communication using UDP sockets to transfer text, script,
+  audio, and video files.
+
+PLAN: write a SERVER (ServerUDP.java, holds the files, UDP port 9876) and a CLIENT
+(ClientUDP.java, asks for a file by name and saves a copy). UDP is unreliable, so our own
+program adds chunk numbers, an ACK for every chunk and retransmission on timeout
+(stop-and-wait). One client session transfers FOUR files, one of each kind (script, text,
+audio, video). Run it first on ONE PC (loopback) and then between TWO PCs over a wired
+(Ethernet) or wireless (Wi-Fi) network, capturing the packets with Wireshark.
+
+2. WHAT YOU NEED (OPEN THESE FIRST)
 ----------------------------------------------------------------------------------
-Title    : Experiment 13 - UDP Socket Programming for File Transfer
+ a) Java JDK. Open PowerShell and check:
+        javac -version
+    You should see   javac 23   (any version number is fine). If it says "not recognized"
+    see section 5.
+ b) Wireshark with Npcap installed. Open Wireshark from the Start menu; the first screen
+    lists adapters including "Adapter for loopback traffic capture" and "Wi-Fi" /
+    "Ethernet".
+ c) Two PowerShell windows (Window 1 = server, Window 2 = client).
+ d) Files in this folder:
+        ServerUDP.java                  the server (holds the files, sends them)
+        ClientUDP.java                  the client (asks for a file, saves a copy)
+        sample_script.py                REAL sample script file (137 bytes)
+        sample_text.txt                 REAL sample text file   (177 bytes)
+        sample_audio.wav                REAL sample audio file  (128078 bytes, 4 s sine tone)
+        sample_video.mp4                REAL sample video file  (12396 bytes, 4 s H.264 test pattern)
+        Experiment_13_capture.pcapng    ready-made Wireshark capture of all four transfers (UDP port 9876)
+        Question.txt                    the question
+        Guide.txt                       this file
+    The server looks for the files in the folder where it is started. The client does NOT
+    need the files; it saves copies as received_<category>_<name>.
+ e) For a TWO-PC run (Part C): two computers on the same Wi-Fi / hotspot, or joined by an
+    Ethernet cable / switch, both with Java; Wireshark on at least one. The SERVER PC needs
+    the four sample files.
+ f) Nothing else may use UDP port 9876.
 
-Question : To implement client-server communication using UDP sockets to transfer
-           text, script, audio, and video files.
+HOW TO OPEN POWERSHELL INSIDE THE FOLDER:
+    Open the folder Experiment_13 in File Explorer, click the address bar (the path at the
+    top), type   powershell   and press Enter. A blue window opens already inside the
+    folder. (Or open PowerShell anywhere and type, keeping the quotes:
+        cd "C:\path\to\Experiment_13"
+    The prompt must end with ...\Experiment_13>)
 
-Files in this folder:
-    ServerUDP.java                 the server (holds the files, sends them)
-    ClientUDP.java                 the client (asks for a file, saves a copy)
-    Experiment_13_capture.pcapng   ready-made Wireshark capture (UDP port 9876)
-    sample_text.txt                REAL sample text file   (177 bytes)
-    sample_script.py               REAL sample script file (137 bytes)
-    sample_audio.wav               REAL sample audio file  (128078 bytes, 4 s sine tone)
-    sample_video.mp4               REAL sample video file  (12396 bytes, 4 s H.264 test pattern)
-    Question.txt                   the question
-    Guide.txt                      this file
-
+3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
 ----------------------------------------------------------------------------------
-2. WHAT YOU NEED
-----------------------------------------------------------------------------------
- * Java JDK (we used JDK 23). Check it: open PowerShell and type
-       javac -version
-   You should see:  javac 23   (any version number is fine).
-   If you see "javac is not recognized", see section 5 (COMMON ERRORS).
- * Wireshark (with Npcap, so the "Adapter for loopback traffic capture" exists).
- * Two PowerShell windows.
- * The four sample files are ALREADY IN THIS FOLDER (the server looks for files in the
-   folder in which you start it, i.e. this folder). Nothing to create or copy:
+PART A - PREPARE (one PC)
 
-     sample_text.txt     177 bytes     4-line text file
-     sample_script.py    137 bytes     3-line Python script
-     sample_audio.wav    128078 bytes  real 4-second 440 Hz sine tone (mono, 16 kHz, 16-bit)
-     sample_video.mp4    12396 bytes   real 4-second H.264 test-pattern clip (320x240, 15 fps)
+Step 1. WHERE: File Explorer. Open the folder Experiment_13. Click the address bar, type
+    powershell, press Enter. This is PowerShell WINDOW 1 (the server). The prompt ends with
+    ...\Experiment_13>
 
-   (audio and video were made with ffmpeg; both play in any media player.) The menu
-   options of the client use exactly these file names. You may use your own files too:
-   copy them into this folder and use menu option 5 (custom file name) - for audio, option 3
-   also accepts a typed name. Tip: keep audio/video small (under 1 MB) - every 1 KB
-   needs its own ACK, so a 100 MB file would take very long.
- * Nothing else may use UDP port 9876.
+Step 2. WHERE: Window 1. Check Java and compile (once):
+    javac -version
+    press Enter. You should see:  javac 23   (any version).
+    javac *.java
+    press Enter. Nothing is printed when it works. ServerUDP.class and ClientUDP.class appear
+    (check with   dir *.class  ).
 
-----------------------------------------------------------------------------------
-3. STEP-BY-STEP (RUNNING THE PROGRAMS)
-----------------------------------------------------------------------------------
-STEP 1  Open PowerShell (Window 1). Go into this folder. Type exactly (keep the quotes):
+Step 3. WHERE: Window 1. Check the four sample files are there:
+    dir sample_*
+    You should see sample_audio.wav (128078), sample_script.py (137), sample_text.txt (177),
+    sample_video.mp4 (12396).
 
-            cd "C:\path\to\Experiment_13"
+PART B - ONE PC, LOOPBACK (server and client on the same PC, address 127.0.0.1)
+Wireshark is started BEFORE the programs. All four files are transferred in ONE client session.
 
-        The prompt now ends with ...\Experiment_13>
+Step 4. WHERE: Wireshark (Start menu > Wireshark). On the first screen ("Capture") do:
+    (i)  Click in the box "Enter a capture filter ..." and type (CAPTURE filter - stores
+         only packets of UDP port 9876):
+             udp port 9876
+         press Enter.
+    (ii) DOUBLE-CLICK the adapter named
+             Adapter for loopback traffic capture
+         (server and client are on the same PC and use 127.0.0.1, so "Wi-Fi" or "Ethernet"
+         would show nothing). The packet list opens empty: the capture is running. Leave
+         Wireshark open.
 
-STEP 2  Compile both programs (one time). In the same window type:
+Step 5. WHERE: Window 1 (server). START THE SERVER FIRST:
+    java ServerUDP
+    press Enter. You should see:
+        ===============================================================
+               UDP BERKELEY SOCKET FILE TRANSFER SERVER
+                 (Supports: Script, Text, Audio, Video)
+        ===============================================================
+        Server listening on UDP Port: 9876
+        Supported Categories:
+          1. SCRIPT : .py, .sh, .js, .bat, .rb, .pl
+          2. TEXT   : .txt, .csv, .md, .log, .json, .xml, .html
+          3. AUDIO  : .wav, .mp3, .aac, .flac, .ogg, .m4a
+          4. VIDEO  : .mp4, .mkv, .avi, .mov, .wmv, .flv, .webm
+        ===============================================================
 
-            javac *.java
+        >> Waiting for file request from client...
+    The cursor just sits there. That is correct: the server is waiting. Do not close it.
 
-        Nothing is printed if it worked. Two new files appear: ServerUDP.class and
-        ClientUDP.class.
+Step 6. WHERE: open PowerShell WINDOW 2 the same way as Step 1 (Explorer address bar >
+    powershell > Enter, inside Experiment_13). Start the client:
+    java ClientUDP
+    press Enter. You should see:
+        ===============================================================
+               UDP BERKELEY SOCKET FILE TRANSFER CLIENT
+          (Supports Wired/Wireless LAN: Script, Text, Audio, Video)
+        ===============================================================
+        Enter Server IP address [Default: 127.0.0.1]:
 
-STEP 3  (Optional but needed for the Wireshark part (b): start the capture NOW. See
-        section 4 before doing Step 4.)
+Step 7. WHERE: Window 2. Press Enter (type nothing) -> the default IP 127.0.0.1. The next
+    line is   Enter Server UDP Port [Default: 9876]:   Press Enter again -> port 9876. You see:
+        Client UDP Socket created. Target Server: 127.0.0.1:9876
 
-STEP 4  START THE SERVER FIRST. In Window 1 type:
+        ---------------------------------------------------------------
+                               FILE TRANSFER MENU
+        ---------------------------------------------------------------
+          1. Transfer SCRIPT file  (sample_script.py)
+          2. Transfer TEXT file    (sample_text.txt)
+          3. Transfer AUDIO file   (sample_audio.wav / sample_audio.mp3)
+          4. Transfer VIDEO file   (sample_video.mp4)
+          5. Transfer Custom file  (Enter any custom filename)
+          6. Exit
+        ---------------------------------------------------------------
+        Choose an option (1-6):
 
-            java ServerUDP
+Step 8. WHERE: Window 2. TRANSFER 1 - SCRIPT FILE. Type
+    1
+    press Enter. Real result: Category [SCRIPT], File Size 137 bytes, 1 chunk, saved as
+    received_script_sample_script.py, and the script's three lines shown as "Script Code Preview":
+          1 | # sample_script.py - tiny script used to test UDP file transfer
+          2 | for i in range(1, 4):
+          3 |     print("Hello from the sample script, line", i)
+    The menu appears again.
 
-        You should SEE:
+Step 9. WHERE: Window 2. TRANSFER 2 - TEXT FILE. At the menu type
+    2
+    press Enter. Client window shows (real output):
+        [SENDING REQUEST] Requesting 'sample_text.txt' from server...
 
-            ===============================================================
-                   UDP BERKELEY SOCKET FILE TRANSFER SERVER
-                     (Supports: Script, Text, Audio, Video)
-            ===============================================================
-            Server listening on UDP Port: 9876
-            Supported Categories:
-              1. SCRIPT : .py, .sh, .js, .bat, .rb, .pl
-              2. TEXT   : .txt, .csv, .md, .log, .json, .xml, .html
-              3. AUDIO  : .wav, .mp3, .aac, .flac, .ogg, .m4a
-              4. VIDEO  : .mp4, .mkv, .avi, .mov, .wmv, .flv, .webm
-            ===============================================================
+        ===============================================================
+                          INCOMING FILE METADATA
+        ===============================================================
+          File Name        : sample_text.txt
+          Category         : [TEXT]
+          File Size        : 177 bytes (177 B)
+          Total Datagrams  : 1 chunks
+        ===============================================================
+        Receiving UDP datagrams...
+          -> Progress: 100% | Chunk [1/1] | 177/177 bytes received
 
-            >> Waiting for file request from client...
+        [SUCCESS] File saved locally to: received_text_sample_text.txt
+        ...  CATEGORY DIFFERENTIATION & VERIFICATION  ...
+        [CATEGORY: TEXT FILE]
+          * Text Content Preview:
+            1 | Computer Networks Lab - Experiment 13
+            2 | This is a small sample text file.
+            3 | It is sent over UDP using Stop-and-Wait reliability.
+            4 | Each 1024-byte chunk is acknowledged by the client.
+    Window 1 (server) shows at the same time:
+        [REQUEST RECEIVED] from 127.0.0.1:63885        <- the port number differs on your PC
+        Message: "REQ:FILE:sample_text.txt"
+        ---------------------------------------------------------------
+        File Identified      : sample_text.txt
+        File Category        : [TEXT]
+        File Size            : 177 bytes (177 B)
+        Total UDP Chunks     : 1 chunks (1024bytes/chunk)
+        ---------------------------------------------------------------
+        Client ready. Starting reliable datagram stream...
+          -> Progress: 100% | Chunk [1/1] | 177/177 bytes sent
+        All 1 chunks sent successfully. Sending END marker...
+        [COMPLETED] TEXT file 'sample_text.txt' transferred successfully!
 
-        The cursor just sits there. That is correct: the server is waiting. Do not
-        close this window.
+        >> Waiting for file request from client...
 
-STEP 5  Open a SECOND PowerShell window (Window 2). cd into the same folder (Step 1
-        command again), then start the client:
+Step 10. WHERE: Window 2. TRANSFER 3 - AUDIO FILE. At the menu type
+    3
+    press Enter. It asks:
+        Enter audio filename [sample_audio.wav / sample_audio.mp3]:
+    Press Enter (default sample_audio.wav). Real result:
+          File Name        : sample_audio.wav
+          Category         : [AUDIO]
+          File Size        : 128078 bytes (125.08 KB)
+          Total Datagrams  : 126 chunks
+          -> Progress: 100% | Chunk [126/126] | 128078/128078 bytes received
+        [SUCCESS] File saved locally to: received_audio_sample_audio.wav
+        [CATEGORY: AUDIO MEDIA FILE]   Audio Size : 125.08 KB
+    (126 chunks = 125 x 1024 + 78 = 128078. The progress line is redrawn in place from 0% to
+    100%. Audio is not previewed as text; you play the received file to prove it works.)
 
-            java ClientUDP
+Step 11. WHERE: Window 2. TRANSFER 4 - VIDEO FILE. At the menu type
+    4
+    press Enter. Real result:
+          File Name        : sample_video.mp4
+          Category         : [VIDEO]
+          File Size        : 12396 bytes (12.11 KB)
+          Total Datagrams  : 13 chunks
+          -> Progress: 100% | Chunk [13/13] | 12396/12396 bytes received
+        [SUCCESS] File saved locally to: received_video_sample_video.mp4
+        [CATEGORY: VIDEO MEDIA FILE]   Video Size : 12.11 KB
+    (12 x 1024 + 108 = 12396, so 13 chunks.)
 
-        You should SEE:
+Step 12. WHERE: Window 2. (Extra) A FILE THAT DOES NOT EXIST. Type
+    5
+    press Enter; at "Enter filename on server:" type
+    nosuch.txt
+    press Enter. You see:
+        [SERVER RESPONSE] [ERROR] File 'nosuch.txt' was NOT FOUND on the server!
+    (Server window: [ERROR] File 'nosuch.txt' not found on server.) Note: if you want your
+    own Wireshark capture to hold exactly the four transfers, skip this extra step.
 
-            ===============================================================
-                   UDP BERKELEY SOCKET FILE TRANSFER CLIENT
-              (Supports Wired/Wireless LAN: Script, Text, Audio, Video)
-            ===============================================================
-            Enter Server IP address [Default: 127.0.0.1]:
+Step 13. WHERE: Window 2. LEAVE. Type
+    6
+    press Enter. It prints:   Exiting UDP Client. Goodbye!   and the client ends.
+    The server never ends by itself (it loops forever): click Window 1 and press Ctrl+C.
+    (Server prints "Client notified termination." when it receives EXIT.)
+    The key sequence for the whole session is:  Enter, Enter, 1, 2, 3 Enter, 4, 6.
 
-STEP 6  Press the Enter key (nothing typed) -> default IP 127.0.0.1 (this same PC).
-        Next line is:  Enter Server UDP Port [Default: 9876]:
-        Press Enter again -> port 9876. You SEE:
+Step 14. WHERE: Wireshark. Click the RED SQUARE button (Stop capture) in the toolbar.
 
-            Client UDP Socket created. Target Server: 127.0.0.1:9876
+Step 15. WHERE: Wireshark, green display-filter bar (below the toolbar). Click in it, type
+    udp.port == 9876
+    press Enter. The bar turns green and the list shows the four transfers (303 packets in
+    the ready capture, client port 49677 <-> server port 9876; yours are similar and the client
+    port is different). To show the FOUR transfers one by one type these filters (one at a time,
+    press Enter after each; clear the bar to see everything again):
+        frame contains "REQ:FILE"          the four requests (script, text, audio, video)
+        frame contains "RESP:FOUND"        the four server answers with category, size, chunks
+        frame contains "ACK:READY"         the four "ready" messages
+        frame contains "END:"              the four END markers (and ACK:END with "ACK:END")
+        frame contains "sample_audio.wav"  the audio transfer's request / answer / END
+        frame contains "EXIT"              the last packet (menu option 6)
+        udp.length == 1038                 only the full 1024-byte data chunks
+        udp.length > 20                    hides the tiny ACK packets
+        udp.port == 9876 && udp.length < 20     only the tiny ACKs
+        ip.addr == 127.0.0.1               everything to or from 127.0.0.1
+        udp                                every UDP packet (same set here)
+        udp.srcport == 9876                only server -> client packets (chunks, RESP, END)
+        udp.dstport == 9876                only client -> server packets (REQ, ACKs, EXIT)
+        tcp                                should be EMPTY: there is no TCP, no SYN, no FIN here
+    In the ready capture the four requests are packet numbers 1, 8, 15 and 272 (script,
+    text, audio, video).
 
-            ---------------------------------------------------------------
-                                   FILE TRANSFER MENU
-            ---------------------------------------------------------------
-              1. Transfer SCRIPT file  (sample_script.py)
-              2. Transfer TEXT file    (sample_text.txt)
-              3. Transfer AUDIO file   (sample_audio.wav / sample_audio.mp3)
-              4. Transfer VIDEO file   (sample_video.mp4)
-              5. Transfer Custom file  (Enter any custom filename)
-              6. Exit
-            ---------------------------------------------------------------
-            Choose an option (1-6):
-
-STEP 7  TEXT FILE. Type  2  and press Enter. Client window SEES (real output):
-
-            [SENDING REQUEST] Requesting 'sample_text.txt' from server...
-
-            ===============================================================
-                              INCOMING FILE METADATA
-            ===============================================================
-              File Name        : sample_text.txt
-              Category         : [TEXT]
-              File Size        : 177 bytes (177 B)
-              Total Datagrams  : 1 chunks
-            ===============================================================
-            Receiving UDP datagrams...
-              -> Progress: 100% | Chunk [1/1] | 177/177 bytes received
-
-            [SUCCESS] File saved locally to: received_text_sample_text.txt
-            ...  CATEGORY DIFFERENTIATION & VERIFICATION  ...
-            [CATEGORY: TEXT FILE]
-              * Text Content Preview:
-                1 | Computer Networks Lab - Experiment 13
-                2 | This is a small sample text file.
-                3 | It is sent over UDP using Stop-and-Wait reliability.
-                4 | Each 1024-byte chunk is acknowledged by the client.
-
-        The menu then appears again.
-        SERVER window (Window 1) SEES:
-
-            [REQUEST RECEIVED] from 127.0.0.1:63885        <- the port number differs on your PC
-            Message: "REQ:FILE:sample_text.txt"
-            ---------------------------------------------------------------
-            File Identified      : sample_text.txt
-            File Category        : [TEXT]
-            File Size            : 177 bytes (177 B)
-            Total UDP Chunks     : 1 chunks (1024bytes/chunk)
-            ---------------------------------------------------------------
-            Client ready. Starting reliable datagram stream...
-              -> Progress: 100% | Chunk [1/1] | 177/177 bytes sent
-            All 1 chunks sent successfully. Sending END marker...
-            [COMPLETED] TEXT file 'sample_text.txt' transferred successfully!
-
-            >> Waiting for file request from client...
-
-STEP 8  SCRIPT FILE. At the menu type  1  and Enter. Real result: Category [SCRIPT],
-        File Size 137 bytes, 1 chunk, saved as received_script_sample_script.py, and the
-        script's three lines are shown as "Script Code Preview":
-
-              1 | # sample_script.py - tiny script used to test UDP file transfer
-              2 | for i in range(1, 4):
-              3 |     print("Hello from the sample script, line", i)
-
-STEP 9  AUDIO FILE. Type  3  and Enter. It asks:
-            Enter audio filename [sample_audio.wav / sample_audio.mp3]:
-        Press Enter (default sample_audio.wav) or type your file name. Real result:
-
-              File Name        : sample_audio.wav
-              Category         : [AUDIO]
-              File Size        : 128078 bytes (125.08 KB)
-              Total Datagrams  : 126 chunks
-              -> Progress: 100% | Chunk [126/126] | 128078/128078 bytes received
-            [SUCCESS] File saved locally to: received_audio_sample_audio.wav
-            [CATEGORY: AUDIO MEDIA FILE]   Audio Size : 125.08 KB
-
-        (chunks = size / 1024 rounded up: 125 x 1024 + 78 = 128078, so 126 chunks. The
-        progress line is redrawn in place from 0% up to 100%.) Audio files are not
-        previewed as text; you simply play the received file to prove it works.
-
-STEP 10 VIDEO FILE. Type  4  and Enter. Real result:
-
-              File Name        : sample_video.mp4
-              Category         : [VIDEO]
-              File Size        : 12396 bytes (12.11 KB)
-              Total Datagrams  : 13 chunks
-              -> Progress: 100% | Chunk [13/13] | 12396/12396 bytes received
-            [SUCCESS] File saved locally to: received_video_sample_video.mp4
-            [CATEGORY: VIDEO MEDIA FILE]   Video Size : 12.11 KB
-
-        (12 x 1024 + 108 = 12396, so 13 chunks.) The received mp4 can be played in VLC
-        or Movies & TV.
-
-STEP 11 (Extra) FILE THAT DOES NOT EXIST. Type  5  and Enter, then at
-        "Enter filename on server:" type  nosuch.txt  and Enter. You SEE:
-
-            [SERVER RESPONSE] [ERROR] File 'nosuch.txt' was NOT FOUND on the server!
-
-        (Server window shows: [ERROR] File 'nosuch.txt' not found on server.)
-
-STEP 12 Leave. Type  6  and Enter in the client. It prints:
-            Exiting UDP Client. Goodbye!
-        The client ends. The SERVER never ends by itself (it loops forever) - click on
-        Window 1 and press Ctrl+C to stop it. Server prints: Client notified termination.
-
-        (The exam question asks for all four kinds, so do the sequence  1, 2, 3 (Enter),
-        4, 6  in one client session - one file of each type, then exit. That is exactly
-        what the provided capture contains.)
-
-STEP 13 CHECK THE COPIES ARE PERFECT (in PowerShell inside the folder):
-
-            Get-FileHash sample_text.txt, received_text_sample_text.txt
-            Get-FileHash sample_script.py, received_script_sample_script.py
-            Get-FileHash sample_audio.wav, received_audio_sample_audio.wav
-            Get-FileHash sample_video.mp4, received_video_sample_video.mp4
-
-        In each pair the two Hash values must be identical (in our run all four pairs
-        were identical; SHA-256 starts: text 1A8E4CDE..., script 0022F09E..., audio
-        7C860EC3..., video 807B7D05...). The "received_..." files are the copies the
-        client made. Play the audio and video copy to prove they work. Delete the copies
-        and the .class files after the demo if you want a clean folder (keep the sample_
-        files).
-
-----------------------------------------------------------------------------------
-4. WIRESHARK PART
-----------------------------------------------------------------------------------
-Port to filter on: UDP 9876 (the server's port).  Display filter:   udp.port == 9876
-
-(a) OPEN THE PROVIDED CAPTURE (no programs needed)
-    1. Start Wireshark.  2. File > Open > choose Experiment_13_capture.pcapng from this folder.
-    3. In the green bar above the packet list type   udp.port == 9876   and press Enter.
-    You see 303 packets (client port 49677 <-> server port 9876). They are the FOUR
-    transfers asked in the question, one file each, in one client session: script, text,
-    audio, video, then EXIT. The "Info" column is short ("49677 -> 9876 Len=24"), so read the
-    meaning from the table below, or click a packet and look at the bottom pane
-    (hex + text) / "Data" line.
+Step 16. WHERE: Wireshark packet list. Columns: No., Time, Source, Destination, Protocol
+    (UDP), Length, Info (e.g. "49677 -> 9876 Len=24"). Info "Len" = data bytes only (= UDP
+    length - 8). READ THE CAPTURE (provided capture; yours follows the same pattern):
 
     Frames  File / step         Contents
     ------  ------------------  -----------------------------------------------------
@@ -273,23 +289,21 @@ Port to filter on: UDP 9876 (the server's port).  Display filter:   udp.port == 
        video 122 (= 8 + 6 + 108).
      * ACK:n packets: UDP length 13 for ACK:0..ACK:9, 14 for ACK:10..99, 15 for
        ACK:100.. and ACK:END; ACK:READY = 17; EXIT = 12.
-    (Wireshark's "Len" in the Info column is the data only = UDP length - 8: 1030 for a full
-    chunk, 5 for ACK:0 ...)
-    Useful filters:   udp.length == 1038  (only the full chunks)
-                      udp.length > 20     (hides the tiny ACKs)
-                      frame contains "REQ:FILE"   (only the four requests: 1, 8, 15, 272)
 
-    WHAT TO CLICK / EXPAND (click packet, then the small triangles in the middle pane)
-     * Packet 1: expand "User Datagram Protocol": Source Port 49677, Destination Port
-       9876, Length 33, Checksum. That is ALL a UDP header has: only 4 fields, 8 bytes.
-       No sequence number, no flags, no window (unlike TCP).
+Step 17. WHERE: Wireshark. CLICK packets one at a time and expand the layers in the middle
+    pane (click a packet, then the small triangle left of a layer; the bottom pane shows the
+    raw bytes):
+     * Packet 1: expand "User Datagram Protocol": Source Port 49677, Destination Port 9876,
+       Length 33, Checksum. That is ALL a UDP header has: 4 fields, 8 bytes. No sequence
+       number, no flags, no window (unlike TCP).
      * Expand "Internet Protocol Version 4": Source 127.0.0.1, Destination 127.0.0.1,
        Protocol: UDP (17).
-     * Expand "Null/Loopback": only a 4-byte header (Family: IP). There is no Ethernet
-       and no MAC address on loopback. That is normal.
-     * Expand "Data": click packet 1 -> the ASCII text REQ:FILE:sample_script.py (the
-       Data line starts 5245513a46494c453a...). Packets 8, 15, 272 are the requests for
-       the text, audio and video file.
+     * Expand "Null/Loopback": only a 4-byte header (Family: IP). There is no Ethernet and
+       no MAC address on loopback. That is normal. (On a real Wi-Fi/Ethernet capture - Part C
+       - you see "Ethernet II" instead.)
+     * Expand "Data": click packet 1 -> the ASCII text REQ:FILE:sample_script.py (the Data
+       line starts 5245513a46494c453a...). Packets 8, 15, 272 are the requests for the text,
+       audio and video file.
      * Packet 4 (script chunk 0): bytes 00 00 00 00 00 89 = chunk number 0, length 0x0089 =
        137, followed by the script text "# sample_script.py - tiny script ...". Packet 11 is
        the same for the text file (length 0x00b1 = 177, readable text).
@@ -303,152 +317,345 @@ Port to filter on: UDP 9876 (the server's port).  Display filter:   udp.port == 
     0.316 s. Audio: request (15) at 0.084 s, ACK:END (271) at 0.291 s, i.e. about 0.2 s for
     126 chunks = about 1.6 ms per chunk/ACK round trip (stop-and-wait). Video: 272 at
     0.294 s to 302 at 0.314 s. The first transfer (script) is slowest: JVM warm-up.
-    There is NO SYN, NO FIN, NO "Follow TCP stream" for UDP (the option is greyed
-    out). If the examiner asks for "Follow UDP Stream": right-click packet 1 >
-    Follow > UDP Stream, it shows the whole conversation (the four sessions) - the text
-    and script are readable, audio/video look like random symbols.
 
-    Handy extras: Statistics > Conversations > "UDP" tab (one conversation: 303 packets,
-    about 146 kB server -> client and 6 kB client -> server), Statistics > Flow Graph
-    (arrows request/ACK/chunk/ACK - shows stop-and-wait), Statistics > I/O Graph.
+Step 18. WHERE: Wireshark. FOLLOW UDP STREAM: right-click packet 1 > Follow > UDP Stream
+    (Ctrl+Alt+Shift+U). It shows the whole conversation (all four sessions): the script and
+    text are readable, audio/video look like random symbols. (Follow > TCP Stream is greyed
+    out: there is NO SYN, NO FIN and no connection in UDP.) Click Close; retype
+    udp.port == 9876   in the filter bar and press Enter.
 
-(b) CAPTURE IT YOURSELF
-    1. Open Wireshark. On the start screen double-click
-          Adapter for loopback traffic capture
-       (Because client and server are on the SAME PC and use 127.0.0.1, Wi-Fi/Ethernet
-       adapters would show nothing.) Optional: before double-clicking, type
-       the capture filter   udp port 9876   in the box above the adapter list.
-       Capture starts (the packet list is empty until traffic arrives).
-    2. NOW (capture already running) do STEP 4 to STEP 10 and STEP 12 of section 3:
-       java ServerUDP, java ClientUDP, Enter, Enter, then the menu choices
-       1 (script), 2 (text), 3 and Enter (audio), 4 (video), and finally 6 (exit).
-       This gives all four files, one of each type, in ONE capture.
-    3. After "Exiting UDP Client" click the RED SQUARE (Stop) button.
-    4. In the display filter bar type   udp.port == 9876   and press Enter.
-    5. Click packets one by one as in part (a). Your port numbers differ (the client
-       port is random). Save with File > Save As (e.g. my_capture.pcapng) if asked.
-    If you see nothing: you picked the wrong adapter, or you started the capture AFTER
-    the transfer. Start again.
+Step 19. WHERE: Wireshark menus: Statistics > Conversations > "UDP" tab (one conversation:
+    303 packets, about 146 kB server -> client and 6 kB client -> server); Statistics > Flow
+    Graph (arrows request / ACK / chunk / ACK - shows stop-and-wait); Statistics > I/O Graph
+    (four bursts: script, text, audio (long), video).
 
+Step 20. WHERE: Wireshark. SAVE: File > Save As... (Ctrl+Shift+S), choose the folder
+    Experiment_13, File name:
+    my_Experiment_13_capture.pcapng
+    type pcapng, click Save. OR open the READY file instead of capturing: File > Open...
+    (Ctrl+O) > Experiment_13_capture.pcapng from this folder > Open, then do Step 15 onward.
+
+Step 21. WHERE: Window 1 or any PowerShell inside the folder. CHECK THE COPIES ARE PERFECT:
+    Get-FileHash sample_text.txt, received_text_sample_text.txt
+    Get-FileHash sample_script.py, received_script_sample_script.py
+    Get-FileHash sample_audio.wav, received_audio_sample_audio.wav
+    Get-FileHash sample_video.mp4, received_video_sample_video.mp4
+    In each pair the two Hash values must be identical (in our run all four pairs were
+    identical; SHA-256 starts: text 1A8E4CDE..., script 0022F09E..., audio 7C860EC3...,
+    video 807B7D05...). Double-click received_audio_sample_audio.wav and
+    received_video_sample_video.mp4 to play them.
+
+Step 22. Clean-up (keep the sample_ files and the capture):
+    Remove-Item *.class, received_* -ErrorAction SilentlyContinue
+
+PART C - TWO PCs ON A WIRED (ETHERNET) OR WIRELESS (WI-FI) NETWORK
+This is the "wired / wireless, between two machines, peer to peer" part of the question.
+PC-S = the PC that runs the SERVER (it holds the four files, UDP port 9876). PC-C = the PC
+that runs the CLIENT (it requests the files and saves copies). Both are ordinary computers
+on the same network: both on the same Wi-Fi / mobile hotspot (wireless) or joined by an
+Ethernet cable or switch (wired). Copy the folder Experiment_13 to both PCs (pen drive).
+Some college Wi-Fi blocks PC-to-PC traffic ("client isolation"); then use a mobile hotspot
+or a LAN cable.
+
+Step C1. WHERE: PC-S, PowerShell. Find the server PC's IP address:
+    ipconfig
+    press Enter. Find "Wireless LAN adapter Wi-Fi" (wireless) or "Ethernet adapter Ethernet"
+    (wired) and read the line IPv4 Address, e.g.
+        IPv4 Address. . . . . . . . . . . : 192.168.1.20
+    Write it down: <SERVER-IP> (example 192.168.1.20; yours differs).
+
+Step C2. WHERE: PC-C, PowerShell. Check that PC-C can reach PC-S (use your <SERVER-IP>):
+    ping 192.168.1.20
+    You should see "Reply from 192.168.1.20: bytes=32 time=3ms TTL=128" four times. If it says
+    "Request timed out", fix the network/firewall first (section 5).
+
+Step C3. WHERE: PC-S, PowerShell inside Experiment_13. Compile:
+    javac *.java
+    On PC-C also open PowerShell inside Experiment_13 and compile:
+    javac *.java
+
+Step C4. WHERE: PC-S, Wireshark. In the capture-filter box type
+    udp port 9876
+    press Enter, then DOUBLE-CLICK the adapter that carries the traffic: "Wi-Fi" for a
+    wireless run or "Ethernet" for a wired run (the one whose little line graph moves). The
+    capture runs. (You may capture on PC-C instead, or on both.)
+
+Step C5. WHERE: PC-S, PowerShell. Start the server:
+    java ServerUDP
+    press Enter. A "Windows Security Alert - Windows Defender Firewall has blocked some
+    features of this app" window appears for "OpenJDK Platform binary" / Java. Tick
+    "Private networks" (also "Public networks" if you are on a hotspot/Wi-Fi that Windows
+    calls Public) and click "Allow access". If you clicked Cancel or no window appeared, open
+    PowerShell AS ADMINISTRATOR (right-click PowerShell > Run as administrator) and type:
+    New-NetFirewallRule -DisplayName "CN UDP 9876" -Direction Inbound -Protocol UDP -LocalPort 9876 -Action Allow
+    You should see the server banner and ">> Waiting for file request from client...".
+
+Step C6. WHERE: PC-C, PowerShell. Start the client:
+    java ClientUDP
+    press Enter. At "Enter Server IP address [Default: 127.0.0.1]:" TYPE the server's IP:
+    192.168.1.20
+    press Enter (your <SERVER-IP>). At "Enter Server UDP Port [Default: 9876]:" just press
+    Enter. You see:  Client UDP Socket created. Target Server: 192.168.1.20:9876
+
+Step C7. WHERE: PC-C. Transfer ALL FOUR files in this one session. At "Choose an option (1-6):"
+    type, pressing Enter after each:
+    1
+    (script - preview of the three script lines appears)
+    2
+    (text - preview of the four text lines appears)
+    3
+    then press Enter at "Enter audio filename ..." (default sample_audio.wav)
+    4
+    (video)
+    6
+    (exit). The files appear on PC-C as received_script_sample_script.py,
+    received_text_sample_text.txt, received_audio_sample_audio.wav and
+    received_video_sample_video.mp4. The server window on PC-S prints "[REQUEST RECEIVED] from
+    <PC-C IP>:<port>" for each request. Stop the server with Ctrl+C when done. If the client says
+    "[ERROR] Server did not respond within timeout", see section 5.
+
+Step C8. WHERE: PC-S, Wireshark. Click the RED SQUARE (Stop). In the display-filter bar type
+    udp.port == 9876
+    press Enter. All four transfers are now visible in one capture. Show them one by one
+    with the filters of Step 15 (frame contains "REQ:FILE" gives the four requests; frame contains
+    "sample_audio.wav", etc.). Extra filters for the two-PC capture (one at a time):
+        ip.addr == 192.168.1.20                 everything to/from the server PC (your <SERVER-IP>)
+        ip.src == 192.168.1.20 && udp.port == 9876      server -> client packets (chunks)
+        eth                                     frames that have an Ethernet header
+        udp.length == 1038                      full 1024-byte data chunks
+    Click packet 1 and expand ALL FOUR layers:
+      Frame > Ethernet II (Source and Destination MAC addresses, Type: IPv4 0x0800)
+      > Internet Protocol Version 4 (Source = PC-C IP, Destination = <SERVER-IP>, Protocol UDP (17),
+      TTL 128) > User Datagram Protocol (Source Port random, Destination Port 9876, Length,
+      Checksum) > Data (REQ:FILE:sample_script.py).
+    Differences from loopback: real MAC addresses in an Ethernet II header (instead of the
+    4-byte Null/Loopback), real IP addresses, longer gaps between chunk and ACK (a real network
+    round trip), so the transfer is slower. A full chunk frame is 14 (Ethernet) + 20 (IP) +
+    1038 (UDP) = 1072 bytes (1062 on loopback with its 4-byte header); the IP packet is
+    1058 bytes, below the 1500-byte Ethernet MTU, so there is NO IP fragmentation. The pattern request / RESP / ACK:READY /
+    chunk / ACK ... / END / ACK:END is exactly the same. Also try Statistics > Flow Graph.
+    Save: File > Save As... > my_Experiment_13_wifi_capture.pcapng (or ..._ethernet_...).
+
+Step C9. WHERE: PC-C, PowerShell inside the folder. Check the copies (compare with the
+    hashes of the originals on PC-S):
+    Get-FileHash received_*
+    On PC-S run   Get-FileHash sample_*   - each received_ file must have the same Hash as
+    its sample_ file (text, script, audio, video).
+
+Step C10. Wired versus wireless: repeat C4-C8 once on each medium (Wi-Fi; then an Ethernet
+    cable between the two PCs or both on a switch). With a direct cable set fixed IPs, e.g.
+    10.0.0.1 on PC-S and 10.0.0.2 on PC-C with mask 255.255.255.0 (Network Connections >
+    Ethernet > Properties > Internet Protocol Version 4), and use 10.0.0.1 as <SERVER-IP>.
+    The UDP part of the capture is identical; only the adapter you chose changes. Say so to
+    the examiner.
+
+Step C11. Clean-up: delete the firewall rule if you created it (PowerShell as administrator)
+    Remove-NetFirewallRule -DisplayName "CN UDP 9876"
+    and on both PCs
+    Remove-Item *.class, received_* -ErrorAction SilentlyContinue
+
+4. EXPECTED RESULT AND CHECKLIST
 ----------------------------------------------------------------------------------
+Tick these:
+ [ ] Server printed "Server listening on UDP Port: 9876" before the client started.
+ [ ] One client session transferred FOUR files: script (137 B, 1 chunk), text (177 B,
+     1 chunk), audio (128078 B, 126 chunks), video (12396 B, 13 chunks); each ended with
+     "[SUCCESS] File saved locally to: received_<category>_<name>".
+ [ ] The server printed "[COMPLETED] ... transferred successfully!" four times.
+ [ ] Get-FileHash of each original and its received_ copy are identical; the audio and the
+     video play.
+ [ ] Wireshark (filter udp.port == 9876) shows the four transfers in ONE capture: 303 packets
+     in the reference capture = 141 chunks + 141 ACK:n + 4 REQ + 4 RESP:FOUND + 4 ACK:READY +
+     4 END + 4 ACK:END + 1 EXIT; the four requests found with frame contains "REQ:FILE".
+ [ ] Full chunk datagram = UDP length 1038 (8 + 6 + 1024); no SYN / FIN; UDP header = 4
+     fields.
+ [ ] Two-PC run done (Part C) on Wi-Fi and/or Ethernet: capture shows Ethernet II + real IP
+     addresses and the same UDP pattern.
+Show the examiner: the client menu session (1, 2, 3, 4), the received files and hashes, the
+Wireshark capture with udp.port == 9876, the four REQ:FILE packets, one chunk and its ACK, the
+UDP header, and the two-PC capture if asked.
+
 5. COMMON ERRORS AND FIXES
 ----------------------------------------------------------------------------------
- * 'javac' is not recognized as the name of a cmdlet...
-     JDK is not installed or not on PATH. Install a JDK (Temurin / Oracle) and open a
-     NEW PowerShell window. Check with: javac -version
- * Error: Could not find or load main class ServerUDP   (or ClientUDP)
-     You are not in the folder, or you forgot  javac *.java.  Do Step 1 and 2 again.
-     Also type  java ServerUDP  NOT  java ServerUDP.java and without .class.
- * Server: "Address already in use: Cannot bind" (BindException)
-     Another ServerUDP is still running (old window). Close it / press Ctrl+C in it, or
-     end java.exe in Task Manager, then start again.
- * Client prints:
-     [ERROR] Server did not respond within timeout. Make sure ServerUDP is running at
-     127.0.0.1:9876
-     The server was not started first (or the IP/port you typed is wrong). UDP does not
-     say "connection refused" - it simply gets no answer, so the client waits 3 s and
-     gives up. Start the server, then try again.
- * [ERROR] File '...' was NOT FOUND on the server!
-     The file is not in the folder where the SERVER was started. Copy it there (the
-     client does NOT need the file; the server does).
- * "Invalid option. Please choose between 1 and 6."  You typed something else.
- * NumberFormatException at start: you typed letters in the port question. Press Enter
-   for the default 9876.
- * Capture is empty: wrong adapter (use the loopback adapter) or the display filter is
-   wrong (use udp.port == 9876). Make sure capture started BEFORE the client request.
- * "[TIMEOUT] Retrying chunk ..." lines on the server: an ACK was lost or late. The
-   server re-sends the chunk (stop-and-wait). On loopback it is normally not needed.
- * A 100 MB file seems frozen: each 1 KB chunk waits for an ACK, so it is slow. Use small
-   files.
+ * 'javac' is not recognized as the name of a cmdlet...  -> JDK is not installed or not on
+   PATH. Install a JDK (Temurin / Oracle) and open a NEW PowerShell window. Check with:
+   javac -version
+ * Error: Could not find or load main class ServerUDP (or ClientUDP) -> you are not in the
+   folder, or you forgot  javac *.java.  Do Steps 1-2 again. Type  java ServerUDP  NOT
+   java ServerUDP.java and without .class.
+ * Server: "Address already in use: Cannot bind" (BindException) -> another ServerUDP is still
+   running (old window). Close it / Ctrl+C, or end java.exe in Task Manager, then start again.
+ * Client prints: [ERROR] Server did not respond within timeout. Make sure ServerUDP is
+   running at <ip>:9876 -> the server was not started first, or the IP/port is wrong, or (two
+   PCs) the server PC's firewall blocks UDP 9876 (Step C5), or the PCs are not on the same
+   network (ping <SERVER-IP>). UDP never says "connection refused": it simply gets no answer,
+   so the client waits 3 s and gives up.
+ * ping says "Request timed out" -> PC-S blocks ping or the Wi-Fi isolates clients. Use a
+   mobile hotspot or an Ethernet cable; check the IPs with  ipconfig  (same first three numbers).
+ * [ERROR] File '...' was NOT FOUND on the server! -> the file is not in the folder where the
+   SERVER was started. Copy it there (the client does NOT need the file; the server does).
+ * "Invalid option. Please choose between 1 and 6." -> you typed something else.
+ * NumberFormatException at start -> you typed letters in the port question. Press Enter for
+   the default 9876.
+ * Wireshark capture empty -> wrong adapter (loopback for one PC, Wi-Fi/Ethernet for two PCs),
+   capture started after the transfer, or the display filter is wrong (use udp.port == 9876).
+   Order: capture, server, client.
+ * No "Adapter for loopback traffic capture" in Wireshark -> reinstall Npcap with the loopback
+   option (Wireshark installer).
+ * "[TIMEOUT] Retrying chunk ..." lines on the server -> an ACK was lost or late. The server
+   re-sends the chunk (stop-and-wait). On loopback it is normally not needed; on Wi-Fi it can
+   happen and is the reliability working.
+ * A 100 MB file seems frozen -> each 1 KB chunk waits for an ACK, so it is slow. Use small files.
 
+6. UNDERSTAND THE ASSIGNMENT (HOW WE IMPLEMENTED IT AND THE CONCEPTS)
 ----------------------------------------------------------------------------------
-6. EXPLANATION (BEGINNER FRIENDLY)
-----------------------------------------------------------------------------------
+(a) THE CONCEPTS FROM ZERO
+
 THE QUESTION IN PLAIN WORDS
-We must make two programs on two (or the same) computers. The CLIENT asks "please give
-me file X". The SERVER finds file X and sends it. The client saves it. The files can be
-of 4 types: text, script, audio, video. Everything must travel using UDP.
+Two programs on two (or the same) computers. The CLIENT asks "please give me file X". The
+SERVER finds file X and sends it. The client saves it. The files are of 4 types: script,
+text, audio, video, one each. Everything travels using UDP.
 
 TCP VS UDP (the heart of this experiment)
- * TCP is like a phone call: you first dial and connect (3-way handshake), the line
-   keeps your words in order, and lost words are repeated automatically. Reliable.
+ * TCP is like a phone call: you first dial and connect (3-way handshake), the line keeps
+   your words in order, and lost words are repeated automatically. Reliable.
  * UDP is like posting separate postcards: no connection, each card (datagram) is
-   independent, cards can arrive late, out of order, twice or never, and nobody tells
-   you. Fast and light, but NOT reliable by itself.
- So when we move a file over UDP, the file arrives correctly only if OUR PROGRAM adds
- its own safety rules. That is what this code does.
+   independent, cards can arrive late, out of order, twice or never, and nobody tells you.
+   Fast and light, but NOT reliable by itself.
+ So when we move a file over UDP, it arrives correctly only if OUR PROGRAM adds its own
+ safety rules. That is what this code does.
 
-HOW THE FILE IS TRANSFERRED (the protocol invented in the code)
- 1. File is cut into pieces ("chunks") of 1024 bytes. The 128078-byte audio file = 125 full
-    chunks + 1 chunk of 78 bytes = 126 chunks (the 177-byte text file is just 1 chunk).
-    (A datagram must be small; we do not put the whole file in one.)
- 2. Each chunk is sent with a 6-byte header: [4 bytes chunk number][2 bytes data length],
-    then the data. Chunk numbers let the receiver check order and spot duplicates.
- 3. STOP-AND-WAIT: server sends ONE chunk, then waits for the reply "ACK:<number>". Only
-    after the ACK it sends the next chunk. If no ACK in 1.5 s (TIMEOUT_MS = 1500) it
-    sends the same chunk again, up to 5 times (MAX_RETRIES), then gives up.
- 4. Messages in plain text: REQ:FILE:<name> -> RESP:FOUND:<category>:<size>:<chunks>:<name>
-    -> ACK:READY -> chunk0 / ACK:0 -> chunk1 / ACK:1 ... -> END:... -> ACK:END.
-    "ACK" means "I got it" (acknowledgement). These are NOT UDP features; they are rules
-    of our own application protocol, carried inside UDP datagrams.
+BERKELEY SOCKET PRIMITIVES FOR UDP
+    server:  socket(SOCK_DGRAM) -> bind(port) -> recvfrom() / sendto() ... -> close()
+    client:  socket(SOCK_DGRAM) -> sendto() / recvfrom() ... -> close()
+There is NO listen(), accept() or connect(): no connection exists. Java names:
+    new DatagramSocket(9876)   = socket + bind   (server, fixed port)
+    new DatagramSocket()       = socket, the OS picks a random free local port (client)
+    socket.send(DatagramPacket)    = sendto      socket.receive(DatagramPacket) = recvfrom
+Each DatagramPacket carries data bytes + length + the other side's IP address and port, so
+the server learns the client's address from every request.
+
+UDP HEADER (8 bytes, 4 fields of 2 bytes)
+    | Source port | Destination port | Length (header + data) | Checksum |
+There is no sequence number, no ACK, no window, no flags. Compare the TCP header (20+ bytes).
+Worked example: the message "ACK:0" has 5 data bytes -> UDP length = 8 + 5 = 13. A full chunk
+has 6 + 1024 data bytes -> UDP length = 8 + 6 + 1024 = 1038.
+
+ETHERNET, IP, UDP (what you see when you expand a packet)
+  Ethernet II (14 bytes) : destination MAC (6) | source MAC (6) | EtherType 0x0800 = IPv4 (2)
+  IPv4 header (20 bytes) : version, header length, total length, identification, flags,
+                           TTL, protocol (17 = UDP, 6 = TCP), checksum, source IP, dest IP
+  UDP header (8 bytes)   : as above
+  Frame on the wire      : Ethernet | IP | UDP | our data (6-byte chunk header + 1024 file bytes)
+  On the loopback adapter there is no Ethernet header: only a 4-byte Null/Loopback header.
+
+WHY CHUNKS OF 1024 BYTES
+A datagram must fit the network MTU (Ethernet 1500 bytes) or IP would have to fragment it,
+which makes loss more likely. 1024 + 6 + 8 + 20 = 1058 bytes of IP packet < 1500.
+
+WIRED vs WIRELESS, AND "PEER TO PEER"
+Wired (Ethernet, IEEE 802.3) and wireless (Wi-Fi, IEEE 802.11) differ only at layers 1-2.
+IP and UDP above them are identical, so the same program and the same Wireshark filter work
+on both; only the capture adapter ("Ethernet" or "Wi-Fi") changes. Wi-Fi is a shared radio
+medium, so packet loss and delay are more likely - which is exactly why our application adds
+ACKs and retransmission. "Peer to peer mode" means two computers talk directly with no
+extra server between them; one runs the program that waits (ServerUDP), the other the program
+that asks (ClientUDP).
+
+WIRESHARK AND FIDDLER
+Wireshark copies every frame on the chosen adapter (through Npcap) and decodes Ethernet, IP,
+UDP. Fiddler is an HTTP/HTTPS proxy and only shows web traffic through its proxy, so it cannot
+show this raw UDP traffic: we use Wireshark ("Wireshark/Fiddler" in the question).
+  Capture filter  = what is STORED (typed before capture, e.g. udp port 9876).
+  Display filter  = what is SHOWN from the stored packets (green bar, e.g. udp.port == 9876).
+
+(b) HOW WE IMPLEMENTED IT
+
+THE PROTOCOL INVENTED IN THE CODE (application layer, plain text messages inside UDP)
+ 1. The file is cut into pieces ("chunks") of 1024 bytes. The 128078-byte audio file = 125 full
+    chunks + 1 chunk of 78 bytes = 126 chunks (the 177-byte text file is 1 chunk).
+ 2. Each data datagram has a 6-byte header [4 bytes chunk number][2 bytes data length], then
+    the data. Chunk numbers let the receiver check order and spot duplicates.
+ 3. STOP-AND-WAIT: the server sends ONE chunk, then waits for "ACK:<number>". Only after
+    the ACK it sends the next chunk. If no ACK within 1.5 s (TIMEOUT_MS = 1500) it sends the
+    same chunk again, up to 5 times (MAX_RETRIES), then gives up.
+ 4. Messages: REQ:FILE:<name> -> RESP:FOUND:<category>:<size>:<chunks>:<name> -> ACK:READY ->
+    chunk0 / ACK:0 -> chunk1 / ACK:1 ... -> END:... -> ACK:END. These are NOT UDP features;
+    they are rules of our own protocol, carried inside UDP datagrams.
+
+                Client                                      Server
+                  |--- REQ:FILE:sample_audio.wav ------------->|
+                  |<-- RESP:FOUND:AUDIO:128078:126:name -------|
+                  |--- ACK:READY ----------------------------->|
+                  |<-- [chunk 0, 1024 bytes] ------------------|
+                  |--- ACK:0 --------------------------------->|
+                  |<-- [chunk 1] ... (126 times) ...           |
+                  |<-- END:AUDIO:sample_audio.wav:126 ---------|
+                  |--- ACK:END ------------------------------->|
 
 HOW THE CODE WORKS, BLOCK BY BLOCK
  ServerUDP.java
   * PORT = 9876, CHUNK_SIZE = 1024, TIMEOUT_MS = 1500, MAX_RETRIES = 5: the constants.
-  * main(): creates  new DatagramSocket(PORT)  -> opens UDP port 9876. Then an endless
-    loop: socket.receive(requestPacket) BLOCKS (waits) until some datagram arrives.
-    From the packet it reads the sender's IP and port (getAddress, getPort) - needed
-    because UDP has no connection that remembers who is who. If the text is EXIT/STOP it
-    ignores it; if it starts with "REQ:FILE:" it cuts off the file name and calls
-    handleFileTransfer; otherwise replies RESP:INVALID_REQUEST.
-  * handleFileTransfer(): opens File; if missing, sends RESP:NOT_FOUND. Otherwise finds
-    the category with getFileCategory() (looks at the extension: .py -> SCRIPT, .txt ->
-    TEXT, .wav -> AUDIO, .mp4 -> VIDEO), computes the number of chunks with Math.ceil,
-    sends "RESP:FOUND:...", waits for ACK:READY (3 s), then the loop: read up to 1024
-    bytes from the file (FileInputStream), build a ByteBuffer packet (putInt chunk
-    number, putShort length, put data), wrap it in a DatagramPacket(data, length, client
-    IP, client port), socket.send(), then waitForAck(). After the last chunk it sends
-    "END:..." until ACK:END arrives.
+  * main(): creates  new DatagramSocket(PORT)  -> opens UDP port 9876 (on all addresses of
+    the PC, so one PC and two PCs both work). Then an endless loop: socket.receive(requestPacket)
+    BLOCKS until some datagram arrives. From the packet it reads the sender's IP and port
+    (getAddress, getPort) - needed because UDP has no connection that remembers who is who.
+    If the text is EXIT/STOP it ignores it; if it starts with "REQ:FILE:" it cuts off the file
+    name and calls handleFileTransfer; otherwise it replies RESP:INVALID_REQUEST.
+  * handleFileTransfer(): opens the File; if missing, sends RESP:NOT_FOUND. Otherwise finds the
+    category with getFileCategory() (extension: .py -> SCRIPT, .txt -> TEXT, .wav -> AUDIO,
+    .mp4 -> VIDEO), computes the chunk count with Math.ceil, sends "RESP:FOUND:...", waits for
+    ACK:READY (3 s), then the loop: read up to 1024 bytes from the file (FileInputStream),
+    build a ByteBuffer packet (putInt chunk number, putShort length, put data), wrap it in a
+    DatagramPacket(data, length, client IP, client port), socket.send(), then waitForAck().
+    After the last chunk it sends "END:..." until ACK:END arrives.
   * waitForAck(): socket.setSoTimeout(ms) makes receive() give up after ms milliseconds
-    (SocketTimeoutException = "no ACK in time" -> returns false -> chunk is re-sent).
+    (SocketTimeoutException = "no ACK in time" -> returns false -> the chunk is re-sent).
   * sendString(): turns a text into bytes and sends it as one DatagramPacket.
  ClientUDP.java
-  * Asks the IP and port (defaults 127.0.0.1 and 9876), creates  new DatagramSocket()
-    (the system chooses a free random local port, e.g. 49677), setSoTimeout(3000).
+  * Asks the IP and port (defaults 127.0.0.1 and 9876), creates  new DatagramSocket()  (the
+    system chooses a free random local port, e.g. 49677), setSoTimeout(3000).
   * Menu switch: chooses targetFile (option 1..5) or sends EXIT (option 6).
-  * requestAndReceiveFile(): sends REQ:FILE:<name>, receives RESP, splits it by ':' to
-    get category, size, chunk count; sends ACK:READY; opens FileOutputStream with the
-    name received_<category>_<name>. Loop: receive datagram, unpack header with
-    ByteBuffer (getInt = chunk number, getShort = length). If chunk number ==
-    expectedChunk: write the payload to the file and send ACK:<n>. If not (duplicate or
-    out of order): send ACK of the previous chunk again, don't write. When all chunks
-    are in, it receives END, sends ACK:END, closes the file, prints a preview by
-    category (displayCategoryDetails).
- Buffer = a byte[] array in which received bytes are stored: 2048 on the client, 4096
- for requests on the server.
+  * requestAndReceiveFile(): sends REQ:FILE:<name>, receives RESP, splits it by ':' to get
+    category, size, chunk count; sends ACK:READY; opens a FileOutputStream named
+    received_<category>_<name>. Loop: receive a datagram, unpack the header with ByteBuffer
+    (getInt = chunk number, getShort = length). If chunk number == expectedChunk: write the
+    payload to the file and send ACK:<n>. If not (duplicate or out of order): send the ACK of
+    the previous chunk again, do not write. When all chunks are in, it receives END, sends
+    ACK:END, closes the file, prints a preview by category (displayCategoryDetails).
+ Buffer = a byte[] array in which received bytes are stored: 2048 on the client, 4096 for
+ requests on the server.
 
-WHAT THE OUTPUT MEANS
- "Chunk [3/126] ... 3072/128078 bytes" = 3 of 126 chunks done, 3072 of 128078 bytes. File
- saved as received_<category>_<name>. The hash check (Get-FileHash) proves the copy is
- bit-for-bit the same file, even for audio and video.
+(c) WHAT THE OUTPUT AND THE WIRESHARK PICTURE PROVE
+ "Chunk [3/126] ... 3072/128078 bytes" = 3 of 126 chunks done. The file is saved as
+ received_<category>_<name>; the hash (Get-FileHash) proves the copy is bit-for-bit the same,
+ even for audio and video.
+ Wireshark: no SYN/SYN-ACK/ACK at the start and no FIN at the end: UDP has no connection. For
+ EACH of the four files you see: request, answer (RESP:FOUND), ready, then strictly
+ alternating "chunk (1038) / tiny ACK (13-15)", then END / ACK:END. The big packets are 1038 =
+ 8 (UDP header) + 6 (our header) + 1024 (file data); the last chunk of each file is smaller
+ (151, 191, 92, 122). The tiny packets are our own ACK:n messages. Script (137 B) and text
+ (177 B) need 1 datagram each, video (12396 B) 13, audio (128078 B) 126 (this is "chunking"),
+ unlike TCP where Java just writes bytes and TCP decides the packet sizes. The whole capture is
+ 303 packets on one client/server port pair; the same client port sends all four REQ:FILE
+ requests because it is one client session.
 
-WHAT THE WIRESHARK PICTURE MEANS
- No SYN/SYN-ACK/ACK at the start and no FIN at the end: UDP has no connection. For EACH
- of the four files you see: request, answer (RESP:FOUND), ready, then strictly alternating
- "chunk (1038) / tiny ACK (13-15)", then END / ACK:END. The big packets are 1038 = 8 (UDP
- header) + 6 (our header) + 1024 (file data); the last chunk of each file is smaller (151,
- 191, 92, 122). The tiny packets are our own ACK:n messages. The script (137 bytes) and text
- (177 bytes) need 1 datagram each, the video (12396 bytes) 13, the audio (128078 bytes) 126
- (this is "chunking"), unlike TCP where Java just writes bytes and TCP decides the
- packet sizes itself. The whole capture is 303 packets on one client/server port pair.
+(d) REAL-LIFE EXAMPLES AND COMPARISONS
+ * TFTP (booting network devices) is the real protocol with this same idea: UDP, fixed blocks,
+   one ACK per block.
+ * DNS, DHCP, NTP, VoIP, video calls, online games and live streaming use UDP: speed matters
+   more than perfect delivery, or the application handles reliability itself.
+ * TCP file transfer (Experiment 12): the OS splits the stream and guarantees delivery;
+   here our program had to do it, and the price is speed (one chunk in flight at a time).
+   A sliding window (Go-Back-N / Selective Repeat) would be faster.
 
 WHAT WE DID
- Wrote server + client with DatagramSocket/DatagramPacket, added chunk numbers, ACKs
- and timeout-retransmission on top of UDP, transferred all four file types (script,
- text, audio, video - one real sample file each), verified the copies with file hashes, and captured the traffic with Wireshark on the loopback
- adapter to show that it is plain UDP with no connection set-up.
+ Wrote server + client with DatagramSocket/DatagramPacket, added chunk numbers, ACKs and
+ timeout-retransmission on top of UDP, transferred all four file types (script, text, audio,
+ video - one real sample file each) in one client session, on one PC and between two PCs
+ over Wi-Fi / Ethernet, verified the copies with file hashes, and captured the traffic with
+ Wireshark to show that it is plain UDP with no connection set-up.
 
-----------------------------------------------------------------------------------
 7. VIVA QUESTIONS AND ANSWERS
 ----------------------------------------------------------------------------------
 Q1. What does UDP stand for?
@@ -541,9 +748,10 @@ Q23. What is the difference between a socket and a port?
 A23. A port is a 16-bit number that identifies an application on a host; a socket is the
      programming endpoint = IP address + port (+ protocol).
 
-Q24. Why Wireshark adapter "loopback"?
-A24. Client and server are on the same PC (127.0.0.1); that traffic never leaves
-     through Wi-Fi/Ethernet, so only the loopback adapter can see it.
+Q24. Why Wireshark adapter "loopback" on one PC? And which adapter for two PCs?
+A24. Client and server on the same PC use 127.0.0.1; that traffic never leaves through
+     Wi-Fi/Ethernet, so only the loopback adapter can see it. Between two PCs capture on the
+     "Wi-Fi" (wireless) or "Ethernet" (wired) adapter.
 
 Q25. What filter did you use and why that port?
 A25. udp.port == 9876: matches the packets whose source or destination UDP port is the
@@ -558,9 +766,10 @@ A26. Per file: request, RESP:FOUND, ACK:READY, then chunk 0 / ACK:0, chunk 1 / A
 Q27. Why are there no SYN/FIN packets?
 A27. UDP has no connection set-up or tear-down.
 
-Q28. Where is the Ethernet header / MAC address in the capture?
+Q28. Where is the Ethernet header / MAC address in the loopback capture?
 A28. There is none: on the loopback adapter Wireshark shows only a 4-byte "Null/Loopback"
-     header, then IPv4 (127.0.0.1 -> 127.0.0.1), then UDP.
+     header, then IPv4 (127.0.0.1 -> 127.0.0.1), then UDP. In a Wi-Fi/Ethernet capture an
+     Ethernet II header with MAC addresses is there.
 
 Q29. Can you see the file content in Wireshark? Is it secure?
 A29. Yes - click a data packet and look at Data/bytes: the text of the file is readable.
@@ -597,8 +806,9 @@ A36. One file of each kind: sample_script.py (137 bytes), sample_text.txt (177 b
 
 Q37. How does one capture show all four transfers?
 A37. The client is run once and menu options 1, 2, 3, 4 are chosen one after another, so
-     the same client port (49677) sends four REQ:FILE requests: frames 1, 8, 15 and 272.
-     Each request starts a separate request / chunks+ACKs / END sequence.
+     the same client port (49677) sends four REQ:FILE requests: frames 1, 8, 15 and 272
+     (filter frame contains "REQ:FILE"). Each request starts a separate request / chunks+ACKs /
+     END sequence.
 
 Q38. How many datagrams did the whole session need?
 A38. 303: 141 file chunks, 141 chunk ACKs, 4 REQ, 4 RESP:FOUND, 4 ACK:READY, 4 END,
@@ -613,4 +823,29 @@ A40. From the first bytes of chunk 0: "RIFF....WAVEfmt " for WAV (frame 18), "ft
      for MP4 (frame 275), readable text for the script/text (frames 4 and 11). The UDP
      header itself does not carry the type; our server decides the category from the file
      extension.
+
+Q41. What are the Berkeley socket primitives for UDP?
+A41. socket(), bind() (server), sendto(), recvfrom(), close(). No listen/accept/connect.
+     Java: DatagramSocket(port), send(DatagramPacket), receive(DatagramPacket).
+
+Q42. How did you run it between two machines, wired and wireless?
+A42. Server on PC-S (note its IP with ipconfig, allow UDP 9876 in the firewall), client on
+     PC-C with the server's IP typed at the first prompt. Wi-Fi or Ethernet - the program is
+     the same; only the Wireshark adapter differs ("Wi-Fi" or "Ethernet").
+
+Q43. What does "peer to peer mode" mean here?
+A43. Two end computers talk directly to each other without a middle server; one waits
+     (ServerUDP), the other asks (ClientUDP).
+
+Q44. Why Wireshark and not Fiddler?
+A44. Fiddler is an HTTP/HTTPS proxy, it shows only web traffic; Wireshark captures every frame
+     on the adapter, so it shows our raw UDP datagrams.
+
+Q45. Why did a Windows firewall window appear on the server PC?
+A45. The server opens a UDP port and Windows Defender Firewall blocks incoming datagrams
+     until you click Allow access (or add a rule for UDP 9876).
+
+Q46. Capture filter vs display filter?
+A46. Capture filter (udp port 9876) limits what is saved while capturing; display filter
+     (udp.port == 9876) hides packets of an already saved capture.
 ==================================================================================

@@ -1,181 +1,109 @@
 =====================================================================================
-EXPERIMENT 2(b) GUIDE - SWITCH AND ROUTER CONFIGURATION (VLANs + ROUTER ON A STICK)
+EXPERIMENT 2(b) - GUIDE
+SWITCH AND ROUTER CONFIGURATION, SWITCH PORT ASSIGNMENT (VLANs + ROUTER ON A STICK)
 Cisco Packet Tracer 9 - rebuild it from scratch using only this file
 =====================================================================================
 
-1. TITLE AND QUESTION
----------------------
-Experiment 2(b): Switch and Router Configuration Using Cisco Packet Tracer
+1. QUESTION
+------------------------------------------------------------
+Official requirement:
 
-Question: To configure switches and routers using Cisco Packet Tracer, assign IP
-addresses, configure switch ports, and establish connectivity between different
-networks.
+  "Switch and Router Configuration using Cisco Packet Tracer and Switch Port Assignment."
 
-What we build: 1 router (R1), 1 switch (SW1), 4 PCs. Two VLANs on the switch
-(VLAN 10 = CSE, VLAN 20 = IT). One cable from the switch to the router carries both
-VLANs (trunk). The router has two sub-interfaces, one per VLAN, and routes between
-the VLANs. This is called "router on a stick".
+Question as given in our lab sheet: configure switches and routers using Cisco Packet
+Tracer, assign IP addresses, configure switch ports, and establish connectivity between
+different networks.
 
-
-2. WHAT YOU NEED
-----------------
- - Cisco Packet Tracer 9 (File > New to start with an empty workspace).
- - For a quick check: the file Experiment_2b_Switch_Router_VLAN.pkt in this folder.
- - Commands.txt in this folder has the same commands (with extra hardening lines).
- - Time: about 15 minutes once you know the steps.
+Plan in one sentence: build 1 router (R1), 1 switch (SW1) and 4 PCs; create VLAN 10 (CSE)
+and VLAN 20 (IT) on the switch, assign the switch ports to the VLANs (port assignment),
+make the switch-to-router link a trunk, give the router one sub-interface per VLAN
+(router on a stick), set IPs on the PCs, and prove that PCs of different VLANs can ping
+each other through the router.
 
 
-3. STEP-BY-STEP BUILD
----------------------
+2. WHAT YOU NEED (OPEN THESE FIRST)
+------------------------------------------------------------
+Tools:
+  - Cisco Packet Tracer 9 (free from Cisco NetAcad). Start it from the Start menu;
+    Help > About shows the version (9.0.0 was used for this guide). Use File > New for an
+    empty workspace.
+  - No Wireshark, no PowerShell commands are needed for this experiment.
+Files in this folder (Experiment_2b):
+  - Experiment_2b_Switch_Router_VLAN.pkt   the finished network (open it for a quick check,
+                                           see Quick Check at the end of section 3)
+  - Commands.txt                           all switch + router commands in one paste-able
+                                           list (includes the optional password lines)
+  - Question.txt                           the question, devices and IP table
+  - Guide.txt                              this file
+Time: about 15 minutes once you know the steps.
+(If you want a terminal in the folder: open the folder in File Explorer, click the address
+bar, type powershell, press Enter; generic form  cd "C:\path\to\Experiment_2b" . It is only
+needed to read Commands.txt; the work itself is all inside Packet Tracer.)
 
-STEP A - PLACE THE DEVICES
- The device bar is at the bottom-left of Packet Tracer. Click a CATEGORY icon, then
- a model in the box next to it, then click on the workspace to drop it.
-   1) Routers category  -> choose 2911        -> drop 1 router  (rename later to R1)
-   2) Switches category -> choose 2960        -> drop 1 switch  (rename later to SW1)
-   3) End Devices category -> choose PC       -> drop 4 PCs     (named PC0 PC1 PC2 PC3)
- Layout: router on top, switch in the middle, 4 PCs in a row at the bottom.
- (The hostname we type in the CLI is the name that matters for the exam. The label
- under the icon can be changed by clicking the device > Config tab > Display Name.)
 
-STEP B - CABLES
- Click the CONNECTIONS icon (the orange lightning bolt, bottom-left), then choose
- "Copper Straight-Through" (a solid black line). Click the first device, pick the
- port from the little menu, then click the second device and pick its port.
+3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
+------------------------------------------------------------
+Text after "<-" in a command table is a comment: do not type it.
 
-   Cable   From device / port          To device / port
-   -----   ------------------------    ---------------------------
-   1       R1  GigabitEthernet0/0      SW1 GigabitEthernet0/1   (this will be the trunk)
-   2       PC0 FastEthernet0           SW1 FastEthernet0/1
-   3       PC1 FastEthernet0           SW1 FastEthernet0/2
-   4       PC2 FastEthernet0           SW1 FastEthernet0/11
-   5       PC3 FastEthernet0           SW1 FastEthernet0/12
+Step 1. PLACE THE DEVICES. WHERE: Packet Tracer main window. The device bar is at the
+    bottom-left: click a CATEGORY icon, then a model in the box next to it, then click
+    once on the workspace to drop it.
+      a) Routers category (round icon) -> click 2911 -> click workspace: 1 router.
+      b) Switches category -> click 2960 (2960-24TT) -> click workspace: 1 switch.
+      c) End Devices category -> click PC (PC-PT) -> click workspace 4 times: 4 PCs
+         (named PC0 PC1 PC2 PC3).
+    Layout: router on top, switch in the middle, 4 PCs in a row at the bottom. (The
+    hostname we type in the CLI is the name that matters; the label under the icon can be
+    changed on the device's Config tab > Display Name.)
 
- Link light colours (the little dots at the cable ends):
-   - They start orange (port coming up), then turn GREEN after about 30 seconds.
-     Click the yellow "Fast Forward Time" button at the bottom to speed it up.
-   - The R1 end stays RED until you type 'no shutdown' on R1 Gi0/0 (routers ports
-     are shut down by default). After that it turns green.
+Step 2. CABLES. Click the CONNECTIONS icon (orange lightning bolt, bottom-left) and choose
+    "Copper Straight-Through" (solid black line). Click the first device, pick the port in
+    the little menu, click the second device, pick its port.
+      #  Cable type                From device : port             To device : port
+      1  Copper Straight-Through   R1  : GigabitEthernet0/0       SW1 : GigabitEthernet0/1   (trunk)
+      2  Copper Straight-Through   PC0 : FastEthernet0            SW1 : FastEthernet0/1
+      3  Copper Straight-Through   PC1 : FastEthernet0            SW1 : FastEthernet0/2
+      4  Copper Straight-Through   PC2 : FastEthernet0            SW1 : FastEthernet0/11
+      5  Copper Straight-Through   PC3 : FastEthernet0            SW1 : FastEthernet0/12
+    Link dots: orange first, then GREEN after about 30 seconds (click the yellow "Fast
+    Forward Time" button at the bottom to hurry). The router end stays RED until
+    Step 4 (router ports are shut down by default).
 
-STEP C - CONFIGURE EACH DEVICE
- To open a device: double-click it. Click the CLI tab. Click inside the black window
- and press Enter. Check the title bar says the right device name (SW1 or R1/Router)!
-
- ---- C1. SWITCH SW1 (double-click the switch, CLI tab) ----
- A switch normally gives no initial dialog. If you ever see
-   "Would you like to enter the initial configuration dialog? [yes/no]:"  type  no
- Prompt then is  Switch>
-
-   Switch> enable                      <- go to privileged mode, prompt becomes Switch#
-   Switch# configure terminal          <- enter global configuration mode
-   Switch(config)# hostname SW1        <- name the switch
-   SW1(config)# vlan 10                <- create VLAN 10 and enter its config
-   SW1(config-vlan)# name CSE          <- give VLAN 10 the name CSE
-   SW1(config-vlan)# exit              <- back to global config
-   SW1(config)# vlan 20                <- create VLAN 20
-   SW1(config-vlan)# name IT           <- name it IT
-   SW1(config-vlan)# exit
-   SW1(config)# interface range FastEthernet0/1 - 2    <- select ports Fa0/1 and Fa0/2
-   SW1(config-if-range)# switchport mode access        <- these are PC ports (access)
-   SW1(config-if-range)# switchport access vlan 10     <- put them in VLAN 10
-   SW1(config-if-range)# exit
-   SW1(config)# interface range FastEthernet0/11 - 12  <- select ports Fa0/11, Fa0/12
-   SW1(config-if-range)# switchport mode access
-   SW1(config-if-range)# switchport access vlan 20     <- put them in VLAN 20
-   SW1(config-if-range)# exit
-   SW1(config)# interface GigabitEthernet0/1           <- the port going to the router
-   SW1(config-if)# switchport mode trunk               <- trunk = carries all VLANs
-   SW1(config-if)# exit
-   SW1(config)# end                                    <- back to privileged mode
-   SW1# show vlan brief                <- check: VLAN 10 and 20 with their ports
-   SW1# show interfaces trunk          <- Gi0/1 trunking (appears only AFTER the router
-                                          port is turned on in C2; empty before that)
-   SW1# write memory                   <- save to startup-config
-
- Note the spaces: "FastEthernet0/1 - 2" has a space before and after the dash.
-
- OPTIONAL EXTRA LINES (these are in Commands.txt and in the .pkt; not needed for the
- ping to work). Type them in global config (SW1(config)#) before 'end':
-   no ip domain-lookup                    <- stops slow DNS lookup on mistyped words
-   enable secret class62                  <- password class62 for privileged mode
-   service password-encryption            <- hides plain passwords in the config
-   banner motd #Authorized access only#   <- message shown at login (# = delimiter)
-   line console 0                         <- console line settings
-    password cisco                        <- console password
-    login                                 <- ask for it
-    exit
-   line vty 0 4                           <- remote (telnet) lines
-    password cisco
-    login
-    exit
-   interface vlan 10                      <- management interface of the switch
-    ip address 192.168.10.2 255.255.255.0
-    no shutdown
-    exit
-   ip default-gateway 192.168.10.1        <- switch's gateway for management traffic
- (After you set enable secret and console password, they will be asked next time.)
-
- ---- C2. ROUTER R1 (double-click the router, CLI tab) ----
- Click in the window, press Enter. You see:
-   "Would you like to enter the initial configuration dialog? [yes/no]:"  type  no
- Press Enter again until you see  Router>
-
-   Router> enable                      <- privileged mode  (Router#)
-   Router# configure terminal          <- global configuration mode
-   Router(config)# hostname R1         <- name the router (ONLY works in config mode)
-   R1(config)# interface GigabitEthernet0/0     <- the port cabled to the switch
-   R1(config-if)# no shutdown          <- switch the port ON (link turns green)
-   R1(config-if)# exit
-   R1(config)# interface GigabitEthernet0/0.10  <- sub-interface for VLAN 10
-   R1(config-subif)# encapsulation dot1Q 10     <- accept frames tagged VLAN 10 (FIRST!)
-   R1(config-subif)# ip address 192.168.10.1 255.255.255.0   <- gateway of VLAN 10
-   R1(config-subif)# exit
-   R1(config)# interface GigabitEthernet0/0.20  <- sub-interface for VLAN 20
-   R1(config-subif)# encapsulation dot1Q 20
-   R1(config-subif)# ip address 192.168.20.1 255.255.255.0   <- gateway of VLAN 20
-   R1(config-subif)# exit
-   R1(config)# end
-   R1# show ip interface brief         <- check addresses and up/up
-   R1# write memory                    <- save
-
- (The prompt inside a sub-interface shows as R1(config-subif)#. The main port
- Gi0/0 itself gets NO ip address.)
-
- OPTIONAL EXTRA LINES for R1 (same idea as the switch), in config mode:
-   no ip domain-lookup, enable secret class62, service password-encryption,
-   banner motd #Authorized access only#, line console 0 / password cisco / login /
-   exit, line vty 0 4 / password cisco / login / exit, and under each sub-interface
-   "description CSE VLAN gateway" / "description IT VLAN gateway".
-
-STEP D - SET THE PC IP ADDRESSES
- Double-click a PC > Desktop tab > IP Configuration. Choose "Static" and type:
-
-   PC    IP Address       Subnet Mask      Default Gateway
-   ---   --------------   --------------   ---------------
-   PC0   192.168.10.11    255.255.255.0    192.168.10.1
-   PC1   192.168.10.12    255.255.255.0    192.168.10.1
-   PC2   192.168.20.11    255.255.255.0    192.168.20.1
-   PC3   192.168.20.12    255.255.255.0    192.168.20.1
-
- (If you type the IP and click in the mask box, the mask often fills itself in.)
- Close the window; the settings are kept automatically.
-
-STEP E - TEST
- 1) PC0 > Desktop > Command Prompt:
-      C:\> ping 192.168.10.1      (its own gateway, R1 sub-interface)
-      C:\> ping 192.168.10.12     (PC1, same VLAN)
-      C:\> ping 192.168.20.11     (PC2, other VLAN, goes through the router)
-    Real Packet Tracer results (checked):
-      ping 192.168.10.1  -> 4 replies, TTL=255 (the router answers with TTL 255)
-      ping 192.168.10.12 -> 4 replies, TTL=128 (same VLAN, no router)
-      ping 192.168.20.11 -> "Request timed out." then 3 x "Reply from 192.168.20.11:
-                            bytes=32 time<1ms TTL=127", Sent=4 Received=3 Lost=1 (25%)
-      ping 192.168.20.12 -> same: 1 timeout, then 3 replies TTL=127
-    The FIRST ping to another VLAN loses 1 packet (ARP learning; sometimes 1-3). Run it
-    again and 4 of 4 reply. That is normal, not an error. TTL 127 = 128 minus 1 router
-    hop, which proves the packet went through R1.
- 2) On the switch (CLI): show vlan brief
-    Real output (checked):
+Step 3. CONFIGURE THE SWITCH SW1 (this includes the switch port assignment).
+    Double-click the switch (the window title must say Switch / SW1) -> CLI tab -> click
+    inside the black area and press Enter. A switch normally gives no dialog; if it asks
+    "Would you like to enter the initial configuration dialog? [yes/no]:" type no and
+    press Enter until you see   Switch>
+    GOTCHA: wait for the Switch> prompt before typing; the first characters typed
+    earlier are swallowed and the next commands are rejected.
+    GOTCHA: this is the SWITCH window; never type the router lines of Step 4 here (they
+    are rejected, and "hostname" would rename the switch to the wrong name).
+    Type ONE LINE AT A TIME, press Enter after each:
+      enable                                    <- privileged mode, prompt Switch#
+      configure terminal                        <- global config mode, prompt Switch(config)#
+      hostname SW1                              <- ONLY works after configure terminal
+      vlan 10                                   <- create VLAN 10 (prompt SW1(config-vlan)#)
+      name CSE                                  <- name of VLAN 10
+      exit
+      vlan 20
+      name IT
+      exit
+      interface range FastEthernet0/1 - 2       <- ports Fa0/1 and Fa0/2 (spaces around the dash!)
+      switchport mode access                    <- PC ports are access ports
+      switchport access vlan 10                 <- port assignment: put them in VLAN 10
+      exit
+      interface range FastEthernet0/11 - 12
+      switchport mode access
+      switchport access vlan 20                 <- port assignment: Fa0/11-12 in VLAN 20
+      exit
+      interface GigabitEthernet0/1              <- the port cabled to the router
+      switchport mode trunk                     <- trunk = carries all VLANs
+      exit
+      end                                       <- back to privileged mode, prompt SW1#
+      show vlan brief
+      show interfaces trunk                     <- empty until the router port is on (Step 4)
+      write memory                              <- press Enter if asked "Destination filename"
+    You should see for show vlan brief (real output):
       VLAN Name                  Status    Ports
       1    default               active    Fa0/3, Fa0/4, Fa0/5, Fa0/6 ... Fa0/10,
                                            Fa0/13 ... Fa0/24, Gig0/2
@@ -185,16 +113,46 @@ STEP E - TEST
       1003 token-ring-default    active
       1004 fddinet-default       active
       1005 trnet-default         active
-      (VLAN 1 default holds all the other ports; Gi0/1 is not listed as it is a trunk)
- 3) show interfaces trunk
-    Real output (checked):
-      Port    Mode   Encapsulation  Status     Native vlan
-      Gig0/1  on     802.1q         trunking   1
-      Port    Vlans allowed on trunk            -> 1-1005
-      Port    Vlans allowed and active in management domain -> 1,10,20
-      Port    Vlans in spanning tree forwarding state and not pruned -> 1,10,20
- 4) On the router: show ip interface brief
-    Real output (checked):
+    (VLAN 1 holds all other ports; Gi0/1 is not listed because it is a trunk.)
+    Note the spaces: "FastEthernet0/1 - 2" has a space before and after the dash.
+
+Step 4. CONFIGURE THE ROUTER R1.
+    Double-click the router (window title Router) -> CLI tab -> click inside the black
+    area and press Enter. You see "Would you like to enter the initial configuration
+    dialog? [yes/no]:" -> type no and press Enter. Press Enter again until you see
+        Router>
+    GOTCHA: the first line typed after the setup dialog can be swallowed; WAIT (a few
+    seconds) until Router> appears, then type. If a later command is "Invalid input" at
+    Router>, the first line was lost: retype it.
+    GOTCHA: "hostname" only works after configure terminal; in Router> or Router# it is
+    "Invalid input". Never type switch commands (switchport ...) here.
+    Type ONE LINE AT A TIME, Enter after each:
+      enable                                          <- prompt Router#
+      configure terminal                              <- prompt Router(config)#
+      hostname R1                                     <- name the router (config mode only)
+      interface GigabitEthernet0/0                    <- the port cabled to the switch
+      no shutdown                                     <- switch the port ON (link goes green)
+      exit
+      interface GigabitEthernet0/0.10                 <- sub-interface for VLAN 10
+      encapsulation dot1Q 10                          <- FIRST: accept frames tagged VLAN 10
+      ip address 192.168.10.1 255.255.255.0           <- gateway of VLAN 10
+      exit
+      interface GigabitEthernet0/0.20                 <- sub-interface for VLAN 20
+      encapsulation dot1Q 20
+      ip address 192.168.20.1 255.255.255.0           <- gateway of VLAN 20
+      exit
+      end
+      show ip interface brief
+      write memory
+    GOTCHA: encapsulation dot1Q must come BEFORE ip address, else IOS says "% Configuring
+    IP routing on a LAN subinterface is only allowed if that subinterface is already
+    configured as part of an IEEE 802.10, IEEE 802.1Q, or ISL vLAN." (retype in order).
+    GOTCHA: the main port Gi0/0 itself gets NO ip address; only the sub-interfaces do.
+    The prompt inside a sub-interface is R1(config-subif)#.
+    GOTCHA: if you type a word the router does not know (e.g. "no shutdown" in Router>) it
+    prints "Translating ..." and hangs for a minute: wait, or press Ctrl+Shift+6. Prevent
+    it with  no ip domain-lookup  (in config mode).
+    You should see for show ip interface brief (real output):
       Interface              IP-Address     OK? Method Status                Protocol
       GigabitEthernet0/0     unassigned     YES unset  up                    up
       GigabitEthernet0/0.10  192.168.10.1   YES manual up                    up
@@ -203,155 +161,244 @@ STEP E - TEST
       GigabitEthernet0/2     unassigned     YES unset  administratively down down
       Vlan1                  unassigned     YES unset  administratively down down
     (Unused ports Gi0/1, Gi0/2 and Vlan1 stay administratively down; normal.)
- 5) Optional: show ip route on R1 shows two C (connected) routes plus L (local) lines.
-    Real output (checked):
-      C  192.168.10.0/24 is directly connected, GigabitEthernet0/0.10
-      L  192.168.10.1/32 is directly connected, GigabitEthernet0/0.10
-      C  192.168.20.0/24 is directly connected, GigabitEthernet0/0.20
-      L  192.168.20.1/32 is directly connected, GigabitEthernet0/0.20
+    The R1 link dot on the cable is now GREEN.
 
-STEP F - SAVE
- - On every device CLI, from privileged mode (#):   write memory
- - File menu > Save (Ctrl+S) > give a name such as Experiment_2b.pkt.
+Step 5. SET THE PC IP ADDRESSES. For each PC: double-click the PC -> Desktop tab -> IP
+    Configuration -> radio button Static -> fill IPv4 Address, Subnet Mask, Default Gateway:
+      PC    IPv4 Address     Subnet Mask      Default Gateway
+      PC0   192.168.10.11    255.255.255.0    192.168.10.1
+      PC1   192.168.10.12    255.255.255.0    192.168.10.1
+      PC2   192.168.20.11    255.255.255.0    192.168.20.1
+      PC3   192.168.20.12    255.255.255.0    192.168.20.1
+    GOTCHA: the mask box often fills in 255.255.255.0 after you click it; check it, and
+    type it by hand if it is empty. Close the window; settings are saved automatically.
+
+Step 6. TEST - PING. WHERE: PC0 > Desktop tab > Command Prompt (black window, C:\>).
+    Type each line, Enter after each:
+      ping 192.168.10.1        <- its own gateway (R1 sub-interface .10)
+      ping 192.168.10.12       <- PC1, same VLAN
+      ping 192.168.20.11       <- PC2, other VLAN, goes through the router
+      ping 192.168.20.12       <- PC3, other VLAN
+    You should see (real results):
+      ping 192.168.10.1  -> 4 replies, TTL=255 (the router answers with TTL 255)
+      ping 192.168.10.12 -> 4 replies, TTL=128 (same VLAN, no router)
+      ping 192.168.20.11 -> "Request timed out." then 3 x "Reply from 192.168.20.11:
+                            bytes=32 time<1ms TTL=127", Sent=4 Received=3 Lost=1 (25%)
+      ping 192.168.20.12 -> same: 1 timeout, then 3 replies TTL=127
+    GOTCHA: the FIRST ping to another VLAN loses 1 packet (sometimes 1-3) because of ARP.
+    Run it again: 4 of 4 reply. TTL 127 = 128 minus 1 router hop, proving the packet went
+    through R1. Also try from PC2:  ping 192.168.10.11  (VLAN 20 to VLAN 10).
+
+Step 7. TEST - SHOW COMMANDS.
+    a) Switch SW1 > CLI (prompt SW1#; if it shows SW1> type enable first):
+         show vlan brief                (output as in Step 3)
+         show interfaces trunk
+       You should see (real output):
+         Port    Mode   Encapsulation  Status     Native vlan
+         Gig0/1  on     802.1q         trunking   1
+         Port    Vlans allowed on trunk                       -> 1-1005
+         Port    Vlans allowed and active in management domain -> 1,10,20
+         Port    Vlans in spanning tree forwarding state and not pruned -> 1,10,20
+    b) Router R1 > CLI:
+         show ip interface brief        (output as in Step 4)
+         show ip route
+       You should see:
+         C  192.168.10.0/24 is directly connected, GigabitEthernet0/0.10
+         L  192.168.10.1/32 is directly connected, GigabitEthernet0/0.10
+         C  192.168.20.0/24 is directly connected, GigabitEthernet0/0.20
+         L  192.168.20.1/32 is directly connected, GigabitEthernet0/0.20
+       (C = connected network, L = the router's own address.)
+
+Step 8. OPTIONAL HARDENING (not needed for the ping; these lines are in Commands.txt and
+    in the .pkt). Type in config mode (prompt (config)#) before 'end'.
+    On SW1:
+      no ip domain-lookup                    <- stops slow DNS lookup on mistyped words
+      enable secret class62                  <- password for privileged mode
+      service password-encryption            <- hides plain passwords in the config
+      banner motd #Authorized access only#   <- login message (# = delimiter)
+      line console 0
+      password cisco
+      login
+      exit
+      line vty 0 4
+      password cisco
+      login
+      exit
+      interface vlan 10                      <- management interface of the switch
+      ip address 192.168.10.2 255.255.255.0
+      no shutdown
+      exit
+      ip default-gateway 192.168.10.1
+    On R1: the same first lines (no ip domain-lookup ... line vty 0 4 block), and under each
+    sub-interface "description CSE VLAN gateway" / "description IT VLAN gateway".
+    After enable secret and console password are set, the CLI asks "Password:" (type
+    cisco) and then 'enable' asks for class62 next time.
+
+Step 9. SAVE. On every device CLI, in privileged mode (#):   write memory
+    Then File menu > Save (Ctrl+S) > give a name such as Experiment_2b.pkt.
+
+QUICK CHECK (using the provided .pkt)
+    Open Experiment_2b_Switch_Router_VLAN.pkt (File > Open) and wait until all link dots
+    are green.
+      PC0 > Desktop > Command Prompt > ping 192.168.20.11   -> replies TTL=127 (first may time out)
+      PC0 > ping 192.168.10.12                              -> replies TTL=128
+      SW1 > CLI > show vlan brief                           -> VLAN 10 CSE Fa0/1-2, VLAN 20 IT Fa0/11-12
+      SW1 > show interfaces trunk                           -> Gi0/1 trunking
+      R1  > CLI > show ip interface brief                   -> Gi0/0.10 and Gi0/0.20 up/up
+    (The .pkt has console password cisco and enable secret class62; the devices ask for
+    them when you open the CLI.)
 
 
-4. QUICK CHECK (using the provided .pkt)
-----------------------------------------
- Open Experiment_2b_Switch_Router_VLAN.pkt, wait until all link dots are green.
-   PC0 > Command Prompt > ping 192.168.20.11   -> replies TTL=127 (first may time out)
-   PC0 > ping 192.168.10.12                    -> replies TTL=128
-   SW1 > show vlan brief                       -> VLAN 10 CSE Fa0/1-2, VLAN 20 IT Fa0/11-12
-   SW1 > show interfaces trunk                 -> Gi0/1 trunking
-   R1  > show ip interface brief               -> Gi0/0.10 and Gi0/0.20 up/up
- (The .pkt has console password cisco and enable secret class62; the switch/router
- ask for them when you open the CLI.)
+4. EXPECTED RESULT AND CHECKLIST
+------------------------------------------------------------
+Tick these:
+  [ ] All cable dots GREEN (router link green after no shutdown).
+  [ ] show vlan brief: VLAN 10 CSE = Fa0/1, Fa0/2; VLAN 20 IT = Fa0/11, Fa0/12.
+  [ ] show interfaces trunk: Gi0/1, 802.1q, trunking, allowed/active VLANs 1,10,20.
+  [ ] show ip interface brief on R1: Gi0/0.10 192.168.10.1 and Gi0/0.20 192.168.20.1
+      both up/up; Gi0/0 has no address.
+  [ ] show ip route on R1: two C and two L lines.
+  [ ] PC0 -> 192.168.10.1: 4 replies, TTL 255. PC0 -> PC1: 4 replies, TTL 128.
+  [ ] PC0 -> PC2 / PC3 (other VLAN): replies with TTL 127 (the first may time out).
+  [ ] write memory done on both devices and the .pkt saved.
+Show the examiner: the topology, the three show outputs, and the inter-VLAN ping with
+TTL 127.
 
 
 5. COMMON ERRORS AND FIXES
---------------------------
- - Typed router commands into the switch window (or the other way round): "Invalid
-   input detected" or odd results. ALWAYS read the title bar of the window first.
-   Router sub-interface commands do not exist on a switch.
- - "% Invalid input detected at '^' marker": a typo, a wrong mode, or the command does
-   not exist here. The ^ points at the first wrong character. Check the prompt.
- - "noo shutdown", "no shtdown" or "no shutdwn": typo, the command is rejected and the
-   interface stays down. Retype exactly 'no shutdown' and check show ip interface brief;
-   "administratively down" means shutdown is still on.
- - Router commands typed into a switch CLI (e.g. "interface GigabitEthernet0/0.10" or
-   "encapsulation dot1Q" on SW1): rejected. Also, after you rename a device with
-   hostname, the prompt changes (SW1#, R1#), so read the prompt to know which device
-   you are on. 'hostname' must be typed in config mode: Switch(config)#, not Switch#.
- - If you set the optional console password/enable secret, the CLI asks "Password:";
-   type cisco, then 'enable' and class62 (the .pkt in this folder was built that way).
- - Router window: after you answer "no" to the initial configuration dialog, press
-   Enter and WAIT until the prompt Router> appears (a few seconds) before typing
-   enable. Text typed too early is swallowed, then every later command is rejected
-   ("Invalid input" at Router>).
- - Router prints "Translating "xyz"...domain server (255.255.255.255)" and hangs for a
-   minute: you typed a word the router does not know (e.g. "no shutdown" in user mode
-   Router>) and it tried a DNS lookup. Wait, or press Ctrl+Shift+6. Prevent it with
-   "no ip domain-lookup" in config mode (it is in the optional lines).
- - Link on R1 side stays red: 'no shutdown' was not done on Gi0/0 (not the
-   sub-interfaces; the physical port).
- - 'encapsulation dot1Q 10' MUST be typed BEFORE 'ip address' on a sub-interface. If
-   you give the IP first: "% Configuring IP routing on a LAN subinterface is only
-   allowed if that subinterface is already configured as part of an IEEE 802.10,
-   IEEE 802.1Q, or ISL vLAN." Fix: type encapsulation first, then the IP.
- - 'hostname' typed in Router> or Router# mode: Invalid input. You must be in
-   configure terminal (the (config)# prompt) first.
- - Ping to the gateway (192.168.10.1) fails from a PC: the PC is on the wrong switch
-   port (e.g. Fa0/3 is still VLAN 1) or the cable is in a different port than the
-   table. Fix the cable or put that port in the right VLAN.
- - Same-VLAN ping works but other-VLAN ping fails: the trunk is missing. Check
-   'show interfaces trunk'; Gi0/1 must show trunking. Type  switchport mode trunk.
-   Also check the router cable goes to SW1 Gi0/1 (the trunk port), not to an access port.
- - Other-VLAN ping fails but the gateway pings: the PC's default gateway is wrong or
-   empty. Re-enter it in IP Configuration. PC2/PC3 need 192.168.20.1.
- - A PC port was put in 'access' but the VLAN does not exist: it still works in PT
-   after 'vlan 10' is created; create VLANs first to avoid confusion.
- - Wrong VLAN number in encapsulation (dot1Q 10 on the .20 sub-interface) - check
-   'show running-config' sub-interface sections.
- - Forgot to save: after reopening, the config is lost. Use write memory + File > Save.
- - Mask typed wrongly on a PC (e.g. 255.255.0.0): pings to the other VLAN fail.
- - First ping lost ("Request timed out"): normal (ARP). Not an error; ping again.
+------------------------------------------------------------
+- Typed router commands into the switch window (or the other way round) -> "Invalid input
+  detected" or odd results (hostname renames the wrong device) -> always read the title bar
+  and the prompt (SW1# or R1#) first. Sub-interface commands do not exist on a switch.
+- "% Invalid input detected at '^' marker" -> typo, wrong mode, or command does not exist
+  here; the ^ points at the first wrong character -> check the prompt and retype.
+- "noo shutdown", "no shtdown" -> typo, interface stays down -> retype exactly 'no
+  shutdown'; show ip interface brief must not say "administratively down".
+- Router window: text typed before Router> appears is swallowed, later commands are
+  rejected -> after answering "no" press Enter and WAIT for Router>, then type enable.
+- Router prints "Translating "xyz"...domain server (255.255.255.255)" and hangs -> you typed
+  an unknown word (e.g. "no shutdown" in Router>) -> wait or press Ctrl+Shift+6; prevent with
+  no ip domain-lookup.
+- Link on R1 side stays red -> 'no shutdown' not done on the PHYSICAL port Gi0/0 (not the
+  sub-interfaces) -> interface GigabitEthernet0/0 then no shutdown.
+- "% Configuring IP routing on a LAN subinterface is only allowed if ... 802.1Q" ->
+  ip address typed before encapsulation -> type  encapsulation dot1Q 10  first, then the IP.
+- hostname gives Invalid input -> typed in Router> / Router# -> type configure terminal
+  first (prompt (config)#).
+- Ping to the gateway 192.168.10.1 fails from a PC -> PC on the wrong switch port (e.g.
+  Fa0/3 is still VLAN 1) or cable in a different port than the table -> fix the cable or
+  set switchport access vlan on that port.
+- Same-VLAN ping works but other-VLAN ping fails -> trunk missing -> show interfaces trunk;
+  Gi0/1 must say trunking; type  switchport mode trunk  on SW1 Gi0/1; check the router
+  cable goes to SW1 Gi0/1, not an access port.
+- Gateway pings but other VLAN fails -> PC default gateway wrong/empty -> re-enter it in
+  IP Configuration (PC2/PC3 need 192.168.20.1).
+- Wrong VLAN number in encapsulation (dot1Q 10 on the .20 sub-interface) -> check
+  show running-config sub-interface sections and correct it.
+- Mask wrong on a PC (e.g. 255.255.0.0) -> other-VLAN pings fail -> set 255.255.255.0.
+- Forgot to save -> config lost after reopening -> write memory + File > Save.
+- First ping lost ("Request timed out") -> normal (ARP) -> ping again.
+- Console asks "Password:" -> you used the provided .pkt or set optional passwords ->
+  cisco, then 'enable' and class62.
 
 
-6. EXPLANATION (BEGINNER FRIENDLY)
-----------------------------------
-THE PROBLEM
- A college has two departments, CSE and IT, whose computers plug into the same
- switch. We want them separated (own network each) but still able to talk when
- needed. So we create VLANs on the switch, assign IP addresses, set the switch ports
- properly, and connect the networks through a router.
+6. UNDERSTAND THE ASSIGNMENT (HOW WE IMPLEMENTED IT AND THE CONCEPTS)
+------------------------------------------------------------
+(a) THE CONCEPTS, FROM ZERO
+  The problem: a college has two departments, CSE and IT, whose computers plug into the
+  same switch. We want them separated (own network each) but still able to talk when
+  needed. So we create VLANs on the switch, assign IP addresses, set the switch ports
+  properly, and connect the networks through a router.
 
-VLAN (Virtual LAN)
- One physical switch is split into several separate logical switches. Computers in
- VLAN 10 cannot talk directly to computers in VLAN 20, even though they are plugged
- into the same box. Analogy: one building with two floors; people on floor 10 cannot
- walk into floor 20 without using the lift (the router).
+  VLAN (Virtual LAN): one physical switch is split into several separate logical
+  switches. Computers in VLAN 10 cannot talk directly to computers in VLAN 20 even though
+  they are plugged into the same box. Analogy: one building with two floors; people on
+  floor 10 cannot walk into floor 20 without using the lift (the router).
 
-ACCESS PORT vs TRUNK PORT
- - Access port: belongs to ONE VLAN. Used for PCs. The PC knows nothing about VLANs;
-   frames are untagged.
- - Trunk port: carries MANY VLANs over one cable between switch and router (or switch
-   and switch). Frames get a small tag saying which VLAN they belong to.
-   Analogy: an access port is a private road for one family, the trunk is a motorway
-   with lane signs.
+  Switch port assignment: every switch port belongs to exactly one VLAN (VLAN 1 by
+  default). 'switchport access vlan 10' on Fa0/1 puts that port into VLAN 10.
 
-802.1Q
- The standard for the VLAN tag put into the Ethernet frame on trunks (a 4-byte tag
- holding the VLAN ID). "encapsulation dot1Q 10" means "on this sub-interface, frames
- with tag 10 belong here".
+  Access port vs trunk port
+    - Access port: belongs to ONE VLAN; used for PCs; the PC knows nothing about VLANs;
+      frames are untagged.
+    - Trunk port: carries MANY VLANs over one cable (switch to router or switch to
+      switch). Frames get a small tag with the VLAN number.
+    Analogy: an access port is a private road for one family, the trunk is a motorway with
+    lane signs.
 
-ROUTER ON A STICK AND SUB-INTERFACES
- Different VLANs are different IP networks, so a router (Layer 3) is needed to move
- data between them. Instead of using one router port per VLAN, ONE physical port
- (Gi0/0) is split into virtual sub-interfaces: Gi0/0.10 for VLAN 10 and Gi0/0.20 for
- VLAN 20. The packet goes up the cable to the router and comes back down the same cable
- in the other VLAN - like a stick with the router on top. Name ".10" is only a label;
- the encapsulation number is what matters.
+  802.1Q: the standard for the VLAN tag in the Ethernet frame on trunks (a 4-byte tag
+  holding a 12-bit VLAN ID). "encapsulation dot1Q 10" means "on this sub-interface,
+  frames with tag 10 belong here". Native VLAN (default 1) is sent untagged.
 
-DEFAULT GATEWAY
- The address a PC sends packets to when the destination is NOT in its own network.
- For VLAN 10 PCs it is 192.168.10.1 (R1 Gi0/0.10); for VLAN 20 PCs it is 192.168.20.1.
- Without a gateway a PC can only talk inside its own VLAN.
+  Router on a stick: different VLANs are different IP networks, so a Layer 3 device is
+  needed to move data between them. Instead of one router port per VLAN, ONE physical
+  port (Gi0/0) is split into virtual sub-interfaces Gi0/0.10 (VLAN 10) and Gi0/0.20
+  (VLAN 20). The packet goes up the cable to the router and comes back down the same
+  cable in the other VLAN - like a stick with the router on top. The ".10" is only a label;
+  the encapsulation number is what matters.
 
-INTER-VLAN ROUTING
- PC0 (192.168.10.11) pings PC2 (192.168.20.11): different network, so PC0 sends to its
- gateway; R1 receives on .10, sees the destination is on .20, forwards it out of the
- .20 sub-interface; PC2 replies the same way.
+  Default gateway: the address a PC sends packets to when the destination is NOT in its
+  own network: 192.168.10.1 for VLAN 10 PCs, 192.168.20.1 for VLAN 20 PCs.
 
-WHAT EACH COMMAND DOES
- enable                      - enter privileged mode (more rights)
- configure terminal          - enter configuration mode
- hostname X                  - name the device
- vlan 10 / name CSE          - create the VLAN and name it
- interface range ...         - configure several ports at once
- switchport mode access      - make the port an access port
- switchport access vlan 10   - put the port in VLAN 10
- switchport mode trunk       - make the port a trunk
- no shutdown                 - turn the port on (router ports start off)
- encapsulation dot1Q 10      - sub-interface handles VLAN 10 tagged frames
- ip address A.B.C.D mask     - set the address of the interface
- end                         - jump back to privileged mode
- write memory                - save running-config to startup-config
- show vlan brief             - VLANs and their access ports
- show interfaces trunk       - trunk ports and VLANs carried
- show ip interface brief     - all interfaces, IPs and status
- Optional: enable secret (encrypted privileged password), service password-encryption,
- banner motd (login message), line console/vty password (login passwords),
- interface vlan 10 + ip default-gateway (management address of the switch).
+  Subnet arithmetic: 192.168.10.11 and 192.168.20.11 with mask 255.255.255.0 give network
+  addresses 192.168.10.0 and 192.168.20.0 - different, so PC0 must send to its gateway.
+  Same network (192.168.10.11 and .12) -> delivered directly by the switch.
 
-WHAT EACH TEST PROVES
- - ping gateway: PC, access port, VLAN and router sub-interface are all correct.
- - ping same VLAN (TTL 128): switch forwards frames within the VLAN.
- - ping other VLAN (TTL 127): trunk, sub-interfaces and routing work. One less than
-   128 because one router was crossed.
- - show vlan brief: right ports in right VLANs. show interfaces trunk: trunk is on.
+  Flow of ping PC0 -> PC2:
+    PC0 (192.168.10.11) --> switch Fa0/1 (VLAN 10) --> trunk Gi0/1 (tag 10) --> R1 Gi0/0.10
+    R1 looks in its routing table: 192.168.20.0 is connected on Gi0/0.20
+    R1 Gi0/0.20 --(tag 20)--> trunk --> switch Fa0/11 (VLAN 20) --> PC2 (192.168.20.11)
+    The reply travels the same way back.
+
+(b) HOW WE IMPLEMENTED IT (and why each command is there)
+  Addressing table
+    Device   Interface / VLAN      Address           Gateway
+    R1       Gi0/0.10 (VLAN 10)    192.168.10.1/24   -
+    R1       Gi0/0.20 (VLAN 20)    192.168.20.1/24   -
+    SW1      VLAN 10 (optional)    192.168.10.2/24   192.168.10.1
+    PC0 PC1  Fa0/1, Fa0/2          .10.11, .10.12    192.168.10.1
+    PC2 PC3  Fa0/11, Fa0/12        .20.11, .20.12    192.168.20.1
+  Commands:
+    enable                      enter privileged mode (more rights)
+    configure terminal          enter configuration mode
+    hostname X                  name the device
+    vlan 10 / name CSE          create the VLAN and name it
+    interface range ...         configure several ports at once
+    switchport mode access      make the port an access port
+    switchport access vlan 10   put the port in VLAN 10 (port assignment)
+    switchport mode trunk       make the port a trunk (Gi0/1 to the router)
+    no shutdown                 turn the port on (router ports start off)
+    encapsulation dot1Q 10      sub-interface handles VLAN 10 tagged frames
+    ip address A.B.C.D mask     set the address of the interface
+    end                         jump back to privileged mode
+    write memory                save running-config to startup-config
+    show vlan brief             VLANs and their access ports
+    show interfaces trunk       trunk ports and VLANs carried
+    show ip interface brief     all interfaces, IPs and status
+    show ip route               the routing table of R1
+    Optional: enable secret (encrypted privileged password), service password-encryption,
+    banner motd (login message), line console/vty password (login passwords), interface
+    vlan 10 + ip default-gateway (management address of the switch).
+
+(c) WHAT EACH TEST PROVES
+  - ping gateway (TTL 255): PC, access port, VLAN and router sub-interface are all correct.
+  - ping same VLAN (TTL 128): the switch forwards frames within the VLAN.
+  - ping other VLAN (TTL 127): trunk, sub-interfaces and routing work; one less than 128
+    because one router was crossed.
+  - show vlan brief: right ports in right VLANs. show interfaces trunk: trunk is on.
+  - show ip route: two C (connected) and two L (local) routes = the router knows both
+    networks, so it can route between them without any routing protocol.
+
+(d) COMPARISONS AND REAL LIFE
+  - Router on a stick vs a Layer 3 switch: the stick shares ONE link for all inter-VLAN
+    traffic (bottleneck, cheap); a Layer 3 switch routes in hardware with SVIs (faster).
+  - Without VLANs each department needs its own switch; with VLANs one switch is enough
+    and a broadcast in CSE does not reach IT. Real companies use VLANs for staff, guests,
+    phones and servers.
 
 
 7. VIVA QUESTIONS AND ANSWERS
------------------------------
+------------------------------------------------------------
  Q1. What is a VLAN?
  A. A logical split of a switch into separate broadcast domains/networks.
  Q2. Why use VLANs?
@@ -387,48 +434,53 @@ WHAT EACH TEST PROVES
  Q17. What does 'interface range' do?
  A. Applies the same commands to several ports together.
  Q18. Which ports are in which VLAN here?
- A. Fa0/1-2 VLAN 10 CSE; Fa0/11-12 VLAN 20 IT; Gi0/1 trunk.
+ A. Fa0/1-2 VLAN 10 CSE; Fa0/11-12 VLAN 20 IT; Gi0/1 trunk; all others stay in VLAN 1.
  Q19. Why TTL 127 on the inter-VLAN ping?
  A. A PC starts at 128; the router decrements it by 1.
  Q20. Why TTL 128 for same-VLAN ping?
  A. No router in between, so no decrement.
- Q21. Why does the first ping often fail?
- A. ARP has to find the MAC address of the gateway/destination first.
- Q22. What is ARP?
- A. Address Resolution Protocol: finds the MAC address that belongs to an IP address.
- Q23. What does show vlan brief show?
+ Q21. Why does the first ping often fail? What is ARP?
+ A. ARP (Address Resolution Protocol) must first find the MAC address of the gateway or
+    destination.
+ Q22. What does show vlan brief show?
  A. VLAN numbers, names, status and which access ports belong to each.
- Q24. What does show interfaces trunk show?
+ Q23. What does show interfaces trunk show?
  A. Trunk ports, encapsulation 802.1q, status trunking, native and allowed VLANs.
- Q25. What does show ip interface brief show?
+ Q24. What does show ip interface brief show?
  A. Each interface, its IP, and Status/Protocol (up/up when working).
- Q26. What does 'administratively down' mean?
+ Q25. What does 'administratively down' mean?
  A. The port was shut down by configuration; fix with no shutdown.
- Q27. Same-VLAN ping works, other-VLAN fails. What do you check?
+ Q26. Same-VLAN ping works, other-VLAN fails. What do you check?
  A. Trunk on Gi0/1, router sub-interfaces, encapsulation numbers, PC gateway.
- Q28. A PC cannot even ping its gateway. What do you check?
+ Q27. A PC cannot even ping its gateway. What do you check?
  A. Cable port, port VLAN assignment, PC IP/mask/gateway, link colour.
- Q29. Difference between running-config and startup-config?
+ Q28. Difference between running-config and startup-config?
  A. Running is in RAM (lost on power off); startup is in NVRAM; write memory copies.
- Q30. Why 'enable secret' rather than 'enable password'?
+ Q29. Why 'enable secret' rather than 'enable password'?
  A. The secret is stored encrypted (hashed); the password is plain text.
- Q31. What is the use of 'service password-encryption'?
+ Q30. What is the use of 'service password-encryption'?
  A. Weakly encrypts all plain-text passwords in the config file.
- Q32. What is a banner motd?
+ Q31. What is a banner motd?
  A. A message shown to anyone connecting, usually a legal/warning notice.
- Q33. What does 'line vty 0 4' mean?
+ Q32. What does 'line vty 0 4' mean?
  A. The five virtual terminal lines used for remote telnet/ssh logins.
- Q34. What is the use of 'ip default-gateway' on a switch?
+ Q33. What is the use of 'ip default-gateway' on a switch?
  A. A Layer 2 switch has no routing; this tells it where to send management traffic.
- Q35. Why is a Layer 3 switch an alternative?
+ Q34. Why is a Layer 3 switch an alternative?
  A. It can route between VLANs itself using SVIs, no router needed.
- Q36. Which cable is used and why straight-through?
- A. Copper straight-through connects unlike devices (PC-switch, switch-router).
- Q37. Disadvantage of router on a stick?
- A. All inter-VLAN traffic shares one link, so it can become a bottleneck.
- Q38. How many VLANs and networks are here?
+ Q35. Which cable is used (straight-through) and what is the disadvantage of router on a stick?
+ A. Straight-through joins unlike devices (PC-switch, switch-router). Disadvantage:
+    all inter-VLAN traffic shares one link, so it can become a bottleneck.
+ Q36. How many VLANs and networks are here?
  A. Two VLANs (10, 20), two IP networks 192.168.10.0/24 and 192.168.20.0/24.
- Q39. What is the default VLAN?
- A. VLAN 1; all ports start there until changed.
- Q40. How do you save work?
+ Q37. What is the default VLAN and what is switch port assignment?
+ A. VLAN 1; all ports start there until you assign them (switchport access vlan N).
+ Q38. How do you save work?
  A. write memory on each device, and File > Save for the .pkt file.
+ Q39. What are the Cisco IOS modes and their prompts?
+ A. User EXEC Router>, privileged EXEC Router#, global config Router(config)#, interface
+    config Router(config-if)# (sub-interface (config-subif)#).
+ Q40. What does 'show ip route' show and what do C and L mean?
+ A. The routing table; C = directly connected network, L = the router's own address.
+ Q41. Why is the router's ping reply TTL 255?
+ A. Cisco IOS starts at 255; PCs (Windows) start at 128.

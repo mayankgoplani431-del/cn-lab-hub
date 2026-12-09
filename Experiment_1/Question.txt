@@ -19,4 +19,6 @@ Menu: type 1 to 6 to pick a technique, then a bit string such as 10110010. Type 
  1 = Unipolar NRZ, 2 = Polar NRZ-I, 3 = Polar NRZ-L, 4 = Bipolar (AMI), 5 = Manchester, 6 = Differential Manchester.
 (Note: the Manchester and Differential Manchester options are in the program too, as menu choices 5 and 6.)
 
-Source files in this folder: LineCoding.cpp
+No Wireshark is needed for this experiment (one standalone program, no network traffic).
+
+Source files in this folder: LineCoding.cpp, Guide.txt, Question.txt

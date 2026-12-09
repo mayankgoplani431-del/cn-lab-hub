@@ -3,104 +3,124 @@
 <div class="ehead"><span class="tag ws">Wireshark + code</span><h1>Experiment 14: Analysis of Ethernet, IP, TCP, and UDP Packet Formats</h1></div>
 <div class="dl">
  <div class="panel bigdl"><h2>Download</h2>
-  <a class="btn primary" href="../zips/Experiment_14.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download whole folder (ZIP, 17.2 KB)</a>
+  <a class="btn primary" href="../zips/Experiment_14.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download whole folder (ZIP, 22.1 KB)</a>
   <p>One click gets the question, the guide, the code and the Wireshark (.pcapng) file for this experiment. Unzip and follow <b>Guide.txt</b>.</p></div>
- <div class="panel"><h2>Or pick a single file</h2><div class="files"><div class="frow"><span class="fb ">CAP</span><div class="fn"><b>Experiment_14_capture.pcapng</b><small>Wireshark capture &middot; 1.3 KB</small></div><a class="btn ghost sm" href="../Experiment_14/Experiment_14_capture.pcapng" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb g">TXT</span><div class="fn"><b>Guide.txt</b><small>Step-by-step guide + viva &middot; 25.6 KB</small></div><a class="btn ghost sm" href="../Experiment_14/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb q">TXT</span><div class="fn"><b>Question.txt</b><small>The question / problem statement &middot; 1.1 KB</small></div><a class="btn ghost sm" href="../Experiment_14/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">JAVA</span><div class="fn"><b>TrafficClient.java</b><small>Source code &middot; 3.4 KB</small></div><a class="btn ghost sm" href="../Experiment_14/TrafficClient.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">JAVA</span><div class="fn"><b>TrafficServer.java</b><small>Source code &middot; 3.8 KB</small></div><a class="btn ghost sm" href="../Experiment_14/TrafficServer.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">CAP</span><div class="fn"><b>exp14_wifi.pcapng</b><small>Wireshark capture &middot; 2.5 KB</small></div><a class="btn ghost sm" href="../Experiment_14/exp14_wifi.pcapng" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">CAP</span><div class="fn"><b>exp14_wifi_dns.pcapng</b><small>Wireshark capture &middot; 1.1 KB</small></div><a class="btn ghost sm" href="../Experiment_14/exp14_wifi_dns.pcapng" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div></div>
+ <div class="panel"><h2>Or pick a single file</h2><div class="files"><div class="frow"><span class="fb ">CAP</span><div class="fn"><b>Experiment_14_capture.pcapng</b><small>Wireshark capture &middot; 1.3 KB</small></div><a class="btn ghost sm" href="../Experiment_14/Experiment_14_capture.pcapng" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb g">TXT</span><div class="fn"><b>Guide.txt</b><small>Step-by-step guide + viva &middot; 40.1 KB</small></div><a class="btn ghost sm" href="../Experiment_14/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb q">TXT</span><div class="fn"><b>Question.txt</b><small>The question / problem statement &middot; 1.3 KB</small></div><a class="btn ghost sm" href="../Experiment_14/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">JAVA</span><div class="fn"><b>TrafficClient.java</b><small>Source code &middot; 3.4 KB</small></div><a class="btn ghost sm" href="../Experiment_14/TrafficClient.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">JAVA</span><div class="fn"><b>TrafficServer.java</b><small>Source code &middot; 3.8 KB</small></div><a class="btn ghost sm" href="../Experiment_14/TrafficServer.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">CAP</span><div class="fn"><b>exp14_wifi.pcapng</b><small>Wireshark capture &middot; 2.5 KB</small></div><a class="btn ghost sm" href="../Experiment_14/exp14_wifi.pcapng" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">CAP</span><div class="fn"><b>exp14_wifi_dns.pcapng</b><small>Wireshark capture &middot; 1.1 KB</small></div><a class="btn ghost sm" href="../Experiment_14/exp14_wifi_dns.pcapng" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div></div>
 </div>
 
 <div class="tabs" role="tablist"><button class="on" data-p="guide">Guide</button><button data-p="question">Question</button><button data-p="code">Code &amp; files</button></div>
-<div class="pane on" id="guide"><div class="reader"><nav class="toc"><h4>Contents</h4><a href="#s1">1. QUESTION</a><a href="#s2">2. WHAT YOU NEED</a><a href="#s3">3. STEP-BY-STEP  -  PART A: LOOPBACK (TrafficServer / TrafficClient)</a><a href="#s4">4. WIRESHARK PART - QUICK REFERENCE</a><a href="#s5">5. COMMON ERRORS AND FIXES</a><a href="#s6">6. EXPLANATION (PLAIN WORDS)</a><a href="#s7">7. VIVA QUESTIONS AND ANSWERS</a></nav>
+<div class="pane on" id="guide"><div class="reader"><nav class="toc"><h4>Contents</h4><a href="#s1">1. QUESTION</a><a href="#s2">2. WHAT YOU NEED (OPEN THESE FIRST)</a><a href="#s3">3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)</a><a href="#s4">4. EXPECTED RESULT AND CHECKLIST</a><a href="#s5">5. COMMON ERRORS AND FIXES</a><a href="#s6">6. UNDERSTAND THE ASSIGNMENT (HOW WE IMPLEMENTED IT AND THE CONCEPTS)</a><a href="#s7">7. VIVA QUESTIONS AND ANSWERS</a></nav>
  <div class="doc"><div class="bar"><b>Guide.txt</b><div><button class="btn ghost sm" data-wrap="#gt">No wrap</button><button class="btn ghost sm" data-copy="#gt">Copy guide</button><a class="btn ghost sm" href="../Experiment_14/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div>
  <pre class="t" id="gt" data-raw="=====================================================================================
-EXPERIMENT 14 - ANALYSIS OF ETHERNET, IP, TCP AND UDP PACKET FORMATS (WIRESHARK)
-Beginner guide: reproduce everything in the exam from this one file
+EXPERIMENT 14 - GUIDE
+ANALYSIS OF ETHERNET, IP, TCP AND UDP PACKET FORMATS (WIRESHARK) - WIRED AND WIRELESS
+Do it in the exam from this one file, then use sections 6-7 to answer the examiner
 =====================================================================================
 
 1. QUESTION
------------
-To capture and analyze Ethernet, IP, TCP, and UDP packet formats using Wireshark or
-Fiddler in wired or wireless networks.
+--------------------------------------------------------------------------------
+Official wording (list of experiments):
+  &quot;Analyze packet formats of Ethernet, IP, TCP and UDP captured using Wireshark/Fiddler
+   for traffic analysis tool in peer to peer mode for wired and wireless networks.&quot;
+(Question.txt of this folder words it as: capture and analyze Ethernet, IP, TCP and UDP
+packet formats using Wireshark or Fiddler in wired or wireless networks.)
 
-(Part A below uses two small Java programs on the loopback adapter. Part B uses the
-real Wi-Fi adapter, where the Ethernet II header is visible.)
-
-
-2. WHAT YOU NEED
-----------------
-Software:
-  - Wireshark (with Npcap, which the Wireshark installer offers; tick &quot;Support loopback&quot;).
-  - JDK (Java) so that the commands  javac  and  java  work.  Check with:  javac -version
-  - VS Code (or PowerShell / Command Prompt). You need TWO terminal windows.
-Files in this folder (Experiment_14):
-  - TrafficServer.java       the server (listens on TCP 65432 and UDP 65433)
-  - TrafficClient.java       the client (sends 1 TCP message and 1 UDP message)
-  - Experiment_14_capture.pcapng   saved loopback capture (10 packets)
-  - exp14_wifi.pcapng        saved Wi-Fi capture (1 ping + 1 curl, Ethernet II visible)
-  - exp14_wifi_dns.pcapng    saved Wi-Fi capture (nslookup / DNS, Ethernet II visible)
-  - Question.txt             the question
-You can also just OPEN the saved .pcapng files in Wireshark (File &gt; Open) and do the
-&quot;read the packets&quot; steps without capturing anything.
+PLAN (one sentence): we generate known traffic - (A) two small Java programs talking over
+the loopback adapter (TCP + UDP), (B) ping / curl / nslookup on the WIRELESS adapter
+(Wi-Fi) and (C) the same commands on the WIRED adapter (Ethernet) - capture each with
+Wireshark and read every header field of Ethernet, IP, TCP and UDP (plus ICMP/DNS) in
+the packet details pane. &quot;Peer to peer mode&quot; = just two machines (or one machine and its
+router / itself) talking directly; part D shows it with two PCs.
+Fiddler only shows HTTP/HTTPS (no Ethernet/IP/TCP headers), so Wireshark is used.
 
 
-3. STEP-BY-STEP  -  PART A: LOOPBACK (TrafficServer / TrafficClient)
---------------------------------------------------------------------
-Why loopback? Server and client run on the same PC (address 127.0.0.1), so the packets
-never leave the PC and Wi-Fi/Ethernet adapters would show NOTHING. Wireshark has a special
-adapter for this.
+2. WHAT YOU NEED (OPEN THESE FIRST)
+--------------------------------------------------------------------------------
+Tools (check each one):
+  - JDK (Java).        Check:  javac -version     You should see: javac 17 (or 21, 23...)
+  - Wireshark + Npcap. Start Menu &gt; Wireshark opens a window with a list of adapters.
+                       Npcap must have been installed WITH &quot;Support loopback traffic&quot;,
+                       otherwise &quot;Adapter for loopback traffic capture&quot; is missing.
+  - curl and nslookup (built into Windows 10/11).  Check:  curl.exe --version
+  - A terminal: PowerShell. Open it INSIDE the folder: open the folder in File Explorer,
+    click the address bar, type  powershell  and press Enter.  Or from anywhere:
+        cd &quot;C:\path\to\Experiment_14&quot;
+    The prompt must end with  ...\Experiment_14&gt;
+  - For part C (wired): a LAN cable from the PC to the switch/router (turn Wi-Fi OFF if
+    you want the Ethernet adapter to carry all traffic).
 
-RULE OF THUMB (remember this for every Wireshark task):
-   1) START the capture   2) RUN the command/program   3) STOP the capture
-   4) type a display FILTER   5) click ONE packet and expand it.
-   The filter only HIDES packets; it does not capture anything. If you forgot to start
-   the capture before running the program, the packets are gone - run it again.
+Files in this folder:
+  TrafficServer.java          server: listens on TCP 65432 and UDP 65433
+  TrafficClient.java          client: sends 1 TCP line and 1 UDP datagram, then ends
+  Experiment_14_capture.pcapng  READY loopback capture (10 packets) - File &gt; Open it
+  exp14_wifi.pcapng           READY Wi-Fi capture: 1 ping + 1 curl (Ethernet II visible)
+  exp14_wifi_dns.pcapng       READY Wi-Fi capture: nslookup / DNS (Ethernet II visible)
+  Question.txt                the question and short run instructions
+  Guide.txt                   this file
+You can do every &quot;read the packets&quot; step without capturing: Wireshark &gt; File &gt; Open &gt; the
+.pcapng file, then type the display filter.
 
-Step 1. Open a terminal in the folder.
-   In VS Code: File &gt; Open Folder &gt; Experiment_14, then Terminal &gt; New Terminal.
-   Or in PowerShell type (use your own path):
-       cd &quot;C:\path\to\Experiment_14&quot;
-   You should see the prompt end with ...\Experiment_14&gt;
+RULE OF THUMB FOR EVERY CAPTURE (remember it):
+   1) START the capture   2) RUN the command or program   3) STOP the capture (red square)
+   4) type a DISPLAY FILTER in the green bar + Enter   5) click ONE packet and expand it.
+   A display filter only HIDES packets. If you started the capture after the command, the
+   packets are gone - start the capture again and rerun the command.
 
-Step 2. Compile both programs (type, press Enter):
-       javac *.java
-   You should see NOTHING printed and the prompt returns (silence = success). Two new
-   files appear: TrafficServer.class and TrafficClient.class.
-   If you see &quot;error:&quot; read the line number it gives; see section 5.
 
-Step 3. Start Wireshark FIRST (before the programs).
-   On the Wireshark home screen, double-click:  Adapter for loopback traffic capture
-   Packets will start scrolling (or the list stays empty - both are fine). The blue shark
-   fin at top-left is now greyed and the red square (Stop) is active = capturing.
+3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
+--------------------------------------------------------------------------------
+PART A - LOOPBACK (TrafficServer + TrafficClient, TCP and UDP on one PC)
+Why loopback? Server and client run on the same PC (127.0.0.1); the packets never leave
+the PC, so the Wi-Fi/Ethernet adapters would show NOTHING. Wireshark has a special adapter.
 
-Step 4. Type the display filter in the green bar at the top and press Enter:
-       tcp.port == 65432 || udp.port == 65433
-   The bar turns green when the filter is valid (red = typo).
+Step 1.  PowerShell window 1: open it inside the folder (see section 2) and check you are
+         in the right place:
+    dir
+         You should see TrafficServer.java, TrafficClient.java, Guide.txt ...
 
-Step 5. Window 1 - start the server (it must run BEFORE the client):
-       java TrafficServer
-   You should see:
-       [Server] Initializing background listener sockets...
-       [Server] TCP Socket bound to port 65432. Awaiting handshake...
-       [Server] UDP Socket bound to port 65433. Awaiting datagram...
-   The cursor then sits there waiting. That is correct: it is waiting for the client.
+Step 2.  PowerShell window 1: compile both programs.
+    javac *.java
+         Press Enter. You should see NOTHING and the prompt returns (silence = success).
+         TrafficServer.class and TrafficClient.class now exist.
 
-Step 6. Window 2 (a second terminal: in VS Code click the + icon next to the terminal
-   tab, make sure it is in the same folder) - start the client:
-       java TrafficClient
-   You should see:
-       [Client] Initializing packet generation sequence...
-       [Client] Establishing connection stream to port 65432
-       [Client] Dispatching datagram envelope to port 65433
-       [Client] Traffic generation pipeline completed execution.
-   and in window 1 the server prints:
-       [Server] TCP transaction completed successfully.
-       [Server] UDP packet received cleanly.
-   Both programs end by themselves. (If one hangs, press Ctrl+C.)
-   The client waits 0.8 second between the TCP and the UDP message - that is on purpose.
+Step 3.  Start Wireshark (Start menu &gt; Wireshark). On the home screen, in the list
+         &quot;Capture&quot;, DOUBLE-CLICK  Adapter for loopback traffic capture.
+         The packet list opens (empty is fine). The red square (Stop) at the top left is
+         active and the blue shark fin is grey = capturing.
+         (Optional CAPTURE filter: type it in the box above the adapter list BEFORE
+          double-clicking:   tcp port 65432 or udp port 65433 )
 
-Step 7. Back in Wireshark press the red Stop square. (File &gt; Save As to keep it.)
+Step 4.  Wireshark: click in the green bar at the top (&quot;Apply a display filter&quot;) and type
+    tcp.port == 65432 || udp.port == 65433
+         Press Enter. The bar turns green when valid (red = typo; use two = signs).
 
-Step 8. Read the 10 packets (ports differ on every run; yours will be similar). The saved
-   capture Experiment_14_capture.pcapng shows exactly this:
+Step 5.  PowerShell window 1: start the SERVER first.
+    java TrafficServer
+         Press Enter. You should see:
+    [Server] Initializing background listener sockets...
+    [Server] TCP Socket bound to port 65432. Awaiting handshake...
+    [Server] UDP Socket bound to port 65433. Awaiting datagram...
+         The cursor stays there: correct, it is waiting for the client.
+
+Step 6.  PowerShell window 2 (open a second PowerShell in the same folder; in VS Code click
+         the + next to the terminal tab). Start the CLIENT.
+    java TrafficClient
+         Press Enter. You should see:
+    [Client] Initializing packet generation sequence...
+    [Client] Establishing connection stream to port 65432
+    [Client] Dispatching datagram envelope to port 65433
+    [Client] Traffic generation pipeline completed execution.
+         and window 1 shows:
+    [Server] TCP transaction completed successfully.
+    [Server] UDP packet received cleanly.
+         Both programs end by themselves (if one hangs press Ctrl+C). The client waits
+         0.8 s between the TCP and the UDP message on purpose.
+
+Step 7.  Wireshark: click the red square (Stop). Then File &gt; Save As &gt; file name
+         Experiment_14_loopback_mine.pcapng &gt; Save. (Or skip and open the ready file:
+         File &gt; Open &gt; Experiment_14_capture.pcapng, then retype the filter of step 4.)
+
+Step 8.  Read the 10 packets in the top list (ports differ each run; the ready capture):
 
    No. Source port -&gt; Dest port  Flags           Len  Meaning
    1   56778 -&gt; 65432            [SYN]           0    handshake step 1 (client asks to connect)
@@ -114,139 +134,229 @@ Step 8. Read the 10 packets (ports differ on every run; yours will be similar). 
    9   65432 -&gt; 56778            [ACK]           0    last acknowledgement, connection closed
    10  54711 -&gt; 65433 (UDP)      -               29   ANALYSIS_OF_UDP_PACKET_FORMAT (data bytes)
 
-   Why Len = 31, not 29 for TCP? The message is 29 letters plus a newline (println adds
-   CR+LF = 2 bytes). 29 + 2 = 31. The UDP message is sent with no newline: exactly 29.
-   Packets 1-3 = three-way handshake, 6-9 = four-packet close. UDP = ONE packet only,
-   no handshake, no ACK, no close.
-   To see the text: click packet 4, look at the bottom pane (hex + ASCII) - the right
-   side shows ANALYSIS_OF_TCP_PACKET_FORMAT. Or right-click &gt; Follow &gt; TCP Stream.
+   Len = 31 and not 29 for TCP: 29 letters + CR LF added by println = 31. The UDP datagram
+   has no newline: exactly 29. Packets 1-3 = three-way handshake; 6-9 = four-packet close.
+   UDP = ONE packet: no handshake, no ACK, no close.
 
-Step 9. Expand the layers. Click packet 4 (or 1 for the handshake). In the MIDDLE pane click
-   the small triangle (or press Ctrl+Right) on each line:  Frame, Null/Loopback,
-   Internet Protocol Version 4, Transmission Control Protocol. Click the field and look
-   at the bottom pane - the bytes of that field are highlighted. (Section 6 explains every
-   field. The real numbers from our capture are given there.)
+Step 9.  Wireshark: click packet 4. In the MIDDLE pane click the small triangle at the left
+         of each line: Frame, Null/Loopback, Internet Protocol Version 4, Transmission
+         Control Protocol, Data. (Shortcut: View &gt; Expand Subtrees / Expand All.)
+         Click a field (e.g. &quot;Source Port&quot;) - the BOTTOM pane highlights its bytes.
+         Use the field table in step 20 to read every field.
 
+Step 10. Wireshark: see the text. Right-click packet 4 &gt; Follow &gt; TCP Stream (or press
+         Ctrl+Alt+Shift+T): a window shows  ANALYSIS_OF_TCP_PACKET_FORMAT  (red = client to
+         server). Click Close (the filter bar now shows tcp.stream eq 0; retype the
+         filter of step 4 to get the list back). For the UDP packet: click packet 10,
+         right-click &gt; Follow &gt; UDP Stream.
 
-   PART B: WI-FI (REAL ETHERNET II HEADER)
-   ---------------------------------------
-Why? On loopback Wireshark shows &quot;Null/Loopback&quot; (a 4-byte fake header) instead of
-Ethernet II, because no network card is used. To see MAC addresses we must capture on the
-real adapter. (Wi-Fi frames are shown by Wireshark as &quot;Ethernet II&quot; too - it converts them.)
+Step 11. Wireshark: try each small filter, one at a time (type, Enter, look, next):
+    tcp.port == 65432                  only the TCP conversation (9 packets)
+    udp.port == 65433                  only the UDP datagram (1 packet)
+    tcp.flags.syn == 1                 SYN and SYN+ACK packets only
+    tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0   only the first SYN (client -&gt; server)
+    tcp.flags.fin == 1                 the two FIN packets
+    tcp.len &gt; 0                        only packets that carry data (packet 4)
+    ip.addr == 127.0.0.1               everything to/from 127.0.0.1 (the PC itself)
+    frame contains &quot;ANALYSIS&quot;          packets whose bytes contain that text (4 and 10)
+    udp                                all UDP;   tcp  = all TCP
 
-WIRED NETWORK (LAN cable) - the question says &quot;wired and wireless&quot;:
-   Wi-Fi (Part B below) and a LAN cable behave the same in Wireshark: both show an
-   &quot;Ethernet II&quot; header. To capture the wired network, plug a LAN cable into the PC, and in
-   Wireshark double-click the adapter called  Ethernet  (instead of Wi-Fi). Use the same
-   commands (ping the gateway, curl http://example.com, nslookup example.com) and the same
-   filters (icmp, tcp.port == 80, dns), then read the same fields in Part B. In the exam,
-   say: wired = Ethernet adapter, wireless = Wi-Fi adapter; only the adapter you pick differs.
-   (The saved Wi-Fi .pcapng files here were recorded on the Wi-Fi adapter.)
+PART B - WIRELESS (Wi-Fi adapter): ping, curl, nslookup. Here the REAL Ethernet II header
+(MAC addresses) is visible. Wireshark shows Wi-Fi frames as &quot;Ethernet II&quot; too.
 
-Step B1. Find your default gateway (the router). In PowerShell / Command Prompt type:
-       ipconfig
-   Look under &quot;Wireless LAN adapter Wi-Fi&quot; for the line:
-       Default Gateway . . . . . . . . . : 192.168.88.1
-   Write the number down (ours was 192.168.88.1; yours may differ, e.g. 192.168.1.1).
+Step 12. PowerShell window 1: find your default gateway (the router).
+    ipconfig
+         Press Enter. Under &quot;Wireless LAN adapter Wi-Fi&quot; read:
+    IPv4 Address. . . . . . . . . . . : 192.168.88.136
+    Default Gateway . . . . . . . . . : 192.168.88.1
+         Write both numbers down (yours may be e.g. 192.168.1.5 and 192.168.1.1). Below
+         &lt;GATEWAY&gt; means YOUR gateway number.
 
-Step B2. In Wireshark home screen double-click  Wi-Fi  (the adapter with a moving graph).
-   (If your lab PC uses a cable, choose Ethernet instead.)
+Step 13. Wireshark: if a capture is still running click Stop (red square), then File &gt;
+         Close. On the home screen double-click  Wi-Fi  (the adapter with a moving graph
+         line). Capture starts.
 
-Step B3. In the filter bar type:
-       icmp || tcp.port == 80
-   Press Enter. (Capture is running; the filter just hides unrelated traffic. A Wi-Fi
-   network has plenty of background traffic, so the filter is important.)
+Step 14. Wireshark: type this display filter and press Enter:
+    icmp || tcp.port == 80 || dns || arp
+         (Wi-Fi carries lots of background traffic; this keeps only our experiment.)
 
-Step B4. In a terminal type the three commands one after another (replace the gateway):
-       ping 192.168.88.1
-   Expected: four lines  Reply from 192.168.88.1: bytes=32 time=3ms TTL=64  and
-   &quot;Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)&quot;.
-       curl.exe http://example.com
-   Expected: a page of HTML text starting with &lt;!doctype html&gt; ... &quot;Example Domain&quot;.
-   (Type curl.exe, not curl, in PowerShell - plain &quot;curl&quot; there is a different command.)
-       nslookup example.com
-   Expected:
-       Server:  router.lan          (or your router&#x27;s name / IP)
-       Address:  192.168.88.1
-       Non-authoritative answer:
-       Name:    example.com
-       Addresses:  2606:4700:10::6814:179a
-                   104.20.23.154   (your addresses may differ)
+Step 15. PowerShell window 1: type the commands ONE BY ONE, press Enter after each, wait
+         for it to finish:
+    ping &lt;GATEWAY&gt;
+         Expected: four lines  Reply from 192.168.88.1: bytes=32 time=3ms TTL=64  and
+         &quot;Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)&quot;.
+    ping -n 2 8.8.8.8
+         Expected: Reply from 8.8.8.8 ... (TTL lower than 128 because routers subtract 1;
+         the number differs per network).
+    curl.exe http://example.com
+         Expected: a page of HTML starting with &lt;!doctype html&gt; ... &quot;Example Domain&quot;.
+         (Type curl.exe, not curl: in PowerShell plain &quot;curl&quot; is a different command.)
+    nslookup example.com
+         Expected:
+    Server:  router.lan          (or your router&#x27;s name / IP)
+    Address:  192.168.88.1
+    Non-authoritative answer:
+    Name:    example.com
+    Addresses:  2606:4700:10::6814:179a
+                104.20.23.154   (your addresses may differ)
+    arp -a
+         Expected: a table &quot;Interface: 192.168.88.136 ...&quot; listing IP address, physical
+         (MAC) address and type &quot;dynamic&quot;. To see ARP packets in Wireshark: first delete
+         the cache with an Administrator PowerShell:  arp -d *   then ping again.
 
-Step B5. Stop the capture (red square). Then try each filter:
-       icmp                 -&gt; ping packets only
-       tcp.port == 80       -&gt; the curl (HTTP) conversation
-       dns                  -&gt; nslookup packets (type this and press Enter)
+Step 16. Wireshark: click Stop (red square). File &gt; Save As &gt; Experiment_14_wifi_mine.pcapng.
 
-Step B6. Read what you captured. From our saved files:
-   (The saved files were recorded on the author&#x27;s own Wi-Fi network and trimmed to only the
-   lab packets (1 ping, 1 curl, 1 nslookup), so the addresses below - 192.168.88.x and the
-   MAC addresses - are theirs. On your own capture the frame numbers and addresses will be
-   different - read the same fields, not the same numbers. To follow along with the saved
-   files, File &gt; Open them in Wireshark and use the filters.)
+Step 17. Wireshark: apply each filter in turn (type, Enter) and read the list:
+    icmp                          ping packets: &quot;Echo (ping) request&quot; / &quot;reply&quot;
+    icmp.type == 8                only the requests (type 8);   icmp.type == 0 only replies
+    tcp.port == 80                the curl (HTTP) conversation
+    http                          only the HTTP packets (GET and the 200 OK)
+    http.request                  only the GET request
+    dns                           nslookup packets
+    udp.port == 53                the same by port number
+    dns.qry.name == &quot;example.com&quot; only queries/answers for that name
+    arp                           ARP &quot;Who has 192.168.88.1? Tell 192.168.88.136&quot; / &quot;is at&quot;
+    ip.addr == &lt;GATEWAY&gt;          anything to/from the router
+    ip.src == 192.168.88.136      only packets sent by our PC (use YOUR IP)
+    ip.ttl == 64                  packets whose TTL is 64 (replies from the router)
+    eth.addr == &lt;MAC of router&gt;   packets to/from that MAC (take it from arp -a, dashes
+                                  become colons: dc:2c:6e:5b:96:8f)
+    frame contains &quot;Example&quot;      packets containing the word (the HTML page)
+    tcp.flags.syn == 1            SYN handshake packets (curl&#x27;s connection to port 80)
+    Ready files for the same filters: File &gt; Open &gt; exp14_wifi.pcapng (icmp,
+    tcp.port == 80) and exp14_wifi_dns.pcapng (dns).
 
-   exp14_wifi.pcapng (filter icmp):
+Step 18. Wireshark: expand and read one ICMP packet. Click the first &quot;Echo (ping)
+         request&quot;. Middle pane: Frame (length), Ethernet II (Destination, Source, Type),
+         Internet Protocol Version 4, Internet Control Message Protocol (Type: 8 (Echo
+         request), Code 0, Checksum, Identifier, Sequence number, Data 32 bytes). Click
+         the &quot;Echo reply&quot;: Ethernet Destination/Source are swapped, TTL 64 (router)
+         instead of 128 (Windows).
+
+Step 19. Wireshark: read one TCP packet and one UDP packet on Wi-Fi. Filter tcp.port == 80:
+         click the first [SYN] -&gt; expand Ethernet II (Destination = the ROUTER&#x27;S MAC, not
+         the web server&#x27;s), Internet Protocol (Destination = example.com&#x27;s IP),
+         Transmission Control Protocol (Dst Port 80, Flags SYN, Options). Right-click a
+         GET packet &gt; Follow &gt; TCP Stream shows the request and the page. Filter dns: click
+         the A query for example.com -&gt; expand User Datagram Protocol (Src Port random, Dst
+         Port 53, Length, Checksum) and Domain Name System (query).
+
+Step 20. HOW TO READ EVERY HEADER FIELD (the middle pane, top to bottom). Click the field
+         name; the bytes light up at the bottom.
+
+   FRAME (Wireshark&#x27;s own line, not in the packet): Frame Length = all bytes captured, e.g.
+      74 for a ping = 14 + 20 + 8 + 32.
+   ETHERNET II (14 bytes): Destination (6 bytes, the NEXT HOP&#x27;s MAC), Source (6 bytes, our
+      MAC), Type (2 bytes): 0x0800 IPv4, 0x86DD IPv6, 0x0806 ARP. Expand a MAC to see
+      &quot;Address&quot; and the flag bits LG (local/global) and IG (individual/group;
+      ff:ff:ff:ff:ff:ff = broadcast). First 3 bytes = vendor (Wireshark prints e.g.
+      Intel_16:9f:45). The 4-byte FCS is removed by the network card before Wireshark
+      sees it.
+   INTERNET PROTOCOL VERSION 4 (20 bytes): Version 4 | Header Length 20 bytes (5) |
+      Differentiated Services | Total Length (IP header + data) | Identification | Flags
+      (Don&#x27;t fragment / More fragments) | Fragment Offset | Time to Live | Protocol (1 ICMP,
+      6 TCP, 17 UDP) | Header Checksum (&quot;unverified&quot; is normal: checksum offload) | Source
+      Address | Destination Address.
+   TCP (20 bytes, 32 in a SYN): Source Port | Destination Port | Sequence Number (relative;
+      the &quot;raw&quot; value is shown below it) | Acknowledgment Number | Header Length | Flags
+      (SYN, ACK, PSH, FIN, RST, URG - expand the Flags line to see each bit) | Window |
+      Checksum | Urgent Pointer | Options (MSS, Window scale, SACK) | Payload.
+   UDP (8 bytes): Source Port | Destination Port | Length (8 + data) | Checksum.
+   ICMP: Type (8 request, 0 reply) | Code | Checksum | Identifier | Sequence | Data.
+   DNS (on UDP 53): Transaction ID | Flags (query/response, recursion) | Questions | Answer
+      RRs | Queries (name, type A/AAAA/PTR, class IN) | Answers.
+   Handy: right-click a field &gt; Apply as Filter &gt; Selected (Wireshark builds the filter).
+
+   Real numbers from the ready files (yours differ; read the same fields):
+   exp14_wifi.pcapng, filter icmp:
      Frame 1  192.168.88.136 -&gt; 192.168.88.1  Echo (ping) request, ttl=128
      Frame 2  192.168.88.1 -&gt; 192.168.88.136  Echo (ping) reply,   ttl=64
-     (Our PC 192.168.88.136, MAC e8:b0:c5:16:9f:45; router MAC dc:2c:6e:5b:96:8f.)
-     Each ping frame is 74 bytes = 14 (Ethernet) + 20 (IP) + 8 (ICMP) + 32 (data).
-     IP Total Length 60 = 20 + 8 + 32.
-     The request has Ethernet Destination = router MAC, Source = our MAC; the reply has
-     them swapped. Type = IPv4 (0x0800).
-     TTL: Windows starts at 128, the router (Linux-based) starts at 64. That is why the
-     request shows 128 and the reply 64. (Same machine type would give the same start value.)
+     (PC MAC e8:b0:c5:16:9f:45; router MAC dc:2c:6e:5b:96:8f.) Each ping frame is 74 bytes
+     = 14 + 20 + 8 + 32; IP Total Length 60 = 20 + 8 + 32. The reply has the two MACs
+     swapped. TTL: Windows starts at 128, the Linux-based router at 64.
+   exp14_wifi.pcapng, filter tcp.port == 80:
+     Frame 3 [SYN] 61991 -&gt; 80 to 104.20.23.154, frame length 66; 4 [SYN, ACK]; 5 [ACK];
+     6 HTTP &quot;GET / HTTP/1.1&quot; Len=75 (Host: example.com, User-Agent: curl/8.18.0);
+     8/9 HTTP/1.1 200 OK. Frame 3 Ethernet Destination = dc:2c:6e:5b:96:8f = the ROUTER:
+     MACs change at every hop, IP addresses stay the same end to end.
+   exp14_wifi_dns.pcapng, filter dns:
+     1 PTR query 1.88.168.192.in-addr.arpa (nslookup asks who is 192.168.88.1);
+     2 response router.lan, wifi.com; 3 A query example.com; 4 response 104.20.23.154,
+     172.66.147.243; 5 AAAA query example.com; 6 response 2606:4700:10::6814:179a ...
+     Frame 3: UDP source port 60124, destination 53, frame length 71, UDP Length 37, IP
+     Total Length 57:  71 = 14 + 20 + 8 + 29;  71 - 14 = 57;  57 - 20 = 37 (= 8 + 29).
 
-   exp14_wifi.pcapng (filter tcp.port == 80): the curl command
-     Frame 3  [SYN]  61991 -&gt; 80  to 104.20.23.154 (example.com), frame length 66
-     Frame 4  [SYN, ACK]    Frame 5  [ACK]    (handshake)
-     Frame 6  HTTP &quot;GET / HTTP/1.1&quot; Len=75 (Host: example.com, User-Agent: curl/8.18.0)
-     Frame 8/9  HTTP/1.1 200 OK (the page)
-     Look at the Ethernet II line of frame 3: Destination = dc:2c:6e:5b:96:8f which is
-     the ROUTER, not the web server. MAC addresses change at every hop, IP addresses stay
-     the same end-to-end.
+PART C - WIRED (Ethernet adapter): the SAME commands and filters, different adapter.
 
-   exp14_wifi_dns.pcapng (filter dns): the nslookup command
-     Frame 1  PTR query  1.88.168.192.in-addr.arpa  (nslookup asks &quot;who is 192.168.88.1?&quot;)
-     Frame 2  response   router.lan, wifi.com
-     Frame 3  A query    example.com   (A = IPv4 address)
-     Frame 4  response   104.20.23.154, 172.66.147.243
-     Frame 5  AAAA query example.com   (AAAA = IPv6 address)
-     Frame 6  response   2606:4700:10::6814:179a, 2606:4700:10::ac42:93f3
-     Frame 3 details: UDP source port 60124 (random), destination port 53 (DNS),
-     frame length 71, UDP Length 37, IP Total Length 57. Arithmetic you can show:
-        Frame 71 = 14 (Ethernet) + 20 (IP) + 8 (UDP) + 29 (DNS message)
-        71 - 14 = 57   = IP Total Length
-        57 - 20 = 37   = UDP Length  (8 + 29)
+Step 21. Plug the LAN cable into the PC and the switch/router. (Turn Wi-Fi off to keep the
+         capture clean: taskbar network icon &gt; Wi-Fi button.) PowerShell window 1:
+    ipconfig
+         Under &quot;Ethernet adapter Ethernet&quot; read IPv4 Address and Default Gateway (call it
+         &lt;GATEWAY-ETH&gt;). &quot;Media disconnected&quot; = cable not plugged in / adapter disabled.
 
-Step B7. Expand Ethernet II on any packet: Destination (6 bytes), Source (6 bytes),
-   Type: IPv4 (0x0800). The three lines add up to 14 bytes. Click &quot;Destination&quot; and see
-   6 bytes highlighted at the very start of the bottom pane.
+Step 22. Wireshark: stop any running capture (red square), File &gt; Close. On the home
+         screen double-click the adapter named  Ethernet  (the one with a moving graph;
+         wired adapters may also be called &quot;Ethernet 2&quot; or &quot;Local Area Connection&quot;).
+
+Step 23. Wireshark filter bar:
+    icmp || tcp.port == 80 || dns || arp
+         Press Enter.
+
+Step 24. PowerShell window 1: run the same small commands, one at a time:
+    ping &lt;GATEWAY-ETH&gt;
+    ping -n 2 8.8.8.8
+    curl.exe http://example.com
+    nslookup example.com
+    arp -a
+         The expected output has the same shape as in step 15 (replies, HTML, addresses).
+
+Step 25. Wireshark: Stop; File &gt; Save As &gt; Experiment_14_wired_mine.pcapng. Apply the
+         filters of step 17 one by one (icmp, icmp.type == 8, tcp.port == 80, http, dns,
+         arp, ip.addr == &lt;GATEWAY-ETH&gt;, tcp.flags.syn == 1, frame contains &quot;Example&quot;) and
+         read the fields with the table of step 20. Say to the examiner: wired and wireless
+         captures look the same - both show an Ethernet II header; only the adapter name
+         differs (the Wi-Fi driver presents frames as Ethernet II; the 802.11 radio headers
+         are visible only in monitor mode).
+         (The ready .pcapng files in this folder were recorded on the Wi-Fi adapter; no
+         wired capture is stored because the PC used had no cable - your own wired
+         capture from steps 21-25 is the wired evidence.)
+
+PART D - PEER TO PEER (two PCs, optional: the programs across a real network)
+Step 26. PC-1 (server): note its IP with ipconfig (e.g. 192.168.88.50). Start
+    java TrafficServer
+         If Windows Defender Firewall asks, tick &quot;Private networks&quot; &gt; Allow access.
+Step 27. PC-2 (client): open TrafficClient.java in Notepad, change the line
+    private static final String TARGET_HOST = &quot;127.0.0.1&quot;; // Loopback Target IP
+         so that it contains PC-1&#x27;s IP in the quotes (e.g. &quot;192.168.88.50&quot;), save, then
+    javac TrafficClient.java
+    java TrafficClient
+         Capture on PC-1 (or PC-2) with the Wi-Fi/Ethernet adapter (NOT loopback) and
+         the filter  tcp.port == 65432 || udp.port == 65433  - now Ethernet II with the
+         two PCs&#x27; MAC addresses is visible. (Needs two machines; not run in our test.)
+
+Step 28. Clean up: delete the .class files (del *.class) if the teacher wants a clean
+         folder.
 
 
-4. WIRESHARK PART - QUICK REFERENCE
-------------------------------------
-Adapters   : loopback -&gt; &quot;Adapter for loopback traffic capture&quot; (same-PC traffic only)
-             Wi-Fi / Ethernet -&gt; real traffic leaving the PC
-Capture    : double-click adapter (or blue shark fin); stop = red square
-Display filters (type in the green bar, Enter):
-   tcp.port == 65432 || udp.port == 65433    this experiment, loopback
-   icmp || tcp.port == 80                    ping + curl on Wi-Fi
-   dns                                       nslookup
-   tcp.flags.syn == 1                        only SYN packets
-   ip.addr == 192.168.88.1                   anything to/from the router
-Optional CAPTURE filter (box above the adapter list, before starting):
-   tcp port 65432 or udp port 65433
-Three panes: top = packet list, middle = layers (Frame, Ethernet, IP, TCP/UDP, data),
-bottom = raw bytes. Click a field in the middle and its bytes light up at the bottom.
-Follow stream: right-click a TCP packet &gt; Follow &gt; TCP Stream.
-Open saved file: File &gt; Open &gt; Experiment_14_capture.pcapng.
-Relative numbers: Wireshark shows Seq=0 / Seq=1 as &quot;relative sequence numbers&quot;; the
-   real value is a big random number (Edit &gt; Preferences &gt; Protocols &gt; TCP, untick
-   &quot;Relative sequence numbers&quot; to see it).
+4. EXPECTED RESULT AND CHECKLIST
+--------------------------------------------------------------------------------
+Tick these:
+  [ ] Loopback capture shows 10 packets: SYN, SYN+ACK, ACK, PSH+ACK (Len 31), ACK,
+      FIN+ACK, ACK, FIN+ACK, ACK, and ONE UDP packet (Len 29).
+  [ ] You can name each header: Null/Loopback (4 bytes) on loopback; Ethernet II (14 bytes)
+      on Wi-Fi and wired; IPv4 (20); TCP (20, 32 in a SYN); UDP (8).
+  [ ] ping capture: request TTL 128 (Windows) and reply TTL 64; frame 74 = 14 + 20 + 8 + 32.
+  [ ] curl capture: handshake, GET (Len 75), 200 OK; Ethernet destination = router MAC.
+  [ ] DNS capture: UDP to port 53; UDP Length 37 / IP Total Length 57 / frame 71.
+  [ ] Wired (Ethernet) capture done with the same commands (or explained: only the
+      adapter changes).
+  [ ] Saved files: your own .pcapng files plus the ready ones.
+Show the examiner: the Wireshark window with the filter bar, one expanded packet per
+protocol (Ethernet, IP, TCP, UDP), the Follow TCP Stream text, the field arithmetic.
 
 
 5. COMMON ERRORS AND FIXES
---------------------------
+--------------------------------------------------------------------------------
 - &quot;javac is not recognized&quot;: JDK not installed or not on PATH. Install a JDK, close and
   reopen the terminal.
 - &quot;Could not find or load main class TrafficServer&quot;: you are in the wrong folder (run cd
@@ -262,17 +372,84 @@ Relative numbers: Wireshark shows Seq=0 / Seq=1 as &quot;relative sequence numbe
 - Wireshark shows 0 packets on the loopback adapter yet the programs worked: you started
   capture on Wi-Fi. Loopback must be captured on the loopback adapter.
 - Filter bar is red: check spelling, use == (two equal signs), and || for &quot;or&quot;.
-- Seeing &quot;Null/Loopback&quot; and no MAC addresses: that is normal on loopback (see Part B).
+- Seeing &quot;Null/Loopback&quot; and no MAC addresses: that is normal on loopback (see parts B and C).
 - ping shows &quot;Request timed out&quot;: wrong gateway address or Wi-Fi off. Re-read ipconfig.
 - curl in PowerShell prints a security warning or odd output: use curl.exe.
 - Port numbers or IDs differ from this guide: normal. Ephemeral (random) client ports and
   IP Identification change every run; fixed ones are 65432 and 65433.
 - Do not leave the .class files in your submission folder if the teacher says so; delete
   them after the demo.
+- Wired capture shows nothing: you double-clicked Wi-Fi while the cable carries the traffic
+  (or the reverse). Pick the adapter whose graph moves; turn the other one off.
+- &quot;Ethernet&quot; adapter missing / &quot;Media disconnected&quot;: cable not plugged in; check the link
+  light, try another port.
+- arp filter shows nothing: the PC already knew the MAC (ARP cache). Run  arp -d *  in an
+  Administrator PowerShell and ping again.
+- Statistics: a field says &quot;[unverified]&quot; or &quot;Checksum: incorrect&quot;: checksum offload - the
+  card fills the checksum after Wireshark copies the packet. Not an error.
+- Two-PC test (part D) times out: Windows Firewall blocks Java - allow it for Private
+  networks, or ping the other PC first to check the cable/Wi-Fi.
 
 
-6. EXPLANATION (PLAIN WORDS)
-----------------------------
+6. UNDERSTAND THE ASSIGNMENT (HOW WE IMPLEMENTED IT AND THE CONCEPTS)
+--------------------------------------------------------------------------------
+THE BIG PICTURE (draw this for the examiner)
+
+   +----------+----------+-----------+------------------+----------------+
+   | Ethernet | IPv4     | TCP / UDP | DATA (payload)   | Ethernet FCS   |
+   | header   | header   | header    | e.g. HTTP text   | (4 bytes,      |
+   | 14 bytes | 20 bytes | 20 / 8 B  |                  | not displayed) |
+   +----------+----------+-----------+------------------+----------------+
+   |&lt;---------------- frame as Wireshark shows it ----------------&gt;|
+   Wireshark pane order: Frame -&gt; Ethernet II -&gt; Internet Protocol -&gt; TCP/UDP -&gt; Data.
+   Wrapping on sending = &quot;encapsulation&quot;; unwrapping on arrival = &quot;de-encapsulation&quot;.
+   What each layer decides:  Ethernet = which NIC on this LAN hop (MAC);  IP = which host
+   in the world (IP address) and which protocol is inside;  TCP/UDP = which program (port)
+   and how reliable;  data = the message.
+
+   Frame sizes you can verify with arithmetic:
+     ping   74 = 14 Ethernet + 20 IP +  8 ICMP + 32 data
+     SYN    66 = 14 + 20 + 32 (TCP with options)
+     DNS    71 = 14 + 20 +  8 UDP + 29 DNS
+     loop. 75 = 4 Null + 20 IP + 20 TCP + 31 data      (loopback has 4 bytes, not 14)
+
+THE EXPERIMENT IN THREE PARTS
+  A (loopback)  - our own TCP + UDP traffic, easiest to read (known text, known ports).
+  B (wireless)  - real network: Ethernet II with real MACs; ping = ICMP, curl = TCP + HTTP,
+                  nslookup = UDP + DNS, arp = Ethernet broadcast &quot;Who has ...?&quot;.
+  C (wired)     - identical, only another adapter. A wired NIC puts Ethernet frames on the
+                  cable; a Wi-Fi NIC sends 802.11 radio frames but its driver hands
+                  Wireshark an Ethernet-II-looking frame, so we read the same fields.
+  &quot;Peer to peer mode&quot; means two ends talk directly (PC &lt;-&gt; router, PC &lt;-&gt; PC); we capture
+  at one end and see both directions.
+
+HOW WE IMPLEMENTED THE TRAFFIC GENERATORS (TrafficServer / TrafficClient)
+  TrafficServer.java - main() prints a banner and starts TWO threads so both doors open at
+   the same time:
+     tcpEngine : new ServerSocket(65432) opens the TCP door; accept() blocks until the
+                 client connects (the 3-way handshake happens inside the operating system
+                 here); readLine() reads one line; close() ends the connection (FIN packets).
+     udpEngine : new DatagramSocket(65433) opens the UDP door; receive() blocks until ONE
+                 datagram arrives; then it prints and ends.
+  TrafficClient.java - main() does:
+     new Socket(&quot;127.0.0.1&quot;, 65432)  -&gt; handshake (packets 1-3)
+     println(&quot;ANALYSIS_OF_TCP_PACKET_FORMAT&quot;) -&gt; the PSH,ACK data packet (31 bytes with CR LF)
+     try-with-resources closes the socket -&gt; FIN/ACK packets (6-9)
+     Thread.sleep(800) -&gt; a gap so the UDP packet is clearly separate in the Time column
+     new DatagramSocket() + send(DatagramPacket) -&gt; ONE UDP datagram of 29 bytes
+  Why this program at all? Wireshark needs something to look at. The program creates the
+  smallest possible TCP conversation and UDP datagram with a known text, so every byte can be
+  identified. Part B/C use ordinary commands for the same reason.
+
+THE EXTRA PROTOCOLS YOU SEE IN PARTS B AND C
+  ICMP (protocol 1): ping. Type 8 = echo request, type 0 = echo reply; no ports because ICMP
+     sits directly on IP. Identifier + sequence number match replies to requests.
+  ARP (EtherType 0x0806): before sending to 192.168.88.1 the PC must know its MAC. It
+     broadcasts &quot;Who has 192.168.88.1? Tell 192.168.88.136&quot; to ff:ff:ff:ff:ff:ff; the
+     router replies unicast &quot;192.168.88.1 is at dc:2c:6e:5b:96:8f&quot;. ARP has no IP header.
+  DNS (UDP 53): nslookup / curl first translate example.com into an IP address.
+  HTTP (TCP 80): curl sends &quot;GET / HTTP/1.1&quot; and gets &quot;200 OK&quot; with the HTML page.
+
 What the question means
   Every message on a network is wrapped in several envelopes, one inside another:
   Ethernet (the local street delivery) -&gt; IP (the city-to-city address) -&gt; TCP or UDP
@@ -359,9 +536,24 @@ What the output means / what we did
    tear-down; UDP showed just one datagram. Then on Wi-Fi we generated ping, HTTP and DNS
    traffic and saw how the Ethernet II header (MAC addresses) sits in front of IP.
 
+WHAT THE OUTPUT PROVES (summary)
+  - Three-way handshake (SYN, SYN+ACK, ACK) and four-packet close are visible in TCP; UDP
+    has none -&gt; TCP is connection-oriented, UDP connectionless.
+  - Sequence/ack numbers: data packet seq 1, len 31 -&gt; server&#x27;s ACK 32 (next byte expected).
+  - Ethernet destination = next hop (router), IP destination = final host: layered
+    addressing.
+  - TTL 128 vs 64 = different operating systems; ICMP request/reply swap source and
+    destination.
+  - Port numbers pick the program: 65432 (our TCP server), 80 (HTTP), 53 (DNS).
+
+REAL-LIFE COMPARISONS
+  TCP = phone call / registered post; UDP = postcard or a live broadcast (DNS, video calls,
+  games use it because a late packet is useless). ICMP = a doorbell test (&quot;are you there?&quot;).
+  ARP = shouting in a room &quot;who is flat 12?&quot; and flat 12 answering.
+
 
 7. VIVA QUESTIONS AND ANSWERS
------------------------------
+--------------------------------------------------------------------------------
 Q1. What is Wireshark?
 A1. A free packet analyzer (sniffer): it captures packets from a network adapter and
     shows every header field layer by layer.
@@ -456,93 +648,136 @@ A35. Only on your own network or with permission; Wireshark can show private dat
     unencrypted protocols such as HTTP.
 Q36. Name another tool for this.
 A36. Fiddler (HTTP/HTTPS proxy debugger), tcpdump, tshark (Wireshark&#x27;s command line).
+Q37. What does ARP do and which EtherType does it use?
+A37. Address Resolution Protocol: finds the MAC address that belongs to an IP address on
+    the same LAN. Request = broadcast (&quot;Who has ...?&quot;), reply = unicast. EtherType 0x0806.
+Q38. How do wired and wireless captures differ in Wireshark?
+A38. Both show Ethernet II + IP + TCP/UDP (the Wi-Fi driver presents Ethernet-style frames);
+    only the adapter you capture on differs. Real 802.11 headers need monitor mode.
+Q39. Which commands generate the traffic and which filter shows each?
+A39. ping -&gt; icmp; curl.exe http://example.com -&gt; tcp.port == 80 / http; nslookup -&gt; dns
+    (udp.port == 53); arp -a / first contact with a host -&gt; arp.
+Q40. What is the TCP handshake filter?
+A40. tcp.flags.syn == 1 shows SYN and SYN+ACK; add &amp;&amp; tcp.flags.ack == 0 for the first SYN
+    only.
+Q41. How do you find a frame that contains a word?
+A41. frame contains &quot;text&quot; (e.g. frame contains &quot;ANALYSIS&quot;).
+Q42. What is peer-to-peer mode in this experiment?
+A42. Two hosts talk directly to each other (client program on one PC, server on another, or
+    a PC and its router); the capture at one end shows both directions.
+Q43. Why is the Ethernet destination of a packet to the Internet the router&#x27;s MAC?
+A43. The frame only has to reach the next hop; the router then builds a new frame for the
+    next link. The IP destination stays the web server&#x27;s address.
+Q44. Why is Fiddler not enough for this experiment?
+A44. Fiddler is an HTTP/HTTPS proxy: it shows requests and responses, not the Ethernet,
+    IP, TCP or UDP headers. Wireshark captures whole frames.
 "><span class="rule"></span>
-EXPERIMENT 14 - ANALYSIS OF ETHERNET, IP, TCP AND UDP PACKET FORMATS (WIRESHARK)
-Beginner guide: reproduce everything in the exam from this one file
+EXPERIMENT 14 - GUIDE
+ANALYSIS OF ETHERNET, IP, TCP AND UDP PACKET FORMATS (WIRESHARK) - WIRED AND WIRELESS
+Do it in the exam from this one file, then use sections 6-7 to answer the examiner
 <span class="rule"></span>
 
 <span class="h" id="s1">1. QUESTION</span>
-To capture and analyze Ethernet, IP, TCP, and UDP packet formats using Wireshark or
-Fiddler in wired or wireless networks.
+Official wording (list of experiments):
+  &quot;Analyze packet formats of Ethernet, IP, TCP and UDP captured using Wireshark/Fiddler
+   for traffic analysis tool in peer to peer mode for wired and wireless networks.&quot;
+(Question.txt of this folder words it as: capture and analyze Ethernet, IP, TCP and UDP
+packet formats using Wireshark or Fiddler in wired or wireless networks.)
 
-(Part A below uses two small Java programs on the loopback adapter. Part B uses the
-real Wi-Fi adapter, where the Ethernet II header is visible.)
-
-
-<span class="h" id="s2">2. WHAT YOU NEED</span>
-Software:
-  - Wireshark (with Npcap, which the Wireshark installer offers; tick &quot;Support loopback&quot;).
-  - JDK (Java) so that the commands  javac  and  java  work.  Check with:  javac -version
-  - VS Code (or PowerShell / Command Prompt). You need TWO terminal windows.
-Files in this folder (Experiment_14):
-  - TrafficServer.java       the server (listens on TCP 65432 and UDP 65433)
-  - TrafficClient.java       the client (sends 1 TCP message and 1 UDP message)
-  - Experiment_14_capture.pcapng   saved loopback capture (10 packets)
-  - exp14_wifi.pcapng        saved Wi-Fi capture (1 ping + 1 curl, Ethernet II visible)
-  - exp14_wifi_dns.pcapng    saved Wi-Fi capture (nslookup / DNS, Ethernet II visible)
-  - Question.txt             the question
-You can also just OPEN the saved .pcapng files in Wireshark (File &gt; Open) and do the
-&quot;read the packets&quot; steps without capturing anything.
+PLAN (one sentence): we generate known traffic - (A) two small Java programs talking over
+the loopback adapter (TCP + UDP), (B) ping / curl / nslookup on the WIRELESS adapter
+(Wi-Fi) and (C) the same commands on the WIRED adapter (Ethernet) - capture each with
+Wireshark and read every header field of Ethernet, IP, TCP and UDP (plus ICMP/DNS) in
+the packet details pane. &quot;Peer to peer mode&quot; = just two machines (or one machine and its
+router / itself) talking directly; part D shows it with two PCs.
+Fiddler only shows HTTP/HTTPS (no Ethernet/IP/TCP headers), so Wireshark is used.
 
 
-<span class="h" id="s3">3. STEP-BY-STEP  -  PART A: LOOPBACK (TrafficServer / TrafficClient)</span>
-Why loopback? Server and client run on the same PC (address 127.0.0.1), so the packets
-never leave the PC and Wi-Fi/Ethernet adapters would show NOTHING. Wireshark has a special
-adapter for this.
+<span class="h" id="s2">2. WHAT YOU NEED (OPEN THESE FIRST)</span>
+Tools (check each one):
+  - JDK (Java).        Check:  javac -version     You should see: javac 17 (or 21, 23...)
+  - Wireshark + Npcap. Start Menu &gt; Wireshark opens a window with a list of adapters.
+                       Npcap must have been installed WITH &quot;Support loopback traffic&quot;,
+                       otherwise &quot;Adapter for loopback traffic capture&quot; is missing.
+  - curl and nslookup (built into Windows 10/11).  Check:  curl.exe --version
+  - A terminal: PowerShell. Open it INSIDE the folder: open the folder in File Explorer,
+    click the address bar, type  powershell  and press Enter.  Or from anywhere:
+        cd &quot;C:\path\to\Experiment_14&quot;
+    The prompt must end with  ...\Experiment_14&gt;
+  - For part C (wired): a LAN cable from the PC to the switch/router (turn Wi-Fi OFF if
+    you want the Ethernet adapter to carry all traffic).
 
-RULE OF THUMB (remember this for every Wireshark task):
-   1) START the capture   2) RUN the command/program   3) STOP the capture
-   4) type a display FILTER   5) click ONE packet and expand it.
-   The filter only HIDES packets; it does not capture anything. If you forgot to start
-   the capture before running the program, the packets are gone - run it again.
+Files in this folder:
+  TrafficServer.java          server: listens on TCP 65432 and UDP 65433
+  TrafficClient.java          client: sends 1 TCP line and 1 UDP datagram, then ends
+  Experiment_14_capture.pcapng  READY loopback capture (10 packets) - File &gt; Open it
+  exp14_wifi.pcapng           READY Wi-Fi capture: 1 ping + 1 curl (Ethernet II visible)
+  exp14_wifi_dns.pcapng       READY Wi-Fi capture: nslookup / DNS (Ethernet II visible)
+  Question.txt                the question and short run instructions
+  Guide.txt                   this file
+You can do every &quot;read the packets&quot; step without capturing: Wireshark &gt; File &gt; Open &gt; the
+.pcapng file, then type the display filter.
 
-<span class="st">Step 1. Open a terminal in the folder.</span>
-   In VS Code: File &gt; Open Folder &gt; Experiment_14, then Terminal &gt; New Terminal.
-   Or in PowerShell type (use your own path):
-       cd &quot;C:\path\to\Experiment_14&quot;
-   You should see the prompt end with ...\Experiment_14&gt;
+RULE OF THUMB FOR EVERY CAPTURE (remember it):
+   1) START the capture   2) RUN the command or program   3) STOP the capture (red square)
+   4) type a DISPLAY FILTER in the green bar + Enter   5) click ONE packet and expand it.
+   A display filter only HIDES packets. If you started the capture after the command, the
+   packets are gone - start the capture again and rerun the command.
 
-<span class="st">Step 2. Compile both programs (type, press Enter):</span>
-       javac *.java
-   You should see NOTHING printed and the prompt returns (silence = success). Two new
-   files appear: TrafficServer.class and TrafficClient.class.
-   If you see &quot;error:&quot; read the line number it gives; see section 5.
 
-<span class="st">Step 3. Start Wireshark FIRST (before the programs).</span>
-   On the Wireshark home screen, double-click:  Adapter for loopback traffic capture
-   Packets will start scrolling (or the list stays empty - both are fine). The blue shark
-   fin at top-left is now greyed and the red square (Stop) is active = capturing.
+<span class="h" id="s3">3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)</span>
+PART A - LOOPBACK (TrafficServer + TrafficClient, TCP and UDP on one PC)
+Why loopback? Server and client run on the same PC (127.0.0.1); the packets never leave
+the PC, so the Wi-Fi/Ethernet adapters would show NOTHING. Wireshark has a special adapter.
 
-<span class="st">Step 4. Type the display filter in the green bar at the top and press Enter:</span>
-       tcp.port == 65432 || udp.port == 65433
-   The bar turns green when the filter is valid (red = typo).
+<span class="st">Step 1.  PowerShell window 1: open it inside the folder (see section 2) and check you are</span>
+         in the right place:
+    dir
+         You should see TrafficServer.java, TrafficClient.java, Guide.txt ...
 
-<span class="st">Step 5. Window 1 - start the server (it must run BEFORE the client):</span>
-       java TrafficServer
-   You should see:
-       [Server] Initializing background listener sockets...
-       [Server] TCP Socket bound to port 65432. Awaiting handshake...
-       [Server] UDP Socket bound to port 65433. Awaiting datagram...
-   The cursor then sits there waiting. That is correct: it is waiting for the client.
+<span class="st">Step 2.  PowerShell window 1: compile both programs.</span>
+    javac *.java
+         Press Enter. You should see NOTHING and the prompt returns (silence = success).
+         TrafficServer.class and TrafficClient.class now exist.
 
-<span class="st">Step 6. Window 2 (a second terminal: in VS Code click the + icon next to the terminal</span>
-   tab, make sure it is in the same folder) - start the client:
-       java TrafficClient
-   You should see:
-       [Client] Initializing packet generation sequence...
-       [Client] Establishing connection stream to port 65432
-       [Client] Dispatching datagram envelope to port 65433
-       [Client] Traffic generation pipeline completed execution.
-   and in window 1 the server prints:
-       [Server] TCP transaction completed successfully.
-       [Server] UDP packet received cleanly.
-   Both programs end by themselves. (If one hangs, press Ctrl+C.)
-   The client waits 0.8 second between the TCP and the UDP message - that is on purpose.
+<span class="st">Step 3.  Start Wireshark (Start menu &gt; Wireshark). On the home screen, in the list</span>
+         &quot;Capture&quot;, DOUBLE-CLICK  Adapter for loopback traffic capture.
+         The packet list opens (empty is fine). The red square (Stop) at the top left is
+         active and the blue shark fin is grey = capturing.
+         (Optional CAPTURE filter: type it in the box above the adapter list BEFORE
+          double-clicking:   tcp port 65432 or udp port 65433 )
 
-<span class="st">Step 7. Back in Wireshark press the red Stop square. (File &gt; Save As to keep it.)</span>
+<span class="st">Step 4.  Wireshark: click in the green bar at the top (&quot;Apply a display filter&quot;) and type</span>
+    tcp.port == 65432 || udp.port == 65433
+         Press Enter. The bar turns green when valid (red = typo; use two = signs).
 
-<span class="st">Step 8. Read the 10 packets (ports differ on every run; yours will be similar). The saved</span>
-   capture Experiment_14_capture.pcapng shows exactly this:
+<span class="st">Step 5.  PowerShell window 1: start the SERVER first.</span>
+    java TrafficServer
+         Press Enter. You should see:
+    [Server] Initializing background listener sockets...
+    [Server] TCP Socket bound to port 65432. Awaiting handshake...
+    [Server] UDP Socket bound to port 65433. Awaiting datagram...
+         The cursor stays there: correct, it is waiting for the client.
+
+<span class="st">Step 6.  PowerShell window 2 (open a second PowerShell in the same folder; in VS Code click</span>
+         the + next to the terminal tab). Start the CLIENT.
+    java TrafficClient
+         Press Enter. You should see:
+    [Client] Initializing packet generation sequence...
+    [Client] Establishing connection stream to port 65432
+    [Client] Dispatching datagram envelope to port 65433
+    [Client] Traffic generation pipeline completed execution.
+         and window 1 shows:
+    [Server] TCP transaction completed successfully.
+    [Server] UDP packet received cleanly.
+         Both programs end by themselves (if one hangs press Ctrl+C). The client waits
+         0.8 s between the TCP and the UDP message on purpose.
+
+<span class="st">Step 7.  Wireshark: click the red square (Stop). Then File &gt; Save As &gt; file name</span>
+         Experiment_14_loopback_mine.pcapng &gt; Save. (Or skip and open the ready file:
+         File &gt; Open &gt; Experiment_14_capture.pcapng, then retype the filter of step 4.)
+
+<span class="st">Step 8.  Read the 10 packets in the top list (ports differ each run; the ready capture):</span>
 
    No. Source port -&gt; Dest port  Flags           Len  Meaning
    1   56778 -&gt; 65432            [SYN]           0    handshake step 1 (client asks to connect)
@@ -556,134 +791,224 @@ RULE OF THUMB (remember this for every Wireshark task):
    9   65432 -&gt; 56778            [ACK]           0    last acknowledgement, connection closed
    10  54711 -&gt; 65433 (UDP)      -               29   ANALYSIS_OF_UDP_PACKET_FORMAT (data bytes)
 
-   Why Len = 31, not 29 for TCP? The message is 29 letters plus a newline (println adds
-   CR+LF = 2 bytes). 29 + 2 = 31. The UDP message is sent with no newline: exactly 29.
-   Packets 1-3 = three-way handshake, 6-9 = four-packet close. UDP = ONE packet only,
-   no handshake, no ACK, no close.
-   To see the text: click packet 4, look at the bottom pane (hex + ASCII) - the right
-   side shows ANALYSIS_OF_TCP_PACKET_FORMAT. Or right-click &gt; Follow &gt; TCP Stream.
+   Len = 31 and not 29 for TCP: 29 letters + CR LF added by println = 31. The UDP datagram
+   has no newline: exactly 29. Packets 1-3 = three-way handshake; 6-9 = four-packet close.
+   UDP = ONE packet: no handshake, no ACK, no close.
 
-<span class="st">Step 9. Expand the layers. Click packet 4 (or 1 for the handshake). In the MIDDLE pane click</span>
-   the small triangle (or press Ctrl+Right) on each line:  Frame, Null/Loopback,
-   Internet Protocol Version 4, Transmission Control Protocol. Click the field and look
-   at the bottom pane - the bytes of that field are highlighted. (Section 6 explains every
-   field. The real numbers from our capture are given there.)
+<span class="st">Step 9.  Wireshark: click packet 4. In the MIDDLE pane click the small triangle at the left</span>
+         of each line: Frame, Null/Loopback, Internet Protocol Version 4, Transmission
+         Control Protocol, Data. (Shortcut: View &gt; Expand Subtrees / Expand All.)
+         Click a field (e.g. &quot;Source Port&quot;) - the BOTTOM pane highlights its bytes.
+         Use the field table in step 20 to read every field.
 
+<span class="st">Step 10. Wireshark: see the text. Right-click packet 4 &gt; Follow &gt; TCP Stream (or press</span>
+         Ctrl+Alt+Shift+T): a window shows  ANALYSIS_OF_TCP_PACKET_FORMAT  (red = client to
+         server). Click Close (the filter bar now shows tcp.stream eq 0; retype the
+         filter of step 4 to get the list back). For the UDP packet: click packet 10,
+         right-click &gt; Follow &gt; UDP Stream.
 
-   PART B: WI-FI (REAL ETHERNET II HEADER)
-<span class="rule"></span>
-Why? On loopback Wireshark shows &quot;Null/Loopback&quot; (a 4-byte fake header) instead of
-Ethernet II, because no network card is used. To see MAC addresses we must capture on the
-real adapter. (Wi-Fi frames are shown by Wireshark as &quot;Ethernet II&quot; too - it converts them.)
+<span class="st">Step 11. Wireshark: try each small filter, one at a time (type, Enter, look, next):</span>
+    tcp.port == 65432                  only the TCP conversation (9 packets)
+    udp.port == 65433                  only the UDP datagram (1 packet)
+    tcp.flags.syn == 1                 SYN and SYN+ACK packets only
+    tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0   only the first SYN (client -&gt; server)
+    tcp.flags.fin == 1                 the two FIN packets
+    tcp.len &gt; 0                        only packets that carry data (packet 4)
+    ip.addr == 127.0.0.1               everything to/from 127.0.0.1 (the PC itself)
+    frame contains &quot;ANALYSIS&quot;          packets whose bytes contain that text (4 and 10)
+    udp                                all UDP;   tcp  = all TCP
 
-WIRED NETWORK (LAN cable) - the question says &quot;wired and wireless&quot;:
-   Wi-Fi (Part B below) and a LAN cable behave the same in Wireshark: both show an
-   &quot;Ethernet II&quot; header. To capture the wired network, plug a LAN cable into the PC, and in
-   Wireshark double-click the adapter called  Ethernet  (instead of Wi-Fi). Use the same
-   commands (ping the gateway, curl http://example.com, nslookup example.com) and the same
-   filters (icmp, tcp.port == 80, dns), then read the same fields in Part B. In the exam,
-   say: wired = Ethernet adapter, wireless = Wi-Fi adapter; only the adapter you pick differs.
-   (The saved Wi-Fi .pcapng files here were recorded on the Wi-Fi adapter.)
+PART B - WIRELESS (Wi-Fi adapter): ping, curl, nslookup. Here the REAL Ethernet II header
+(MAC addresses) is visible. Wireshark shows Wi-Fi frames as &quot;Ethernet II&quot; too.
 
-<span class="st">Step B1. Find your default gateway (the router). In PowerShell / Command Prompt type:</span>
-       ipconfig
-   Look under &quot;Wireless LAN adapter Wi-Fi&quot; for the line:
-       Default Gateway . . . . . . . . . : 192.168.88.1
-   Write the number down (ours was 192.168.88.1; yours may differ, e.g. 192.168.1.1).
+<span class="st">Step 12. PowerShell window 1: find your default gateway (the router).</span>
+    ipconfig
+         Press Enter. Under &quot;Wireless LAN adapter Wi-Fi&quot; read:
+    IPv4 Address. . . . . . . . . . . : 192.168.88.136
+    Default Gateway . . . . . . . . . : 192.168.88.1
+         Write both numbers down (yours may be e.g. 192.168.1.5 and 192.168.1.1). Below
+         &lt;GATEWAY&gt; means YOUR gateway number.
 
-<span class="st">Step B2. In Wireshark home screen double-click  Wi-Fi  (the adapter with a moving graph).</span>
-   (If your lab PC uses a cable, choose Ethernet instead.)
+<span class="st">Step 13. Wireshark: if a capture is still running click Stop (red square), then File &gt;</span>
+         Close. On the home screen double-click  Wi-Fi  (the adapter with a moving graph
+         line). Capture starts.
 
-<span class="st">Step B3. In the filter bar type:</span>
-       icmp || tcp.port == 80
-   Press Enter. (Capture is running; the filter just hides unrelated traffic. A Wi-Fi
-   network has plenty of background traffic, so the filter is important.)
+<span class="st">Step 14. Wireshark: type this display filter and press Enter:</span>
+    icmp || tcp.port == 80 || dns || arp
+         (Wi-Fi carries lots of background traffic; this keeps only our experiment.)
 
-<span class="st">Step B4. In a terminal type the three commands one after another (replace the gateway):</span>
-       ping 192.168.88.1
-   Expected: four lines  Reply from 192.168.88.1: bytes=32 time=3ms TTL=64  and
-   &quot;Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)&quot;.
-       curl.exe http://example.com
-   Expected: a page of HTML text starting with &lt;!doctype html&gt; ... &quot;Example Domain&quot;.
-   (Type curl.exe, not curl, in PowerShell - plain &quot;curl&quot; there is a different command.)
-       nslookup example.com
-   Expected:
-       Server:  router.lan          (or your router&#x27;s name / IP)
-       Address:  192.168.88.1
-       Non-authoritative answer:
-       Name:    example.com
-       Addresses:  2606:4700:10::6814:179a
-                   104.20.23.154   (your addresses may differ)
+<span class="st">Step 15. PowerShell window 1: type the commands ONE BY ONE, press Enter after each, wait</span>
+         for it to finish:
+    ping &lt;GATEWAY&gt;
+         Expected: four lines  Reply from 192.168.88.1: bytes=32 time=3ms TTL=64  and
+         &quot;Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)&quot;.
+    ping -n 2 8.8.8.8
+         Expected: Reply from 8.8.8.8 ... (TTL lower than 128 because routers subtract 1;
+         the number differs per network).
+    curl.exe http://example.com
+         Expected: a page of HTML starting with &lt;!doctype html&gt; ... &quot;Example Domain&quot;.
+         (Type curl.exe, not curl: in PowerShell plain &quot;curl&quot; is a different command.)
+    nslookup example.com
+         Expected:
+    Server:  router.lan          (or your router&#x27;s name / IP)
+    Address:  192.168.88.1
+    Non-authoritative answer:
+    Name:    example.com
+    Addresses:  2606:4700:10::6814:179a
+                104.20.23.154   (your addresses may differ)
+    arp -a
+         Expected: a table &quot;Interface: 192.168.88.136 ...&quot; listing IP address, physical
+         (MAC) address and type &quot;dynamic&quot;. To see ARP packets in Wireshark: first delete
+         the cache with an Administrator PowerShell:  arp -d *   then ping again.
 
-<span class="st">Step B5. Stop the capture (red square). Then try each filter:</span>
-       icmp                 -&gt; ping packets only
-       tcp.port == 80       -&gt; the curl (HTTP) conversation
-       dns                  -&gt; nslookup packets (type this and press Enter)
+<span class="st">Step 16. Wireshark: click Stop (red square). File &gt; Save As &gt; Experiment_14_wifi_mine.pcapng.</span>
 
-<span class="st">Step B6. Read what you captured. From our saved files:</span>
-   (The saved files were recorded on the author&#x27;s own Wi-Fi network and trimmed to only the
-   lab packets (1 ping, 1 curl, 1 nslookup), so the addresses below - 192.168.88.x and the
-   MAC addresses - are theirs. On your own capture the frame numbers and addresses will be
-   different - read the same fields, not the same numbers. To follow along with the saved
-   files, File &gt; Open them in Wireshark and use the filters.)
+<span class="st">Step 17. Wireshark: apply each filter in turn (type, Enter) and read the list:</span>
+    icmp                          ping packets: &quot;Echo (ping) request&quot; / &quot;reply&quot;
+    icmp.type == 8                only the requests (type 8);   icmp.type == 0 only replies
+    tcp.port == 80                the curl (HTTP) conversation
+    http                          only the HTTP packets (GET and the 200 OK)
+    http.request                  only the GET request
+    dns                           nslookup packets
+    udp.port == 53                the same by port number
+    dns.qry.name == &quot;example.com&quot; only queries/answers for that name
+    arp                           ARP &quot;Who has 192.168.88.1? Tell 192.168.88.136&quot; / &quot;is at&quot;
+    ip.addr == &lt;GATEWAY&gt;          anything to/from the router
+    ip.src == 192.168.88.136      only packets sent by our PC (use YOUR IP)
+    ip.ttl == 64                  packets whose TTL is 64 (replies from the router)
+    eth.addr == &lt;MAC of router&gt;   packets to/from that MAC (take it from arp -a, dashes
+                                  become colons: dc:2c:6e:5b:96:8f)
+    frame contains &quot;Example&quot;      packets containing the word (the HTML page)
+    tcp.flags.syn == 1            SYN handshake packets (curl&#x27;s connection to port 80)
+    Ready files for the same filters: File &gt; Open &gt; exp14_wifi.pcapng (icmp,
+    tcp.port == 80) and exp14_wifi_dns.pcapng (dns).
 
-   exp14_wifi.pcapng (filter icmp):
+<span class="st">Step 18. Wireshark: expand and read one ICMP packet. Click the first &quot;Echo (ping)</span>
+         request&quot;. Middle pane: Frame (length), Ethernet II (Destination, Source, Type),
+         Internet Protocol Version 4, Internet Control Message Protocol (Type: 8 (Echo
+         request), Code 0, Checksum, Identifier, Sequence number, Data 32 bytes). Click
+         the &quot;Echo reply&quot;: Ethernet Destination/Source are swapped, TTL 64 (router)
+         instead of 128 (Windows).
+
+<span class="st">Step 19. Wireshark: read one TCP packet and one UDP packet on Wi-Fi. Filter tcp.port == 80:</span>
+         click the first [SYN] -&gt; expand Ethernet II (Destination = the ROUTER&#x27;S MAC, not
+         the web server&#x27;s), Internet Protocol (Destination = example.com&#x27;s IP),
+         Transmission Control Protocol (Dst Port 80, Flags SYN, Options). Right-click a
+         GET packet &gt; Follow &gt; TCP Stream shows the request and the page. Filter dns: click
+         the A query for example.com -&gt; expand User Datagram Protocol (Src Port random, Dst
+         Port 53, Length, Checksum) and Domain Name System (query).
+
+<span class="st">Step 20. HOW TO READ EVERY HEADER FIELD (the middle pane, top to bottom). Click the field</span>
+         name; the bytes light up at the bottom.
+
+   FRAME (Wireshark&#x27;s own line, not in the packet): Frame Length = all bytes captured, e.g.
+      74 for a ping = 14 + 20 + 8 + 32.
+   ETHERNET II (14 bytes): Destination (6 bytes, the NEXT HOP&#x27;s MAC), Source (6 bytes, our
+      MAC), Type (2 bytes): 0x0800 IPv4, 0x86DD IPv6, 0x0806 ARP. Expand a MAC to see
+      &quot;Address&quot; and the flag bits LG (local/global) and IG (individual/group;
+      ff:ff:ff:ff:ff:ff = broadcast). First 3 bytes = vendor (Wireshark prints e.g.
+      Intel_16:9f:45). The 4-byte FCS is removed by the network card before Wireshark
+      sees it.
+   INTERNET PROTOCOL VERSION 4 (20 bytes): Version 4 | Header Length 20 bytes (5) |
+      Differentiated Services | Total Length (IP header + data) | Identification | Flags
+      (Don&#x27;t fragment / More fragments) | Fragment Offset | Time to Live | Protocol (1 ICMP,
+      6 TCP, 17 UDP) | Header Checksum (&quot;unverified&quot; is normal: checksum offload) | Source
+      Address | Destination Address.
+   TCP (20 bytes, 32 in a SYN): Source Port | Destination Port | Sequence Number (relative;
+      the &quot;raw&quot; value is shown below it) | Acknowledgment Number | Header Length | Flags
+      (SYN, ACK, PSH, FIN, RST, URG - expand the Flags line to see each bit) | Window |
+      Checksum | Urgent Pointer | Options (MSS, Window scale, SACK) | Payload.
+   UDP (8 bytes): Source Port | Destination Port | Length (8 + data) | Checksum.
+   ICMP: Type (8 request, 0 reply) | Code | Checksum | Identifier | Sequence | Data.
+   DNS (on UDP 53): Transaction ID | Flags (query/response, recursion) | Questions | Answer
+      RRs | Queries (name, type A/AAAA/PTR, class IN) | Answers.
+   Handy: right-click a field &gt; Apply as Filter &gt; Selected (Wireshark builds the filter).
+
+   Real numbers from the ready files (yours differ; read the same fields):
+   exp14_wifi.pcapng, filter icmp:
      Frame 1  192.168.88.136 -&gt; 192.168.88.1  Echo (ping) request, ttl=128
      Frame 2  192.168.88.1 -&gt; 192.168.88.136  Echo (ping) reply,   ttl=64
-     (Our PC 192.168.88.136, MAC e8:b0:c5:16:9f:45; router MAC dc:2c:6e:5b:96:8f.)
-     Each ping frame is 74 bytes = 14 (Ethernet) + 20 (IP) + 8 (ICMP) + 32 (data).
-     IP Total Length 60 = 20 + 8 + 32.
-     The request has Ethernet Destination = router MAC, Source = our MAC; the reply has
-     them swapped. Type = IPv4 (0x0800).
-     TTL: Windows starts at 128, the router (Linux-based) starts at 64. That is why the
-     request shows 128 and the reply 64. (Same machine type would give the same start value.)
+     (PC MAC e8:b0:c5:16:9f:45; router MAC dc:2c:6e:5b:96:8f.) Each ping frame is 74 bytes
+     = 14 + 20 + 8 + 32; IP Total Length 60 = 20 + 8 + 32. The reply has the two MACs
+     swapped. TTL: Windows starts at 128, the Linux-based router at 64.
+   exp14_wifi.pcapng, filter tcp.port == 80:
+     Frame 3 [SYN] 61991 -&gt; 80 to 104.20.23.154, frame length 66; 4 [SYN, ACK]; 5 [ACK];
+     6 HTTP &quot;GET / HTTP/1.1&quot; Len=75 (Host: example.com, User-Agent: curl/8.18.0);
+     8/9 HTTP/1.1 200 OK. Frame 3 Ethernet Destination = dc:2c:6e:5b:96:8f = the ROUTER:
+     MACs change at every hop, IP addresses stay the same end to end.
+   exp14_wifi_dns.pcapng, filter dns:
+     1 PTR query 1.88.168.192.in-addr.arpa (nslookup asks who is 192.168.88.1);
+     2 response router.lan, wifi.com; 3 A query example.com; 4 response 104.20.23.154,
+     172.66.147.243; 5 AAAA query example.com; 6 response 2606:4700:10::6814:179a ...
+     Frame 3: UDP source port 60124, destination 53, frame length 71, UDP Length 37, IP
+     Total Length 57:  71 = 14 + 20 + 8 + 29;  71 - 14 = 57;  57 - 20 = 37 (= 8 + 29).
 
-   exp14_wifi.pcapng (filter tcp.port == 80): the curl command
-     Frame 3  [SYN]  61991 -&gt; 80  to 104.20.23.154 (example.com), frame length 66
-     Frame 4  [SYN, ACK]    Frame 5  [ACK]    (handshake)
-     Frame 6  HTTP &quot;GET / HTTP/1.1&quot; Len=75 (Host: example.com, User-Agent: curl/8.18.0)
-     Frame 8/9  HTTP/1.1 200 OK (the page)
-     Look at the Ethernet II line of frame 3: Destination = dc:2c:6e:5b:96:8f which is
-     the ROUTER, not the web server. MAC addresses change at every hop, IP addresses stay
-     the same end-to-end.
+PART C - WIRED (Ethernet adapter): the SAME commands and filters, different adapter.
 
-   exp14_wifi_dns.pcapng (filter dns): the nslookup command
-     Frame 1  PTR query  1.88.168.192.in-addr.arpa  (nslookup asks &quot;who is 192.168.88.1?&quot;)
-     Frame 2  response   router.lan, wifi.com
-     Frame 3  A query    example.com   (A = IPv4 address)
-     Frame 4  response   104.20.23.154, 172.66.147.243
-     Frame 5  AAAA query example.com   (AAAA = IPv6 address)
-     Frame 6  response   2606:4700:10::6814:179a, 2606:4700:10::ac42:93f3
-     Frame 3 details: UDP source port 60124 (random), destination port 53 (DNS),
-     frame length 71, UDP Length 37, IP Total Length 57. Arithmetic you can show:
-        Frame 71 = 14 (Ethernet) + 20 (IP) + 8 (UDP) + 29 (DNS message)
-        71 - 14 = 57   = IP Total Length
-        57 - 20 = 37   = UDP Length  (8 + 29)
+<span class="st">Step 21. Plug the LAN cable into the PC and the switch/router. (Turn Wi-Fi off to keep the</span>
+         capture clean: taskbar network icon &gt; Wi-Fi button.) PowerShell window 1:
+    ipconfig
+         Under &quot;Ethernet adapter Ethernet&quot; read IPv4 Address and Default Gateway (call it
+         &lt;GATEWAY-ETH&gt;). &quot;Media disconnected&quot; = cable not plugged in / adapter disabled.
 
-<span class="st">Step B7. Expand Ethernet II on any packet: Destination (6 bytes), Source (6 bytes),</span>
-   Type: IPv4 (0x0800). The three lines add up to 14 bytes. Click &quot;Destination&quot; and see
-   6 bytes highlighted at the very start of the bottom pane.
+<span class="st">Step 22. Wireshark: stop any running capture (red square), File &gt; Close. On the home</span>
+         screen double-click the adapter named  Ethernet  (the one with a moving graph;
+         wired adapters may also be called &quot;Ethernet 2&quot; or &quot;Local Area Connection&quot;).
+
+<span class="st">Step 23. Wireshark filter bar:</span>
+    icmp || tcp.port == 80 || dns || arp
+         Press Enter.
+
+<span class="st">Step 24. PowerShell window 1: run the same small commands, one at a time:</span>
+    ping &lt;GATEWAY-ETH&gt;
+    ping -n 2 8.8.8.8
+    curl.exe http://example.com
+    nslookup example.com
+    arp -a
+         The expected output has the same shape as in step 15 (replies, HTML, addresses).
+
+<span class="st">Step 25. Wireshark: Stop; File &gt; Save As &gt; Experiment_14_wired_mine.pcapng. Apply the</span>
+         filters of step 17 one by one (icmp, icmp.type == 8, tcp.port == 80, http, dns,
+         arp, ip.addr == &lt;GATEWAY-ETH&gt;, tcp.flags.syn == 1, frame contains &quot;Example&quot;) and
+         read the fields with the table of step 20. Say to the examiner: wired and wireless
+         captures look the same - both show an Ethernet II header; only the adapter name
+         differs (the Wi-Fi driver presents frames as Ethernet II; the 802.11 radio headers
+         are visible only in monitor mode).
+         (The ready .pcapng files in this folder were recorded on the Wi-Fi adapter; no
+         wired capture is stored because the PC used had no cable - your own wired
+         capture from steps 21-25 is the wired evidence.)
+
+PART D - PEER TO PEER (two PCs, optional: the programs across a real network)
+<span class="st">Step 26. PC-1 (server): note its IP with ipconfig (e.g. 192.168.88.50). Start</span>
+    java TrafficServer
+         If Windows Defender Firewall asks, tick &quot;Private networks&quot; &gt; Allow access.
+<span class="st">Step 27. PC-2 (client): open TrafficClient.java in Notepad, change the line</span>
+    private static final String TARGET_HOST = &quot;127.0.0.1&quot;; // Loopback Target IP
+         so that it contains PC-1&#x27;s IP in the quotes (e.g. &quot;192.168.88.50&quot;), save, then
+    javac TrafficClient.java
+    java TrafficClient
+         Capture on PC-1 (or PC-2) with the Wi-Fi/Ethernet adapter (NOT loopback) and
+         the filter  tcp.port == 65432 || udp.port == 65433  - now Ethernet II with the
+         two PCs&#x27; MAC addresses is visible. (Needs two machines; not run in our test.)
+
+<span class="st">Step 28. Clean up: delete the .class files (del *.class) if the teacher wants a clean</span>
+         folder.
 
 
-<span class="h" id="s4">4. WIRESHARK PART - QUICK REFERENCE</span>
-Adapters   : loopback -&gt; &quot;Adapter for loopback traffic capture&quot; (same-PC traffic only)
-             Wi-Fi / Ethernet -&gt; real traffic leaving the PC
-Capture    : double-click adapter (or blue shark fin); stop = red square
-Display filters (type in the green bar, Enter):
-   tcp.port == 65432 || udp.port == 65433    this experiment, loopback
-   icmp || tcp.port == 80                    ping + curl on Wi-Fi
-   dns                                       nslookup
-   tcp.flags.syn == 1                        only SYN packets
-   ip.addr == 192.168.88.1                   anything to/from the router
-Optional CAPTURE filter (box above the adapter list, before starting):
-   tcp port 65432 or udp port 65433
-Three panes: top = packet list, middle = layers (Frame, Ethernet, IP, TCP/UDP, data),
-bottom = raw bytes. Click a field in the middle and its bytes light up at the bottom.
-Follow stream: right-click a TCP packet &gt; Follow &gt; TCP Stream.
-Open saved file: File &gt; Open &gt; Experiment_14_capture.pcapng.
-Relative numbers: Wireshark shows Seq=0 / Seq=1 as &quot;relative sequence numbers&quot;; the
-   real value is a big random number (Edit &gt; Preferences &gt; Protocols &gt; TCP, untick
-   &quot;Relative sequence numbers&quot; to see it).
+<span class="h" id="s4">4. EXPECTED RESULT AND CHECKLIST</span>
+Tick these:
+  [ ] Loopback capture shows 10 packets: SYN, SYN+ACK, ACK, PSH+ACK (Len 31), ACK,
+      FIN+ACK, ACK, FIN+ACK, ACK, and ONE UDP packet (Len 29).
+  [ ] You can name each header: Null/Loopback (4 bytes) on loopback; Ethernet II (14 bytes)
+      on Wi-Fi and wired; IPv4 (20); TCP (20, 32 in a SYN); UDP (8).
+  [ ] ping capture: request TTL 128 (Windows) and reply TTL 64; frame 74 = 14 + 20 + 8 + 32.
+  [ ] curl capture: handshake, GET (Len 75), 200 OK; Ethernet destination = router MAC.
+  [ ] DNS capture: UDP to port 53; UDP Length 37 / IP Total Length 57 / frame 71.
+  [ ] Wired (Ethernet) capture done with the same commands (or explained: only the
+      adapter changes).
+  [ ] Saved files: your own .pcapng files plus the ready ones.
+Show the examiner: the Wireshark window with the filter bar, one expanded packet per
+protocol (Ethernet, IP, TCP, UDP), the Follow TCP Stream text, the field arithmetic.
 
 
 <span class="h" id="s5">5. COMMON ERRORS AND FIXES</span>
@@ -702,16 +1027,83 @@ Relative numbers: Wireshark shows Seq=0 / Seq=1 as &quot;relative sequence numbe
 - Wireshark shows 0 packets on the loopback adapter yet the programs worked: you started
   capture on Wi-Fi. Loopback must be captured on the loopback adapter.
 - Filter bar is red: check spelling, use == (two equal signs), and || for &quot;or&quot;.
-- Seeing &quot;Null/Loopback&quot; and no MAC addresses: that is normal on loopback (see Part B).
+- Seeing &quot;Null/Loopback&quot; and no MAC addresses: that is normal on loopback (see parts B and C).
 - ping shows &quot;Request timed out&quot;: wrong gateway address or Wi-Fi off. Re-read ipconfig.
 - curl in PowerShell prints a security warning or odd output: use curl.exe.
 - Port numbers or IDs differ from this guide: normal. Ephemeral (random) client ports and
   IP Identification change every run; fixed ones are 65432 and 65433.
 - Do not leave the .class files in your submission folder if the teacher says so; delete
   them after the demo.
+- Wired capture shows nothing: you double-clicked Wi-Fi while the cable carries the traffic
+  (or the reverse). Pick the adapter whose graph moves; turn the other one off.
+- &quot;Ethernet&quot; adapter missing / &quot;Media disconnected&quot;: cable not plugged in; check the link
+  light, try another port.
+- arp filter shows nothing: the PC already knew the MAC (ARP cache). Run  arp -d *  in an
+  Administrator PowerShell and ping again.
+- Statistics: a field says &quot;[unverified]&quot; or &quot;Checksum: incorrect&quot;: checksum offload - the
+  card fills the checksum after Wireshark copies the packet. Not an error.
+- Two-PC test (part D) times out: Windows Firewall blocks Java - allow it for Private
+  networks, or ping the other PC first to check the cable/Wi-Fi.
 
 
-<span class="h" id="s6">6. EXPLANATION (PLAIN WORDS)</span>
+<span class="h" id="s6">6. UNDERSTAND THE ASSIGNMENT (HOW WE IMPLEMENTED IT AND THE CONCEPTS)</span>
+THE BIG PICTURE (draw this for the examiner)
+
+   +----------+----------+-----------+------------------+----------------+
+   | Ethernet | IPv4     | TCP / UDP | DATA (payload)   | Ethernet FCS   |
+   | header   | header   | header    | e.g. HTTP text   | (4 bytes,      |
+   | 14 bytes | 20 bytes | 20 / 8 B  |                  | not displayed) |
+   +----------+----------+-----------+------------------+----------------+
+   |&lt;---------------- frame as Wireshark shows it ----------------&gt;|
+   Wireshark pane order: Frame -&gt; Ethernet II -&gt; Internet Protocol -&gt; TCP/UDP -&gt; Data.
+   Wrapping on sending = &quot;encapsulation&quot;; unwrapping on arrival = &quot;de-encapsulation&quot;.
+   What each layer decides:  Ethernet = which NIC on this LAN hop (MAC);  IP = which host
+   in the world (IP address) and which protocol is inside;  TCP/UDP = which program (port)
+   and how reliable;  data = the message.
+
+   Frame sizes you can verify with arithmetic:
+     ping   74 = 14 Ethernet + 20 IP +  8 ICMP + 32 data
+     SYN    66 = 14 + 20 + 32 (TCP with options)
+     DNS    71 = 14 + 20 +  8 UDP + 29 DNS
+     loop. 75 = 4 Null + 20 IP + 20 TCP + 31 data      (loopback has 4 bytes, not 14)
+
+THE EXPERIMENT IN THREE PARTS
+  A (loopback)  - our own TCP + UDP traffic, easiest to read (known text, known ports).
+  B (wireless)  - real network: Ethernet II with real MACs; ping = ICMP, curl = TCP + HTTP,
+                  nslookup = UDP + DNS, arp = Ethernet broadcast &quot;Who has ...?&quot;.
+  C (wired)     - identical, only another adapter. A wired NIC puts Ethernet frames on the
+                  cable; a Wi-Fi NIC sends 802.11 radio frames but its driver hands
+                  Wireshark an Ethernet-II-looking frame, so we read the same fields.
+  &quot;Peer to peer mode&quot; means two ends talk directly (PC &lt;-&gt; router, PC &lt;-&gt; PC); we capture
+  at one end and see both directions.
+
+HOW WE IMPLEMENTED THE TRAFFIC GENERATORS (TrafficServer / TrafficClient)
+  TrafficServer.java - main() prints a banner and starts TWO threads so both doors open at
+   the same time:
+     tcpEngine : new ServerSocket(65432) opens the TCP door; accept() blocks until the
+                 client connects (the 3-way handshake happens inside the operating system
+                 here); readLine() reads one line; close() ends the connection (FIN packets).
+     udpEngine : new DatagramSocket(65433) opens the UDP door; receive() blocks until ONE
+                 datagram arrives; then it prints and ends.
+  TrafficClient.java - main() does:
+     new Socket(&quot;127.0.0.1&quot;, 65432)  -&gt; handshake (packets 1-3)
+     println(&quot;ANALYSIS_OF_TCP_PACKET_FORMAT&quot;) -&gt; the PSH,ACK data packet (31 bytes with CR LF)
+     try-with-resources closes the socket -&gt; FIN/ACK packets (6-9)
+     Thread.sleep(800) -&gt; a gap so the UDP packet is clearly separate in the Time column
+     new DatagramSocket() + send(DatagramPacket) -&gt; ONE UDP datagram of 29 bytes
+  Why this program at all? Wireshark needs something to look at. The program creates the
+  smallest possible TCP conversation and UDP datagram with a known text, so every byte can be
+  identified. Part B/C use ordinary commands for the same reason.
+
+THE EXTRA PROTOCOLS YOU SEE IN PARTS B AND C
+  ICMP (protocol 1): ping. Type 8 = echo request, type 0 = echo reply; no ports because ICMP
+     sits directly on IP. Identifier + sequence number match replies to requests.
+  ARP (EtherType 0x0806): before sending to 192.168.88.1 the PC must know its MAC. It
+     broadcasts &quot;Who has 192.168.88.1? Tell 192.168.88.136&quot; to ff:ff:ff:ff:ff:ff; the
+     router replies unicast &quot;192.168.88.1 is at dc:2c:6e:5b:96:8f&quot;. ARP has no IP header.
+  DNS (UDP 53): nslookup / curl first translate example.com into an IP address.
+  HTTP (TCP 80): curl sends &quot;GET / HTTP/1.1&quot; and gets &quot;200 OK&quot; with the HTML page.
+
 What the question means
   Every message on a network is wrapped in several envelopes, one inside another:
   Ethernet (the local street delivery) -&gt; IP (the city-to-city address) -&gt; TCP or UDP
@@ -797,6 +1189,21 @@ What the output means / what we did
    our ports. TCP showed 3 + (data + ack) + 4 packets = connection set-up, transfer and
    tear-down; UDP showed just one datagram. Then on Wi-Fi we generated ping, HTTP and DNS
    traffic and saw how the Ethernet II header (MAC addresses) sits in front of IP.
+
+WHAT THE OUTPUT PROVES (summary)
+  - Three-way handshake (SYN, SYN+ACK, ACK) and four-packet close are visible in TCP; UDP
+    has none -&gt; TCP is connection-oriented, UDP connectionless.
+  - Sequence/ack numbers: data packet seq 1, len 31 -&gt; server&#x27;s ACK 32 (next byte expected).
+  - Ethernet destination = next hop (router), IP destination = final host: layered
+    addressing.
+  - TTL 128 vs 64 = different operating systems; ICMP request/reply swap source and
+    destination.
+  - Port numbers pick the program: 65432 (our TCP server), 80 (HTTP), 53 (DNS).
+
+REAL-LIFE COMPARISONS
+  TCP = phone call / registered post; UDP = postcard or a live broadcast (DNS, video calls,
+  games use it because a late packet is useless). ICMP = a doorbell test (&quot;are you there?&quot;).
+  ARP = shouting in a room &quot;who is flat 12?&quot; and flat 12 answering.
 
 
 <span class="h" id="s7">7. VIVA QUESTIONS AND ANSWERS</span>
@@ -894,6 +1301,29 @@ What the output means / what we did
     unencrypted protocols such as HTTP.
 <span class="qq">Q36. Name another tool for this.</span>
 <span class="aa">A36. Fiddler (HTTP/HTTPS proxy debugger), tcpdump, tshark (Wireshark&#x27;s command line).</span>
+<span class="qq">Q37. What does ARP do and which EtherType does it use?</span>
+<span class="aa">A37. Address Resolution Protocol: finds the MAC address that belongs to an IP address on</span>
+    the same LAN. Request = broadcast (&quot;Who has ...?&quot;), reply = unicast. EtherType 0x0806.
+<span class="qq">Q38. How do wired and wireless captures differ in Wireshark?</span>
+<span class="aa">A38. Both show Ethernet II + IP + TCP/UDP (the Wi-Fi driver presents Ethernet-style frames);</span>
+    only the adapter you capture on differs. Real 802.11 headers need monitor mode.
+<span class="qq">Q39. Which commands generate the traffic and which filter shows each?</span>
+<span class="aa">A39. ping -&gt; icmp; curl.exe http://example.com -&gt; tcp.port == 80 / http; nslookup -&gt; dns</span>
+    (udp.port == 53); arp -a / first contact with a host -&gt; arp.
+<span class="qq">Q40. What is the TCP handshake filter?</span>
+<span class="aa">A40. tcp.flags.syn == 1 shows SYN and SYN+ACK; add &amp;&amp; tcp.flags.ack == 0 for the first SYN</span>
+    only.
+<span class="qq">Q41. How do you find a frame that contains a word?</span>
+<span class="aa">A41. frame contains &quot;text&quot; (e.g. frame contains &quot;ANALYSIS&quot;).</span>
+<span class="qq">Q42. What is peer-to-peer mode in this experiment?</span>
+<span class="aa">A42. Two hosts talk directly to each other (client program on one PC, server on another, or</span>
+    a PC and its router); the capture at one end shows both directions.
+<span class="qq">Q43. Why is the Ethernet destination of a packet to the Internet the router&#x27;s MAC?</span>
+<span class="aa">A43. The frame only has to reach the next hop; the router then builds a new frame for the</span>
+    next link. The IP destination stays the web server&#x27;s address.
+<span class="qq">Q44. Why is Fiddler not enough for this experiment?</span>
+<span class="aa">A44. Fiddler is an HTTP/HTTPS proxy: it shows requests and responses, not the Ethernet,</span>
+    IP, TCP or UDP headers. Wireshark captures whole frames.
 </pre></div></div></div>
 <div class="pane" id="question"><div class="doc"><div class="bar"><b>Question.txt</b><div><button class="btn ghost sm" data-copy="#qt">Copy</button><a class="btn ghost sm" href="../Experiment_14/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="qt">Experiment 14: Analysis of Ethernet, IP, TCP, and UDP Packet Formats
 ====================================================================
@@ -904,24 +1334,27 @@ To capture and analyze Ethernet, IP, TCP, and UDP packet formats using Wireshark
 
 HOW TO RUN
 ----------
-Open TWO terminal windows (PowerShell or Command Prompt). In BOTH, go to this folder:
+The full click-by-click steps (every command and every Wireshark filter) are in Guide.txt.
+Short form - open TWO PowerShell windows in this folder:
     cd &quot;&lt;path to&gt;\CN_Final_Submission\Experiment_14&quot;
 
-Step 1 - compile once (any one window):
+Part A (loopback, TCP + UDP):
     javac *.java
+    Start Wireshark on &quot;Adapter for loopback traffic capture&quot;, filter: tcp.port == 65432 || udp.port == 65433
+    Window 1:  java TrafficServer      (start FIRST)
+    Window 2:  java TrafficClient
+    Stop the capture and read the 10 packets.
 
-Step 2 - Window 1: start the SERVER FIRST (it must be running before the CLIENT):
-    java TrafficServer
-
-Step 3 - Window 2: start the CLIENT:
-    java TrafficClient
-
-The client sends one TCP message and one UDP message and both programs finish by themselves.
-Start the Wireshark capture (loopback adapter) BEFORE running them and use the filter: tcp.port == 65432 || udp.port == 65433
-Close the programs with Ctrl+C if they do not stop by themselves.
+Part B (wireless, Wi-Fi adapter) and Part C (wired, Ethernet adapter): capture on that adapter with
+filter  icmp || tcp.port == 80 || dns || arp  and run:
+    ping &lt;gateway&gt;
+    curl.exe http://example.com
+    nslookup example.com
+    arp -a
 
 Source files in this folder: TrafficClient.java, TrafficServer.java
-(Wireshark_Steps.txt and the .pcapng capture, if present, show how the traffic was captured.)
+Ready captures: Experiment_14_capture.pcapng (loopback), exp14_wifi.pcapng, exp14_wifi_dns.pcapng (Wi-Fi).
+Guide.txt: complete run-sheet, field-by-field explanation and viva questions.
 </pre></div></div>
 <div class="pane" id="code"><div class="fileblock"><h3>Experiment_14_capture.pcapng <small>Open this in Wireshark (File > Open)</small></h3><a class="btn primary sm" href="../Experiment_14/Experiment_14_capture.pcapng" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download Experiment_14_capture.pcapng</a></div><div class="fileblock"><h3>TrafficClient.java</h3><div class="doc"><div class="bar"><b>TrafficClient.java</b><div><button class="btn ghost sm" data-copy="#fTrafficClientjava">Copy</button><a class="btn ghost sm" href="../Experiment_14/TrafficClient.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="fTrafficClientjava">// Experiment 14: Analysis of Ethernet, IP, TCP, and UDP Packet Formats
 //

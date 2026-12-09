@@ -21,6 +21,6 @@ Test: on PC1 open Desktop > Command Prompt and run
     ping 172.16.3.10
 On a router: show ip route rip, show ip protocols. (RIP needs about 30-60 seconds to converge.)
 
-Files in this folder: Commands.txt (commands to type / paste), the .pkt Packet Tracer file.
+Files in this folder: Guide.txt (click-by-click run-sheet, concepts, viva), Commands.txt (commands to type / paste), the .pkt Packet Tracer file.
 
 NOTE: After opening the file, wait about 1 minute for RIP to converge, then run: ping 172.16.3.10 from PC1 and on R1: show ip route rip (look for R routes). The first ping may lose one packet (ARP).

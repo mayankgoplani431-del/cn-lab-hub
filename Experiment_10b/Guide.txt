@@ -1,74 +1,133 @@
 =====================================================================================
-GUIDE - EXPERIMENT 10b : TCP BERKELEY SOCKETS - FILE TRANSFER
+EXPERIMENT 10b - GUIDE
+EXPERIMENT 10b : TCP BERKELEY SOCKETS - FILE TRANSFER
+(Berkeley/TCP sockets in Java, Wireshark traces, one PC and two PCs)
 =====================================================================================
 
+1. QUESTION
 -------------------------------------------------------------------------------------
-1. TITLE AND QUESTION
--------------------------------------------------------------------------------------
-Experiment 10b: TCP Berkeley Sockets for Hello Message and File Transfer
 
-QUESTION (copied from Question.txt):
-  To implement client-server communication using TCP Berkeley sockets for exchanging
-  b. File Transfer
+Official requirement (experiment 10 of the list):
+  "Write a program using TCP Berkeley socket primitives for wired /wireless network for following.
+   Demonstrate the packets captured traces using Wireshark/Fiddler for traffic analysis tool in peer
+   to peer mode."
+  Item for this experiment:  File transfer
 
-(Part a, the hello message, is Experiment 10a.)
+Problem statement (as in Question.txt):
+  To implement client-server communication using TCP Berkeley sockets for exchanging b. File Transfer
 
--------------------------------------------------------------------------------------
-2. WHAT YOU NEED
--------------------------------------------------------------------------------------
-  - Java JDK installed (BOTH "javac" to compile and "java" to run).
-    Check: open PowerShell and type   javac -version
-  - Wireshark installed (for the capture part).
-  - The files in this folder (Experiment_10b):
-        ServerTCP.java                 server (start FIRST). Sends the file.
-        ClientTCP.java                 client. Asks for a file and saves a copy.
-        Question.txt, Guide.txt
-        Experiment_10b_capture.pcapng  ready-made Wireshark capture
-  - A SAMPLE TEXT FILE to transfer. The folder does not contain one, so you create
-    notes.txt in Step 2 below. (Any .txt, .pdf, .docx, .csv ... file will do.)
-  - Two PowerShell windows: one for the server, one for the client. Address 127.0.0.1
-    (this PC), port 3333.
+PLAN IN ONE SENTENCE:
+  We build a TCP file server (ServerTCP.java) that sends a document/text file on request and a TCP
+  client (ClientTCP.java) that downloads it and saves a copy (received_<name>), then capture the TCP
+  packets with Wireshark, first on one PC (loopback) and then between two PCs over Wi-Fi/Ethernet.
 
--------------------------------------------------------------------------------------
-3. STEP-BY-STEP (RUNNING THE PROGRAM)
--------------------------------------------------------------------------------------
-(If you also want to capture in Wireshark, start the capture first: see Section 4 (b).)
+How each phrase of the requirement is covered in this guide:
+  - TCP Berkeley socket primitives .... Java ServerSocket/Socket (socket, bind, listen, accept, connect).
+  - wired / wireless network .......... Part B of Section 3: two PCs on Wi-Fi (wireless) or an Ethernet cable/switch (wired).
+  - Wireshark / Fiddler ............... Wireshark is used (start capture, run, stop, filters, Follow TCP Stream, save).
+                                        Fiddler is an HTTP proxy and cannot show a raw TCP socket (see Section 6).
+  - peer to peer mode ................. two ordinary PCs talk directly, one as listener (server), one as connector (client).
 
-STEP 1 - Open PowerShell and go into this folder.
-  Start > type PowerShell > Enter. Then type (keep the quotes, "3rd Year" has a space;
-  change the path if your folder is elsewhere):
+2. WHAT YOU NEED (OPEN THESE FIRST)
+-------------------------------------------------------------------------------------
+
+TOOLS (check each one now):
+  1. Java JDK (needs BOTH javac to compile and java to run).
+     Check, in PowerShell:
+    java -version
+    javac -version
+     Expected: two lines giving a version number (for example  java version "17..."  and  javac 17...).
+     If 'javac' is not recognized, install a JDK and open a NEW PowerShell window.
+  2. Wireshark (with Npcap, which gives the loopback adapter).
+     Check: Start menu > type Wireshark > Enter. The home screen must list adapters, among them
+        Adapter for loopback traffic capture   (for one-PC tests)   and   Wi-Fi  and/or  Ethernet   (for two-PC tests).
+     (Menu Help > About Wireshark shows the version.)
+  3. For the two-PC part only: a second PC with Java and Wireshark (or at least Java), on the same Wi-Fi network,
+     the same mobile hotspot, or the same Ethernet switch/cable. Check on each PC with  ipconfig  (Part B, FIND THE IP ADDRESS).
+
+FILES IN THIS FOLDER (Experiment_10b):
+  ServerTCP.java                   server, start it FIRST: sends the requested file from its own folder
+  ClientTCP.java                   client: asks for a file name and saves received_<name>
+  Question.txt                     the question and a short how-to-run
+  Experiment_10b_capture.pcapng    ready-made Wireshark capture (29 packets) of this program
+  Guide.txt                        this file
+  notes.txt                        NOT in the folder: you create this 11092-byte sample file in Step 3 below
+
+HOW TO OPEN POWERSHELL INSIDE THE FOLDER:
+  Method 1 (fastest): open the folder in File Explorer, click once in the address bar (the path at the top),
+     type   powershell   and press Enter. A blue PowerShell window opens already inside the folder.
+  Method 2: Start > type PowerShell > Enter, then type (keep the quotes, they matter when the path has spaces):
+    cd "C:\path\to\Experiment_10b"
+     (use the real path of the folder on your PC). The prompt must end with  ...\Experiment_10b>
+  You need TWO PowerShell windows: window 1 = SERVER, window 2 = CLIENT. Repeat the method for the second one.
+  Port used by all programs of experiments 10a, 10b, 11a, 11b: 3333. Run only ONE of these servers at a time.
+
+3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
+-------------------------------------------------------------------------------------
+
+PART A - ONE PC (server and client on the same computer, address 127.0.0.1 'loopback'; Steps 1 to 19)
+
+Step 1. Open PowerShell inside the folder (window 1).
+  WHERE: File Explorer
+  Open the folder Experiment_10b, click in the address bar, type  powershell  and press Enter.
+  (Or Start > PowerShell, then:)
 
     cd "C:\path\to\Experiment_10b"
 
-  You will SEE the prompt end with ...\Experiment_10b>
+  Press Enter. You should see: a prompt ending with ...\Experiment_10b>
 
-STEP 2 - Create the sample file notes.txt (200 lines, 11092 bytes).
+Step 2. Check Java.
+  WHERE: PowerShell window 1
+  Type these two lines, one at a time, pressing Enter after each:
+
+    java -version
+    javac -version
+
+  You should see: a version number for each (for example  java version "17..."  and  javac 17...).
+
+Step 3. Create the sample file notes.txt (200 lines, 11092 bytes).
+  WHERE: PowerShell window 1
   In the same PowerShell window type this ONE line exactly:
 
     1..200 | ForEach-Object { "Computer Networks lab line ${_}: TCP file transfer demo" } | Set-Content notes.txt -Encoding ascii
 
-  You will SEE nothing printed. Check that the file exists and has the right size:
+  You should see: nothing printed. Check that the file exists and has the right size:
 
     dir notes.txt
 
-  You will SEE a line with Length 11092 and the name notes.txt.
+  You should see: a line with Length 11092 and the name notes.txt.
   (Easier alternative: open Notepad, type a few lines, File > Save As > notes.txt in
   this folder. Then your byte count will simply be different from 11092 below.)
 
-STEP 3 - Compile.
+Step 4. Compile the two programs (once).
+  WHERE: PowerShell window 1
   Type:
 
     javac *.java
 
-  You will SEE nothing and the prompt returns = success. ServerTCP.class and
-  ClientTCP.class now exist (type  dir  to see them).
+  Press Enter. You should see: nothing at all and the prompt returns = success.
+  Two new files ServerTCP.class and ClientTCP.class appear (check with   dir  ).
 
-STEP 4 - Start the SERVER (first window).
+Step 5. START WIRESHARK FIRST (capture before running the programs).
+  WHERE: Wireshark
+  1. Start menu > Wireshark. The home screen shows 'Capture' and a list of adapters.
+  2. OPTIONAL capture filter: click in the box 'Enter a capture filter ...' above the list and type exactly:
+
+    tcp port 3333
+
+     (A capture filter keeps only packets of port 3333 so the file stays small. Leave it empty to capture everything.)
+  3. Double-click   Adapter for loopback traffic capture   (both programs run on this PC, so the packets go through
+     the loopback interface and NOT through Wi-Fi/Ethernet).
+  4. The packet list starts to fill (maybe empty). The blue shark-fin button at the top left is now grey and the
+     red square (Stop) is active = capture is RUNNING. Leave Wireshark open and go on.
+
+Step 6. Start the SERVER (first window).
+  WHERE: PowerShell window 1 (this window is the SERVER)
   Type:
 
     java ServerTCP
 
-  You will SEE (real output):
+  You should see (real output):
 
     =================================================
         DOCUMENT & TEXT FILE TRANSFER SERVER (TCP)
@@ -82,7 +141,8 @@ STEP 4 - Start the SERVER (first window).
   IMPORTANT: the server looks for files in the folder where you started it, so you
   must have run the cd command of Step 1 in this window.
 
-STEP 5 - Open a SECOND PowerShell window, go into the same folder, start the CLIENT.
+Step 7. Open a SECOND PowerShell window, go into the same folder, start the CLIENT.
+  WHERE: a NEW PowerShell window 2 (this window is the CLIENT)
   Type:
 
     cd "C:\path\to\Experiment_10b"
@@ -91,7 +151,7 @@ STEP 5 - Open a SECOND PowerShell window, go into the same folder, start the CLI
 
     java ClientTCP
 
-  You will SEE in the client window:
+  You should see, in the client window:
 
     =================================================
         DOCUMENT & TEXT FILE TRANSFER CLIENT (TCP)
@@ -109,7 +169,8 @@ STEP 5 - Open a SECOND PowerShell window, go into the same folder, start the CLI
 
     Client connected from: /127.0.0.1
 
-STEP 6 - Download an existing file (CLIENT window).
+Step 8. Download an existing file (CLIENT window).
+  WHERE: CLIENT window 2 (then look at SERVER window 1)
   After "Enter file name to download:" type this and press Enter:
 
     notes.txt
@@ -140,9 +201,11 @@ STEP 6 - Download an existing file (CLIENT window).
 
     fc.exe /b notes.txt received_notes.txt
 
-  You will SEE:  FC: no differences encountered
+  You should see:  FC: no differences encountered
 
-STEP 7 - Try a blocked file type (CLIENT window). Type:
+Step 9. Try a blocked file type (CLIENT window).
+  WHERE: CLIENT window 2 (then look at SERVER window 1)
+  Type this and press Enter:
 
     photo.png
 
@@ -159,7 +222,9 @@ STEP 7 - Try a blocked file type (CLIENT window). Type:
     [REJECTED] 'photo.png' is not a supported document/text format.
                (Images, audio, video, and executable binaries are blocked)
 
-STEP 8 - Try a file that does not exist (CLIENT window). Type:
+Step 10. Try a file that does not exist (CLIENT window).
+  WHERE: CLIENT window 2 (then look at SERVER window 1)
+  Type this and press Enter:
 
     missing.txt
 
@@ -167,7 +232,9 @@ STEP 8 - Try a file that does not exist (CLIENT window). Type:
   SERVER shows:   Client requested file: missing.txt
                   File 'missing.txt' not found on server.
 
-STEP 9 - Finish (CLIENT window). Type:
+Step 11. Finish (CLIENT window).
+  WHERE: CLIENT window 2 (then look at SERVER window 1)
+  Type this and press Enter:
 
     stop
 
@@ -184,41 +251,55 @@ STEP 9 - Finish (CLIENT window). Type:
   Both programs end and the prompts return. (If one hangs, press Ctrl+C.)
   Output above was produced by really running these steps.
 
-CLEAN UP after the experiment (optional): delete the compiled files and the copy:
+Step 12. STOP THE CAPTURE.
+  WHERE: Wireshark
+  Click the red square (Stop) in the toolbar (or menu Capture > Stop). The packets stay on the screen.
+  The status bar (bottom) shows 'Packets: 29  Displayed: 29' (with the optional capture filter or on a quiet
+  PC you get exactly the 29 packets of this run).
 
-    del *.class
-    del received_notes.txt
+Step 13. SHOW ONLY THIS CONVERSATION (display filter).
+  WHERE: Wireshark, green display-filter bar (just under the toolbar)
+  Click in the green bar, type exactly:
 
--------------------------------------------------------------------------------------
-4. WIRESHARK PART
--------------------------------------------------------------------------------------
-Server and client are on the same PC, so use the loopback adapter, not Wi-Fi/Ethernet.
+    tcp.port == 3333
 
-(a) OPEN THE PROVIDED CAPTURE
-  1. Open Wireshark. Menu File > Open > choose  Experiment_10b_capture.pcapng  > Open.
-     You will SEE 29 packets.
-  2. In the green display-filter bar type exactly:
+  Press Enter. You should see: 29 packets (bottom right 'Displayed: 29'). The bar turns green = filter is valid
+  (red = a typing mistake: remember the double equals sign ==).
+  The columns are: No. (packet number), Time, Source, Destination (both 127.0.0.1 on loopback), Protocol (TCP),
+  Length (bytes of the frame), Info (client port -> 3333, flags in [ ], Seq, Ack, Win, Len).
+  To go back to all packets click the X at the right end of the bar and press Enter.
 
-       tcp.port == 3333
+Step 14. TRY EVERY FILTER (type each one in the green bar, press Enter, read the 'Displayed' number, then change it).
+  WHERE: Wireshark display-filter bar
+    ip.addr == 127.0.0.1                      -> 29 packets: everything between this PC and itself.
+    tcp.port == 3333                          -> 29 packets: client <-> server port 3333 (source OR destination).
+    tcp.srcport == 3333                       -> 14 packets: only what the SERVER sent (source port 3333).
+    tcp.dstport == 3333                       -> 15 packets: only what the CLIENT sent (destination port 3333).
+    tcp.flags.syn == 1                        -> 2 packets: SYN (client) and SYN,ACK (server) = handshake steps 1 and 2.
+    tcp.flags.syn == 1 && tcp.flags.ack == 0  -> 1 packet: only the very first SYN ("I want to connect").
+    tcp.flags.fin == 1                        -> 2 packets: the two FIN,ACK = connection closing.
+    tcp.flags.push == 1                       -> 11 packets: the data packets (the program called flush()).
+    tcp.len > 0                               -> 11 packets: only packets that carry application data (hides pure ACKs).
+    tcp.port == 3333 && tcp.len > 0           -> the same 11 packets, limited to port 3333.
+    frame contains "FILE_FOUND"               -> 1 packet: the packet whose bytes contain this text (proves the data is readable).
+    tcp.stream eq 0                           -> 29 packets: the first (here the only) TCP connection, from SYN to the last ACK.
+  (All these counts were checked on the ready-made capture Experiment_10b_capture.pcapng.)
 
-     and press Enter.
-  3. To see only the packets that carry data (hides pure ACKs):
+Step 15. LOOK INSIDE ONE PACKET.
+  WHERE: Wireshark, middle pane (Packet Details) and bottom pane (Packet Bytes)
+  Set the filter back to  tcp.port == 3333 . Click packet 1 (the SYN) and look at the middle pane. Click the small
+  triangle in front of each layer to expand it, from top to bottom:
+    Frame ................ how many bytes were captured.
+    Null/Loopback ........ a 4-byte header only (family IPv4). There is NO Ethernet header and no MAC address on loopback.
+    Internet Protocol Version 4 .... Source = Destination = 127.0.0.1, Protocol TCP (6), Time to Live 128.
+    Transmission Control Protocol .. Source Port (client, random), Destination Port 3333, Sequence Number, Acknowledgment
+                                     Number, Flags, Window, Options (expand: Maximum segment size 65495, Window scale 8).
+    Data ................. (only in packets with Len > 0) the application bytes.
+  Then click packet 4 (the first data packet) and read the hex in the bottom pane: the first two bytes are the length
+  that writeUTF adds, the rest is the text.  Details of every packet are in the table and the list below.
 
-       tcp.port == 3333 && tcp.len > 0
-
-(b) CAPTURE IT YOURSELF
-  1. Open Wireshark. On the home screen double-click
-         Adapter for loopback traffic capture
-     (Optional capture filter typed in the box above the list:  tcp port 3333).
-  2. Capture is now running. Do Section 3 Steps 4 to 9 (server first, then client; the
-     file notes.txt must already exist from Step 2). Do Steps in the same order as the
-     capture: notes.txt, photo.png, missing.txt, stop.
-  3. Click the red square (Stop).
-  4. Type the display filter   tcp.port == 3333   and press Enter.
-  5. File > Save As if you want to keep it.
-  Your client port will differ from the 63217 below (the OS picks it); the server port
-  is always 3333.
-
+Step 16. READ THE PACKET TABLE OF THE READY-MADE CAPTURE (yours has the same pattern; only the client port differs).
+  WHERE: this guide
 WHAT YOU SEE (provided capture; client port 63217 <-> server port 3333)
   Pkt  Direction           Flags        Len   Meaning
   ---  ------------------  -----------  ----  ---------------------------------------
@@ -274,7 +355,8 @@ PACKETS TO CLICK AND FIELDS TO EXPAND
     UNSUPPORTED_TYPE and FILE_NOT_FOUND.
   - Packets 26-29: FIN,ACK / ACK / FIN,ACK / ACK = the four-segment close.
 
-HOW TO SEE THE FILE TEXT AND THE WHOLE DIALOGUE
+Step 17. SEE THE TEXT OF THE WHOLE SESSION (Follow TCP Stream).
+  WHERE: Wireshark
   Right-click packet 4 (or any packet with data) > Follow > TCP Stream (shortcut
   Ctrl+Alt+Shift+T). A window shows the full conversation as text: notes.txt, FILE_FOUND,
   then the file contents "Computer Networks lab line 1: TCP file transfer demo",
@@ -283,18 +365,212 @@ HOW TO SEE THE FILE TEXT AND THE WHOLE DIALOGUE
   is readable because TCP does no encryption. Click Close and clear the extra filter if
   you want the packet list back.
   Tip: Statistics > Conversations > TCP tab shows total bytes between the two ports.
+  Optional: menu Statistics > Conversations > TCP tab shows the two ports, packets and bytes of the connection;
+  Statistics > Flow Graph shows the packets as arrows between the two addresses.
 
-WHAT TO WRITE IN THE EXAM (observations)
+Step 18. SAVE THE CAPTURE.
+  WHERE: Wireshark
+  Menu File > Save As (Ctrl+Shift+S). Choose this folder, File name:
+
+    Experiment_10b_mycapture.pcapng
+
+  Save as type: pcapng, click Save. (If Wireshark asks 'Save before closing?' when you quit, choose Save.)
+
+Step 19. OR OPEN THE READY-MADE CAPTURE (no need to run anything).
+  WHERE: Wireshark
+  Menu File > Open (Ctrl+O), browse to this folder, choose  Experiment_10b_capture.pcapng  and click Open.
+  You should see: 29 packets. Type  tcp.port == 3333  in the green bar and press Enter; all 29 packets match.
+
+PART B - TWO PCs (peer to peer over wired or wireless network). Do this to satisfy 'wired / wireless' and 'peer to peer'.
+  Idea: PC-S (server) and PC-C (client) are two ordinary computers on the same network. Nothing else is needed: no
+  central server. Each PC runs the same two programs; PC-S starts ServerTCP, PC-C starts ClientTCP and connects to the
+  IP address of PC-S. WIRELESS = both on the same Wi-Fi (or one PC's mobile hotspot). WIRED = both plugged by Ethernet cable
+  into the same switch/router, or one cable directly between the two PCs.
+
+Step 20. CONNECT THE TWO PCs TO THE SAME NETWORK.
+  WHERE: both PCs
+  Wireless: connect both PCs to the same Wi-Fi name (SSID). If the college Wi-Fi blocks PC-to-PC traffic ('client isolation'),
+  turn on  Settings > Network & internet > Mobile hotspot  on PC-S (or on a phone) and join it from PC-C.
+  Wired: plug both PCs into the same switch/router with Ethernet cables (or one cable between them).
+  Copy the folder Experiment_10b to both PCs (pen drive) so that each has the .java files.
+
+Step 21. FIND THE IP ADDRESS OF THE SERVER PC (PC-S).
+  WHERE: PowerShell on PC-S
+  Type:
+
+    ipconfig
+
+  Press Enter. You should see blocks per adapter. Look in the block of the adapter that is connected: 'Wireless LAN
+  adapter Wi-Fi' (wireless) or 'Ethernet adapter Ethernet' (wired). Example (yours will differ):
+
+    Wireless LAN adapter Wi-Fi:
+       IPv4 Address. . . . . . . . . . . : 192.168.1.23
+       Subnet Mask . . . . . . . . . . . : 255.255.255.0
+       Default Gateway . . . . . . . . . : 192.168.1.1
+
+  Write down the IPv4 Address (in this guide 192.168.1.23 = PC-S; the client PC-C is for example 192.168.1.45).
+  Both PCs must start with the same first three numbers (same network).
+
+Step 22. CHECK THAT PC-C CAN REACH PC-S.
+  WHERE: PowerShell on PC-C
+  Type (use YOUR server IP):
+
+    ping 192.168.1.23
+
+  You should see: Reply from 192.168.1.23: bytes=32 time=2ms TTL=128  (four replies). If you see 'Request timed out',
+  the PCs are not on the same network or the PC-S firewall blocks ping: fix the network first (see Section 5).
+
+Step 23. PUT THE SERVER IP INTO THE CLIENT PROGRAM (PC-C only).
+  WHERE: PC-C: File Explorer / PowerShell in the folder
+  The client has the server address written in the code. Open the file in Notepad:
+
+    notepad ClientTCP.java
+
+  Press Enter. In Notepad find this line (press Ctrl+F and search for  SERVER_IP ):
+
+    final String SERVER_IP = "localhost";
+
+  and change the text between the quotes to the IP of PC-S, so it reads:
+
+    final String SERVER_IP = "192.168.1.23";
+
+  Save (Ctrl+S) and close Notepad. Then compile again on PC-C:
+
+    javac *.java
+
+  You should see: nothing, the prompt returns.
+
+Step 24. COMPILE ON THE SERVER PC (PC-S).
+  WHERE: PowerShell on PC-S inside the folder
+  Type:
+
+    javac *.java
+
+  You should see: nothing, the prompt returns.
+  The server reads the file from ITS OWN folder, so create notes.txt on PC-S with the command of Step 3 above.
+
+Step 25. START WIRESHARK ON PC-S (or on PC-C; one of them is enough).
+  WHERE: Wireshark
+  1. On the home screen click in the box 'Enter a capture filter ...' and type exactly (use YOUR server IP):
+
+    host 192.168.1.23 and tcp port 3333
+
+  2. Double-click the adapter that carries the traffic: the one named   Wi-Fi   for wireless or   Ethernet   for wired
+     (the adapter with the moving sparkline graph next to it is the one in use). Do NOT use the loopback adapter now.
+  3. The red Stop square is active = capturing.
+
+Step 26. START THE SERVER ON PC-S.
+  WHERE: PowerShell on PC-S
+  Type:
+
+    java ServerTCP
+
+  Press Enter.
+  A window 'Windows Security Alert - Windows Defender Firewall has blocked some features of this app' may pop up
+  for 'Java(TM) Platform SE binary'. Tick 'Private networks' (and also 'Public networks' if this is a college or
+  hotspot network that Windows calls Public), then click  Allow access.
+  (Without this the client later says 'Connection timed out'.)
+  You should see the same server banner as in Part A.
+
+Step 27. START THE CLIENT ON PC-C AND TYPE THE SAME LINES AS IN PART A.
+  WHERE: PowerShell on PC-C
+  Type:
+
+    java ClientTCP
+
+  Press Enter. You should see the client banner with 'Connecting to server at 192.168.1.23:3333...' and 'Connected to server successfully!'; the server window shows 'Client connected from: /192.168.1.45'.
+  Now type, in this order (pressing Enter after each):
+
+    CLIENT PC window:  notes.txt   (Enter)   -> file is downloaded, then check it
+    CLIENT PC window:  photo.png   (Enter)   -> [SERVER REJECTION] message
+    CLIENT PC window:  missing.txt   (Enter)   -> [SERVER ERROR] message
+    CLIENT PC window:  stop   (Enter)
+
+  You should see the same answers as in Part A. PC-S (server window) now prints 'Client connected from: /192.168.1.45' (the client's own IP).
+
+Step 28. CHECK THAT THE COPY ON PC-C IS IDENTICAL TO THE ORIGINAL ON PC-S.
+  WHERE: PowerShell on PC-S, then PowerShell on PC-C (both inside the folder)
+  On PC-S type:
+
+    Get-FileHash notes.txt
+
+  On PC-C type:
+
+    Get-FileHash received_notes.txt
+
+  You should see: a table with Algorithm SHA256 and a long Hash value; the two Hash values must be exactly the same
+  (same hash = same bytes = the file crossed the network without damage). received_notes.txt exists only on PC-C.
+
+Step 29. STOP THE CAPTURE AND READ THE TWO-PC TRACE.
+  WHERE: Wireshark on the capturing PC
+  Click the red square (Stop). Type in the green bar, one after the other (press Enter each time):
+
+    ip.addr == 192.168.1.23 && tcp.port == 3333   -> the whole conversation (same packet pattern as Part A).
+    ip.src == 192.168.1.45                        -> only packets sent by the client PC.
+    ip.dst == 192.168.1.45                        -> only packets sent to the client PC (from the server).
+    tcp.flags.syn == 1                            -> the SYN and SYN,ACK of the handshake.
+    tcp.flags.syn == 1 && tcp.flags.ack == 0      -> only the first SYN.
+    tcp.flags.fin == 1                            -> the closing FIN,ACK packets.
+    tcp.len > 0                                   -> only data packets.
+    frame contains "FILE_FOUND"                   -> the packet that carries this text.
+    tcp.stream eq 0                               -> the first TCP connection.
+    eth.addr == aa:bb:cc:dd:ee:ff                 -> packets to/from one network card (type the real MAC of PC-S).
+  Click packet 1 and expand the layers. What is DIFFERENT from the loopback run:
+    - the lowest layer is  Ethernet II  (also for Wi-Fi) with real Source and Destination MAC addresses (not Null/Loopback);
+    - Source and Destination are the real addresses 192.168.1.45 -> 192.168.1.23 (not 127.0.0.1);
+    - Time to Live is 128 for Windows PCs (it would be 64 for Linux/Android, 255 for many routers);
+    - the Maximum segment size in the SYN is about 1460 (Ethernet MTU 1500 - 40) instead of 65495;
+    - the packets are small: the 2-byte length + text are the same, the TCP flags and Seq/ACK pattern are the same.
+  Follow > TCP Stream (right-click a data packet) shows the same plain text, readable by anybody on the network.
+  Save: File > Save As > Experiment_10b_two_pc.pcapng.
+
+Step 30. (OPTIONAL) WHY FIDDLER IS NOT USED.
+  WHERE: just read
+  Fiddler works as an HTTP/HTTPS proxy. Our programs speak raw TCP on port 3333 (not HTTP), so Fiddler would show nothing.
+  The requirement says 'Wireshark/Fiddler' = either tool; Wireshark is the right one for raw TCP.
+
+Step 31. CLEAN UP.
+  WHERE: PowerShell in the folder (both PCs)
+  Press Ctrl+C in any program that is still running. Put the client line back to the loopback address (Notepad again,
+  restore the original text:   final String SERVER_IP = "localhost"; ) if you want to run Part A again, then:
+
+    del *.class
+    del received_notes.txt
+
+  (This deletes the compiled .class files and the received copy.)
+  If you added a firewall rule by hand (Section 5), remove it with:
+
+    netsh advfirewall firewall delete rule name="TCP3333"
+
+4. EXPECTED RESULT AND CHECKLIST
+-------------------------------------------------------------------------------------
+
+TICK THESE (show them to the examiner):
+  [ ] Client window: Transferring 'notes.txt' (10.83 KB)... / [SUCCESS] File saved locally as: received_notes.txt / Total Bytes Received: 11092 / 11092 bytes, then a 25-line preview.
+  [ ] fc.exe /b notes.txt received_notes.txt prints: FC: no differences encountered (the copy is identical).
+  [ ] photo.png gives [SERVER REJECTION] File format not allowed!; missing.txt gives [SERVER ERROR] ... does not exist.
+  [ ] Server window: Client requested file: notes.txt / File found (11092 bytes) ... / transferred successfully (11092 bytes sent).
+  [ ] Wireshark (loopback): tcp.port == 3333 shows 29 packets; tcp.len > 0 shows 11; tcp.flags.syn == 1 shows 2; tcp.flags.fin == 1 shows 2.
+  [ ] The three file packets have Len 4096 + 4096 + 2900 = 11092 and Seq 21, 4117, 8213; the client ACKs are 4117, 8213, 11113.
+  [ ] Packet 8 carries the file size: 00 00 00 00 00 00 2b 54 = 0x2b54 = 11092.
+  [ ] Two-PC run: received_notes.txt appears in the CLIENT PC folder and Get-FileHash notes.txt on the server PC equals Get-FileHash received_notes.txt on the client PC.
+
+WHAT TO WRITE / SAY IN THE EXAM (observations):
   1. The application protocol is: request (file name) -> status word -> size (8 bytes) ->
      file data, all inside ONE TCP connection (one handshake, one close).
   2. The server sends the file in 4096-byte blocks: 4096 + 4096 + 2900 = 11092 bytes.
   3. Sequence numbers increase by the bytes sent (21 -> 4117 -> 8213 -> 11113); the
      client's ACK numbers confirm them = reliable delivery.
   4. Server port 3333 (fixed), client port 63217 (ephemeral).
+  - Wired and wireless: the same program and the same TCP packets work on Wi-Fi (wireless) and on Ethernet (wired);
+    only the link layer below IP changes (both show Ethernet II in Wireshark, the radio details are hidden by the Wi-Fi card).
+  - Peer to peer: two PCs talk directly; one listens (server), the other connects (client).
 
--------------------------------------------------------------------------------------
 5. COMMON ERRORS AND FIXES
 -------------------------------------------------------------------------------------
+
+(symptom, then the cause and the exact fix)
+
  'javac' is not recognized ...
      JDK not installed / not in PATH. Install a JDK, reopen PowerShell, javac -version.
 
@@ -329,9 +605,37 @@ WHAT TO WRITE IN THE EXAM (observations)
      Use "Adapter for loopback traffic capture", start capture BEFORE the programs, and
      use the filter  tcp.port == 3333  (two equals signs).
 
+ Two-PC run: Connect timed out / Connection timed out: connect
+     The server PC firewall blocks port 3333, or the IP in ClientTCP is wrong, or the PCs are on different networks.
+     Fix 1: on PC-S click 'Allow access' in the Java firewall pop-up (Step 26). Fix 2: open PowerShell as Administrator on PC-S and type:
+    netsh advfirewall firewall add rule name="TCP3333" dir=in action=allow protocol=TCP localport=3333
+     Fix 3: check with  ping <server IP>  from PC-C; use the mobile hotspot if the Wi-Fi isolates clients.
+
+ Two-PC run: Connection refused: connect
+     The IP is right but the server is not running (or it is a different port). Start  java ServerTCP  on PC-S first.
+
+ Two-PC run: client still connects to 127.0.0.1 / localhost after I edited the IP
+     You did not recompile or you edited the wrong file. Save ClientTCP.java, run  javac *.java  again on PC-C, then
+     java ClientTCP.  (Compile on the client PC; the .class from the other PC still has the old address.)
+
+ Wireshark shows no packets of the two-PC run
+     You captured on the loopback adapter or on the wrong adapter. Use Wi-Fi (or Ethernet) and the filter
+     host 192.168.1.23 and tcp port 3333 (your server IP). If client and server are the SAME PC, traffic to its own
+     Wi-Fi IP still goes through loopback: capture on the loopback adapter then.
+
+ ping 192.168.1.23 says Request timed out
+     Different networks, Wi-Fi client isolation, or the firewall blocks ping. Use the same hotspot/switch. (TCP can still
+     work if only ping is blocked: just try the program.)
+
+ Two-PC run: [SERVER ERROR] File 'notes.txt' does not exist on the server!
+     notes.txt must be in the folder of the SERVER PC (the server looks in the folder where it was started).
+     Create it on the SERVER PC with the Step 3 command, not only on the client PC.
+
+6. UNDERSTAND THE ASSIGNMENT (HOW WE IMPLEMENTED IT AND THE CONCEPTS)
 -------------------------------------------------------------------------------------
-6. EXPLANATION (BEGINNER FRIENDLY)
--------------------------------------------------------------------------------------
+
+(a) THE CONCEPTS FROM ZERO
+
 6.1 What the question means
   File transfer using TCP sockets: a client asks a server for a file by name; the server
   reads the file from its disk and sends the bytes over a TCP connection; the client
@@ -351,7 +655,85 @@ WHAT TO WRITE IN THE EXAM (observations)
     sends the file size first, so the client knows exactly how many bytes to read.
   - TCP is reliable: lost data is re-sent, order is kept. UDP is not.
 
-6.3 The protocol of this program (agreed by both sides)
+6.3 Client-server and peer-to-peer
+  - CLIENT-SERVER: one program (the server) waits and offers a service; another (the client) starts the conversation.
+    The server must be started first, the client needs the server's address and port.
+  - PEER TO PEER (P2P): there is no central machine; ordinary computers talk to each other directly and can both ask
+    and answer. In this experiment the two peers are two PCs: one PC runs ServerTCP (listens), the other runs ClientTCP
+    (connects). Each PC could also play the other role, which is what makes them peers.
+  - Picture:
+
+        PC-C (client)  192.168.1.45                    PC-S (server)  192.168.1.23
+        +---------------------+    Wi-Fi / cable    +---------------------+
+        | ClientTCP           | === TCP port 3333 ==> | ServerTCP           |
+        | port 51234 (random) | <=== answers ======== | port 3333 (fixed)   |
+        +---------------------+                       +---------------------+
+
+6.4 The Berkeley socket primitives and the Java classes
+  Berkeley sockets (BSD Unix, 1983) are the standard network programming interface. The C calls and what Java uses:
+
+     C primitive          What it does                         Java in our program
+     ----------------     ---------------------------------    ----------------------------------
+     socket()             create a socket                      new ServerSocket(...) / new Socket(...)
+     bind()               attach it to a port                  done by new ServerSocket(3333)
+     listen()             start waiting for calls              done by new ServerSocket(3333)
+     accept()             take one incoming connection         ss.accept()  (returns a Socket)
+     connect()            dial the server (handshake)          new Socket(ip, 3333)
+     send() / recv()      write / read bytes                   dout.writeUTF / din.readUTF (streams)
+     close()              end the connection (FIN)             s.close()
+
+  Server order: socket-bind-listen-accept-(recv/send)-close.   Client order: socket-connect-(send/recv)-close.
+
+6.5 The TCP handshake and the close, drawn
+     CLIENT                                SERVER
+       |---- SYN  (seq=0) ------------------->|     1. client: "I want to connect"
+       |<--- SYN,ACK (seq=0, ack=1) ----------|     2. server: "OK, me too"
+       |---- ACK  (ack=1) ------------------->|     3. client: "Good"   -> ESTABLISHED
+       |==== data (PSH,ACK), ACKs ============|     our messages, each confirmed by an ACK
+       |---- FIN,ACK ------------------------>|     close: one side says "I am done"
+       |<--- ACK -----------------------------|
+       |<--- FIN,ACK -------------------------|     the other side says "me too"
+       |---- ACK ------------------------->|     4 segments for the close (who sends the first FIN
+                                                  depends on who closes first)
+
+  Sequence number = number of the first byte of this segment; ACK number = the next byte the receiver expects.
+  Both count BYTES, not packets. Wireshark shows them 'relative' (starting at 0 or 1).
+  Worked example from this experiment: notes.txt = 9 characters + 2 length bytes = 11 bytes, so the ACK is 1 + 11 = 12; the file data blocks start at Seq 21 and go 21 -> 4117 -> 8213 -> 11113.
+
+6.6 TCP is a byte stream: why writeUTF puts a 2-byte length in front
+  TCP has no idea where one message ends and the next begins; it only delivers bytes in order. So the programs
+  agree on a framing: writeUTF sends a 2-byte length and then the text, readUTF reads the 2 bytes first and then exactly
+  that many characters.   Example for "Hello Server":
+
+       00 0c | 48 65 6c 6c 6f 20 53 65 72 76 65 72
+       length 12  H  e  l  l  o     S  e  r  v  e  r        = 2 + 12 = 14 bytes (Len=14 in Wireshark)
+
+  (In 10b the file size is sent as 8 bytes with writeLong for the same reason; in the calculators every request and
+  every answer is one writeUTF message.)
+
+6.7 Worked examples
+  File size: notes.txt has 200 lines; 11092 bytes = 10.83 KB because 11092 / 1024 = 10.83 (formatBytes in the client).
+  Blocks: 11092 = 4096 + 4096 + 2900 (the file is read in 4096-byte pieces, the last piece is the remainder).
+  Size on the wire: writeLong(11092) = 00 00 00 00 00 00 2b 54, because 0x2b54 = 2 x 4096 + 11 x 256 + 5 x 16 + 4 = 8192 + 2816 + 80 + 4 = 11092.
+  Sequence numbers of the server data: 1 + 12 (FILE_FOUND: 2 + 10 bytes) + 8 (size) = 21 for the first block; then 21 + 4096 = 4117,
+  4117 + 4096 = 8213, 8213 + 2900 = 11113 (= the client's last ACK of the file).
+
+6.8 Loopback, wired and wireless links, and the tools Wireshark and Fiddler
+  - LOOPBACK 127.0.0.1 ('localhost'): a virtual network inside the PC. Packets never reach the cable or the radio.
+    Wireshark needs the 'Adapter for loopback traffic capture'. Frames have a 4-byte Null/Loopback header, no MAC.
+  - WIRED (Ethernet cable) and WIRELESS (Wi-Fi 802.11): physical ways to carry the same IP packets. Both look like
+    'Ethernet II' to Wireshark, with a source MAC and destination MAC (48-bit hardware addresses of the network cards).
+    IP and TCP are above this layer and are the same on both.
+  - IP address = which computer (network layer). MAC address = which network card on this link (link layer).
+    Port = which program (transport layer). A TCP connection is identified by (client IP, client port, server IP, server port).
+  - Wireshark: a packet analyzer; it records every frame passing a network card and decodes each protocol layer.
+    Capture filter (typed BEFORE capturing, e.g.  tcp port 3333 ) decides what is stored. Display filter (typed in the green
+    bar AFTER capturing, e.g.  tcp.port == 3333 ) only hides packets that are already stored. The two use different syntax.
+  - Fiddler: a web debugging proxy for HTTP/HTTPS only. Raw TCP programs like ours do not use it, so Wireshark is used.
+
+(b) HOW WE IMPLEMENTED IT (the protocol, the code block by block, what we did)
+
+6.9 The protocol of this program (agreed by both sides)
     client -> server :  file name (writeUTF)
     server -> client :  one of three status words (writeUTF)
          "UNSUPPORTED_TYPE"  -> extension is not allowed. Nothing else follows.
@@ -360,7 +742,7 @@ WHAT TO WRITE IN THE EXAM (observations)
                                 then exactly that many raw file bytes.
     client -> server :  "stop" ends the session.
 
-6.4 ServerTCP.java (readable names, split into small methods)
+6.10 ServerTCP.java (readable names, split into small methods)
   Constants:  PORT = 3333 (where the server listens), BUFFER_SIZE = 4096 (file piece size).
   main(String[] args)  args = command-line arguments (unused). Variables inside main:
     serverSocket  = ServerSocket on port 3333 (the "listening phone").
@@ -405,7 +787,7 @@ WHAT TO WRITE IN THE EXAM (observations)
   (The protocol, the bytes on the wire and the output text are exactly the same as in
   the capture; only the variable names and the method structure were made readable.)
 
-6.5 ClientTCP.java (normal names)
+6.11 ClientTCP.java (normal names)
   SERVER_IP = "localhost", PORT = 3333           where to connect.
   Socket s = new Socket(SERVER_IP, PORT)         connect (handshake).
   din / dout / br                                read from server / write to server /
@@ -432,26 +814,71 @@ WHAT TO WRITE IN THE EXAM (observations)
      says the PDF was received intact.
   formatBytes() turns 11092 into "10.83 KB" (11092 / 1024 = 10.83).
 
-6.6 What the output means
-  "Transferring 'notes.txt' (10.83 KB)" = size learned from the 8-byte header.
-  "Total Bytes Received: 11092 / 11092" = received equals expected -> complete copy.
-  The server's "transferred successfully (11092 bytes sent)" matches the client count.
-
-6.7 What the Wireshark packets mean
-  Handshake (1-3), then four request/response pairs, then close (26-29). The three big
-  packets 10, 12, 14 are the file: the server sends 4096-byte blocks (our buffer size)
-  and the last block is the remainder 2900. The ACKs from the client (11, 13, 15) confirm
-  each block; Seq/ACK numbers are byte counters.
-
-6.8 What we did
+6.12 What we did
   Created a sample text file, compiled the programs, started the server then the client,
   downloaded notes.txt (saved as received_notes.txt, identical), tested a blocked file
   type and a missing file, quit with "stop", and used Wireshark on the loopback adapter
   to see the handshake, the request/status words, the 4096-byte data segments and the close.
 
--------------------------------------------------------------------------------------
+6.13 How the two-PC version differs in the code
+  The only change is the address of the server in ClientTCP.java (Step 23): final String SERVER_IP = "localhost"; becomes final String SERVER_IP = "192.168.1.23";. The ServerTCP code is
+  untouched: ServerSocket(3333) listens on ALL network cards of the PC (0.0.0.0), so it accepts a call that arrives on
+  Wi-Fi, Ethernet or loopback alike. Port 3333 and all the reading/writing code stay the same.
+
+(c) WHAT THE OUTPUT AND THE WIRESHARK PACKETS PROVE, FIELD BY FIELD
+
+6.14 What the output means
+  "Transferring 'notes.txt' (10.83 KB)" = size learned from the 8-byte header.
+  "Total Bytes Received: 11092 / 11092" = received equals expected -> complete copy.
+  The server's "transferred successfully (11092 bytes sent)" matches the client count.
+
+6.15 What the Wireshark packets mean
+  Handshake (1-3), then four request/response pairs, then close (26-29). The three big
+  packets 10, 12, 14 are the file: the server sends 4096-byte blocks (our buffer size)
+  and the last block is the remainder 2900. The ACKs from the client (11, 13, 15) confirm
+  each block; Seq/ACK numbers are byte counters.
+
+6.16 The fields of one packet and what they prove
+  Source Port / Destination Port ... client = random (ephemeral) number, server = 3333: shows which program talks to which.
+  Sequence Number / Acknowledgment ... byte counters; ACK = previous Seq + Len: proves the data arrived (reliability).
+  Flags SYN / SYN,ACK / ACK .......... the three-way handshake: a connection exists BEFORE any data (connection oriented).
+  Flags PSH,ACK ...................... data pushed at once to the application (we call flush()).
+  Flags FIN,ACK / ACK ................ graceful close in both directions.
+  Len ................................ bytes of application data in this segment (0 for pure ACKs and handshake/close packets).
+  Window size (and Window scale 8) ... how many more bytes the receiver can accept = flow control (SYN: 65535; after the handshake the raw value 255 x scale 256 = 65280).
+  Maximum segment size (MSS) ......... biggest data chunk per segment: 65495 on loopback, about 1460 on Ethernet/Wi-Fi.
+  Time to Live (TTL) ................. hop limit of the IP packet (128 on Windows).
+  Protocol TCP (6) ................... the IP header says that a TCP segment follows.
+  Data bytes (hex pane) .............. the 2-byte writeUTF length and the readable text: proves there is no encryption.
+
+(d) REAL-LIFE EXAMPLES AND COMPARISONS
+
+6.17 Where this is used in real life
+  - FTP and SFTP: a client logs in, asks for a file by name and the server streams the bytes over
+    TCP (FTP uses TCP port 21 for commands and 20/data for the file). Our protocol is a tiny
+    version: name -> status -> size -> bytes.
+  - A web download (HTTP): the browser sends 'GET /file.pdf', the server answers a status (200 OK /
+    404 Not Found) and a Content-Length header (= our 8-byte size) followed by the bytes. FILE_FOUND
+    is like 200, FILE_NOT_FOUND like 404, UNSUPPORTED_TYPE like 403/415.
+  - Why TCP and not UDP: a file with one lost byte is corrupt. TCP re-sends lost segments by itself;
+    with UDP (Experiment 13) the program must do that.
+
+6.18 TCP versus UDP (comparison)
+                          TCP                                  UDP
+     connection           yes (handshake, close)               no
+     reliability          ACKs, re-send, order kept            none (lost = lost)
+     header               20 bytes or more                     8 bytes
+     speed                slower                               faster
+     used by              HTTP, FTP, SMTP, SSH, our programs   DNS, video calls, games, Experiment 13
+     analogy              phone call                           posting letters
+
+6.19 Why TCP for this experiment
+  Every request and every answer (and, in 10b, every byte of the file) must arrive complete and in order. TCP guarantees this
+  by itself, so the program stays small. The handshake costs a few packets once; after that all messages ride on one connection.
+
 7. VIVA QUESTIONS AND ANSWERS
 -------------------------------------------------------------------------------------
+
 Q1. What is a socket?
 A1. One end of a two-way link between programs, identified by IP address + port number.
 
@@ -573,9 +1000,43 @@ A33. Meaningful names (serverSocket, clientSocket, in, out, requestedName, fileS
      buffer ...) and three small methods: handleRequest() answers one request,
      sendFile() sends the file, isDocumentOrTextFile() checks the extension.
 
-Q34. How do you run it on two different PCs?
-A34. Replace "localhost" in ClientTCP by the server PC's IP address; both on the same
-     network; allow port 3333 in the firewall.
+Q34. How do you run the program between two different computers?
+A34. Start Wireshark on a PC, find the server PC's IP with ipconfig, put that IP in the Socket line
+    of ClientTCP.java (replace 127.0.0.1/localhost) and recompile, allow Java through the firewall
+    on the server PC, start ServerTCP on the server PC first and then ClientTCP on the other PC.
+    Both must be on the same Wi-Fi or Ethernet network.
+
+Q35. What is meant by peer to peer mode in this experiment?
+A35. Two ordinary computers communicate directly with each other, with no central machine. One PC
+    plays the listener (server) role and the other the connector (client) role; either PC could play
+    either role.
+
+Q36. Wireshark or Fiddler? Why did you use Wireshark?
+A36. Wireshark captures every packet on a network card and decodes all layers (Ethernet, IP, TCP,
+    data). Fiddler is only an HTTP/HTTPS proxy and does not see raw TCP sockets like ours, so
+    Wireshark is the correct tool.
+
+Q37. What changes in the capture when you use Wi-Fi/Ethernet instead of loopback?
+A37. The lowest layer is Ethernet II with real source/destination MAC addresses (loopback has only a
+    4-byte Null header); the IP addresses are the real ones of the two PCs, not 127.0.0.1; the MSS
+    in the SYN is about 1460, not 65495. The TCP handshake, Seq/ACK numbers, flags and data are the
+    same.
+
+Q38. What happens to received_notes.txt in a two-PC run, and where do the files live?
+A38. notes.txt stays on the SERVER PC (the server only reads it). The client PC creates
+    received_notes.txt in the folder where ClientTCP was started. Compare them with Get-FileHash
+    (same hash = identical).
+
+Q39. Why did Windows show a firewall pop-up when the server started?
+A39. Windows Defender Firewall blocks incoming connections to a new program until the user allows
+    it. We allow Java (Private/Public network) so that the client on the other PC can reach port
+    3333.
+
+Q40. Difference between a capture filter and a display filter?
+A40. A capture filter (e.g. tcp port 3333, typed before capturing) decides which packets are stored
+    at all. A display filter (e.g. tcp.port == 3333, typed in the green bar) only hides or shows
+    packets already captured. The syntax is different.
+
 =====================================================================================
 END OF GUIDE
 =====================================================================================

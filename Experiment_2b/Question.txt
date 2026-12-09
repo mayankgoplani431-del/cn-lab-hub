@@ -20,6 +20,6 @@ Test: on PC0 open Desktop > Command Prompt and run
     ping 192.168.20.11     (PC2 in the other VLAN, through the router)
 Also check on the switch: show vlan brief / show interfaces trunk.
 
-Files in this folder: Commands.txt (commands to type / paste), the .pkt Packet Tracer file.
+Files in this folder: Guide.txt (click-by-click run-sheet, explanation, viva), Commands.txt (commands to type / paste), Question.txt, the .pkt Packet Tracer file.
 
 NOTE: The first ping may lose one packet (ARP); run it again. Console password: cisco, enable secret: class62. Test: from PC0 ping 192.168.20.11 (other VLAN, replies show TTL 127).

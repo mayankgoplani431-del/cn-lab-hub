@@ -5,10 +5,18 @@ PROBLEM STATEMENT
 -----------------
 To implement client-server communication using TCP Berkeley sockets for exchanging b. File Transfer
 
-HOW TO RUN
-----------
-Open TWO terminal windows (PowerShell or Command Prompt). In BOTH, go to this folder:
-    cd "<path to>\CN_Final_Submission\Experiment_10b"
+OFFICIAL REQUIREMENT (experiment 10 of the list)
+-----------------------------------------------
+Write a program using TCP Berkeley socket primitives for wired /wireless network for following. Demonstrate the packets
+captured traces using Wireshark/Fiddler for traffic analysis tool in peer to peer mode.   Item: File transfer
+
+HOW TO RUN (one PC, loopback 127.0.0.1, port 3333)
+--------------------------------------------------
+Open TWO PowerShell windows inside this folder (File Explorer: click the address bar, type powershell, Enter),
+or use  cd "<path to>\CN_Final_Submission\Experiment_10b"  in each.
+
+Step 0 - create a sample file to send (the folder does not contain one):
+    1..200 | ForEach-Object { "Computer Networks lab line ${_}: TCP file transfer demo" } | Set-Content notes.txt -Encoding ascii
 
 Step 1 - compile once (any one window):
     javac *.java
@@ -19,9 +27,25 @@ Step 2 - Window 1: start the SERVER FIRST (it must be running before the CLIENT)
 Step 3 - Window 2: start the CLIENT:
     java ClientTCP
 
-Before starting, put a text/document file (e.g. test.txt) in this folder. In the CLIENT type its name (e.g. test.txt);
-it is saved as received_test.txt. Images/audio/video are rejected. Type stop to end.
+In the CLIENT type the file name (notes.txt); it is saved as received_notes.txt. photo.png (blocked type) and missing.txt (not found) show the error replies. Type stop to end.
 Close the programs with Ctrl+C if they do not stop by themselves.
 
-Source files in this folder: ClientTCP.java, ServerTCP.java
-(Wireshark_Steps.txt and the .pcapng capture, if present, show how the traffic was captured.)
+WIRESHARK (traces)
+------------------
+Start Wireshark BEFORE the programs, double-click 'Adapter for loopback traffic capture', run Steps 2-3, press Stop,
+then use the display filter   tcp.port == 3333 .  Ready-made capture in this folder: Experiment_10b_capture.pcapng (File > Open).
+
+TWO PCs (wired / wireless, peer to peer)
+----------------------------------------
+Run ServerTCP on PC-1 and ClientTCP on PC-2 on the same Wi-Fi or Ethernet network. On PC-1 find the IP with ipconfig,
+put that IP in the server address of ClientTCP.java (final String SERVER_IP = "localhost";), recompile on PC-2, allow Java through the Windows firewall
+on PC-1, and capture in Wireshark on the 'Wi-Fi' (or 'Ethernet') adapter. Full click-by-click steps: Guide.txt, Section 3, Part B.
+
+FILES IN THIS FOLDER
+--------------------
+  ServerTCP.java                   server, start it FIRST: sends the requested file from its own folder
+  ClientTCP.java                   client: asks for a file name and saves received_<name>
+  Question.txt                     the question and a short how-to-run
+  Experiment_10b_capture.pcapng    ready-made Wireshark capture (29 packets) of this program
+  Guide.txt                        the full step-by-step guide with Wireshark and two-PC steps
+  notes.txt                        NOT in the folder: you create this 11092-byte sample file with Step 0 above

@@ -23,5 +23,8 @@ In the client enter m (number of sequence bits, e.g. 3), then the total number o
 (The server randomly loses some frames/ACKs on purpose, so you will see timeouts and Go-Back-N retransmission.)
 Close the programs with Ctrl+C if they do not stop by themselves.
 
-Source files in this folder: Client_GBN.java, Server_GBN.java
-(Wireshark_Steps.txt and the .pcapng capture, if present, show how the traffic was captured.)
+Files in this folder: Guide.txt, Question.txt, Experiment_6_capture.pcapng.
+Source files: Client_GBN.java, Server_GBN.java
+Wireshark: before starting the server start a capture on "Adapter for loopback traffic capture" (capture filter: tcp port 5000), stop it after the client finishes, display filter: tcp.port == 5000.
+Ready capture in this folder: Experiment_6_capture.pcapng (File > Open in Wireshark).
+Full click-by-click steps, filters and viva questions: Guide.txt

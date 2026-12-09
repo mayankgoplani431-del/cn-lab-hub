@@ -3,62 +3,81 @@
 <div class="ehead"><span class="tag code">Code</span><h1>Experiment 1: Line Coding – Unipolar NRZ, Polar NRZ, NRZ-Inverted, Bipolar, Manchester and Differential Manchester Encoding</h1></div>
 <div class="dl">
  <div class="panel bigdl"><h2>Download</h2>
-  <a class="btn primary" href="../zips/Experiment_1.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download whole folder (ZIP, 8.5 KB)</a>
+  <a class="btn primary" href="../zips/Experiment_1.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download whole folder (ZIP, 10.1 KB)</a>
   <p>One click gets the question, the guide, the code and the source file for this experiment. Unzip and follow <b>Guide.txt</b>.</p></div>
- <div class="panel"><h2>Or pick a single file</h2><div class="files"><div class="frow"><span class="fb g">TXT</span><div class="fn"><b>Guide.txt</b><small>Step-by-step guide + viva &middot; 13.7 KB</small></div><a class="btn ghost sm" href="../Experiment_1/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">C++</span><div class="fn"><b>LineCoding.cpp</b><small>Source code &middot; 8.6 KB</small></div><a class="btn ghost sm" href="../Experiment_1/LineCoding.cpp" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb q">TXT</span><div class="fn"><b>Question.txt</b><small>The question / problem statement &middot; 1.1 KB</small></div><a class="btn ghost sm" href="../Experiment_1/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div></div>
+ <div class="panel"><h2>Or pick a single file</h2><div class="files"><div class="frow"><span class="fb g">TXT</span><div class="fn"><b>Guide.txt</b><small>Step-by-step guide + viva &middot; 18.8 KB</small></div><a class="btn ghost sm" href="../Experiment_1/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">C++</span><div class="fn"><b>LineCoding.cpp</b><small>Source code &middot; 8.6 KB</small></div><a class="btn ghost sm" href="../Experiment_1/LineCoding.cpp" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb q">TXT</span><div class="fn"><b>Question.txt</b><small>The question / problem statement &middot; 1.2 KB</small></div><a class="btn ghost sm" href="../Experiment_1/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div></div>
 </div>
 
 <div class="tabs" role="tablist"><button class="on" data-p="guide">Guide</button><button data-p="question">Question</button><button data-p="code">Code &amp; files</button></div>
-<div class="pane on" id="guide"><div class="reader"><nav class="toc"><h4>Contents</h4><a href="#s1">1. QUESTION (copied from Question.txt)</a><a href="#s2">2. WHAT YOU NEED</a><a href="#s3">3. STEP-BY-STEP</a><a href="#s4">4. WIRESHARK PART</a><a href="#s5">5. COMMON ERRORS AND FIXES</a><a href="#s6">6. EXPLANATION</a><a href="#s7">7. VIVA QUESTIONS AND ANSWERS</a></nav>
+<div class="pane on" id="guide"><div class="reader"><nav class="toc"><h4>Contents</h4><a href="#s1">1. QUESTION</a><a href="#s2">2. WHAT YOU NEED (OPEN THESE FIRST)</a><a href="#s3">3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)</a><a href="#s4">4. EXPECTED RESULT AND CHECKLIST</a><a href="#s5">5. COMMON ERRORS AND FIXES</a><a href="#s6">6. UNDERSTAND THE ASSIGNMENT (HOW WE IMPLEMENTED IT AND THE CONCEPTS)</a><a href="#s7">7. VIVA QUESTIONS AND ANSWERS</a></nav>
  <div class="doc"><div class="bar"><b>Guide.txt</b><div><button class="btn ghost sm" data-wrap="#gt">No wrap</button><button class="btn ghost sm" data-copy="#gt">Copy guide</button><a class="btn ghost sm" href="../Experiment_1/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div>
  <pre class="t" id="gt" data-raw="=====================================================================================
-GUIDE - EXPERIMENT 1 : LINE CODING (Unipolar NRZ, Polar NRZ-L / NRZ-I, Bipolar AMI,
-                       Manchester, Differential Manchester)
+EXPERIMENT 1 - GUIDE
+LINE CODING: Unipolar NRZ, Polar NRZ-L / NRZ-I, Bipolar AMI, Manchester,
+Differential Manchester (C++ program)
 =====================================================================================
 
-1. QUESTION (copied from Question.txt)
+1. QUESTION
 -------------------------------------------------------------------------------------
-To write a program in C++ or Java to implement the following line coding techniques:
-a) Unipolar NRZ and Polar NRZ
-b) NRZ-Inverted and Bipolar Encoding
-c) Manchester Encoding and Differential Manchester Encoding.
+Official list: &quot;Write a program in C++/JAVA to implement - Unipolar NRZ, Polar NRZ,
+NRZ Inverted, Bipolar Encoding, Manchester Encoding and Differential Manchester
+Encoding.&quot;
+
+In this folder (Question.txt) it is split as:
+ a) Unipolar NRZ and Polar NRZ
+ b) NRZ-Inverted and Bipolar Encoding
+ c) Manchester Encoding and Differential Manchester Encoding.
+
+PLAN: one C++ program (LineCoding.cpp) with a menu. You type a technique number and a
+bit string; it draws the voltage-versus-time picture of that technique as text.
+(Language chosen: C++.)
+
+*** No Wireshark in this experiment: it is one standalone program, nothing is sent over
+    a network, so there are no packets to capture and no capture file. ***
 
 
-2. WHAT YOU NEED
+2. WHAT YOU NEED (OPEN THESE FIRST)
 -------------------------------------------------------------------------------------
- - Windows PC with the MinGW C++ compiler (g++). Already installed here:
-   g++ (MinGW.org GCC-6.3.0-1) 6.3.0. Check with:   g++ --version
- - The file in this folder:  LineCoding.cpp  (the only source file)
- - No internet, no Wireshark.
+ - The C++ compiler g++ (MinGW). Check in PowerShell:
 
- *** No Wireshark for this experiment *** (it is a standalone program, nothing is
-     sent over a network, so there is no capture file).
+       g++ --version
+
+   You should see a first line like:  g++ (MinGW.org GCC-6.3.0-1) 6.3.0
+   (any version number is fine; &quot;not recognized&quot; -&gt; see section 5.)
+
+ - Files in this folder (Experiment_1):
+       LineCoding.cpp   the only source file (all 6 techniques + menu)
+       Question.txt     the question and short run instructions
+       Guide.txt        this file
+
+ - How to open PowerShell INSIDE the folder (easiest):
+       open the Experiment_1 folder in File Explorer -&gt; click the address bar at the
+       top -&gt; type  powershell  -&gt; press Enter.
+   A blue PowerShell window opens and its prompt already ends with ...\Experiment_1&gt;
+   Or, from any PowerShell window, type this (put your real folder path in the quotes):
+
+       cd &quot;C:\path\to\Experiment_1&quot;
 
 
-3. STEP-BY-STEP
+3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
 -------------------------------------------------------------------------------------
-Step 1. Open PowerShell and go to this folder. Type (then press Enter):
+Everything below happens in ONE PowerShell window opened inside the folder.
 
-    cd &quot;C:\path\to\Experiment_1&quot;
+Step 1. Open PowerShell inside the folder (see section 2). Check the prompt ends with
+   ...\Experiment_1&gt;   If not, type the cd line from section 2 and press Enter.
 
-   (Shortcut: open the folder in File Explorer, click the address bar, type
-   powershell, press Enter - it opens already inside the folder.)
-   You should see a prompt ending with ...\Experiment_1&gt;
-   (If your copy of the folder is somewhere else, replace the path inside the quotes by
-   the real location of the Experiment_1 folder. &quot;cd&quot; means &quot;change directory&quot;.)
-
-Step 2. Compile. Type:
+Step 2. COMPILE. In the PowerShell window type this line and press Enter:
 
     g++ LineCoding.cpp -o LineCoding.exe
 
-   You should see NOTHING printed (no news is good news) and a new file
-   LineCoding.exe appears. If you see &quot;error:&quot; read section 5.
+   You should see: NOTHING printed (no news is good news). A new file LineCoding.exe
+   now exists in the folder. (If you see &quot;error:&quot; go to section 5.)
 
-Step 3. Run. Type:
+Step 3. RUN. Type this line and press Enter (the .\ is needed in PowerShell):
 
     .\LineCoding.exe
 
-   You should see the menu:
+   You should see the menu and a cursor after &quot;Enter Choice:&quot;:
 
                 **Menu**
         1. Unipolar NRZ
@@ -70,38 +89,30 @@ Step 3. Run. Type:
         7. Exit
         Enter Choice:
 
-   The number in front of each line is the number you type:
-        1 = Unipolar NRZ            2 = Polar NRZ-I          3 = Polar NRZ-L
-        4 = Bipolar (AMI)           5 = Manchester           6 = Differential Manchester
+   The number you type is the one in front of the line:
+        1 = Unipolar NRZ     2 = Polar NRZ-I     3 = Polar NRZ-L
+        4 = Bipolar (AMI)    5 = Manchester      6 = Differential Manchester
         7 = Exit
 
-Step 4. At &quot;Enter Choice:&quot; type a number 1 to 6 and press Enter. At
-   &quot;Enter Binary String:&quot; type the bits, for example   10110010   and press Enter.
-   The program draws the signal as text and shows the menu again.
-   Repeat for every option with the SAME bits so you can compare.
+Step 4. (question part a: Unipolar NRZ) At &quot;Enter Choice:&quot; type 1 and press Enter.
+   At &quot;Enter Binary String:&quot; type the bits (no spaces) and press Enter:
 
-Step 5. To quit type 7 and press Enter - the program ends at once.
+    1
+    10110010
 
-REAL OUTPUT (input bits 10110010 for each option; copied from a real run)
-   (+V row = signal is at +V in that bit; -V row = at -V; 0V row = at zero.
-    Each bit uses 2 characters &quot;__&quot; or two blanks; Manchester uses 4 per bit.)
-
- Option 1  Unipolar NRZ
+   You should see (the menu then appears again):
         Unipolar NRZ:
         Input Bits: 10110010
         Output Signal:
         +V |__  ____    __
         0V |  __    ____  __
 
- Option 2  Polar NRZ-I
-        Polar NRZ-I:
-        Input Bits: 10110010
-        Output Signal:
-        +V |    __      ____
-         0 |
-        -V |____  ______
+Step 5. (part a: Polar NRZ-L) At the menu type 3, Enter, then the same bits:
 
- Option 3  Polar NRZ-L
+    3
+    10110010
+
+   You should see:
         Polar NRZ-L:
         Input Bits: 10110010
         Output Signal:
@@ -109,7 +120,25 @@ REAL OUTPUT (input bits 10110010 for each option; copied from a real run)
          0 |
         -V |  __    ____  __
 
- Option 4  Bipolar Encoding (AMI)
+Step 6. (part b: NRZ-Inverted) type 2, Enter, then the same bits:
+
+    2
+    10110010
+
+   You should see:
+        Polar NRZ-I:
+        Input Bits: 10110010
+        Output Signal:
+        +V |    __      ____
+         0 |
+        -V |____  ______
+
+Step 7. (part b: Bipolar AMI) type 4, Enter, then the same bits:
+
+    4
+    10110010
+
+   You should see:
         Bipolar Encoding:
         Input Bits: 10110010
         Output Signal:
@@ -117,7 +146,12 @@ REAL OUTPUT (input bits 10110010 for each option; copied from a real run)
          0 |  __    ____  __
         -V |    __      __
 
- Option 5  Manchester Encoding
+Step 8. (part c: Manchester) type 5, Enter, then the same bits:
+
+    5
+    10110010
+
+   You should see:
         Manchester Encoding:
         Input Bits: 10110010
         Output Signal:
@@ -125,7 +159,12 @@ REAL OUTPUT (input bits 10110010 for each option; copied from a real run)
          0 |
         -V |  ____    __  ____  __    ____
 
- Option 6  Differential Manchester Encoding
+Step 9. (part c: Differential Manchester) type 6, Enter, then the same bits:
+
+    6
+    10110010
+
+   You should see:
         Differential Manchester Encoding:
         Input Bits: 10110010
         Output Signal:
@@ -133,20 +172,38 @@ REAL OUTPUT (input bits 10110010 for each option; copied from a real run)
          0 |
         -V |    __      ____
 
- Option 7  -&gt; program ends (it does not ask for bits).
+Step 10. (optional, shows the special cases) repeat any option with other bits, e.g.
+   1111 , 0000 , 1010101 :
+     - AMI alternates the 1s (+V, -V, +V...)
+     - NRZ-I stays flat for all 0s
+     - Manchester always has a change in every bit.
+   A wrong menu number (e.g. 9, then bits) prints:  Enter valid choice
 
-   Read the picture column by column: bit 1 is the first 2 characters after the &quot;|&quot;.
-   Example, Unipolar NRZ: bits 1 0 1 1 0 0 1 0 -&gt; &quot;__&quot; on +V for bits 1,3,4,7 and
-   &quot;__&quot; on 0V for bits 2,5,6,8.
+Step 11. EXIT. At &quot;Enter Choice:&quot; type 7 and press Enter. The program ends at once
+   (it does not ask for bits). Show the examiner the six pictures.
 
-   Other inputs to try:  1111  ,  0000  ,  1010101  (AMI alternates the 1s;
-   NRZ-I stays flat for all 0s).
-   If you type a wrong menu number (e.g. 9) the program prints &quot;Enter valid choice&quot;.
+How to READ the pictures: the first 2 characters after the &quot;|&quot; are bit 1, the next 2 are
+bit 2, and so on (Manchester uses 4 characters per bit). A &quot;__&quot; in a row means the line is
+at that voltage (+V, 0, -V) during that bit.
+Example, Unipolar NRZ, bits 1 0 1 1 0 0 1 0: &quot;__&quot; on the +V row for bits 1,3,4,7 and
+&quot;__&quot; on the 0V row for bits 2,5,6,8.
+
+Source for exam: if you need to show the code, open LineCoding.cpp in Notepad or VS Code.
 
 
-4. WIRESHARK PART
+4. EXPECTED RESULT AND CHECKLIST
 -------------------------------------------------------------------------------------
-No Wireshark for this experiment. (Line coding happens inside one program; no packets.)
+Tick these:
+ [ ] g++ LineCoding.cpp -o LineCoding.exe printed nothing and LineCoding.exe exists.
+ [ ] The menu shows 7 lines (6 techniques + Exit).
+ [ ] For bits 10110010 all six pictures equal the ones in Steps 4-9.
+ [ ] Unipolar: only +V and 0V rows used.  Polar NRZ-L: only +V and -V.
+ [ ] NRZ-I: levels for the bits are  - - + - - - + +  (a 1 flips the level).
+ [ ] AMI: the 1s (bits 1,3,4,7) go +V, -V, +V, -V; the 0s sit on the 0 row.
+ [ ] Manchester: every bit has a change in the middle (1 = high then low, 0 = low then high).
+ [ ] Option 7 exits at once.
+Show the examiner: the code, the six outputs for the same bits, and say there is no
+Wireshark capture because no packets are involved.
 
 
 5. COMMON ERRORS AND FIXES
@@ -156,234 +213,301 @@ No Wireshark for this experiment. (Line coding happens inside one program; no pa
    or open a terminal where g++ works (try &quot;Git Bash&quot; or MSYS2).
  - &#x27;LineCoding.exe&#x27; is not recognized -&gt; In PowerShell you MUST put .\ in front:
        .\LineCoding.exe
- - &quot;cannot open output file LineCoding.exe: Permission denied&quot; -&gt; the program is
-   still running in another window. Close it (type 7) and compile again.
- - Weird picture / misaligned output -&gt; use a fixed-width font (the PowerShell
-   window is fine); do not paste the output into a proportional font editor.
- - Non-binary characters: the program does not check; type only 0 and 1.
-   Letters or spaces in the bit string give meaningless pictures.
- - You typed bits with spaces (&quot;1 0 1 1&quot;) -&gt; cin reads only up to the first space;
-   type them together: 1011.
+ - &quot;cannot open output file LineCoding.exe: Permission denied&quot; -&gt; the program is still
+   running in another window. Close it (type 7) and compile again.
+ - &quot;No such file&quot; for LineCoding.cpp -&gt; PowerShell is not inside the Experiment_1 folder;
+   run the cd line from section 2 (or  dir  to see the files).
+ - Weird picture / misaligned output -&gt; use a fixed-width font (the PowerShell window is
+   fine); do not paste the output into a proportional-font editor.
+ - Non-binary characters: the program does not check; type only 0 and 1. Letters or spaces
+   in the bit string give meaningless pictures.
+ - You typed bits with spaces (&quot;1 0 1 1&quot;) -&gt; cin reads only up to the first space; type
+   them together: 1011.
  - Typing a letter (not a number) at &quot;Enter Choice:&quot; makes the program stop.
 
 
-6. EXPLANATION
+6. UNDERSTAND THE ASSIGNMENT (HOW WE IMPLEMENTED IT AND THE CONCEPTS)
 -------------------------------------------------------------------------------------
-What does the question mean?
-   Computers hold data as bits (0 and 1). A wire can only carry voltage. LINE CODING
-   is the rule that says which voltage represents which bit. The program takes a
-   string of bits and draws the voltage-vs-time picture for six different rules.
-   Think of it as Morse code with a flashlight: different &quot;languages&quot; for the same
-   message.
+(a) THE CONCEPT FROM ZERO
+   Computers hold data as bits (0 and 1). A wire can only carry voltage. LINE CODING is
+   the rule that says which voltage represents which bit. Think of Morse code with a
+   flashlight: different &quot;languages&quot; for the same message. The program takes a string
+   of bits and draws the voltage-versus-time picture for six different rules.
 
-The six techniques (using bits 10110010) :
+   Words you need:
+     - bit time: the time one bit lasts on the wire.
+     - DC component: the average voltage. If it is not zero it wastes power and cannot
+       pass through transformers/capacitors.
+     - synchronisation (clock): the receiver must know when one bit ends and the next
+       starts. A long flat line gives it nothing to count.
+     - bit rate = bits per second; baud rate = signal changes (signal elements) per second.
+     - self-clocking: the signal itself carries the clock (a change in every bit).
 
- a) Unipolar NRZ : 1 = +V, 0 = 0 V. Only one polarity. &quot;NRZ&quot; = Non-Return-to-Zero:
-    the signal does not drop to zero in the middle of a bit.
-    Problem: long run of 0s = flat line, no way to tell how many bits; and a DC
-    component (average not zero) wastes power.
+   The six techniques, using the bits 10110010:
 
- b) Polar NRZ-L (Level) : 1 = +V, 0 = -V. The LEVEL gives the bit.
-    Both polarities -&gt; average near zero. Still, long run of equal bits = flat line
-    -&gt; receiver clock may lose sync.
+   a) UNIPOLAR NRZ: 1 = +V, 0 = 0 V. Only one polarity. NRZ = Non-Return-to-Zero: the
+      signal does not drop to zero in the middle of a bit.
+      Problem: a long run of 0s = flat line (no way to count bits), and a DC component.
 
- c) Polar NRZ-I (Inverted) : a 1 makes the level FLIP, a 0 keeps the level. The
-    information is in the TRANSITIONS. Start level is +V in the program.
-    Trace for 10110010: 1 flip(-), 0 stay(-), 1 flip(+), 1 flip(-), 0 (-), 0 (-),
-    1 flip(+), 0 (+)  -&gt; levels  - - + - - - + +
-    Matches the output: +V row has &quot;__&quot; at bits 3, 7, 8.
-    Long runs of 1s are fine (keep flipping), long runs of 0s are still flat.
+   b) POLAR NRZ-L (Level): 1 = +V, 0 = -V. The LEVEL gives the bit. Two polarities -&gt;
+      average near zero. Still a long run of equal bits = flat line -&gt; clock may be lost.
 
- d) Bipolar AMI (Alternate Mark Inversion) : 0 = zero volts; 1 (&quot;mark&quot;) alternates
-    +V, -V, +V, -V... so there is never a DC build-up and an error shows as two
-    equal-polarity 1s in a row.
-    For 10110010 the 1s are at bits 1,3,4,7 -&gt; +, -, +, - . Output: +V at bits
-    1 and 4, -V at bits 3 and 7, zero at the 0 bits.
+   c) POLAR NRZ-I (Inverted): a 1 makes the level FLIP, a 0 keeps the level. The
+      information is in the TRANSITIONS. Start level is +V in this program.
+      Trace for 10110010: 1 flip(-), 0 stay(-), 1 flip(+), 1 flip(-), 0 (-), 0 (-),
+      1 flip(+), 0 (+)  -&gt; levels  - - + - - - + +
+      Matches the output: the +V row has &quot;__&quot; at bits 3, 7, 8.
+      Long runs of 1s are fine (keep flipping); long runs of 0s are still flat.
 
- e) Manchester : every bit has a transition IN THE MIDDLE, so the signal carries
-    its own clock (self-synchronising). In this program:
-    1 = high then low (&quot;__  &quot; on the +V row), 0 = low then high (&quot;  __&quot; on +V row).
-    Needs twice the bandwidth of NRZ (two signal changes per bit).
-    (Books differ: some define 1 as low-to-high instead. Say which convention you
-    use - the program uses 1 = high-to-low.)
+   d) BIPOLAR AMI (Alternate Mark Inversion): 0 = zero volts; every 1 (&quot;mark&quot;) alternates
+      +V, -V, +V, -V... so there is never a DC build-up, and an error shows as two 1s of
+      equal polarity in a row. For 10110010 the 1s are at bits 1,3,4,7 -&gt; +, -, +, -.
+      Output: +V at bits 1 and 4, -V at bits 3 and 7, zero at the 0 bits.
 
- f) Differential Manchester : always a mid-bit transition (clock). The bit is
-    decided by the transition at the START of the bit: 0 = transition at the start,
-    1 = no transition at the start. Used in Token Ring.
-    In THIS program the picture draws one 2-character cell per bit (the level at the
-    start of the bit); the code walks a flag &quot;upperHalf&quot;: for a 0 it flips the flag
-    first, it draws, then flips it again (the mid-bit flip). So the printed picture
-    is a simplified version of the real waveform.
+   e) MANCHESTER: every bit has a transition IN THE MIDDLE, so the signal carries its own
+      clock. In this program 1 = high then low (&quot;__  &quot; on the +V row), 0 = low then high
+      (&quot;  __&quot; on the +V row). Needs twice the bandwidth of NRZ (two signal changes per
+      bit). (Books differ: some define 1 as low-to-high. Say which convention you use -
+      this program uses 1 = high-to-low.)
 
-How the code works (LineCoding.cpp):
- - Global variables  choice (menu number) and inputbin (the typed bit string).
- - main() has  while (choice != 7)  loop: prints the menu, reads choice (7 =
-   leave the loop at once), reads inputbin with cin, then  switch (choice)  calls the
-   matching function.
- - Each function loops  for (char bit : inputbin)  and prints &quot;__&quot; or two spaces:
-   it prints the +V row first, then the (0) row, then the -V row. Drawing a row
-   at a time (not bit by bit) is how a text screen can show a 2-D picture.
- - unipolarNRZ()  : &#x27;1&#x27; on +V row, &#x27;0&#x27; on 0V row.
- - polarNRZL()    : &#x27;1&#x27; on +V row, &#x27;0&#x27; on -V row.
- - polarNRZI()    : a bool  level  (true = +V) is flipped whenever bit is &#x27;1&#x27;; the
-                    loop is run twice (once per row) starting from +V each time.
- - bipolar()      : a bool  positive  toggles after every &#x27;1&#x27;.
- - manchester()   : prints 4 characters per bit (&quot;__  &quot; or &quot;  __&quot;).
- - diffmanchester(): the  upperHalf  flag described above.
+   f) DIFFERENTIAL MANCHESTER: always a mid-bit transition (clock). The bit is decided by
+      the transition at the START of the bit: 0 = transition at the start, 1 = no
+      transition at the start. Used in Token Ring.
+      In THIS program the picture draws one 2-character cell per bit (the level at the
+      start of the bit): for a 0 the code flips the flag first, draws, then flips it again
+      (the mid-bit flip). So the printed picture is a simplified version of the real
+      waveform.
 
-What the output means: a &quot;__&quot; mark sitting in a row = the line is at that voltage
-   during that bit time. Compare options 1 and 3: same pattern but the 0 bits are on
-   0V (option 1) or -V (option 3).
 
-What we did: wrote one C++ program with a menu, compiled it with g++, ran each
-   option with the bit string 10110010 and checked the pictures against the rules
-   above. No network is used, so there is no Wireshark.
+(b) HOW WE IMPLEMENTED IT (LineCoding.cpp)
+   - Global variables: choice (the menu number) and inputbin (the typed bit string).
+   - main() has  while (choice != 7): prints the menu, reads choice (7 = leave the loop at
+     once), reads inputbin with cin, then  switch (choice)  calls the matching function.
+     A wrong number goes to  default  and prints &quot;Enter valid choice&quot;.
+   - Each function loops  for (char bit : inputbin)  (visits each typed character) and
+     prints &quot;__&quot; or two blanks. It prints the +V row first, then the 0 row, then the -V
+     row. Drawing a row at a time (not bit by bit) is how a text screen shows a 2-D
+     picture (a console prints left-to-right, top-to-bottom).
+   - unipolarNRZ(): &#x27;1&#x27; on the +V row, &#x27;0&#x27; on the 0V row.
+   - polarNRZL(): &#x27;1&#x27; on the +V row, &#x27;0&#x27; on the -V row.
+   - polarNRZI(): a bool  level  (true = +V) is flipped whenever the bit is &#x27;1&#x27;; the loop
+     is run twice (once per row) starting from +V each time.
+   - bipolar(): a bool  positive  toggles after every &#x27;1&#x27;.
+   - manchester(): prints 4 characters per bit (&quot;__  &quot; or &quot;  __&quot;).
+   - diffmanchester(): the  upperHalf  flag described in f).
+
+(c) WHAT THE OUTPUT PROVES
+   A &quot;__&quot; sitting in a row = the line is at that voltage during that bit time. Compare
+   options 1 and 3: the same pattern for the 1s, but the 0 bits are on 0V (option 1) or on
+   -V (option 3). Comparing 2 and 3 shows that NRZ-I moves only on 1s while NRZ-L follows
+   the bit value. Comparing 5 with 3 shows that Manchester has two half-bit levels per bit.
+
+(d) COMPARISON TABLE
+        Scheme            DC component   Clock recovery        Bandwidth     Used in
+        Unipolar NRZ      yes (bad)      poor (long 0s/1s)     low           simple logic
+        Polar NRZ-L       small          poor                  low           RS-232 style
+        NRZ-I             small          ok for 1s, bad 0s     low           USB, FDDI
+        Bipolar AMI       none           ok for 1s, bad 0s     low           T1 lines
+        Manchester        none           excellent             2 x NRZ       10 Mbps Ethernet
+        Diff. Manchester  none           excellent             2 x NRZ       Token Ring
+   Real life: Ethernet 10BASE-T uses Manchester so every bit carries its own clock; 100 Mbps
+   links use other codes (4B/5B + MLT-3) to save bandwidth.
+
+   What we did: wrote one C++ program with a menu, compiled it with g++, ran each option
+   with the bit string 10110010 and checked the pictures against the rules above. No
+   network is used, so there is no Wireshark.
 
 
 7. VIVA QUESTIONS AND ANSWERS
 -------------------------------------------------------------------------------------
-Q1. What is line coding?
-A1. Converting digital data (bits) into a digital signal (voltage levels) for
-    transmission on a line.
+ Q1. What is line coding?
+ A1. Converting digital data (bits) into a digital signal (voltage levels) for
+     transmission on a line.
 
-Q2. What does NRZ stand for?
-A2. Non-Return-to-Zero: the voltage does not go back to zero inside a bit period.
+ Q2. What does NRZ stand for?
+ A2. Non-Return-to-Zero: the voltage does not go back to zero inside a bit period.
 
-Q3. Difference between unipolar and polar?
-A3. Unipolar uses one polarity (0 V and +V). Polar uses two (+V and -V).
-    Polar has a lower DC component.
+ Q3. Difference between unipolar and polar?
+ A3. Unipolar uses one polarity (0 V and +V). Polar uses two (+V and -V). Polar has a
+     lower DC component.
 
-Q4. What is a DC component and why is it bad?
-A4. A non-zero average voltage. It cannot pass through transformers/capacitors
-    and wastes power.
+ Q4. What is a DC component and why is it bad?
+ A4. A non-zero average voltage. It cannot pass through transformers/capacitors and wastes
+     power.
 
-Q5. NRZ-L vs NRZ-I?
-A5. NRZ-L: level gives the bit (1=+V, 0=-V). NRZ-I: a 1 inverts the level, a 0 keeps
-    it; the bit is given by a transition, not the level.
+ Q5. NRZ-L vs NRZ-I?
+ A5. NRZ-L: level gives the bit (1=+V, 0=-V). NRZ-I: a 1 inverts the level, a 0 keeps it;
+     the bit is given by a transition, not the level.
 
-Q6. In NRZ-I, which bit causes a change?
-A6. Bit 1 (in this program). 0 = no change.
+ Q6. In NRZ-I, which bit causes a change?
+ A6. Bit 1 (in this program). 0 = no change.
 
-Q7. What is the main problem of NRZ codes?
-A7. Loss of synchronisation: a long run of identical bits gives a flat signal, so the
-    receiver cannot count bits.
+ Q7. What is the main problem of NRZ codes?
+ A7. Loss of synchronisation: a long run of identical bits gives a flat signal, so the
+     receiver cannot count bits.
 
-Q8. What is bipolar AMI?
-A8. Alternate Mark Inversion. 0 = zero volts; 1s alternate between +V and -V.
+ Q8. What is bipolar AMI?
+ A8. Alternate Mark Inversion. 0 = zero volts; 1s alternate between +V and -V.
 
-Q9. Advantage of AMI?
-A9. No DC component, and violations of the alternation help detect errors.
-    Weakness: a long run of 0s is still a flat line (fixed by B8ZS/HDB3).
+ Q9. Advantage of AMI?
+ A9. No DC component, and violations of the alternation help detect errors. Weakness: a
+     long run of 0s is still a flat line (fixed by B8ZS/HDB3).
 
-Q10. What is Manchester coding?
-A10. Each bit has a mid-bit transition; direction of transition gives the bit. In
-     this program 1 = high-to-low, 0 = low-to-high.
+ Q10. What is Manchester coding?
+ A10. Each bit has a mid-bit transition; the direction of the transition gives the bit. In
+      this program 1 = high-to-low, 0 = low-to-high.
 
-Q11. Why is Manchester called self-clocking?
-A11. Because there is a transition in every bit, the receiver can extract the clock.
+ Q11. Why is Manchester called self-clocking?
+ A11. Because there is a transition in every bit, the receiver can extract the clock.
 
-Q12. Drawback of Manchester?
-A12. Needs double bandwidth (baud rate = 2 x bit rate).
+ Q12. Drawback of Manchester?
+ A12. Needs double bandwidth (baud rate = 2 x bit rate).
 
-Q13. Where is Manchester used?
-A13. 10 Mbps classic Ethernet (IEEE 802.3).
+ Q13. Where is Manchester used?
+ A13. 10 Mbps classic Ethernet (IEEE 802.3).
 
-Q14. How does Differential Manchester work?
-A14. Always a mid-bit transition for the clock. A 0 has an extra transition at the start
-     of the bit, a 1 has none.
+ Q14. How does Differential Manchester work?
+ A14. Always a mid-bit transition for the clock. A 0 has an extra transition at the start of
+      the bit, a 1 has none.
 
-Q15. Which codes have mid-bit transition for every bit?
-A15. Manchester and Differential Manchester.
+ Q15. Which codes have a mid-bit transition for every bit?
+ A15. Manchester and Differential Manchester.
 
-Q16. Which codes are &quot;differential&quot;/transition-based?
-A16. NRZ-I and Differential Manchester (bit decided by a change, so wiring polarity
-     swap does not matter).
+ Q16. Which codes are &quot;differential&quot;/transition-based?
+ A16. NRZ-I and Differential Manchester (the bit is decided by a change, so a wiring
+      polarity swap does not matter).
 
-Q17. What is the signal for 1011 in Unipolar NRZ?
-A17. +V, 0, +V, +V.
+ Q17. What is the signal for 1011 in Unipolar NRZ?
+ A17. +V, 0, +V, +V.
 
-Q18. Signal for 1011 in AMI?
-A18. +V, 0, -V, +V.
+ Q18. Signal for 1011 in AMI?
+ A18. +V, 0, -V, +V.
 
-Q19. Signal for 0110 in NRZ-L?
-A19. -V, +V, +V, -V.
+ Q19. Signal for 0110 in NRZ-L?
+ A19. -V, +V, +V, -V.
 
-Q20. Bit rate vs baud (signal) rate?
-A20. Bit rate = bits per second. Baud = signal changes per second. In Manchester baud is
-     up to twice the bit rate.
+ Q20. Bit rate vs baud (signal) rate?
+ A20. Bit rate = bits per second. Baud = signal changes per second. In Manchester the baud
+      rate is up to twice the bit rate.
 
-Q21. In the program what does  for (char bit : inputbin)  do?
-A21. Visits each character of the string one by one.
+ Q21. In the program what does  for (char bit : inputbin)  do?
+ A21. Visits each character of the string one by one.
 
-Q22. Why is the +V row printed separately from the -V row?
-A22. A console prints left-to-right, top-to-bottom, so each row is printed in its own
-     pass over the bits.
+ Q22. Why is the +V row printed separately from the -V row?
+ A22. A console prints left-to-right, top-to-bottom, so each row is printed in its own pass
+      over the bits.
 
-Q23. How does the program handle NRZ-I memory of the previous level?
-A23. With a bool variable level (true = +V) updated after every bit; reset to true before
-     the second pass.
+ Q23. How does the program handle the NRZ-I memory of the previous level?
+ A23. With a bool variable level (true = +V) updated after every bit; reset to true before
+      the second pass.
 
-Q24. What happens if the user types a number other than 1 to 7?
-A24. The switch default prints &quot;Enter valid choice&quot;.
+ Q24. What happens if the user types a number other than 1 to 7?
+ A24. The switch default prints &quot;Enter valid choice&quot;.
 
-Q25. Why does option 7 still ask for a bit string?
-A25. The program reads choice and string together before the switch; just a design choice.
+ Q25. Does option 7 ask for a bit string?
+ A25. No. The program tests  choice == 7  right after reading the choice and leaves the
+      loop at once.
 
-Q26. Which scheme is best for a clock recovery and why?
-A26. Manchester/Differential Manchester: guaranteed transition in every bit.
+ Q26. Which scheme is best for clock recovery and why?
+ A26. Manchester/Differential Manchester: guaranteed transition in every bit.
 
-Q27. Why is NRZ-I better than NRZ-L when wires may be swapped?
-A27. NRZ-I depends on changes, not absolute levels, so inverting the polarity of the pair
-     does not change the data.
+ Q27. Why is NRZ-I better than NRZ-L when wires may be swapped?
+ A27. NRZ-I depends on changes, not absolute levels, so inverting the polarity of the pair
+      does not change the data.
 
-Q28. Is line coding the same as modulation?
-A28. No. Line coding: digital data -&gt; digital signal (baseband). Modulation: data -&gt; analog
-     carrier (AM/FM/PSK).
+ Q28. Is line coding the same as modulation?
+ A28. No. Line coding: digital data -&gt; digital signal (baseband). Modulation: data -&gt;
+      analog carrier (AM/FM/PSK).
+
+ Q29. NRZ-I output for 1111 and for 0000?
+ A29. 1111 flips every bit: - + - + (starting at +V). 0000 never changes: stays at +V.
+
+ Q30. What are B8ZS and HDB3?
+ A30. Scrambling rules that replace long runs of zeros in AMI with special patterns
+      (violations) so the line keeps changing and the clock is kept (North America / Europe).
+
+ Q31. What does &quot;bipolar&quot; mean here, is it the same as &quot;polar&quot;?
+ A31. No. Polar = two levels (+V, -V) for 0/1. Bipolar (AMI) = three levels; 0 = 0 V and the
+      1s alternate +V/-V.
+
+ Q32. Which scheme needs the most bandwidth and why?
+ A32. Manchester / Differential Manchester: two signal changes per bit, so twice the
+      bandwidth of NRZ for the same bit rate.
+
+ Q33. Why is there no Wireshark capture in this experiment?
+ A33. Line coding is the voltage pattern on a wire; the program only draws it on screen, no
+      packet is sent on any network.
+
+ Q34. What is the difference between NRZ and RZ?
+ A34. RZ (Return-to-Zero) returns to 0 V in the middle of the bit; NRZ stays at its level for
+      the whole bit time.
+
+ Q35. Which languages can the experiment be done in?
+ A35. C++ or Java (the question allows both); we used C++ with g++.
 "><span class="rule"></span>
-GUIDE - EXPERIMENT 1 : LINE CODING (Unipolar NRZ, Polar NRZ-L / NRZ-I, Bipolar AMI,
-                       Manchester, Differential Manchester)
+EXPERIMENT 1 - GUIDE
+LINE CODING: Unipolar NRZ, Polar NRZ-L / NRZ-I, Bipolar AMI, Manchester,
+Differential Manchester (C++ program)
 <span class="rule"></span>
 
-<span class="h" id="s1">1. QUESTION (copied from Question.txt)</span>
-To write a program in C++ or Java to implement the following line coding techniques:
-a) Unipolar NRZ and Polar NRZ
-b) NRZ-Inverted and Bipolar Encoding
-c) Manchester Encoding and Differential Manchester Encoding.
+<span class="h" id="s1">1. QUESTION</span>
+Official list: &quot;Write a program in C++/JAVA to implement - Unipolar NRZ, Polar NRZ,
+NRZ Inverted, Bipolar Encoding, Manchester Encoding and Differential Manchester
+Encoding.&quot;
+
+In this folder (Question.txt) it is split as:
+ a) Unipolar NRZ and Polar NRZ
+ b) NRZ-Inverted and Bipolar Encoding
+ c) Manchester Encoding and Differential Manchester Encoding.
+
+PLAN: one C++ program (LineCoding.cpp) with a menu. You type a technique number and a
+bit string; it draws the voltage-versus-time picture of that technique as text.
+(Language chosen: C++.)
+
+*** No Wireshark in this experiment: it is one standalone program, nothing is sent over
+    a network, so there are no packets to capture and no capture file. ***
 
 
-<span class="h" id="s2">2. WHAT YOU NEED</span>
- - Windows PC with the MinGW C++ compiler (g++). Already installed here:
-   g++ (MinGW.org GCC-6.3.0-1) 6.3.0. Check with:   g++ --version
- - The file in this folder:  LineCoding.cpp  (the only source file)
- - No internet, no Wireshark.
+<span class="h" id="s2">2. WHAT YOU NEED (OPEN THESE FIRST)</span>
+ - The C++ compiler g++ (MinGW). Check in PowerShell:
 
- *** No Wireshark for this experiment *** (it is a standalone program, nothing is
-     sent over a network, so there is no capture file).
+       g++ --version
+
+   You should see a first line like:  g++ (MinGW.org GCC-6.3.0-1) 6.3.0
+   (any version number is fine; &quot;not recognized&quot; -&gt; see section 5.)
+
+ - Files in this folder (Experiment_1):
+       LineCoding.cpp   the only source file (all 6 techniques + menu)
+       Question.txt     the question and short run instructions
+       Guide.txt        this file
+
+ - How to open PowerShell INSIDE the folder (easiest):
+       open the Experiment_1 folder in File Explorer -&gt; click the address bar at the
+       top -&gt; type  powershell  -&gt; press Enter.
+   A blue PowerShell window opens and its prompt already ends with ...\Experiment_1&gt;
+   Or, from any PowerShell window, type this (put your real folder path in the quotes):
+
+       cd &quot;C:\path\to\Experiment_1&quot;
 
 
-<span class="h" id="s3">3. STEP-BY-STEP</span>
-<span class="st">Step 1. Open PowerShell and go to this folder. Type (then press Enter):</span>
+<span class="h" id="s3">3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)</span>
+Everything below happens in ONE PowerShell window opened inside the folder.
 
-    cd &quot;C:\path\to\Experiment_1&quot;
+<span class="st">Step 1. Open PowerShell inside the folder (see section 2). Check the prompt ends with</span>
+   ...\Experiment_1&gt;   If not, type the cd line from section 2 and press Enter.
 
-   (Shortcut: open the folder in File Explorer, click the address bar, type
-   powershell, press Enter - it opens already inside the folder.)
-   You should see a prompt ending with ...\Experiment_1&gt;
-   (If your copy of the folder is somewhere else, replace the path inside the quotes by
-   the real location of the Experiment_1 folder. &quot;cd&quot; means &quot;change directory&quot;.)
-
-<span class="st">Step 2. Compile. Type:</span>
+<span class="st">Step 2. COMPILE. In the PowerShell window type this line and press Enter:</span>
 
     g++ LineCoding.cpp -o LineCoding.exe
 
-   You should see NOTHING printed (no news is good news) and a new file
-   LineCoding.exe appears. If you see &quot;error:&quot; read section 5.
+   You should see: NOTHING printed (no news is good news). A new file LineCoding.exe
+   now exists in the folder. (If you see &quot;error:&quot; go to section 5.)
 
-<span class="st">Step 3. Run. Type:</span>
+<span class="st">Step 3. RUN. Type this line and press Enter (the .\ is needed in PowerShell):</span>
 
     .\LineCoding.exe
 
-   You should see the menu:
+   You should see the menu and a cursor after &quot;Enter Choice:&quot;:
 
                 **Menu**
         1. Unipolar NRZ
@@ -395,38 +519,30 @@ c) Manchester Encoding and Differential Manchester Encoding.
         7. Exit
         Enter Choice:
 
-   The number in front of each line is the number you type:
-        1 = Unipolar NRZ            2 = Polar NRZ-I          3 = Polar NRZ-L
-        4 = Bipolar (AMI)           5 = Manchester           6 = Differential Manchester
+   The number you type is the one in front of the line:
+        1 = Unipolar NRZ     2 = Polar NRZ-I     3 = Polar NRZ-L
+        4 = Bipolar (AMI)    5 = Manchester      6 = Differential Manchester
         7 = Exit
 
-<span class="st">Step 4. At &quot;Enter Choice:&quot; type a number 1 to 6 and press Enter. At</span>
-   &quot;Enter Binary String:&quot; type the bits, for example   10110010   and press Enter.
-   The program draws the signal as text and shows the menu again.
-   Repeat for every option with the SAME bits so you can compare.
+<span class="st">Step 4. (question part a: Unipolar NRZ) At &quot;Enter Choice:&quot; type 1 and press Enter.</span>
+   At &quot;Enter Binary String:&quot; type the bits (no spaces) and press Enter:
 
-<span class="st">Step 5. To quit type 7 and press Enter - the program ends at once.</span>
+    1
+    10110010
 
-REAL OUTPUT (input bits 10110010 for each option; copied from a real run)
-   (+V row = signal is at +V in that bit; -V row = at -V; 0V row = at zero.
-    Each bit uses 2 characters &quot;__&quot; or two blanks; Manchester uses 4 per bit.)
-
- Option 1  Unipolar NRZ
+   You should see (the menu then appears again):
         Unipolar NRZ:
         Input Bits: 10110010
         Output Signal:
         +V |__  ____    __
         0V |  __    ____  __
 
- Option 2  Polar NRZ-I
-        Polar NRZ-I:
-        Input Bits: 10110010
-        Output Signal:
-        +V |    __      ____
-         0 |
-        -V |____  ______
+<span class="st">Step 5. (part a: Polar NRZ-L) At the menu type 3, Enter, then the same bits:</span>
 
- Option 3  Polar NRZ-L
+    3
+    10110010
+
+   You should see:
         Polar NRZ-L:
         Input Bits: 10110010
         Output Signal:
@@ -434,7 +550,25 @@ REAL OUTPUT (input bits 10110010 for each option; copied from a real run)
          0 |
         -V |  __    ____  __
 
- Option 4  Bipolar Encoding (AMI)
+<span class="st">Step 6. (part b: NRZ-Inverted) type 2, Enter, then the same bits:</span>
+
+    2
+    10110010
+
+   You should see:
+        Polar NRZ-I:
+        Input Bits: 10110010
+        Output Signal:
+        +V |    __      ____
+         0 |
+        -V |____  ______
+
+<span class="st">Step 7. (part b: Bipolar AMI) type 4, Enter, then the same bits:</span>
+
+    4
+    10110010
+
+   You should see:
         Bipolar Encoding:
         Input Bits: 10110010
         Output Signal:
@@ -442,7 +576,12 @@ REAL OUTPUT (input bits 10110010 for each option; copied from a real run)
          0 |  __    ____  __
         -V |    __      __
 
- Option 5  Manchester Encoding
+<span class="st">Step 8. (part c: Manchester) type 5, Enter, then the same bits:</span>
+
+    5
+    10110010
+
+   You should see:
         Manchester Encoding:
         Input Bits: 10110010
         Output Signal:
@@ -450,7 +589,12 @@ REAL OUTPUT (input bits 10110010 for each option; copied from a real run)
          0 |
         -V |  ____    __  ____  __    ____
 
- Option 6  Differential Manchester Encoding
+<span class="st">Step 9. (part c: Differential Manchester) type 6, Enter, then the same bits:</span>
+
+    6
+    10110010
+
+   You should see:
         Differential Manchester Encoding:
         Input Bits: 10110010
         Output Signal:
@@ -458,19 +602,37 @@ REAL OUTPUT (input bits 10110010 for each option; copied from a real run)
          0 |
         -V |    __      ____
 
- Option 7  -&gt; program ends (it does not ask for bits).
+<span class="st">Step 10. (optional, shows the special cases) repeat any option with other bits, e.g.</span>
+   1111 , 0000 , 1010101 :
+     - AMI alternates the 1s (+V, -V, +V...)
+     - NRZ-I stays flat for all 0s
+     - Manchester always has a change in every bit.
+   A wrong menu number (e.g. 9, then bits) prints:  Enter valid choice
 
-   Read the picture column by column: bit 1 is the first 2 characters after the &quot;|&quot;.
-   Example, Unipolar NRZ: bits 1 0 1 1 0 0 1 0 -&gt; &quot;__&quot; on +V for bits 1,3,4,7 and
-   &quot;__&quot; on 0V for bits 2,5,6,8.
+<span class="st">Step 11. EXIT. At &quot;Enter Choice:&quot; type 7 and press Enter. The program ends at once</span>
+   (it does not ask for bits). Show the examiner the six pictures.
 
-   Other inputs to try:  1111  ,  0000  ,  1010101  (AMI alternates the 1s;
-   NRZ-I stays flat for all 0s).
-   If you type a wrong menu number (e.g. 9) the program prints &quot;Enter valid choice&quot;.
+How to READ the pictures: the first 2 characters after the &quot;|&quot; are bit 1, the next 2 are
+bit 2, and so on (Manchester uses 4 characters per bit). A &quot;__&quot; in a row means the line is
+at that voltage (+V, 0, -V) during that bit.
+Example, Unipolar NRZ, bits 1 0 1 1 0 0 1 0: &quot;__&quot; on the +V row for bits 1,3,4,7 and
+&quot;__&quot; on the 0V row for bits 2,5,6,8.
+
+Source for exam: if you need to show the code, open LineCoding.cpp in Notepad or VS Code.
 
 
-<span class="h" id="s4">4. WIRESHARK PART</span>
-No Wireshark for this experiment. (Line coding happens inside one program; no packets.)
+<span class="h" id="s4">4. EXPECTED RESULT AND CHECKLIST</span>
+Tick these:
+ [ ] g++ LineCoding.cpp -o LineCoding.exe printed nothing and LineCoding.exe exists.
+ [ ] The menu shows 7 lines (6 techniques + Exit).
+ [ ] For bits 10110010 all six pictures equal the ones in Steps 4-9.
+ [ ] Unipolar: only +V and 0V rows used.  Polar NRZ-L: only +V and -V.
+ [ ] NRZ-I: levels for the bits are  - - + - - - + +  (a 1 flips the level).
+ [ ] AMI: the 1s (bits 1,3,4,7) go +V, -V, +V, -V; the 0s sit on the 0 row.
+ [ ] Manchester: every bit has a change in the middle (1 = high then low, 0 = low then high).
+ [ ] Option 7 exits at once.
+Show the examiner: the code, the six outputs for the same bits, and say there is no
+Wireshark capture because no packets are involved.
 
 
 <span class="h" id="s5">5. COMMON ERRORS AND FIXES</span>
@@ -479,187 +641,235 @@ No Wireshark for this experiment. (Line coding happens inside one program; no pa
    or open a terminal where g++ works (try &quot;Git Bash&quot; or MSYS2).
  - &#x27;LineCoding.exe&#x27; is not recognized -&gt; In PowerShell you MUST put .\ in front:
        .\LineCoding.exe
- - &quot;cannot open output file LineCoding.exe: Permission denied&quot; -&gt; the program is
-   still running in another window. Close it (type 7) and compile again.
- - Weird picture / misaligned output -&gt; use a fixed-width font (the PowerShell
-   window is fine); do not paste the output into a proportional font editor.
- - Non-binary characters: the program does not check; type only 0 and 1.
-   Letters or spaces in the bit string give meaningless pictures.
- - You typed bits with spaces (&quot;1 0 1 1&quot;) -&gt; cin reads only up to the first space;
-   type them together: 1011.
+ - &quot;cannot open output file LineCoding.exe: Permission denied&quot; -&gt; the program is still
+   running in another window. Close it (type 7) and compile again.
+ - &quot;No such file&quot; for LineCoding.cpp -&gt; PowerShell is not inside the Experiment_1 folder;
+   run the cd line from section 2 (or  dir  to see the files).
+ - Weird picture / misaligned output -&gt; use a fixed-width font (the PowerShell window is
+   fine); do not paste the output into a proportional-font editor.
+ - Non-binary characters: the program does not check; type only 0 and 1. Letters or spaces
+   in the bit string give meaningless pictures.
+ - You typed bits with spaces (&quot;1 0 1 1&quot;) -&gt; cin reads only up to the first space; type
+   them together: 1011.
  - Typing a letter (not a number) at &quot;Enter Choice:&quot; makes the program stop.
 
 
-<span class="h" id="s6">6. EXPLANATION</span>
-What does the question mean?
-   Computers hold data as bits (0 and 1). A wire can only carry voltage. LINE CODING
-   is the rule that says which voltage represents which bit. The program takes a
-   string of bits and draws the voltage-vs-time picture for six different rules.
-   Think of it as Morse code with a flashlight: different &quot;languages&quot; for the same
-   message.
+<span class="h" id="s6">6. UNDERSTAND THE ASSIGNMENT (HOW WE IMPLEMENTED IT AND THE CONCEPTS)</span>
+(a) THE CONCEPT FROM ZERO
+   Computers hold data as bits (0 and 1). A wire can only carry voltage. LINE CODING is
+   the rule that says which voltage represents which bit. Think of Morse code with a
+   flashlight: different &quot;languages&quot; for the same message. The program takes a string
+   of bits and draws the voltage-versus-time picture for six different rules.
 
-The six techniques (using bits 10110010) :
+   Words you need:
+     - bit time: the time one bit lasts on the wire.
+     - DC component: the average voltage. If it is not zero it wastes power and cannot
+       pass through transformers/capacitors.
+     - synchronisation (clock): the receiver must know when one bit ends and the next
+       starts. A long flat line gives it nothing to count.
+     - bit rate = bits per second; baud rate = signal changes (signal elements) per second.
+     - self-clocking: the signal itself carries the clock (a change in every bit).
 
- a) Unipolar NRZ : 1 = +V, 0 = 0 V. Only one polarity. &quot;NRZ&quot; = Non-Return-to-Zero:
-    the signal does not drop to zero in the middle of a bit.
-    Problem: long run of 0s = flat line, no way to tell how many bits; and a DC
-    component (average not zero) wastes power.
+   The six techniques, using the bits 10110010:
 
- b) Polar NRZ-L (Level) : 1 = +V, 0 = -V. The LEVEL gives the bit.
-    Both polarities -&gt; average near zero. Still, long run of equal bits = flat line
-    -&gt; receiver clock may lose sync.
+   a) UNIPOLAR NRZ: 1 = +V, 0 = 0 V. Only one polarity. NRZ = Non-Return-to-Zero: the
+      signal does not drop to zero in the middle of a bit.
+      Problem: a long run of 0s = flat line (no way to count bits), and a DC component.
 
- c) Polar NRZ-I (Inverted) : a 1 makes the level FLIP, a 0 keeps the level. The
-    information is in the TRANSITIONS. Start level is +V in the program.
-    Trace for 10110010: 1 flip(-), 0 stay(-), 1 flip(+), 1 flip(-), 0 (-), 0 (-),
-    1 flip(+), 0 (+)  -&gt; levels  - - + - - - + +
-    Matches the output: +V row has &quot;__&quot; at bits 3, 7, 8.
-    Long runs of 1s are fine (keep flipping), long runs of 0s are still flat.
+   b) POLAR NRZ-L (Level): 1 = +V, 0 = -V. The LEVEL gives the bit. Two polarities -&gt;
+      average near zero. Still a long run of equal bits = flat line -&gt; clock may be lost.
 
- d) Bipolar AMI (Alternate Mark Inversion) : 0 = zero volts; 1 (&quot;mark&quot;) alternates
-    +V, -V, +V, -V... so there is never a DC build-up and an error shows as two
-    equal-polarity 1s in a row.
-    For 10110010 the 1s are at bits 1,3,4,7 -&gt; +, -, +, - . Output: +V at bits
-    1 and 4, -V at bits 3 and 7, zero at the 0 bits.
+   c) POLAR NRZ-I (Inverted): a 1 makes the level FLIP, a 0 keeps the level. The
+      information is in the TRANSITIONS. Start level is +V in this program.
+      Trace for 10110010: 1 flip(-), 0 stay(-), 1 flip(+), 1 flip(-), 0 (-), 0 (-),
+      1 flip(+), 0 (+)  -&gt; levels  - - + - - - + +
+      Matches the output: the +V row has &quot;__&quot; at bits 3, 7, 8.
+      Long runs of 1s are fine (keep flipping); long runs of 0s are still flat.
 
- e) Manchester : every bit has a transition IN THE MIDDLE, so the signal carries
-    its own clock (self-synchronising). In this program:
-    1 = high then low (&quot;__  &quot; on the +V row), 0 = low then high (&quot;  __&quot; on +V row).
-    Needs twice the bandwidth of NRZ (two signal changes per bit).
-    (Books differ: some define 1 as low-to-high instead. Say which convention you
-    use - the program uses 1 = high-to-low.)
+   d) BIPOLAR AMI (Alternate Mark Inversion): 0 = zero volts; every 1 (&quot;mark&quot;) alternates
+      +V, -V, +V, -V... so there is never a DC build-up, and an error shows as two 1s of
+      equal polarity in a row. For 10110010 the 1s are at bits 1,3,4,7 -&gt; +, -, +, -.
+      Output: +V at bits 1 and 4, -V at bits 3 and 7, zero at the 0 bits.
 
- f) Differential Manchester : always a mid-bit transition (clock). The bit is
-    decided by the transition at the START of the bit: 0 = transition at the start,
-    1 = no transition at the start. Used in Token Ring.
-    In THIS program the picture draws one 2-character cell per bit (the level at the
-    start of the bit); the code walks a flag &quot;upperHalf&quot;: for a 0 it flips the flag
-    first, it draws, then flips it again (the mid-bit flip). So the printed picture
-    is a simplified version of the real waveform.
+   e) MANCHESTER: every bit has a transition IN THE MIDDLE, so the signal carries its own
+      clock. In this program 1 = high then low (&quot;__  &quot; on the +V row), 0 = low then high
+      (&quot;  __&quot; on the +V row). Needs twice the bandwidth of NRZ (two signal changes per
+      bit). (Books differ: some define 1 as low-to-high. Say which convention you use -
+      this program uses 1 = high-to-low.)
 
-How the code works (LineCoding.cpp):
- - Global variables  choice (menu number) and inputbin (the typed bit string).
- - main() has  while (choice != 7)  loop: prints the menu, reads choice (7 =
-   leave the loop at once), reads inputbin with cin, then  switch (choice)  calls the
-   matching function.
- - Each function loops  for (char bit : inputbin)  and prints &quot;__&quot; or two spaces:
-   it prints the +V row first, then the (0) row, then the -V row. Drawing a row
-   at a time (not bit by bit) is how a text screen can show a 2-D picture.
- - unipolarNRZ()  : &#x27;1&#x27; on +V row, &#x27;0&#x27; on 0V row.
- - polarNRZL()    : &#x27;1&#x27; on +V row, &#x27;0&#x27; on -V row.
- - polarNRZI()    : a bool  level  (true = +V) is flipped whenever bit is &#x27;1&#x27;; the
-                    loop is run twice (once per row) starting from +V each time.
- - bipolar()      : a bool  positive  toggles after every &#x27;1&#x27;.
- - manchester()   : prints 4 characters per bit (&quot;__  &quot; or &quot;  __&quot;).
- - diffmanchester(): the  upperHalf  flag described above.
+   f) DIFFERENTIAL MANCHESTER: always a mid-bit transition (clock). The bit is decided by
+      the transition at the START of the bit: 0 = transition at the start, 1 = no
+      transition at the start. Used in Token Ring.
+      In THIS program the picture draws one 2-character cell per bit (the level at the
+      start of the bit): for a 0 the code flips the flag first, draws, then flips it again
+      (the mid-bit flip). So the printed picture is a simplified version of the real
+      waveform.
 
-What the output means: a &quot;__&quot; mark sitting in a row = the line is at that voltage
-   during that bit time. Compare options 1 and 3: same pattern but the 0 bits are on
-   0V (option 1) or -V (option 3).
 
-What we did: wrote one C++ program with a menu, compiled it with g++, ran each
-   option with the bit string 10110010 and checked the pictures against the rules
-   above. No network is used, so there is no Wireshark.
+(b) HOW WE IMPLEMENTED IT (LineCoding.cpp)
+   - Global variables: choice (the menu number) and inputbin (the typed bit string).
+   - main() has  while (choice != 7): prints the menu, reads choice (7 = leave the loop at
+     once), reads inputbin with cin, then  switch (choice)  calls the matching function.
+     A wrong number goes to  default  and prints &quot;Enter valid choice&quot;.
+   - Each function loops  for (char bit : inputbin)  (visits each typed character) and
+     prints &quot;__&quot; or two blanks. It prints the +V row first, then the 0 row, then the -V
+     row. Drawing a row at a time (not bit by bit) is how a text screen shows a 2-D
+     picture (a console prints left-to-right, top-to-bottom).
+   - unipolarNRZ(): &#x27;1&#x27; on the +V row, &#x27;0&#x27; on the 0V row.
+   - polarNRZL(): &#x27;1&#x27; on the +V row, &#x27;0&#x27; on the -V row.
+   - polarNRZI(): a bool  level  (true = +V) is flipped whenever the bit is &#x27;1&#x27;; the loop
+     is run twice (once per row) starting from +V each time.
+   - bipolar(): a bool  positive  toggles after every &#x27;1&#x27;.
+   - manchester(): prints 4 characters per bit (&quot;__  &quot; or &quot;  __&quot;).
+   - diffmanchester(): the  upperHalf  flag described in f).
+
+(c) WHAT THE OUTPUT PROVES
+   A &quot;__&quot; sitting in a row = the line is at that voltage during that bit time. Compare
+   options 1 and 3: the same pattern for the 1s, but the 0 bits are on 0V (option 1) or on
+   -V (option 3). Comparing 2 and 3 shows that NRZ-I moves only on 1s while NRZ-L follows
+   the bit value. Comparing 5 with 3 shows that Manchester has two half-bit levels per bit.
+
+(d) COMPARISON TABLE
+        Scheme            DC component   Clock recovery        Bandwidth     Used in
+        Unipolar NRZ      yes (bad)      poor (long 0s/1s)     low           simple logic
+        Polar NRZ-L       small          poor                  low           RS-232 style
+        NRZ-I             small          ok for 1s, bad 0s     low           USB, FDDI
+        Bipolar AMI       none           ok for 1s, bad 0s     low           T1 lines
+        Manchester        none           excellent             2 x NRZ       10 Mbps Ethernet
+        Diff. Manchester  none           excellent             2 x NRZ       Token Ring
+   Real life: Ethernet 10BASE-T uses Manchester so every bit carries its own clock; 100 Mbps
+   links use other codes (4B/5B + MLT-3) to save bandwidth.
+
+   What we did: wrote one C++ program with a menu, compiled it with g++, ran each option
+   with the bit string 10110010 and checked the pictures against the rules above. No
+   network is used, so there is no Wireshark.
 
 
 <span class="h" id="s7">7. VIVA QUESTIONS AND ANSWERS</span>
-<span class="qq">Q1. What is line coding?</span>
-<span class="aa">A1. Converting digital data (bits) into a digital signal (voltage levels) for</span>
-    transmission on a line.
+<span class="qq"> Q1. What is line coding?</span>
+<span class="aa"> A1. Converting digital data (bits) into a digital signal (voltage levels) for</span>
+     transmission on a line.
 
-<span class="qq">Q2. What does NRZ stand for?</span>
-<span class="aa">A2. Non-Return-to-Zero: the voltage does not go back to zero inside a bit period.</span>
+<span class="qq"> Q2. What does NRZ stand for?</span>
+<span class="aa"> A2. Non-Return-to-Zero: the voltage does not go back to zero inside a bit period.</span>
 
-<span class="qq">Q3. Difference between unipolar and polar?</span>
-<span class="aa">A3. Unipolar uses one polarity (0 V and +V). Polar uses two (+V and -V).</span>
-    Polar has a lower DC component.
+<span class="qq"> Q3. Difference between unipolar and polar?</span>
+<span class="aa"> A3. Unipolar uses one polarity (0 V and +V). Polar uses two (+V and -V). Polar has a</span>
+     lower DC component.
 
-<span class="qq">Q4. What is a DC component and why is it bad?</span>
-<span class="aa">A4. A non-zero average voltage. It cannot pass through transformers/capacitors</span>
-    and wastes power.
+<span class="qq"> Q4. What is a DC component and why is it bad?</span>
+<span class="aa"> A4. A non-zero average voltage. It cannot pass through transformers/capacitors and wastes</span>
+     power.
 
-<span class="qq">Q5. NRZ-L vs NRZ-I?</span>
-<span class="aa">A5. NRZ-L: level gives the bit (1=+V, 0=-V). NRZ-I: a 1 inverts the level, a 0 keeps</span>
-    it; the bit is given by a transition, not the level.
+<span class="qq"> Q5. NRZ-L vs NRZ-I?</span>
+<span class="aa"> A5. NRZ-L: level gives the bit (1=+V, 0=-V). NRZ-I: a 1 inverts the level, a 0 keeps it;</span>
+     the bit is given by a transition, not the level.
 
-<span class="qq">Q6. In NRZ-I, which bit causes a change?</span>
-<span class="aa">A6. Bit 1 (in this program). 0 = no change.</span>
+<span class="qq"> Q6. In NRZ-I, which bit causes a change?</span>
+<span class="aa"> A6. Bit 1 (in this program). 0 = no change.</span>
 
-<span class="qq">Q7. What is the main problem of NRZ codes?</span>
-<span class="aa">A7. Loss of synchronisation: a long run of identical bits gives a flat signal, so the</span>
-    receiver cannot count bits.
+<span class="qq"> Q7. What is the main problem of NRZ codes?</span>
+<span class="aa"> A7. Loss of synchronisation: a long run of identical bits gives a flat signal, so the</span>
+     receiver cannot count bits.
 
-<span class="qq">Q8. What is bipolar AMI?</span>
-<span class="aa">A8. Alternate Mark Inversion. 0 = zero volts; 1s alternate between +V and -V.</span>
+<span class="qq"> Q8. What is bipolar AMI?</span>
+<span class="aa"> A8. Alternate Mark Inversion. 0 = zero volts; 1s alternate between +V and -V.</span>
 
-<span class="qq">Q9. Advantage of AMI?</span>
-<span class="aa">A9. No DC component, and violations of the alternation help detect errors.</span>
-    Weakness: a long run of 0s is still a flat line (fixed by B8ZS/HDB3).
+<span class="qq"> Q9. Advantage of AMI?</span>
+<span class="aa"> A9. No DC component, and violations of the alternation help detect errors. Weakness: a</span>
+     long run of 0s is still a flat line (fixed by B8ZS/HDB3).
 
-<span class="qq">Q10. What is Manchester coding?</span>
-<span class="aa">A10. Each bit has a mid-bit transition; direction of transition gives the bit. In</span>
-     this program 1 = high-to-low, 0 = low-to-high.
+<span class="qq"> Q10. What is Manchester coding?</span>
+<span class="aa"> A10. Each bit has a mid-bit transition; the direction of the transition gives the bit. In</span>
+      this program 1 = high-to-low, 0 = low-to-high.
 
-<span class="qq">Q11. Why is Manchester called self-clocking?</span>
-<span class="aa">A11. Because there is a transition in every bit, the receiver can extract the clock.</span>
+<span class="qq"> Q11. Why is Manchester called self-clocking?</span>
+<span class="aa"> A11. Because there is a transition in every bit, the receiver can extract the clock.</span>
 
-<span class="qq">Q12. Drawback of Manchester?</span>
-<span class="aa">A12. Needs double bandwidth (baud rate = 2 x bit rate).</span>
+<span class="qq"> Q12. Drawback of Manchester?</span>
+<span class="aa"> A12. Needs double bandwidth (baud rate = 2 x bit rate).</span>
 
-<span class="qq">Q13. Where is Manchester used?</span>
-<span class="aa">A13. 10 Mbps classic Ethernet (IEEE 802.3).</span>
+<span class="qq"> Q13. Where is Manchester used?</span>
+<span class="aa"> A13. 10 Mbps classic Ethernet (IEEE 802.3).</span>
 
-<span class="qq">Q14. How does Differential Manchester work?</span>
-<span class="aa">A14. Always a mid-bit transition for the clock. A 0 has an extra transition at the start</span>
-     of the bit, a 1 has none.
+<span class="qq"> Q14. How does Differential Manchester work?</span>
+<span class="aa"> A14. Always a mid-bit transition for the clock. A 0 has an extra transition at the start of</span>
+      the bit, a 1 has none.
 
-<span class="qq">Q15. Which codes have mid-bit transition for every bit?</span>
-<span class="aa">A15. Manchester and Differential Manchester.</span>
+<span class="qq"> Q15. Which codes have a mid-bit transition for every bit?</span>
+<span class="aa"> A15. Manchester and Differential Manchester.</span>
 
-<span class="qq">Q16. Which codes are &quot;differential&quot;/transition-based?</span>
-<span class="aa">A16. NRZ-I and Differential Manchester (bit decided by a change, so wiring polarity</span>
-     swap does not matter).
+<span class="qq"> Q16. Which codes are &quot;differential&quot;/transition-based?</span>
+<span class="aa"> A16. NRZ-I and Differential Manchester (the bit is decided by a change, so a wiring</span>
+      polarity swap does not matter).
 
-<span class="qq">Q17. What is the signal for 1011 in Unipolar NRZ?</span>
-<span class="aa">A17. +V, 0, +V, +V.</span>
+<span class="qq"> Q17. What is the signal for 1011 in Unipolar NRZ?</span>
+<span class="aa"> A17. +V, 0, +V, +V.</span>
 
-<span class="qq">Q18. Signal for 1011 in AMI?</span>
-<span class="aa">A18. +V, 0, -V, +V.</span>
+<span class="qq"> Q18. Signal for 1011 in AMI?</span>
+<span class="aa"> A18. +V, 0, -V, +V.</span>
 
-<span class="qq">Q19. Signal for 0110 in NRZ-L?</span>
-<span class="aa">A19. -V, +V, +V, -V.</span>
+<span class="qq"> Q19. Signal for 0110 in NRZ-L?</span>
+<span class="aa"> A19. -V, +V, +V, -V.</span>
 
-<span class="qq">Q20. Bit rate vs baud (signal) rate?</span>
-<span class="aa">A20. Bit rate = bits per second. Baud = signal changes per second. In Manchester baud is</span>
-     up to twice the bit rate.
+<span class="qq"> Q20. Bit rate vs baud (signal) rate?</span>
+<span class="aa"> A20. Bit rate = bits per second. Baud = signal changes per second. In Manchester the baud</span>
+      rate is up to twice the bit rate.
 
-<span class="qq">Q21. In the program what does  for (char bit : inputbin)  do?</span>
-<span class="aa">A21. Visits each character of the string one by one.</span>
+<span class="qq"> Q21. In the program what does  for (char bit : inputbin)  do?</span>
+<span class="aa"> A21. Visits each character of the string one by one.</span>
 
-<span class="qq">Q22. Why is the +V row printed separately from the -V row?</span>
-<span class="aa">A22. A console prints left-to-right, top-to-bottom, so each row is printed in its own</span>
-     pass over the bits.
+<span class="qq"> Q22. Why is the +V row printed separately from the -V row?</span>
+<span class="aa"> A22. A console prints left-to-right, top-to-bottom, so each row is printed in its own pass</span>
+      over the bits.
 
-<span class="qq">Q23. How does the program handle NRZ-I memory of the previous level?</span>
-<span class="aa">A23. With a bool variable level (true = +V) updated after every bit; reset to true before</span>
-     the second pass.
+<span class="qq"> Q23. How does the program handle the NRZ-I memory of the previous level?</span>
+<span class="aa"> A23. With a bool variable level (true = +V) updated after every bit; reset to true before</span>
+      the second pass.
 
-<span class="qq">Q24. What happens if the user types a number other than 1 to 7?</span>
-<span class="aa">A24. The switch default prints &quot;Enter valid choice&quot;.</span>
+<span class="qq"> Q24. What happens if the user types a number other than 1 to 7?</span>
+<span class="aa"> A24. The switch default prints &quot;Enter valid choice&quot;.</span>
 
-<span class="qq">Q25. Why does option 7 still ask for a bit string?</span>
-<span class="aa">A25. The program reads choice and string together before the switch; just a design choice.</span>
+<span class="qq"> Q25. Does option 7 ask for a bit string?</span>
+<span class="aa"> A25. No. The program tests  choice == 7  right after reading the choice and leaves the</span>
+      loop at once.
 
-<span class="qq">Q26. Which scheme is best for a clock recovery and why?</span>
-<span class="aa">A26. Manchester/Differential Manchester: guaranteed transition in every bit.</span>
+<span class="qq"> Q26. Which scheme is best for clock recovery and why?</span>
+<span class="aa"> A26. Manchester/Differential Manchester: guaranteed transition in every bit.</span>
 
-<span class="qq">Q27. Why is NRZ-I better than NRZ-L when wires may be swapped?</span>
-<span class="aa">A27. NRZ-I depends on changes, not absolute levels, so inverting the polarity of the pair</span>
-     does not change the data.
+<span class="qq"> Q27. Why is NRZ-I better than NRZ-L when wires may be swapped?</span>
+<span class="aa"> A27. NRZ-I depends on changes, not absolute levels, so inverting the polarity of the pair</span>
+      does not change the data.
 
-<span class="qq">Q28. Is line coding the same as modulation?</span>
-<span class="aa">A28. No. Line coding: digital data -&gt; digital signal (baseband). Modulation: data -&gt; analog</span>
-     carrier (AM/FM/PSK).
+<span class="qq"> Q28. Is line coding the same as modulation?</span>
+<span class="aa"> A28. No. Line coding: digital data -&gt; digital signal (baseband). Modulation: data -&gt;</span>
+      analog carrier (AM/FM/PSK).
+
+<span class="qq"> Q29. NRZ-I output for 1111 and for 0000?</span>
+<span class="aa"> A29. 1111 flips every bit: - + - + (starting at +V). 0000 never changes: stays at +V.</span>
+
+<span class="qq"> Q30. What are B8ZS and HDB3?</span>
+<span class="aa"> A30. Scrambling rules that replace long runs of zeros in AMI with special patterns</span>
+      (violations) so the line keeps changing and the clock is kept (North America / Europe).
+
+<span class="qq"> Q31. What does &quot;bipolar&quot; mean here, is it the same as &quot;polar&quot;?</span>
+<span class="aa"> A31. No. Polar = two levels (+V, -V) for 0/1. Bipolar (AMI) = three levels; 0 = 0 V and the</span>
+      1s alternate +V/-V.
+
+<span class="qq"> Q32. Which scheme needs the most bandwidth and why?</span>
+<span class="aa"> A32. Manchester / Differential Manchester: two signal changes per bit, so twice the</span>
+      bandwidth of NRZ for the same bit rate.
+
+<span class="qq"> Q33. Why is there no Wireshark capture in this experiment?</span>
+<span class="aa"> A33. Line coding is the voltage pattern on a wire; the program only draws it on screen, no</span>
+      packet is sent on any network.
+
+<span class="qq"> Q34. What is the difference between NRZ and RZ?</span>
+<span class="aa"> A34. RZ (Return-to-Zero) returns to 0 V in the middle of the bit; NRZ stays at its level for</span>
+      the whole bit time.
+
+<span class="qq"> Q35. Which languages can the experiment be done in?</span>
+<span class="aa"> A35. C++ or Java (the question allows both); we used C++ with g++.</span>
 </pre></div></div></div>
 <div class="pane" id="question"><div class="doc"><div class="bar"><b>Question.txt</b><div><button class="btn ghost sm" data-copy="#qt">Copy</button><a class="btn ghost sm" href="../Experiment_1/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="qt">Experiment 1: Line Coding – Unipolar NRZ, Polar NRZ, NRZ-Inverted, Bipolar, Manchester and Differential Manchester Encoding
 =============================================================================================================
@@ -682,7 +892,9 @@ Menu: type 1 to 6 to pick a technique, then a bit string such as 10110010. Type 
  1 = Unipolar NRZ, 2 = Polar NRZ-I, 3 = Polar NRZ-L, 4 = Bipolar (AMI), 5 = Manchester, 6 = Differential Manchester.
 (Note: the Manchester and Differential Manchester options are in the program too, as menu choices 5 and 6.)
 
-Source files in this folder: LineCoding.cpp
+No Wireshark is needed for this experiment (one standalone program, no network traffic).
+
+Source files in this folder: LineCoding.cpp, Guide.txt, Question.txt
 </pre></div></div>
 <div class="pane" id="code"><div class="fileblock"><h3>LineCoding.cpp</h3><div class="doc"><div class="bar"><b>LineCoding.cpp</b><div><button class="btn ghost sm" data-copy="#fLineCodingcpp">Copy</button><a class="btn ghost sm" href="../Experiment_1/LineCoding.cpp" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="fLineCodingcpp">// Experiment 1: Line Coding – Unipolar NRZ, Polar NRZ, NRZ-Inverted, Bipolar, Manchester and Differential Manchester Encoding
 //

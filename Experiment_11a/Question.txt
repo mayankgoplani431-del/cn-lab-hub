@@ -5,10 +5,15 @@ PROBLEM STATEMENT
 -----------------
 To develop a client-server calculator using TCP sockets that performs arithmetic and trigonometric operations based on client requests. a. Arithmetic Calculator
 
-HOW TO RUN
-----------
-Open TWO terminal windows (PowerShell or Command Prompt). In BOTH, go to this folder:
-    cd "<path to>\CN_Final_Submission\Experiment_11a"
+OFFICIAL REQUIREMENT (experiment 11 of the list)
+-----------------------------------------------
+Write a program using TCP Berkeley socket primitives for wired /wireless network for following. Demonstrate the packets
+captured traces using Wireshark/Fiddler for traffic analysis tool in peer to peer mode.   Item: Calculator (Arithmetic)
+
+HOW TO RUN (one PC, loopback 127.0.0.1, port 3333)
+--------------------------------------------------
+Open TWO PowerShell windows inside this folder (File Explorer: click the address bar, type powershell, Enter),
+or use  cd "<path to>\CN_Final_Submission\Experiment_11a"  in each.
 
 Step 1 - compile once (any one window):
     javac *.java
@@ -22,5 +27,21 @@ Step 3 - Window 2: start the CLIENT:
 In the CLIENT type expressions such as: 10 + 5   20 / 4   2 ^ 8   (operators + - * / % ^). Type stop to end.
 Close the programs with Ctrl+C if they do not stop by themselves.
 
-Source files in this folder: ClientTCP.java, ServerTCP.java
-(Wireshark_Steps.txt and the .pcapng capture, if present, show how the traffic was captured.)
+WIRESHARK (traces)
+------------------
+Start Wireshark BEFORE the programs, double-click 'Adapter for loopback traffic capture', run Steps 2-3, press Stop,
+then use the display filter   tcp.port == 3333 .  Ready-made capture in this folder: Experiment_11a_capture.pcapng (File > Open).
+
+TWO PCs (wired / wireless, peer to peer)
+----------------------------------------
+Run ServerTCP on PC-1 and ClientTCP on PC-2 on the same Wi-Fi or Ethernet network. On PC-1 find the IP with ipconfig,
+put that IP in the server address of ClientTCP.java (final String SERVER_IP = "127.0.0.1";), recompile on PC-2, allow Java through the Windows firewall
+on PC-1, and capture in Wireshark on the 'Wi-Fi' (or 'Ethernet') adapter. Full click-by-click steps: Guide.txt, Section 3, Part B.
+
+FILES IN THIS FOLDER
+--------------------
+  ServerTCP.java                   server, start it FIRST: receives the expression, calculates, sends the answer
+  ClientTCP.java                   client: you type the expressions here (connects to 127.0.0.1 port 3333)
+  Question.txt                     the question and a short how-to-run
+  Experiment_11a_capture.pcapng    ready-made Wireshark capture (21 packets) of this program
+  Guide.txt                        the full step-by-step guide with Wireshark and two-PC steps

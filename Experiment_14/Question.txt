@@ -7,21 +7,24 @@ To capture and analyze Ethernet, IP, TCP, and UDP packet formats using Wireshark
 
 HOW TO RUN
 ----------
-Open TWO terminal windows (PowerShell or Command Prompt). In BOTH, go to this folder:
+The full click-by-click steps (every command and every Wireshark filter) are in Guide.txt.
+Short form - open TWO PowerShell windows in this folder:
     cd "<path to>\CN_Final_Submission\Experiment_14"
 
-Step 1 - compile once (any one window):
+Part A (loopback, TCP + UDP):
     javac *.java
+    Start Wireshark on "Adapter for loopback traffic capture", filter: tcp.port == 65432 || udp.port == 65433
+    Window 1:  java TrafficServer      (start FIRST)
+    Window 2:  java TrafficClient
+    Stop the capture and read the 10 packets.
 
-Step 2 - Window 1: start the SERVER FIRST (it must be running before the CLIENT):
-    java TrafficServer
-
-Step 3 - Window 2: start the CLIENT:
-    java TrafficClient
-
-The client sends one TCP message and one UDP message and both programs finish by themselves.
-Start the Wireshark capture (loopback adapter) BEFORE running them and use the filter: tcp.port == 65432 || udp.port == 65433
-Close the programs with Ctrl+C if they do not stop by themselves.
+Part B (wireless, Wi-Fi adapter) and Part C (wired, Ethernet adapter): capture on that adapter with
+filter  icmp || tcp.port == 80 || dns || arp  and run:
+    ping <gateway>
+    curl.exe http://example.com
+    nslookup example.com
+    arp -a
 
 Source files in this folder: TrafficClient.java, TrafficServer.java
-(Wireshark_Steps.txt and the .pcapng capture, if present, show how the traffic was captured.)
+Ready captures: Experiment_14_capture.pcapng (loopback), exp14_wifi.pcapng, exp14_wifi_dns.pcapng (Wi-Fi).
+Guide.txt: complete run-sheet, field-by-field explanation and viva questions.

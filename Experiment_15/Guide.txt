@@ -1,48 +1,403 @@
 =====================================================================================
-EXPERIMENT 15 GUIDE - SUBNETTING (VLSM) AND IP ADDRESSING WITH STATIC ROUTES
-Cisco Packet Tracer 9 - rebuild it from scratch using only this file
+EXPERIMENT 15 - GUIDE
+Implement Subnetting and Test IP Addressing Schemes (VLSM + static routes, Packet Tracer 9)
+Build it from scratch using only this file, then use sections 6 and 7 for the viva
 =====================================================================================
 
-1. TITLE AND QUESTION
----------------------
-Experiment 15: Subnetting and IP Addressing Using Cisco Packet Tracer
+1. QUESTION
+--------------------------------------------------------------------------------
+Official requirement (list of experiments, item 15):
+    "Implement Subnetting and Test IP Addressing Schemes using a packet tracer tool."
 
-Question: To design and configure an IP addressing scheme using subnetting in Cisco
-Packet Tracer and verify communication between devices.
+Lab problem statement (Question.txt): To design and configure an IP addressing scheme
+using subnetting in Cisco Packet Tracer and verify communication between devices.
 
-What we build: the network 192.168.10.0/24 is cut (VLSM) into three LANs of different
-sizes (100, 50 and 25 hosts) and two router-to-router links. Three routers, three
-switches, six PCs, static routes.
-
-
-2. WHAT YOU NEED
-----------------
- - Cisco Packet Tracer 9 (File > New).
- - For a quick check: Experiment_15_Subnetting_VLSM.pkt in this folder.
- - Commands.txt in this folder holds the same commands.
+Plan in one sentence: we cut the block 192.168.10.0/24 with VLSM into three LANs of
+different sizes (100, 50, 25 hosts) and two router links, build 3 routers + 3 switches +
+6 PCs, give every device its address, add static routes, and TEST the addressing with
+ping and tracert (gateway, same LAN, other LAN, across all three routers).
 
 
-3. STEP-BY-STEP BUILD
----------------------
+2. WHAT YOU NEED (OPEN THESE FIRST)
+--------------------------------------------------------------------------------
+ - Cisco Packet Tracer 9 installed. Open it and check: it starts and shows an empty
+   workspace (File > New).
+ - No Wireshark, no Java, no compiler: this is a Packet Tracer-only experiment.
+ - Files in this folder:
+     Guide.txt                           this file
+     Question.txt                        problem statement + addressing table
+     Commands.txt                        the same router commands in copy/paste form
+     Experiment_15_Subnetting_VLSM.pkt   the finished lab, ready to open (File > Open)
+ - Fast way (about 2 minutes): open the .pkt file, wait for green links, then do Steps
+   11-13. Build-from-scratch way (about 35 minutes): do all of section 3.
+ - Optional terminal in the folder: File Explorer address bar -> type powershell ->
+   Enter (or  cd "C:\path\to\Experiment_15"). Nothing has to be run there.
+ - Pen and paper: the subnet design is explained in section 6 (design table); the
+   finished numbers are repeated right below so you can start immediately.
 
-STEP 0 - THE DESIGN (do this on paper first; it is the heart of the question)
+
+3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
+--------------------------------------------------------------------------------
+Quick numbers to keep in front of you (the design itself is worked out in section 6):
+
+   Subnet          Network          Mask              Usable hosts      Gateway / link ends
+   LAN-A  /25      192.168.10.0     255.255.255.128   .1 - .126         R1 Gi0/0 = .1
+   LAN-B  /26      192.168.10.128   255.255.255.192   .129 - .190       R2 Gi0/0 = .129
+   LAN-C  /27      192.168.10.192   255.255.255.224   .193 - .222       R3 Gi0/0 = .193
+   R1-R2  /30      192.168.10.224   255.255.255.252   .225 - .226       R1 Gi0/1 = .225, R2 Gi0/1 = .226
+   R2-R3  /30      192.168.10.228   255.255.255.252   .229 - .230       R2 Gi0/2 = .229, R3 Gi0/1 = .230
+
+   PCs:  A1 192.168.10.10 and A2 192.168.10.11  (mask 255.255.255.128, gw 192.168.10.1)
+         B1 192.168.10.138 and B2 192.168.10.139 (mask 255.255.255.192, gw 192.168.10.129)
+         C1 192.168.10.202 and C2 192.168.10.203 (mask 255.255.255.224, gw 192.168.10.193)
+
+   PC-A1,PC-A2 -- SW-A -- R1 ----- R2 ----- R3 -- SW-C -- PC-C1,PC-C2
+                          (Gi0/1)  | (Gi0/2)(Gi0/1)
+                                 SW-B (on R2 Gi0/0) -- PC-B1,PC-B2
+
+Step 1. Start a new project.
+    Packet Tracer > File > New. (If you open the ready .pkt instead, jump to Step 11.)
+
+Step 2. Place the 3 routers, 3 switches and 6 PCs.
+    Device bar at the bottom-left: click a category icon, click the model, click on the
+    workspace.
+      a) "Routers" icon -> model "2911" -> click 3 times in a row at the top: R1, R2, R3.
+      b) "Switches" icon -> model "2960" -> click 3 times, one under each router
+         (SW-A under R1, SW-B under R2, SW-C under R3).
+      c) "End Devices" icon -> "PC" -> click 6 times, two under each switch.
+    Optional labels: click a device -> Config tab -> Display Name (R1 R2 R3, SW-A SW-B SW-C,
+    PC-A1 PC-A2 PC-B1 PC-B2 PC-C1 PC-C2). On screen they may stay Router0, Switch0, PC0...:
+    keep a note which is which, only the CLI prompt shows the hostname you type.
+
+Step 3. Cable everything (the cable table).
+    Click the "Connections" icon (orange lightning bolt, bottom-left).
+      Router to router: "Copper Cross-Over" (dashed line) - similar devices.
+      Router to switch and PC to switch: "Copper Straight-Through" (solid line) - different
+      devices.
+    For each row click the first device, choose the port, click the second device, choose
+    its port.
+
+      Cable  Type              From device / port         To device / port
+      -----  ----------------  -------------------------  ---------------------------
+      1      Cross-over        R1 GigabitEthernet0/1      R2 GigabitEthernet0/1
+      2      Cross-over        R2 GigabitEthernet0/2      R3 GigabitEthernet0/1
+      3      Straight-through  R1 GigabitEthernet0/0      SW-A FastEthernet0/1
+      4      Straight-through  PC-A1 FastEthernet0        SW-A FastEthernet0/2
+      5      Straight-through  PC-A2 FastEthernet0        SW-A FastEthernet0/3
+      6      Straight-through  R2 GigabitEthernet0/0      SW-B FastEthernet0/1
+      7      Straight-through  PC-B1 FastEthernet0        SW-B FastEthernet0/2
+      8      Straight-through  PC-B2 FastEthernet0        SW-B FastEthernet0/3
+      9      Straight-through  R3 GigabitEthernet0/0      SW-C FastEthernet0/1
+      10     Straight-through  PC-C1 FastEthernet0        SW-C FastEthernet0/2
+      11     Straight-through  PC-C2 FastEthernet0        SW-C FastEthernet0/3
+
+    The router-side dots are RED until "no shutdown" is typed on that port. The switches
+    need NO configuration: they work as simple Layer-2 switches out of the box. After the
+    router configuration all dots turn green (about 30 s; click Fast Forward Time).
+
+Step 4. Configure R1.
+    Double-click R1 (the window title must say your R1, e.g. Router0) -> click the "CLI"
+    tab -> click inside the black area and press Enter. If it asks
+        Would you like to enter the initial configuration dialog? [yes/no]:
+    type  no  and press Enter. Keep pressing Enter until you see   Router>
+    GOTCHA: wait until Router> is really on the screen before typing. If you type too early
+    the first line is swallowed and every later command answers "Invalid input".
+    Now type ONE LINE AT A TIME (Enter after each line; if a line seems lost, type it again):
+
+    enable
+    configure terminal
+    hostname R1
+    no ip domain-lookup
+    interface GigabitEthernet0/0
+    description LAN-A 100 hosts /25
+    ip address 192.168.10.1 255.255.255.128
+    no shutdown
+    exit
+    interface GigabitEthernet0/1
+    description Link R1-R2 /30
+    ip address 192.168.10.225 255.255.255.252
+    no shutdown
+    exit
+    ip route 192.168.10.128 255.255.255.192 192.168.10.226
+    ip route 192.168.10.192 255.255.255.224 192.168.10.226
+    ip route 192.168.10.228 255.255.255.252 192.168.10.226
+    end
+    write memory
+
+    Prompts as you go: Router> then Router# then Router(config)# then R1(config)# then
+    R1(config-if)# (inside an interface), finally R1#. You should see after "write memory":
+    Building configuration...  [OK]
+    The three "ip route" lines read: ip route <destination network> <its mask> <next hop>.
+    The next hop 192.168.10.226 is R2's address on the shared link.
+    GOTCHAS:
+     - "hostname R1" works only after "configure terminal" (prompt Router(config)#).
+     - "ip route" is typed at R1(config)# (after "exit" from the interface), "ip address"
+       at R1(config-if)#.
+     - "Bad mask" / "inconsistent address and mask": the mask does not belong to the address;
+       compare with the table (LAN-A /25 = 255.255.255.128).
+
+Step 5. Configure R2.
+    Double-click R2 -> CLI tab -> click inside -> Enter -> no -> wait for Router> -> one
+    line at a time:
+
+    enable
+    configure terminal
+    hostname R2
+    no ip domain-lookup
+    interface GigabitEthernet0/0
+    description LAN-B 50 hosts /26
+    ip address 192.168.10.129 255.255.255.192
+    no shutdown
+    exit
+    interface GigabitEthernet0/1
+    description Link R1-R2 /30
+    ip address 192.168.10.226 255.255.255.252
+    no shutdown
+    exit
+    interface GigabitEthernet0/2
+    description Link R2-R3 /30
+    ip address 192.168.10.229 255.255.255.252
+    no shutdown
+    exit
+    ip route 192.168.10.0 255.255.255.128 192.168.10.225
+    ip route 192.168.10.192 255.255.255.224 192.168.10.230
+    end
+    write memory
+
+    R2 needs only 2 static routes: LAN-A via R1 (.225) and LAN-C via R3 (.230); LAN-B and
+    both links are directly connected.
+
+Step 6. Configure R3.
+    Double-click R3 -> CLI tab -> click inside -> Enter -> no -> wait for Router> -> one
+    line at a time:
+
+    enable
+    configure terminal
+    hostname R3
+    no ip domain-lookup
+    interface GigabitEthernet0/0
+    description LAN-C 25 hosts /27
+    ip address 192.168.10.193 255.255.255.224
+    no shutdown
+    exit
+    interface GigabitEthernet0/1
+    description Link R2-R3 /30
+    ip address 192.168.10.230 255.255.255.252
+    no shutdown
+    exit
+    ip route 192.168.10.0 255.255.255.128 192.168.10.229
+    ip route 192.168.10.128 255.255.255.192 192.168.10.229
+    ip route 192.168.10.224 255.255.255.252 192.168.10.229
+    end
+    write memory
+
+    GOTCHA: do not type R1's lines into R2's window (or router lines into a switch window):
+    look at the window title and at the prompt before pasting a block. The switches need no
+    commands at all.
+
+Step 7. Check the interfaces on each router (CLI, at the # prompt).
+    show ip interface brief
+    You should see on R1 (real output):
+      GigabitEthernet0/0  192.168.10.1    YES manual up                    up
+      GigabitEthernet0/1  192.168.10.225  YES manual up                    up
+      GigabitEthernet0/2  unassigned      YES unset  administratively down down
+      Vlan1               unassigned      YES unset  administratively down down
+    The used ports must be up / up. The unused Gi0/2 and Vlan1 stay administratively down
+    on R1 (R1 has only two used ports): normal. On R2 and R3 the used ports show their own
+    addresses, up/up. "administratively down" on a USED port = "no shutdown" missing or
+    mistyped ("noo shutdown", "no shtdown"): retype it exactly.
+
+Step 8. Set the PC addresses (type each mask by hand!).
+    Double-click PC-A1 -> "Desktop" tab -> "IP Configuration" -> click "Static" -> fill the
+    boxes: IPv4 Address, Subnet Mask, Default Gateway.
+    GOTCHA: when you type the IPv4 address, Packet Tracer AUTO-FILLS the mask
+    255.255.255.0. That is WRONG here (the LANs are /25, /26, /27). Click in the Subnet
+    Mask box, delete the text and type the right mask yourself, every time.
+
+      PC      IPv4 Address     Subnet Mask       Default Gateway
+      -----   --------------   ---------------   ---------------
+      PC-A1   192.168.10.10    255.255.255.128   192.168.10.1
+      PC-A2   192.168.10.11    255.255.255.128   192.168.10.1
+      PC-B1   192.168.10.138   255.255.255.192   192.168.10.129
+      PC-B2   192.168.10.139   255.255.255.192   192.168.10.129
+      PC-C1   192.168.10.202   255.255.255.224   192.168.10.193
+      PC-C2   192.168.10.203   255.255.255.224   192.168.10.193
+
+    Close the window and repeat for the other five PCs (re-open each one and check the mask
+    stayed as typed).
+
+Step 9. Wait for the links.
+    Click Fast Forward Time a few times until every link dot is green (switch ports go
+    orange first, then green).
+
+Step 10. Save.
+    Packet Tracer > File > Save (for example Experiment_15_Subnetting_VLSM.pkt).
+
+Step 11. Test from PC-A1 (this is the "test the addressing scheme" part).
+    Double-click PC-A1 -> Desktop tab -> "Command Prompt". Type these four tests, one by
+    one, pressing Enter after each:
+
+    ping 192.168.10.1
+    ping 192.168.10.11
+    ping 192.168.10.138
+    ping 192.168.10.202
+
+    Real Packet Tracer results (checked):
+      ping 192.168.10.1   (the gateway)  -> Reply ... TTL=255 (a router answers with TTL 255), 0% loss
+      ping 192.168.10.11  (PC-A2, same LAN, no router) -> Reply ... TTL=128, 0% loss
+      ping 192.168.10.138 (PC-B1) -> first 1-2 packets "Request timed out" (ARP warming up),
+                                     then Reply ... TTL=126 (2 routers crossed)
+      ping 192.168.10.202 (PC-C1, across all three routers)
+                          -> Reply from 192.168.10.202: bytes=32 time<1ms TTL=125
+                             (128 minus 3 routers), 4 of 4 on the second try
+    GOTCHA: the first ping to a far PC loses 1-2 packets while ARP warms up. Run the same
+    ping again: all 4 reply. That is normal, not an error.
+
+    tracert 192.168.10.202
+
+    You should see:
+        1   0 ms   0 ms   0 ms   192.168.10.1
+        2   0 ms   0 ms   0 ms   192.168.10.226
+        3   0 ms   0 ms   0 ms   192.168.10.230
+        4   0 ms   0 ms   0 ms   192.168.10.202
+      Trace complete.
+    Hop 1 = R1 (LAN-A gateway), hop 2 = R2 (its address on the R1-R2 link), hop 3 = R3 (its
+    address on the R2-R3 link), hop 4 = PC-C1. (The very first tracert can show * for a hop
+    or two: run it again.)
+    Reverse test: double-click PC-C1 -> Desktop -> Command Prompt -> ping 192.168.10.10 :
+    also works (TTL=125). This proves the return routes exist.
+
+Step 12. Show the routing tables.
+    Double-click R1 -> CLI tab -> click inside -> Enter (R1# needed; if R1> type enable):
+
+    show ip route
+
+    You should see (real output on R1):
+      Gateway of last resort is not set
+           192.168.10.0/24 is variably subnetted, 7 subnets, 5 masks
+      C       192.168.10.0/25 is directly connected, GigabitEthernet0/0
+      L       192.168.10.1/32 is directly connected, GigabitEthernet0/0
+      S       192.168.10.128/26 [1/0] via 192.168.10.226
+      S       192.168.10.192/27 [1/0] via 192.168.10.226
+      C       192.168.10.224/30 is directly connected, GigabitEthernet0/1
+      L       192.168.10.225/32 is directly connected, GigabitEthernet0/1
+      S       192.168.10.228/30 [1/0] via 192.168.10.226
+    Then the same command on R2. Real output on R2: 8 subnets, 5 masks:
+      S 192.168.10.0/25 [1/0] via 192.168.10.225
+      C 192.168.10.128/26 (Gi0/0)   L 192.168.10.129/32
+      S 192.168.10.192/27 [1/0] via 192.168.10.230
+      C 192.168.10.224/30 (Gi0/1)   L 192.168.10.226/32
+      C 192.168.10.228/30 (Gi0/2)   L 192.168.10.229/32
+    C = connected, L = local address of the router (/32), S = static ([1/0] = administrative
+    distance 1, metric 0). R3 has the 3 S routes you typed and C/L for Gi0/0 and Gi0/1.
+
+Step 13. Extra tests the examiner may ask for.
+    - PC-B1 > Command Prompt > ping 192.168.10.202 and ping 192.168.10.10 (LAN-B to the
+      other LANs through R2).
+    - PC-A1 > ping 192.168.10.230 (R3's link address): works because R1 has the route.
+    - A broken test (optional): on a PC set the wrong mask 255.255.255.0 and ping another
+      LAN to see the problem, then fix it.
+
+
+4. EXPECTED RESULT AND CHECKLIST
+--------------------------------------------------------------------------------
+Tick these before you call the examiner:
+ [ ] All 11 link dots are green; show ip interface brief shows up/up on every used port.
+ [ ] Every PC has the correct mask (/25, /26 or /27, NOT 255.255.255.0) and gateway.
+ [ ] PC-A1 ping 192.168.10.1 -> replies TTL=255.
+ [ ] PC-A1 ping 192.168.10.11 -> replies TTL=128 (same LAN).
+ [ ] PC-A1 ping 192.168.10.138 -> TTL=126, ping 192.168.10.202 -> TTL=125 (first 1-2
+     packets may time out: ARP).
+ [ ] PC-A1 tracert 192.168.10.202 -> 192.168.10.1, .226, .230, .202.
+ [ ] PC-C1 ping 192.168.10.10 works (return path).
+ [ ] show ip route on R1/R2/R3 shows C, L and S entries as in Step 12.
+ [ ] You can explain how the 100/50/25-host subnets were chosen (section 6).
+Show the examiner: the design table (section 6), the topology, the PC IP Configuration
+windows with the correct masks, the pings (TTL 255/128/126/125), tracert and show ip route.
+
+
+5. COMMON ERRORS AND FIXES
+--------------------------------------------------------------------------------
+ - PC masks left as 255.255.255.0: PT auto-fills it when you type the IP. WRONG here. Click
+   in the Subnet Mask box and type .128, .192 or .224 by hand every time; otherwise pings
+   behave strangely or the PC thinks other LANs are local.
+ - First typed line swallowed / every command "Invalid input" at Router>: you typed before
+   Router> appeared. Press Enter, wait for Router>, type enable, continue. An unknown word
+   in user mode (e.g. "no shutdown" at Router>) makes it print "Translating ...domain
+   server" and hang a minute: wait; "no ip domain-lookup" prevents it.
+ - Router commands (ip address, ip route) typed into a SWITCH window or into the wrong
+   router: look at the window title and the prompt (R1# / Switch#) first. The switches need
+   no commands.
+ - "hostname R1" at Router# gives Invalid input: type configure terminal first.
+ - "% Invalid input detected at '^' marker": typo or wrong mode. 'ip route' is typed in
+   (config)#, 'ip address' in (config-if)#.
+ - "Bad mask" / "inconsistent address and mask": wrong mask for the address (e.g. /25 on
+   .193 is wrong; LAN-C is /27). Check the table.
+ - 'noo shutdown' / 'no shtdown' or no 'no shutdown': the port stays down (red dot,
+   "administratively down"). Retype exactly  no shutdown  and check show ip interface brief.
+ - Ping works inside a LAN but not to another LAN: gateway missing/wrong on the PC, or routes
+   missing. Ping the gateway first, then the next router, then the far PC.
+ - Ping to the far LAN times out in one direction only: a return route is missing on a router
+   (e.g. R3 lacks the route to LAN-A). Check show ip route on all 3 routers.
+ - Next hop wrong (e.g. 192.168.10.225 typed on R1): the next hop must be the neighbour's
+   address (R2 = .226) on a connected network, else the route is not installed.
+ - PC on the wrong switch or a cable in another port than the table: ping to the gateway fails.
+ - Subnets overlapping (e.g. a link on .192/30 inside LAN-C): wrong design; use the table.
+ - Wrong cable type: Cross-Over for router-router, Straight-Through for router-switch and
+   PC-switch.
+ - First pings lost ("Request timed out", 1-2 packets): ARP; run it again, all 4 reply.
+ - Devices keep the names Router0, Switch0, PC0 on screen; the hostname only changes the CLI
+   prompt.
+
+
+6. UNDERSTAND THE ASSIGNMENT (HOW WE IMPLEMENTED IT AND THE CONCEPTS)
+--------------------------------------------------------------------------------
+(a) THE CONCEPTS FROM ZERO
+
+THE PROBLEM
+ A company has only ONE address block, 192.168.10.0/24 (256 addresses), but needs three
+ LANs of different sizes and two router links. Subnetting is cutting the block into smaller
+ networks; VLSM (Variable Length Subnet Mask) means the pieces may have different sizes so
+ we waste almost nothing. We then give addresses, connect the LANs with routers and prove
+ that they can talk.
+
+SUBNETTING AND MASKS
+ An address has a network part and a host part. The mask says where the line is. /25 means 25
+ network bits and 7 host bits. More host bits = bigger subnet.
+   /25 = 255.255.255.128 -> 128 addresses, 126 usable
+   /26 = 255.255.255.192 ->  64 addresses,  62 usable
+   /27 = 255.255.255.224 ->  32 addresses,  30 usable
+   /30 = 255.255.255.252 ->   4 addresses,   2 usable
+ Two addresses of each subnet are reserved: the NETWORK address (all host bits 0) and the
+ BROADCAST address (all host bits 1). Analogy: a block of flats where flat 0 is the building
+ name and the last flat is the loudspeaker for everyone.
+ To find which subnet an address belongs to: AND the address with the mask. Example:
+ 192.168.10.138 AND 255.255.255.192 = 192.168.10.128 (so it is in LAN-B).
+ Mask in binary (last octet): /25 = 10000000 (128), /26 = 11000000 (192), /27 = 11100000
+ (224), /30 = 11111100 (252).
+
+(b) HOW WE IMPLEMENTED IT - THE DESIGN TABLE (VLSM: BIGGEST SUBNET FIRST)
  Needed: LAN-A 100 hosts, LAN-B 50 hosts, LAN-C 25 hosts, 2 router links (2 hosts each).
- Rule: usable hosts = 2^h - 2 (h = host bits). Pick the smallest h that fits, and
- allocate the BIGGEST subnet first.
+ Rule: usable hosts = 2^h - 2 (h = host bits). Pick the smallest h that fits, and allocate the
+ BIGGEST subnet first.
    LAN-A: 100 -> 2^7-2 = 126 >= 100 -> h=7 -> /25 (255.255.255.128)
    LAN-B:  50 -> 2^6-2 =  62 >=  50 -> h=6 -> /26 (255.255.255.192)
    LAN-C:  25 -> 2^5-2 =  30 >=  25 -> h=5 -> /27 (255.255.255.224)
    Links:   2 -> 2^2-2 =   2 >=   2 -> h=2 -> /30 (255.255.255.252)
+ Another way: count the hosts, add 2 (network + broadcast) and round up to a power of two:
+   100+2=102 -> 128 (/25);  50+2=52 -> 64 (/26);  25+2=27 -> 32 (/27);  2+2=4 -> 4 (/30).
 
-   Subnet         Network          Mask              First host    Last host     Broadcast
-   LAN-A  /25     192.168.10.0     255.255.255.128   192.168.10.1  192.168.10.126 192.168.10.127
-   LAN-B  /26     192.168.10.128   255.255.255.192   192.168.10.129 192.168.10.190 192.168.10.191
-   LAN-C  /27     192.168.10.192   255.255.255.224   192.168.10.193 192.168.10.222 192.168.10.223
-   R1-R2  /30     192.168.10.224   255.255.255.252   192.168.10.225 192.168.10.226 192.168.10.227
-   R2-R3  /30     192.168.10.228   255.255.255.252   192.168.10.229 192.168.10.230 192.168.10.231
-   (192.168.10.232 - .255 is left free for future use.)
- Each next network starts right after the previous broadcast (127 -> 128 -> 191 -> 192
- -> 223 -> 224 -> 227 -> 228).
+   Subnet         Network          Mask              First host      Last host       Broadcast
+   LAN-A  /25     192.168.10.0     255.255.255.128   192.168.10.1    192.168.10.126  192.168.10.127
+   LAN-B  /26     192.168.10.128   255.255.255.192   192.168.10.129  192.168.10.190  192.168.10.191
+   LAN-C  /27     192.168.10.192   255.255.255.224   192.168.10.193  192.168.10.222  192.168.10.223
+   R1-R2  /30     192.168.10.224   255.255.255.252   192.168.10.225  192.168.10.226  192.168.10.227
+   R2-R3  /30     192.168.10.228   255.255.255.252   192.168.10.229  192.168.10.230  192.168.10.231
+   (192.168.10.232 - .255 is left free for future use: 24 addresses.)
+ Each next network starts right after the previous broadcast (127 -> 128 -> 191 -> 192 ->
+ 223 -> 224 -> 227 -> 228). Total used: 128+64+32+4+4 = 232 of 256. Largest first keeps every
+ block aligned on its boundary (a /25 must start at .0 or .128, a /26 at a multiple of 64,
+ a /27 at a multiple of 32, a /30 at a multiple of 4), so there are no overlaps and no gaps.
 
  Device addresses:
    Device   Interface  IP address        Mask
@@ -54,304 +409,62 @@ STEP 0 - THE DESIGN (do this on paper first; it is the heart of the question)
    R3       Gi0/0      192.168.10.193    255.255.255.224   (LAN-C gateway)
    R3       Gi0/1      192.168.10.230    255.255.255.252   (to R2)
 
-STEP A - PLACE THE DEVICES
- Device bar at the bottom-left: click a category icon, pick a model, click the workspace.
-   1) Routers category      -> 2911  -> drop 3 routers (R1, R2, R3 in a row at the top)
-   2) Switches category     -> 2960  -> drop 3 switches (SW-A, SW-B, SW-C under each router)
-   3) End Devices category  -> PC    -> drop 6 PCs (2 under each switch)
- Names (hostnames/labels): R1 R2 R3, SW-A SW-B SW-C, PC-A1 PC-A2 PC-B1 PC-B2 PC-C1 PC-C2.
- (Change the label by clicking the device > Config tab > Display Name.)
+ WHY /30 ON ROUTER LINKS: a router-to-router link has exactly two devices, so only 2 usable
+ addresses are needed. /30 gives exactly 2. Using /24 would waste 252 addresses.
 
-STEP B - CABLES
- Click CONNECTIONS (orange lightning bolt, bottom-left).
- Router to router: "Copper Cross-Over" (dashed line).
- Router to switch and PC to switch: "Copper Straight-Through" (solid line).
-
-   Cable  Type       From device / port         To device / port
-   -----  ---------  -------------------------  ---------------------------
-   1      Cross      R1 GigabitEthernet0/1      R2 GigabitEthernet0/1
-   2      Cross      R2 GigabitEthernet0/2      R3 GigabitEthernet0/1
-   3      Straight   R1 GigabitEthernet0/0      SW-A FastEthernet0/1
-   4      Straight   PC-A1 FastEthernet0        SW-A FastEthernet0/2
-   5      Straight   PC-A2 FastEthernet0        SW-A FastEthernet0/3
-   6      Straight   R2 GigabitEthernet0/0      SW-B FastEthernet0/1
-   7      Straight   PC-B1 FastEthernet0        SW-B FastEthernet0/2
-   8      Straight   PC-B2 FastEthernet0        SW-B FastEthernet0/3
-   9      Straight   R3 GigabitEthernet0/0      SW-C FastEthernet0/1
-   10     Straight   PC-C1 FastEthernet0        SW-C FastEthernet0/2
-   11     Straight   PC-C2 FastEthernet0        SW-C FastEthernet0/3
-
- Link dots: orange, then green after ~30 s (click Fast Forward Time). Router-side dots
- stay RED until 'no shutdown' is typed on that port. The switches need NO configuration:
- they work out of the box as simple Layer-2 switches.
-
-STEP C - CONFIGURE EACH ROUTER
- Double-click the router > CLI tab > click inside > press Enter.
-   "Would you like to enter the initial configuration dialog? [yes/no]:"  type  no
- Press Enter until  Router>  appears. Check the title bar names the right router.
-
- ---- C1. ROUTER R1 ----
-   Router> enable                          <- privileged mode (Router#)
-   Router# configure terminal              <- global configuration mode
-   Router(config)# hostname R1             <- name it
-   R1(config)# no ip domain-lookup         <- no DNS lookup on typos
-   R1(config)# interface GigabitEthernet0/0        <- LAN-A port
-   R1(config-if)# description LAN-A 100 hosts /25  <- label (optional)
-   R1(config-if)# ip address 192.168.10.1 255.255.255.128   <- LAN-A gateway
-   R1(config-if)# no shutdown              <- port on
-   R1(config-if)# exit
-   R1(config)# interface GigabitEthernet0/1        <- link to R2
-   R1(config-if)# description Link R1-R2 /30
-   R1(config-if)# ip address 192.168.10.225 255.255.255.252
-   R1(config-if)# no shutdown
-   R1(config-if)# exit
-   R1(config)# ip route 192.168.10.128 255.255.255.192 192.168.10.226  <- LAN-B via R2
-   R1(config)# ip route 192.168.10.192 255.255.255.224 192.168.10.226  <- LAN-C via R2
-   R1(config)# ip route 192.168.10.228 255.255.255.252 192.168.10.226  <- R2-R3 link via R2
-   R1(config)# end
-   R1# write memory
-
- ---- C2. ROUTER R2 ----
-   Router> enable
-   Router# configure terminal
-   Router(config)# hostname R2
-   R2(config)# no ip domain-lookup
-   R2(config)# interface GigabitEthernet0/0
-   R2(config-if)# description LAN-B 50 hosts /26
-   R2(config-if)# ip address 192.168.10.129 255.255.255.192
-   R2(config-if)# no shutdown
-   R2(config-if)# exit
-   R2(config)# interface GigabitEthernet0/1
-   R2(config-if)# description Link R1-R2 /30
-   R2(config-if)# ip address 192.168.10.226 255.255.255.252
-   R2(config-if)# no shutdown
-   R2(config-if)# exit
-   R2(config)# interface GigabitEthernet0/2
-   R2(config-if)# description Link R2-R3 /30
-   R2(config-if)# ip address 192.168.10.229 255.255.255.252
-   R2(config-if)# no shutdown
-   R2(config-if)# exit
-   R2(config)# ip route 192.168.10.0 255.255.255.128 192.168.10.225    <- LAN-A via R1
-   R2(config)# ip route 192.168.10.192 255.255.255.224 192.168.10.230  <- LAN-C via R3
-   R2(config)# end
-   R2# write memory
-
- ---- C3. ROUTER R3 ----
-   Router> enable
-   Router# configure terminal
-   Router(config)# hostname R3
-   R3(config)# no ip domain-lookup
-   R3(config)# interface GigabitEthernet0/0
-   R3(config-if)# description LAN-C 25 hosts /27
-   R3(config-if)# ip address 192.168.10.193 255.255.255.224
-   R3(config-if)# no shutdown
-   R3(config-if)# exit
-   R3(config)# interface GigabitEthernet0/1
-   R3(config-if)# description Link R2-R3 /30
-   R3(config-if)# ip address 192.168.10.230 255.255.255.252
-   R3(config-if)# no shutdown
-   R3(config-if)# exit
-   R3(config)# ip route 192.168.10.0 255.255.255.128 192.168.10.229    <- LAN-A via R2
-   R3(config)# ip route 192.168.10.128 255.255.255.192 192.168.10.229 <- LAN-B via R2
-   R3(config)# ip route 192.168.10.224 255.255.255.252 192.168.10.229  <- R1-R2 link via R2
-   R3(config)# end
-   R3# write memory
-
- A static route reads: ip route <destination network> <its mask> <next-hop address>.
- The next hop is always the neighbour router's address on the SHARED link.
-
-STEP D - SET THE PC IP ADDRESSES
- Double-click the PC > Desktop > IP Configuration > Static. Type each mask by hand
- (they are different on each LAN; do not accept an automatic 255.255.255.0).
-
-   PC      IP Address       Subnet Mask       Default Gateway
-   -----   --------------   ---------------   ---------------
-   PC-A1   192.168.10.10    255.255.255.128   192.168.10.1
-   PC-A2   192.168.10.11    255.255.255.128   192.168.10.1
-   PC-B1   192.168.10.138   255.255.255.192   192.168.10.129
-   PC-B2   192.168.10.139   255.255.255.192   192.168.10.129
-   PC-C1   192.168.10.202   255.255.255.224   192.168.10.193
-   PC-C2   192.168.10.203   255.255.255.224   192.168.10.193
-
-STEP E - TEST
- 1) PC-A1 > Desktop > Command Prompt:
-      C:\> ping 192.168.10.1       (gateway; should reply)
-      C:\> ping 192.168.10.11      (PC-A2 in the same LAN, TTL 128)
-      C:\> ping 192.168.10.138     (PC-B1)           TTL 126
-      C:\> ping 192.168.10.202     (PC-C1, across all three routers)
-    Real Packet Tracer results (checked):
-      ping 192.168.10.1   -> Reply ... TTL=255 (a router answers with TTL 255), 0% loss
-      ping 192.168.10.11  -> Reply ... TTL=128 (same LAN, no router), 0% loss
-      ping 192.168.10.138 -> first 1-2 packets "Request timed out" (ARP warming up), then
-                             Reply ... TTL=126 (2 routers crossed)
-      ping 192.168.10.202 -> Reply from 192.168.10.202: bytes=32 time<1ms TTL=125
-                             (128 minus 3 routers), 4 of 4 on the second try
-    The first ping to a far PC may lose 1-2 packets while ARP warms up; run it again
-    and all 4 reply. That is normal, not an error.
-      C:\> tracert 192.168.10.202
-        1   0 ms   0 ms   0 ms   192.168.10.1
-        2   0 ms   0 ms   0 ms   192.168.10.226
-        3   0 ms   0 ms   0 ms   192.168.10.230
-        4   0 ms   0 ms   0 ms   192.168.10.202
-      Trace complete.
-    (The very first tracert can show * for a hop or two; run it again.)
-    From PC-C1 the reverse ping 192.168.10.10 also works (TTL=125).
- 2) On any router: show ip route
-    Real output on R1 (checked):
-      Gateway of last resort is not set
-           192.168.10.0/24 is variably subnetted, 7 subnets, 5 masks
-      C       192.168.10.0/25 is directly connected, GigabitEthernet0/0
-      L       192.168.10.1/32 is directly connected, GigabitEthernet0/0
-      S       192.168.10.128/26 [1/0] via 192.168.10.226
-      S       192.168.10.192/27 [1/0] via 192.168.10.226
-      C       192.168.10.224/30 is directly connected, GigabitEthernet0/1
-      L       192.168.10.225/32 is directly connected, GigabitEthernet0/1
-      S       192.168.10.228/30 [1/0] via 192.168.10.226
-    Real output on R2 (checked): 8 subnets, 5 masks:
-      S 192.168.10.0/25 [1/0] via 192.168.10.225
-      C 192.168.10.128/26 (Gi0/0)   L 192.168.10.129/32
-      S 192.168.10.192/27 [1/0] via 192.168.10.230
-      C 192.168.10.224/30 (Gi0/1)   L 192.168.10.226/32
-      C 192.168.10.228/30 (Gi0/2)   L 192.168.10.229/32
-    C = connected, L = local address, S = static ([1/0] = admin distance 1, metric 0).
- 3) R1: show ip interface brief -> real output (checked):
-      GigabitEthernet0/0  192.168.10.1    YES manual up                    up
-      GigabitEthernet0/1  192.168.10.225  YES manual up                    up
-      GigabitEthernet0/2  unassigned      YES unset  administratively down down
-      Vlan1               unassigned      YES unset  administratively down down
-    The used ports are up/up. Unused Gi0/2 and Vlan1 stay administratively down on R1;
-    that is normal (R1 has only two used ports).
-
-STEP F - SAVE
- 'write memory' on each router, then File > Save.
-
-
-4. QUICK CHECK (using the provided .pkt)
-----------------------------------------
- Open Experiment_15_Subnetting_VLSM.pkt; wait for green links.
-   PC-A1 > Command Prompt > ping 192.168.10.202 -> replies TTL=125 (first 1-2 may time out)
-   PC-A1 > tracert 192.168.10.202 -> 192.168.10.1, .226, .230, .202
-   PC-C1 > ping 192.168.10.10                  -> replies (reverse path works)
-   R2 > show ip route                          -> C for .128/26, .224/30, .228/30;
-                                                  S for .0/25 and .192/27
-   R1 > show ip interface brief                -> Gi0/0 192.168.10.1, Gi0/1 .225, up/up
-
-
-5. COMMON ERRORS AND FIXES
---------------------------
- - Wrong window: commands typed into a switch window do nothing useful. Check the title
-   bar. The switches in this lab need no commands.
- - "Invalid input detected at '^' marker": typo or wrong mode. 'ip route' is typed in
-   (config)#, 'ip address' in (config-if)#.
- - "Bad mask" / "inconsistent address and mask": wrong mask for the address (e.g. mask
-   /27 on .193 is correct but /25 is not for LAN-C). Check the table.
- - 'noo shutdown' / "no shtdown" typo, or no 'no shutdown': the command is rejected and
-   the port stays down (red dot, "administratively down"). Retype exactly  no shutdown
-   and check show ip interface brief.
- - Typing router commands (ip address, ip route) into a SWITCH CLI, or into the wrong
-   router: look at the prompt (R1# / Switch#) and the window title. A renamed device
-   shows the new name in the prompt.
- - hostname typed outside configure terminal (at Router#): Invalid input. Type
-   configure terminal first, so the prompt is Router(config)#.
- - Ping works inside a LAN but not to another LAN: gateway missing/wrong on the PC, or
-   routes missing. Use ping to the gateway first, then to the next router.
- - PC masks left as 255.255.255.0: when you type an IP address Packet Tracer auto-fills
-   the mask 255.255.255.0. That is WRONG here (the LANs are /25, /26, /27). Click in the
-   Subnet Mask box and type the right mask by hand every time (.128, .192, .224),
-   otherwise pings behave strangely or the PC thinks other LANs are local.
- - Ping to the far LAN times out in one direction only: a return route is missing on a
-   router (e.g. R3 lacks the route to LAN-A). Check show ip route on all 3 routers.
- - Next hop wrong (e.g. using 192.168.10.225 on R1): the next hop must be the
-   neighbour's address (R2 = .226) and be on a connected network, else the route is not
-   installed.
- - Switch port or PC on the wrong switch, or R1 cable in a different port than the
-   table: ping to the gateway fails.
- - Subnets overlapping (e.g. link on .192/30 inside LAN-C): wrong design; stick to the table.
- - Cable type wrong: use Cross-Over for router-router.
- - Router CLI: after you answer "no" to the initial configuration dialog, press Enter
-   and WAIT until the prompt Router> appears (a few seconds) before typing "enable".
-   If you type too early the first line is swallowed and every later command is
-   rejected with "Invalid input" at Router>. Also a word the router does not know in
-   user mode (e.g. "no shutdown" at Router>) makes it print "Translating ...domain
-   server" and hang for a minute: just wait (it comes back), then type  enable  first.
-   "no ip domain-lookup" (in config mode) prevents this hang.
- - In Packet Tracer the devices are called Router0, Router1, PC0 ... on the screen and
-   in the window title; the hostname you type (R1, R2) changes only the CLI prompt.
-   Keep a note of which Router0/1/2 you made R1/R2/R3.
- - First pings lost ("Request timed out", 1-2 packets): ARP; run it again, all 4 reply.
-
-
-6. EXPLANATION (BEGINNER FRIENDLY)
-----------------------------------
-THE PROBLEM
- A company has only ONE address block, 192.168.10.0/24 (256 addresses), but needs three
- LANs of different sizes and two router links. Subnetting is cutting the block into
- smaller networks; VLSM (Variable Length Subnet Mask) means the pieces may have
- different sizes so we waste almost nothing. We then give addresses, connect the LANs
- with routers and prove they can talk.
-
-SUBNETTING AND MASKS
- An address has a network part and a host part. The mask says where the line is. /25
- means 25 network bits and 7 host bits. More host bits = bigger subnet.
-   /25 = 255.255.255.128 -> 128 addresses, 126 usable
-   /26 = 255.255.255.192 ->  64 addresses,  62 usable
-   /27 = 255.255.255.224 ->  32 addresses,  30 usable
-   /30 = 255.255.255.252 ->   4 addresses,   2 usable
- Two addresses of each subnet are reserved: the NETWORK address (all host bits 0) and
- the BROADCAST address (all host bits 1). Analogy: a block of flats where flat 0 is the
- building name and the last flat is the loudspeaker for everyone.
-
-HOW THE SIZES WERE CHOSEN
- Count the hosts, add 2 (network + broadcast), and round up to the next power of two:
-   100+2=102 -> 128 (/25);  50+2=52 -> 64 (/26);  25+2=27 -> 32 (/27);  2+2=4 -> 4 (/30).
- Total used: 128+64+32+4+4 = 232 of 256. We place the largest first (.0), then each next
- network starts after the previous one's broadcast, which keeps the blocks aligned.
-
-WHY /30 ON ROUTER LINKS
- A router-to-router link has exactly two devices, so only 2 usable addresses are
- needed. /30 gives exactly 2. Using /24 there would waste 252 addresses.
-
-STATIC ROUTES AND NEXT HOP
- A router knows only the networks directly attached to it. For networks further away it
- needs a route. There is no routing protocol here; we type the routes ('ip route').
+ STATIC ROUTES AND NEXT HOP
+ A router knows only the networks directly attached to it. For networks further away it needs
+ a route. There is no routing protocol here; we type the routes ('ip route').
  'ip route 192.168.10.192 255.255.255.224 192.168.10.226' on R1 means: "to reach
- 192.168.10.192/27, hand the packet to 192.168.10.226", which is R2, the neighbour on
- the shared link (the next hop). Each router needs a route to every network it is not
- directly connected to, in both directions, or replies get lost.
+ 192.168.10.192/27, hand the packet to 192.168.10.226", which is R2, the neighbour on the
+ shared link (the next hop). Each router needs a route to every network it is not directly
+ connected to, in BOTH directions, or the replies get lost:
    R1 needs: LAN-B, LAN-C, R2-R3 link.   R2 needs: LAN-A, LAN-C.
    R3 needs: LAN-A, LAN-B, R1-R2 link.
  (R2 is directly connected to LAN-B and both links, so it does not need those.)
 
-DEFAULT GATEWAY AND SWITCHES
- The switch in each LAN just connects PCs and the router at Layer 2 (no config). Each PC
- uses its LAN's router port as the default gateway. A PC sends traffic to another subnet
- to its gateway; the router forwards using its routing table.
+ DEFAULT GATEWAY AND SWITCHES
+ The switch in each LAN just connects the PCs and the router at Layer 2 (no config). Each PC
+ uses its LAN's router port as the default gateway. A PC sends traffic for another subnet to
+ its gateway; the router forwards using its routing table. A PC decides "local or remote" by
+ ANDing the destination with ITS OWN mask, which is why the mask must be typed correctly.
 
-WHAT EACH COMMAND DOES
- enable / configure terminal      - privileged / configuration mode
- hostname R1                       - names the router
- no ip domain-lookup               - no DNS lookup on typos
- interface Gi0/x                   - select a port
- description text                  - a label (cosmetic)
- ip address ip mask                - set the port's address
- no shutdown                       - port on
- ip route net mask next-hop        - static route
- end / write memory                - back to #, save
- show ip route                     - routing table (C, L, S)
- show ip interface brief           - addresses and up/up
- ping / tracert                    - reachability / path
+ What each command does:
+   enable / configure terminal      privileged / configuration mode
+   hostname R1                       names the router
+   no ip domain-lookup               no DNS lookup on typos
+   interface Gi0/x                   select a port
+   description text                  a label (cosmetic)
+   ip address ip mask                set the port's address
+   no shutdown                       port on
+   ip route net mask next-hop        static route
+   end / write memory                back to #, save
+   show ip route                     routing table (C, L, S)
+   show ip interface brief           addresses and up/up
+   ping / tracert                    reachability / path
 
-WHAT EACH TEST PROVES
- - ping gateway: PC mask/IP/gateway and switch cabling are right.
- - ping PC-A2 (TTL 128): the LAN works.
- - ping PC-C1 (TTL 125): addressing and routes work in both directions across 3 routers.
- - tracert: the path R1 > R2 > R3 > PC and which next hops are used.
- - show ip route: C entries show the subnets configured; S entries show the routes
-   that were typed.
+(c) WHAT THE OUTPUT PROVES, FIELD BY FIELD
+ - ping the gateway (TTL 255): the PC's IP/mask/gateway and the switch cabling are right; a
+   router starts at TTL 255.
+ - ping PC-A2 (TTL 128): the LAN works without a router (PC starts at 128).
+ - ping PC-B1 (TTL 126) and PC-C1 (TTL 125): TTL falls by 1 per router: 2 and 3 routers
+   crossed. Addressing and routes work in both directions.
+ - tracert: the path R1 > R2 > R3 > PC and which next hops are used (.226, .230).
+ - show ip route: C = subnets configured on the router, L = the router's own /32 address,
+   S = the routes we typed; "[1/0]" = administrative distance 1, metric 0;
+   "variably subnetted, 7 subnets, 5 masks" = VLSM in action (/25 /26 /27 /30 /32).
+
+(d) COMPARISONS AND REAL LIFE
+ - Fixed-size subnetting gives all LANs the same size (wasteful: 100-host LAN needs /25 and
+   would force a /25 for the 25-host LAN too); VLSM sizes each LAN correctly.
+ - Static vs dynamic routing: static is simple and has no overhead (good for 3 routers) but
+   does not adapt to failures; RIP/OSPF (experiments 8 and 9) learn routes automatically.
+ - Real life: an office gets one address block from the ISP and splits it into a big staff
+   LAN, a smaller server LAN and tiny point-to-point links; VLSM avoids buying more addresses.
 
 
 7. VIVA QUESTIONS AND ANSWERS
------------------------------
+--------------------------------------------------------------------------------
  Q1. What is subnetting?
  A. Dividing one IP network into smaller sub-networks by borrowing host bits.
  Q2. What is VLSM?
@@ -413,7 +526,7 @@ WHAT EACH TEST PROVES
  Q29. Do the switches need configuration?
  A. No, default VLAN 1 works as a plain Layer-2 switch.
  Q30. Why does the first ping lose packets?
- A. ARP and slow link coming up; the router needs the MAC addresses first.
+ A. ARP and the link coming up; the devices need the MAC addresses first.
  Q31. What is ARP?
  A. Maps an IP address to a MAC address on the local network.
  Q32. What if a PC has the wrong mask?
@@ -434,3 +547,22 @@ WHAT EACH TEST PROVES
  A. Cable/port, PC IP, mask and gateway, router interface up, same subnet.
  Q40. How do you save the configuration?
  A. write memory on each router and File > Save in Packet Tracer.
+ Q41. How many subnets and hosts would a /24 split into four equal parts give?
+ A. Four /26 networks with 62 usable hosts each (mask 255.255.255.192).
+ Q42. How many hosts can a /28 hold?
+ A. 2^4 - 2 = 14 usable hosts (mask 255.255.255.240).
+ Q43. Why can the same router have /25, /26, /27 and /30 interfaces together?
+ A. Each interface is its own subnet with its own mask; the routing table can hold different
+    masks side by side (that is what "5 masks" in show ip route means).
+ Q44. What is the "L" route /32 in the table?
+ A. The router's own interface address, added automatically.
+ Q45. Why is the TTL 255 for the gateway but 128 for the PC in the same LAN?
+ A. Cisco routers start packets at 255, Windows-style PCs at 128; no router is crossed in
+    either case.
+ Q46. What is the difference between a switch and a router in this lab?
+ A. The switch connects devices inside one subnet (Layer 2, MAC addresses); the router
+    connects different subnets (Layer 3, IP addresses, routing table).
+ Q47. Does a static route also need a route back?
+ A. Yes: routing is one-way per packet; the reply needs its own route on every router.
+ Q48. Which devices does tracert show and why not the switches?
+ A. Routers only; switches work at Layer 2 and do not decrement the TTL.

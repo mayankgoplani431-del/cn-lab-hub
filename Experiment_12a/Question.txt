@@ -22,6 +22,10 @@ Step 3 - Window 2: start the SENDER:
 A real sample audio file, sample_audio.wav (128078 bytes), is already in this folder: in the SENDER type sample_audio.wav
 (or use your own .mp3 / .wav / .aac file placed in this folder).
 The receiver saves it as received_<name>.
+Two PCs (wired/wireless): run java Receiver on PC-R, note its IP with ipconfig, and on PC-S change
+  String serverAddress = "localhost";  in Sender.java to that IP, recompile (javac Sender.java) and run java Sender.
+  Allow port 5000 in the Windows firewall prompt. Capture with Wireshark on the Wi-Fi/Ethernet adapter (filter tcp.port == 5000).
+  The full click-by-click run-sheet is in Guide.txt.
 Close the programs with Ctrl+C if they do not stop by themselves.
 
 Source files in this folder: Receiver.java, Sender.java
