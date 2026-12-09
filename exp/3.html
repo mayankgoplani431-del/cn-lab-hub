@@ -1,11 +1,11 @@
 <!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070b12"><title>Experiment 3: Error Detection and Correction Using Hamming Code - CN Lab Hub</title><meta name="description" content="Error Detection and Correction Using Hamming Code: question, step-by-step guide, code and viva answers."><meta property="og:title" content="Experiment 3: Error Detection and Correction Using Hamming Code - CN Lab Hub"><meta property="og:description" content="Error Detection and Correction Using Hamming Code: question, step-by-step guide, code and viva answers."><meta property="og:type" content="website"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338e1ff'/%3E%3Cstop offset='1' stop-color='%238b7bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='41' font-family='monospace' font-size='24' font-weight='900' text-anchor='middle' fill='%2306101c'%3ECN%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="../style.css"><script>try{var t=localStorage.getItem("cnhub-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script></head><body><div id="prog"></div><header class="nav"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">CN</span>CN Lab <em>Hub</em></a><span class="sp"></span><a class="navlink hide-m" href="../index.html#experiments">Experiments</a><a class="btn primary sm" href="../zips/All_Experiments.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> All (ZIP)</a><button class="icon-btn" data-theme-toggle aria-label="Toggle theme">&#9790;</button></div></header><main class="wrap">
 <div class="crumbs"><a href="../index.html">Home</a><span>/</span><a href="../index.html#experiments">Experiments</a><span>/</span><span>Experiment 3</span></div>
-<div class="ehead"><span class="tag code">Code</span><h1>Experiment 3: Error Detection and Correction Using Hamming Code</h1></div>
+<div class="ehead"><span class="tag ws">Wireshark + code</span><h1>Experiment 3: Error Detection and Correction Using Hamming Code</h1></div>
 <div class="dl">
  <div class="panel bigdl"><h2>Download</h2>
-  <a class="btn primary" href="../zips/Experiment_3.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download whole folder (ZIP, 8.6 KB)</a>
-  <p>One click gets the question, the guide, the code and the source file for this experiment. Unzip and follow <b>Guide.txt</b>.</p></div>
- <div class="panel"><h2>Or pick a single file</h2><div class="files"><div class="frow"><span class="fb g">TXT</span><div class="fn"><b>Guide.txt</b><small>Step-by-step guide + viva &middot; 16 KB</small></div><a class="btn ghost sm" href="../Experiment_3/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">C++</span><div class="fn"><b>HammingCode.cpp</b><small>Source code &middot; 6.4 KB</small></div><a class="btn ghost sm" href="../Experiment_3/HammingCode.cpp" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb q">TXT</span><div class="fn"><b>Question.txt</b><small>The question / problem statement &middot; 815 B</small></div><a class="btn ghost sm" href="../Experiment_3/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div></div>
+  <a class="btn primary" href="../zips/Experiment_3.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download whole folder (ZIP, 19 KB)</a>
+  <p>One click gets the question, the guide, the code and the Wireshark (.pcapng) file for this experiment. Unzip and follow <b>Guide.txt</b>.</p></div>
+ <div class="panel"><h2>Or pick a single file</h2><div class="files"><div class="frow"><span class="fb ">CAP</span><div class="fn"><b>Experiment_3_capture.pcapng</b><small>Wireshark capture &middot; 2.2 KB</small></div><a class="btn ghost sm" href="../Experiment_3/Experiment_3_capture.pcapng" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb g">TXT</span><div class="fn"><b>Guide.txt</b><small>Step-by-step guide + viva &middot; 30.9 KB</small></div><a class="btn ghost sm" href="../Experiment_3/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">C++</span><div class="fn"><b>HammingCode.cpp</b><small>Source code &middot; 6.4 KB</small></div><a class="btn ghost sm" href="../Experiment_3/HammingCode.cpp" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">JAVA</span><div class="fn"><b>Hamming_Receiver.java</b><small>Source code &middot; 5 KB</small></div><a class="btn ghost sm" href="../Experiment_3/Hamming_Receiver.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">JAVA</span><div class="fn"><b>Hamming_Sender.java</b><small>Source code &middot; 5.5 KB</small></div><a class="btn ghost sm" href="../Experiment_3/Hamming_Sender.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb q">TXT</span><div class="fn"><b>Question.txt</b><small>The question / problem statement &middot; 1.9 KB</small></div><a class="btn ghost sm" href="../Experiment_3/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div></div>
 </div>
 
 <div class="tabs" role="tablist"><button class="on" data-p="guide">Guide</button><button data-p="question">Question</button><button data-p="code">Code &amp; files</button></div>
@@ -18,21 +18,37 @@ GUIDE - EXPERIMENT 3 : ERROR DETECTION AND CORRECTION USING HAMMING CODE
 1. QUESTION (copied from Question.txt)
 -------------------------------------------------------------------------------------
 Write a program for error detection and correction for 7/8-bit ASCII codes using
-Hamming code.
+Hamming code. Demonstrate the packets captured traces using Wireshark Packet Analyzer
+Tool for peer to peer mode.
 
 
 2. WHAT YOU NEED
 -------------------------------------------------------------------------------------
  - Windows PC with MinGW g++ (already installed here: g++ MinGW.org GCC-6.3.0-1 6.3.0).
    Check with:   g++ --version
- - The file in this folder:  HammingCode.cpp
- - No internet, no Wireshark.
+ - Java JDK (javac and java) for the peer-to-peer part.  Check with:   javac -version
+ - Wireshark with the Npcap &quot;Adapter for loopback traffic capture&quot; (to open/capture the
+   packets). No internet needed.
 
- *** No Wireshark for this experiment *** (standalone program, no network traffic).
+Files in this folder (Experiment_3):
+   HammingCode.cpp              standalone C++ program (encode + decode in one program)
+   Hamming_Sender.java          peer 1: encodes text into 11-bit Hamming code words, can flip
+                                one bit on purpose, sends them over TCP (127.0.0.1, port 6003)
+   Hamming_Receiver.java        peer 2: listens on port 6003, finds the error position,
+                                corrects it, prints the recovered text
+   Experiment_3_capture.pcapng  ready-made Wireshark capture of the peer-to-peer run (22 packets)
+   Question.txt                 the question and short run instructions
+   Guide.txt                    this file
+
+The guide has two parts: PART A = standalone C++ program, PART B = peer to peer (sender +
+receiver over TCP) captured with Wireshark. Both use the SAME code word layout, so the
+results agree (e.g. &#x27;A&#x27; = 1000001 -&gt; 00100001001 in both).
 
 
 3. STEP-BY-STEP
 -------------------------------------------------------------------------------------
+PART A - STANDALONE C++ PROGRAM (HammingCode.cpp)
+
 Step 1. Open PowerShell and go to this folder. Type:
 
     cd &quot;C:\path\to\Experiment_3&quot;
@@ -160,9 +176,197 @@ REAL RUNS (copied from the real program)
  for 7-bit data) is found at the right position and corrected (1664 checks, 0 failures).
 
 
+PART B - PEER TO PEER OVER TCP (Hamming_Sender.java + Hamming_Receiver.java)
+
+The sender is one program, the receiver is another. They talk over TCP on this PC
+(127.0.0.1, port 6003). Each ASCII character becomes one 11-bit code word that is sent as
+one text line. You need TWO PowerShell windows.
+
+Step B1. In BOTH windows go to this folder:
+
+    cd &quot;C:\path\to\Experiment_3&quot;
+
+Step B2. Compile (in one window, once). Nothing is printed when it works:
+
+    javac Hamming_Sender.java Hamming_Receiver.java
+
+   (javac *.java also works, it compiles every .java file in the folder.)
+   It creates Hamming_Sender.class and Hamming_Receiver.class.
+
+Step B3. (Optional, for Wireshark) start the capture NOW, see section 4, so that the
+   handshake is recorded. Skip this step if you only want to run the programs.
+
+Step B4. Window 1 - start the RECEIVER FIRST:
+
+    java Hamming_Receiver
+
+   You see:
+        ===== HAMMING RECEIVER (peer to peer) =====
+        Receiver is listening on port 6003...
+   It now waits (the cursor just sits there). That is normal.
+
+Step B5. Window 2 - start the SENDER:
+
+    java Hamming_Sender
+
+   Type the text Hi and Enter, then 0 (= do not corrupt anything) and Enter.
+   Real screen (what you type is the text after each colon):
+        ===== HAMMING SENDER (peer to peer) =====
+        Enter text to send (ASCII): Hi
+        Character &#x27;H&#x27;  ASCII 72  7-bit 1001000  Hamming code 00110010000
+        Character &#x27;i&#x27;  ASCII 105  7-bit 1101001  Hamming code 01101011001
+        Which character number to corrupt (1-2, 0 = none): 0
+        Sent code word 1: 00110010000
+        Sent code word 2: 01101011001
+        All code words sent. Connection closed.
+
+   Window 1 (receiver) now shows, for the CLEAN transmission:
+        Sender connected: /127.0.0.1
+
+        --- Code word 1 ---
+        Received code word : 00110010000
+        Syndrome           : 0  -&gt; No error detected.
+        Corrected code word: 00110010000
+        Data bits          : 1001000  (ASCII 72)
+        Recovered character: &#x27;H&#x27;
+
+        --- Code word 2 ---
+        Received code word : 01101011001
+        Syndrome           : 0  -&gt; No error detected.
+        Corrected code word: 01101011001
+        Data bits          : 1101001  (ASCII 105)
+        Recovered character: &#x27;i&#x27;
+
+        Sender closed the connection.
+        Recovered message  : Hi
+   The receiver program then ends by itself (one sender per run).
+
+Step B6. Run again (receiver first, then sender) but now CORRUPT one bit: type Hi, then
+   2 (character number 2 = &#x27;i&#x27;), then 7 (bit position 7):
+        Enter text to send (ASCII): Hi
+        Character &#x27;H&#x27;  ASCII 72  7-bit 1001000  Hamming code 00110010000
+        Character &#x27;i&#x27;  ASCII 105  7-bit 1101001  Hamming code 01101011001
+        Which character number to corrupt (1-2, 0 = none): 2
+        Which bit position to flip (1-11): 7
+        Bit 7 of character 2 flipped on purpose -&gt; 01101001001
+        Sent code word 1: 00110010000
+        Sent code word 2: 01101001001
+        All code words sent. Connection closed.
+
+   Receiver (Window 1) for the CORRUPTED transmission:
+        --- Code word 1 ---
+        Received code word : 00110010000
+        Syndrome           : 0  -&gt; No error detected.
+        ...
+        Recovered character: &#x27;H&#x27;
+
+        --- Code word 2 ---
+        Received code word : 01101001001
+        Syndrome           : 7  -&gt; Error detected at bit: 7
+        Error corrected.
+        Corrected code word: 01101011001
+        Data bits          : 1101001  (ASCII 105)
+        Recovered character: &#x27;i&#x27;
+
+        Sender closed the connection.
+        Recovered message  : Hi
+
+   The channel damaged bit 7 of &#x27;i&#x27;, the receiver computed syndrome 7, flipped bit 7 back
+   and still recovered the right character, so the message is &#x27;Hi&#x27; in both runs.
+   You can try any bit position 1-11 (also parity bits 1, 2, 4, 8). Flipping TWO bits is
+   not possible here; Hamming code corrects only ONE bit per code word (see Run E/I above).
+
+The code word agrees with Part A: the C++ program given data 1001000 prints Hamming Code
+00110010000, and for 1101001 it prints 01101011001; typing 01101001001 as the received code
+gives &quot;Error detected at bit: 7&quot; there as well.
+
+How the Java programs work (short):
+ - Hamming_Sender: reads the text; for each character takes the low 7 bits (ASCII),
+   encode() computes p1,p2,p4,p8 with even parity and builds
+   p1 p2 d0 p4 d1 d2 d3 p8 d4 d5 d6 (the same layout as HammingCode.cpp); optionally flips
+   one bit; opens a TCP Socket to 127.0.0.1:6003 and sends each code word with println
+   (the text plus CR LF); then closes the socket.
+ - Hamming_Receiver: opens a ServerSocket on port 6003, accept() waits for the sender,
+   reads line by line, findErrorPosition() XORs the bits of each parity group (the same
+   idea as in HammingCode.cpp), the failing checks add up to the error position, the bit
+   is flipped, the parity bits (positions 1,2,4,8) are removed and the remaining 7 bits are
+   turned back into a character.
+
+
 4. WIRESHARK PART
 -------------------------------------------------------------------------------------
-No Wireshark for this experiment. (No network packets; everything runs in one program.)
+The peer-to-peer run (Part B) is real network traffic (TCP on the loopback adapter), so
+Wireshark can show it. The standalone C++ program (Part A) produces no packets.
+
+A ready capture is in this folder: Experiment_3_capture.pcapng (22 packets, two TCP
+connections: first the clean run, then the run with bit 7 of &#x27;i&#x27; flipped, both with the text Hi).
+
+Option 1 - just open the ready capture:
+   Double-click Experiment_3_capture.pcapng (or open Wireshark -&gt; File -&gt; Open).
+
+Option 2 - capture it yourself:
+   1. Open Wireshark. On the start screen double-click &quot;Adapter for loopback traffic
+      capture&quot; (this is the Npcap loopback adapter; traffic to 127.0.0.1 only appears there).
+      Better: type  tcp port 6003  into the &quot;Capture filter&quot; box before starting, so that
+      only this experiment is recorded.
+   2. Capturing starts. Now run Part B: start the receiver, then the sender (Steps B4-B6).
+   3. After the sender prints &quot;Connection closed&quot;, click the red Stop square.
+   4. In the display filter bar (green bar at the top) type:   tcp.port == 6003   and Enter.
+   5. File -&gt; Save As... to keep the capture, e.g. Experiment_3_capture.pcapng.
+   Command-line alternative (needs no mouse):
+      &amp; &quot;C:\Program Files\Wireshark\dumpcap.exe&quot; -i &quot;\Device\NPF_Loopback&quot; -f &quot;tcp port 6003&quot; -w Experiment_3_capture.pcapng
+      (Ctrl+C to stop; run  &amp; &quot;C:\Program Files\Wireshark\dumpcap.exe&quot; -D  to list adapters.)
+      and read it:  &amp; &quot;C:\Program Files\Wireshark\tshark.exe&quot; -r Experiment_3_capture.pcapng
+
+What the ready capture shows (display filter tcp.port == 6003). The sender&#x27;s port is chosen
+by Windows at random each run (here 61322 for the clean run, 61323 for the corrupted run), the
+receiver is always 6003. Your port numbers and frame lengths for the 3-way handshake can differ
+slightly; the structure is the same. Frame length includes the 4-byte loopback header.
+
+ Clean run (TCP stream 0, sender port 61322):
+   Frame  Len  Direction        Flags     What it is
+   1      56   61322 -&gt; 6003    SYN       sender asks to connect (handshake step 1)
+   2      56   6003 -&gt; 61322    SYN, ACK  receiver accepts (step 2)
+   3      44   61322 -&gt; 6003    ACK       connection open (step 3)
+   4      57   61322 -&gt; 6003    PSH, ACK  DATA, 13 bytes: 00110010000 + CR LF  (code word of &#x27;H&#x27;)
+   5      44   6003 -&gt; 61322    ACK       receiver acknowledges the data
+   6      57   61322 -&gt; 6003    PSH, ACK  DATA, 13 bytes: 01101011001 + CR LF  (code word of &#x27;i&#x27;)
+   7      44   6003 -&gt; 61322    ACK       acknowledgement
+   8      44   61322 -&gt; 6003    FIN, ACK  sender closes its side
+   9      44   6003 -&gt; 61322    ACK       receiver acknowledges the FIN
+   10     44   6003 -&gt; 61322    FIN, ACK  receiver closes its side
+   11     44   61322 -&gt; 6003    ACK       last ACK, connection finished
+
+ Corrupted run (TCP stream 1, sender port 61323), frames 12-22: the same pattern.
+   12-14 handshake (SYN, SYN-ACK, ACK)
+   15    57   DATA 00110010000   (&#x27;H&#x27;, not damaged)
+   17    57   DATA 01101001001   (&#x27;i&#x27; with bit 7 flipped; the correct word was 01101011001)
+   19-22 FIN / ACK / FIN / ACK
+   Frames 16 and 18 are the ACKs of the data frames, 19 is the sender&#x27;s FIN.
+
+How to look at it in Wireshark:
+ - Click frame 4, look at the middle pane: &quot;Transmission Control Protocol ... Len: 13&quot; and
+   at the bottom (bytes pane) the payload 30 30 31 31 30 30 31 30 30 30 30 0d 0a, which is
+   the ASCII text &quot;00110010000&quot; followed by CR LF. The 11 digits are the Hamming code word.
+ - Right-click a data frame -&gt; Follow -&gt; TCP Stream: you see the lines sent
+   (00110010000 and 01101011001). Filter tcp.stream eq 1 and follow it to see
+   00110010000 and 01101001001: the damaged bit 7 is visible in the capture.
+ - Compare frame 6 (clean) with frame 17 (corrupted): the two words differ in exactly one
+   position (the 7th digit, 1 -&gt; 0). That is the single-bit error the receiver corrected.
+ - Handshake = frames 1-3 (SYN, SYN-ACK, ACK); close = FIN frames (8, 10).
+ - Note: the capture is the channel. The Hamming correction happens inside the receiver
+   program, not in the network: Wireshark shows the wrong bits exactly as they were sent.
+
+Same thing in the terminal (all real output from this capture):
+   &amp; &quot;C:\Program Files\Wireshark\tshark.exe&quot; -r Experiment_3_capture.pcapng -T fields -e frame.number -e frame.len -e tcp.srcport -e tcp.dstport -e tcp.flags.str -e tcp.len
+   &amp; &quot;C:\Program Files\Wireshark\tshark.exe&quot; -r Experiment_3_capture.pcapng -z &quot;follow,tcp,ascii,0&quot; -q
+        Follow: tcp,ascii   Filter: tcp.stream eq 0
+        Node 0: 127.0.0.1:61322    Node 1: 127.0.0.1:6003
+        13
+        00110010000
+        13
+        01101011001
+   (the same command with ,1 instead of ,0 shows stream 1: 00110010000 and 01101001001)
 
 
 5. COMMON ERRORS AND FIXES
@@ -178,6 +382,22 @@ No Wireshark for this experiment. (No network packets; everything runs in one pr
    or 11 digits (for 7-bit data), 0 and 1 only, no spaces.
  - Error position in the message &quot;outside the received code&quot;: more than one bit was
    wrong; Hamming can fix only a single bit.
+ - &#x27;javac&#x27; or &#x27;java&#x27; is not recognized -&gt; the JDK is not installed or not in PATH; open a
+   new PowerShell window after installing it, check with  javac -version.
+ - Sender prints &quot;Cannot connect. Start Hamming_Receiver first.&quot; -&gt; the receiver is not
+   running yet. Start java Hamming_Receiver in the first window, wait for &quot;listening&quot;, then
+   start the sender.
+ - Receiver prints &quot;Address already in use&quot; / &quot;Error: Address already in use: bind&quot; -&gt; an old
+   receiver is still running on port 6003 (or another program uses it). Close the old window
+   (Ctrl+C) and run it again.
+ - &quot;Error: Could not find or load main class Hamming_Sender&quot; -&gt; you are not inside the
+   Experiment_3 folder, or you did not compile (run javac again).
+ - The receiver window stays silent after &quot;listening&quot; -&gt; that is normal until you start the sender.
+ - Wireshark shows no packets -&gt; you captured on Wi-Fi/Ethernet instead of &quot;Adapter for
+   loopback traffic capture&quot;, or the capture filter/display filter has the wrong port (use 6003).
+   If the loopback adapter is missing, Npcap was installed without loopback support.
+ - You see the capture of the wrong run -&gt; clear the capture or save it under another name,
+   and always start the capture BEFORE the sender, otherwise the SYN packets are missing.
 
 
 6. EXPLANATION
@@ -261,9 +481,19 @@ What the output means: &quot;Hamming Code&quot; is what is transmitted; you type
    code&quot; yourself (flip a bit to simulate noise); the receiver reports the position,
    fixes it and prints the corrected code and the original data.
 
+What &quot;peer to peer mode&quot; means here: two programs on equal footing exchange data
+   directly with each other over a TCP connection, with no middle server. One peer sends
+   (Hamming_Sender), the other receives (Hamming_Receiver). The &quot;noisy channel&quot; is
+   simulated by the sender flipping one bit. Wireshark sits on the loopback adapter and
+   records every packet of that connection: the TCP 3-way handshake, the code words as
+   plain text in the payload, the ACKs and the FIN closing.
+
 What we did: compiled with g++, ran with a 7-bit ASCII value, typed the same code
    (no error), typed a code with one bit changed (error found and corrected), and
-   showed that two errors cannot be corrected.
+   showed that two errors cannot be corrected. Then compiled the Java sender/receiver,
+   sent the text Hi once cleanly and once with bit 7 of &#x27;i&#x27; flipped, captured both on the
+   loopback adapter with capture filter tcp port 6003 and read the code words in the
+   TCP payload of frames 4, 6, 15 and 17.
 
 
 7. VIVA QUESTIONS AND ANSWERS
@@ -366,25 +596,76 @@ A27. 0110011. Layout p1 p2 d0 p4 d1 d2 d3 = p1 p2 1 p4 0 1 1; even parity gives
 Q28. What happens in the 4-bit case if bit 6 of 0110011 is flipped?
 A28. check4 = 1, check2 = 1, check1 = 0 -&gt; 110 binary = 6, so &quot;Error detected at bit: 6&quot;
     and the program flips bit 6 back.
+
+
+Q29. What does &quot;peer to peer mode&quot; mean in this experiment?
+A29. Two programs (sender and receiver) talk directly to each other over a TCP connection on
+    equal terms, without a central server in between. Here: Hamming_Sender connects to
+    Hamming_Receiver on 127.0.0.1 port 6003.
+
+Q30. Which protocol and port carry the code words, and why TCP?
+A30. TCP, receiver port 6003 (the sender gets a random port such as 61322). TCP gives a
+    reliable, ordered byte stream, so the experiment can focus on the bit errors we create
+    ourselves (TCP&#x27;s own checksum would otherwise drop a really corrupted packet).
+
+Q31. What do you see in Wireshark for one run, in order?
+A31. Frames 1-3: SYN, SYN-ACK, ACK (3-way handshake). Then one PSH-ACK data frame per code
+    word (13 bytes = 11 digits + CR LF), each followed by an ACK from the receiver. At the
+    end FIN-ACK from each side with their ACKs (connection close).
+
+Q32. Where is the Hamming code word visible in the capture, and how do you show the error?
+A32. In the TCP payload (bytes pane or Follow TCP Stream) as plain ASCII digits, e.g.
+    01101011001 in the clean run and 01101001001 in the corrupted run. They differ in the
+    7th digit: that is the flipped bit. Wireshark shows the data as sent; the correction
+    is done by the receiver program afterwards.
+
+Q33. Why does Wireshark not capture this on the Wi-Fi/Ethernet adapter?
+A33. 127.0.0.1 traffic never leaves the PC; it goes through the loopback interface, so you
+    must capture on &quot;Adapter for loopback traffic capture&quot; (Npcap loopback).
+
+Q34. What capture filter and display filter did you use?
+A34. Capture filter  tcp port 6003  (decided before capturing, Berkeley Packet Filter
+    syntax); display filter  tcp.port == 6003  (applied to what is already captured).
+
+Q35. Why is the frame 13 bytes of TCP data although a code word has only 11 bits?
+A35. The code word is sent as 11 text characters (one byte each) plus the line end CR LF
+    (2 bytes) = 13 bytes. Each bit is a character &#x27;0&#x27; or &#x27;1&#x27; (0x30 / 0x31), so the code word
+    is readable in Wireshark. A real link would send the 11 bits as bits, not as text.
 "><span class="rule"></span>
 GUIDE - EXPERIMENT 3 : ERROR DETECTION AND CORRECTION USING HAMMING CODE
 <span class="rule"></span>
 
 <span class="h" id="s1">1. QUESTION (copied from Question.txt)</span>
 Write a program for error detection and correction for 7/8-bit ASCII codes using
-Hamming code.
+Hamming code. Demonstrate the packets captured traces using Wireshark Packet Analyzer
+Tool for peer to peer mode.
 
 
 <span class="h" id="s2">2. WHAT YOU NEED</span>
  - Windows PC with MinGW g++ (already installed here: g++ MinGW.org GCC-6.3.0-1 6.3.0).
    Check with:   g++ --version
- - The file in this folder:  HammingCode.cpp
- - No internet, no Wireshark.
+ - Java JDK (javac and java) for the peer-to-peer part.  Check with:   javac -version
+ - Wireshark with the Npcap &quot;Adapter for loopback traffic capture&quot; (to open/capture the
+   packets). No internet needed.
 
- *** No Wireshark for this experiment *** (standalone program, no network traffic).
+Files in this folder (Experiment_3):
+   HammingCode.cpp              standalone C++ program (encode + decode in one program)
+   Hamming_Sender.java          peer 1: encodes text into 11-bit Hamming code words, can flip
+                                one bit on purpose, sends them over TCP (127.0.0.1, port 6003)
+   Hamming_Receiver.java        peer 2: listens on port 6003, finds the error position,
+                                corrects it, prints the recovered text
+   Experiment_3_capture.pcapng  ready-made Wireshark capture of the peer-to-peer run (22 packets)
+   Question.txt                 the question and short run instructions
+   Guide.txt                    this file
+
+The guide has two parts: PART A = standalone C++ program, PART B = peer to peer (sender +
+receiver over TCP) captured with Wireshark. Both use the SAME code word layout, so the
+results agree (e.g. &#x27;A&#x27; = 1000001 -&gt; 00100001001 in both).
 
 
 <span class="h" id="s3">3. STEP-BY-STEP</span>
+PART A - STANDALONE C++ PROGRAM (HammingCode.cpp)
+
 <span class="st">Step 1. Open PowerShell and go to this folder. Type:</span>
 
     cd &quot;C:\path\to\Experiment_3&quot;
@@ -512,8 +793,196 @@ REAL RUNS (copied from the real program)
  for 7-bit data) is found at the right position and corrected (1664 checks, 0 failures).
 
 
+PART B - PEER TO PEER OVER TCP (Hamming_Sender.java + Hamming_Receiver.java)
+
+The sender is one program, the receiver is another. They talk over TCP on this PC
+(127.0.0.1, port 6003). Each ASCII character becomes one 11-bit code word that is sent as
+one text line. You need TWO PowerShell windows.
+
+<span class="st">Step B1. In BOTH windows go to this folder:</span>
+
+    cd &quot;C:\path\to\Experiment_3&quot;
+
+<span class="st">Step B2. Compile (in one window, once). Nothing is printed when it works:</span>
+
+    javac Hamming_Sender.java Hamming_Receiver.java
+
+   (javac *.java also works, it compiles every .java file in the folder.)
+   It creates Hamming_Sender.class and Hamming_Receiver.class.
+
+<span class="st">Step B3. (Optional, for Wireshark) start the capture NOW, see section 4, so that the</span>
+   handshake is recorded. Skip this step if you only want to run the programs.
+
+<span class="st">Step B4. Window 1 - start the RECEIVER FIRST:</span>
+
+    java Hamming_Receiver
+
+   You see:
+        ===== HAMMING RECEIVER (peer to peer) =====
+        Receiver is listening on port 6003...
+   It now waits (the cursor just sits there). That is normal.
+
+<span class="st">Step B5. Window 2 - start the SENDER:</span>
+
+    java Hamming_Sender
+
+   Type the text Hi and Enter, then 0 (= do not corrupt anything) and Enter.
+   Real screen (what you type is the text after each colon):
+        ===== HAMMING SENDER (peer to peer) =====
+        Enter text to send (ASCII): Hi
+        Character &#x27;H&#x27;  ASCII 72  7-bit 1001000  Hamming code 00110010000
+        Character &#x27;i&#x27;  ASCII 105  7-bit 1101001  Hamming code 01101011001
+        Which character number to corrupt (1-2, 0 = none): 0
+        Sent code word 1: 00110010000
+        Sent code word 2: 01101011001
+        All code words sent. Connection closed.
+
+   Window 1 (receiver) now shows, for the CLEAN transmission:
+        Sender connected: /127.0.0.1
+
+        --- Code word 1 ---
+        Received code word : 00110010000
+        Syndrome           : 0  -&gt; No error detected.
+        Corrected code word: 00110010000
+        Data bits          : 1001000  (ASCII 72)
+        Recovered character: &#x27;H&#x27;
+
+        --- Code word 2 ---
+        Received code word : 01101011001
+        Syndrome           : 0  -&gt; No error detected.
+        Corrected code word: 01101011001
+        Data bits          : 1101001  (ASCII 105)
+        Recovered character: &#x27;i&#x27;
+
+        Sender closed the connection.
+        Recovered message  : Hi
+   The receiver program then ends by itself (one sender per run).
+
+<span class="st">Step B6. Run again (receiver first, then sender) but now CORRUPT one bit: type Hi, then</span>
+   2 (character number 2 = &#x27;i&#x27;), then 7 (bit position 7):
+        Enter text to send (ASCII): Hi
+        Character &#x27;H&#x27;  ASCII 72  7-bit 1001000  Hamming code 00110010000
+        Character &#x27;i&#x27;  ASCII 105  7-bit 1101001  Hamming code 01101011001
+        Which character number to corrupt (1-2, 0 = none): 2
+        Which bit position to flip (1-11): 7
+        Bit 7 of character 2 flipped on purpose -&gt; 01101001001
+        Sent code word 1: 00110010000
+        Sent code word 2: 01101001001
+        All code words sent. Connection closed.
+
+   Receiver (Window 1) for the CORRUPTED transmission:
+        --- Code word 1 ---
+        Received code word : 00110010000
+        Syndrome           : 0  -&gt; No error detected.
+        ...
+        Recovered character: &#x27;H&#x27;
+
+        --- Code word 2 ---
+        Received code word : 01101001001
+        Syndrome           : 7  -&gt; Error detected at bit: 7
+        Error corrected.
+        Corrected code word: 01101011001
+        Data bits          : 1101001  (ASCII 105)
+        Recovered character: &#x27;i&#x27;
+
+        Sender closed the connection.
+        Recovered message  : Hi
+
+   The channel damaged bit 7 of &#x27;i&#x27;, the receiver computed syndrome 7, flipped bit 7 back
+   and still recovered the right character, so the message is &#x27;Hi&#x27; in both runs.
+   You can try any bit position 1-11 (also parity bits 1, 2, 4, 8). Flipping TWO bits is
+   not possible here; Hamming code corrects only ONE bit per code word (see Run E/I above).
+
+The code word agrees with Part A: the C++ program given data 1001000 prints Hamming Code
+00110010000, and for 1101001 it prints 01101011001; typing 01101001001 as the received code
+gives &quot;Error detected at bit: 7&quot; there as well.
+
+How the Java programs work (short):
+ - Hamming_Sender: reads the text; for each character takes the low 7 bits (ASCII),
+   encode() computes p1,p2,p4,p8 with even parity and builds
+   p1 p2 d0 p4 d1 d2 d3 p8 d4 d5 d6 (the same layout as HammingCode.cpp); optionally flips
+   one bit; opens a TCP Socket to 127.0.0.1:6003 and sends each code word with println
+   (the text plus CR LF); then closes the socket.
+ - Hamming_Receiver: opens a ServerSocket on port 6003, accept() waits for the sender,
+   reads line by line, findErrorPosition() XORs the bits of each parity group (the same
+   idea as in HammingCode.cpp), the failing checks add up to the error position, the bit
+   is flipped, the parity bits (positions 1,2,4,8) are removed and the remaining 7 bits are
+   turned back into a character.
+
+
 <span class="h" id="s4">4. WIRESHARK PART</span>
-No Wireshark for this experiment. (No network packets; everything runs in one program.)
+The peer-to-peer run (Part B) is real network traffic (TCP on the loopback adapter), so
+Wireshark can show it. The standalone C++ program (Part A) produces no packets.
+
+A ready capture is in this folder: Experiment_3_capture.pcapng (22 packets, two TCP
+connections: first the clean run, then the run with bit 7 of &#x27;i&#x27; flipped, both with the text Hi).
+
+Option 1 - just open the ready capture:
+   Double-click Experiment_3_capture.pcapng (or open Wireshark -&gt; File -&gt; Open).
+
+Option 2 - capture it yourself:
+   1. Open Wireshark. On the start screen double-click &quot;Adapter for loopback traffic
+      capture&quot; (this is the Npcap loopback adapter; traffic to 127.0.0.1 only appears there).
+      Better: type  tcp port 6003  into the &quot;Capture filter&quot; box before starting, so that
+      only this experiment is recorded.
+   2. Capturing starts. Now run Part B: start the receiver, then the sender (Steps B4-B6).
+   3. After the sender prints &quot;Connection closed&quot;, click the red Stop square.
+   4. In the display filter bar (green bar at the top) type:   tcp.port == 6003   and Enter.
+   5. File -&gt; Save As... to keep the capture, e.g. Experiment_3_capture.pcapng.
+   Command-line alternative (needs no mouse):
+      &amp; &quot;C:\Program Files\Wireshark\dumpcap.exe&quot; -i &quot;\Device\NPF_Loopback&quot; -f &quot;tcp port 6003&quot; -w Experiment_3_capture.pcapng
+      (Ctrl+C to stop; run  &amp; &quot;C:\Program Files\Wireshark\dumpcap.exe&quot; -D  to list adapters.)
+      and read it:  &amp; &quot;C:\Program Files\Wireshark\tshark.exe&quot; -r Experiment_3_capture.pcapng
+
+What the ready capture shows (display filter tcp.port == 6003). The sender&#x27;s port is chosen
+by Windows at random each run (here 61322 for the clean run, 61323 for the corrupted run), the
+receiver is always 6003. Your port numbers and frame lengths for the 3-way handshake can differ
+slightly; the structure is the same. Frame length includes the 4-byte loopback header.
+
+ Clean run (TCP stream 0, sender port 61322):
+   Frame  Len  Direction        Flags     What it is
+   1      56   61322 -&gt; 6003    SYN       sender asks to connect (handshake step 1)
+   2      56   6003 -&gt; 61322    SYN, ACK  receiver accepts (step 2)
+   3      44   61322 -&gt; 6003    ACK       connection open (step 3)
+   4      57   61322 -&gt; 6003    PSH, ACK  DATA, 13 bytes: 00110010000 + CR LF  (code word of &#x27;H&#x27;)
+   5      44   6003 -&gt; 61322    ACK       receiver acknowledges the data
+   6      57   61322 -&gt; 6003    PSH, ACK  DATA, 13 bytes: 01101011001 + CR LF  (code word of &#x27;i&#x27;)
+   7      44   6003 -&gt; 61322    ACK       acknowledgement
+   8      44   61322 -&gt; 6003    FIN, ACK  sender closes its side
+   9      44   6003 -&gt; 61322    ACK       receiver acknowledges the FIN
+   10     44   6003 -&gt; 61322    FIN, ACK  receiver closes its side
+   11     44   61322 -&gt; 6003    ACK       last ACK, connection finished
+
+ Corrupted run (TCP stream 1, sender port 61323), frames 12-22: the same pattern.
+   12-14 handshake (SYN, SYN-ACK, ACK)
+   15    57   DATA 00110010000   (&#x27;H&#x27;, not damaged)
+   17    57   DATA 01101001001   (&#x27;i&#x27; with bit 7 flipped; the correct word was 01101011001)
+   19-22 FIN / ACK / FIN / ACK
+   Frames 16 and 18 are the ACKs of the data frames, 19 is the sender&#x27;s FIN.
+
+How to look at it in Wireshark:
+ - Click frame 4, look at the middle pane: &quot;Transmission Control Protocol ... Len: 13&quot; and
+   at the bottom (bytes pane) the payload 30 30 31 31 30 30 31 30 30 30 30 0d 0a, which is
+   the ASCII text &quot;00110010000&quot; followed by CR LF. The 11 digits are the Hamming code word.
+ - Right-click a data frame -&gt; Follow -&gt; TCP Stream: you see the lines sent
+   (00110010000 and 01101011001). Filter tcp.stream eq 1 and follow it to see
+   00110010000 and 01101001001: the damaged bit 7 is visible in the capture.
+ - Compare frame 6 (clean) with frame 17 (corrupted): the two words differ in exactly one
+   position (the 7th digit, 1 -&gt; 0). That is the single-bit error the receiver corrected.
+ - Handshake = frames 1-3 (SYN, SYN-ACK, ACK); close = FIN frames (8, 10).
+ - Note: the capture is the channel. The Hamming correction happens inside the receiver
+   program, not in the network: Wireshark shows the wrong bits exactly as they were sent.
+
+Same thing in the terminal (all real output from this capture):
+   &amp; &quot;C:\Program Files\Wireshark\tshark.exe&quot; -r Experiment_3_capture.pcapng -T fields -e frame.number -e frame.len -e tcp.srcport -e tcp.dstport -e tcp.flags.str -e tcp.len
+   &amp; &quot;C:\Program Files\Wireshark\tshark.exe&quot; -r Experiment_3_capture.pcapng -z &quot;follow,tcp,ascii,0&quot; -q
+        Follow: tcp,ascii   Filter: tcp.stream eq 0
+        Node 0: 127.0.0.1:61322    Node 1: 127.0.0.1:6003
+        13
+        00110010000
+        13
+        01101011001
+   (the same command with ,1 instead of ,0 shows stream 1: 00110010000 and 01101001001)
 
 
 <span class="h" id="s5">5. COMMON ERRORS AND FIXES</span>
@@ -528,6 +997,22 @@ No Wireshark for this experiment. (No network packets; everything runs in one pr
    or 11 digits (for 7-bit data), 0 and 1 only, no spaces.
  - Error position in the message &quot;outside the received code&quot;: more than one bit was
    wrong; Hamming can fix only a single bit.
+ - &#x27;javac&#x27; or &#x27;java&#x27; is not recognized -&gt; the JDK is not installed or not in PATH; open a
+   new PowerShell window after installing it, check with  javac -version.
+ - Sender prints &quot;Cannot connect. Start Hamming_Receiver first.&quot; -&gt; the receiver is not
+   running yet. Start java Hamming_Receiver in the first window, wait for &quot;listening&quot;, then
+   start the sender.
+ - Receiver prints &quot;Address already in use&quot; / &quot;Error: Address already in use: bind&quot; -&gt; an old
+   receiver is still running on port 6003 (or another program uses it). Close the old window
+   (Ctrl+C) and run it again.
+ - &quot;Error: Could not find or load main class Hamming_Sender&quot; -&gt; you are not inside the
+   Experiment_3 folder, or you did not compile (run javac again).
+ - The receiver window stays silent after &quot;listening&quot; -&gt; that is normal until you start the sender.
+ - Wireshark shows no packets -&gt; you captured on Wi-Fi/Ethernet instead of &quot;Adapter for
+   loopback traffic capture&quot;, or the capture filter/display filter has the wrong port (use 6003).
+   If the loopback adapter is missing, Npcap was installed without loopback support.
+ - You see the capture of the wrong run -&gt; clear the capture or save it under another name,
+   and always start the capture BEFORE the sender, otherwise the SYN packets are missing.
 
 
 <span class="h" id="s6">6. EXPLANATION</span>
@@ -610,9 +1095,19 @@ What the output means: &quot;Hamming Code&quot; is what is transmitted; you type
    code&quot; yourself (flip a bit to simulate noise); the receiver reports the position,
    fixes it and prints the corrected code and the original data.
 
+What &quot;peer to peer mode&quot; means here: two programs on equal footing exchange data
+   directly with each other over a TCP connection, with no middle server. One peer sends
+   (Hamming_Sender), the other receives (Hamming_Receiver). The &quot;noisy channel&quot; is
+   simulated by the sender flipping one bit. Wireshark sits on the loopback adapter and
+   records every packet of that connection: the TCP 3-way handshake, the code words as
+   plain text in the payload, the ACKs and the FIN closing.
+
 What we did: compiled with g++, ran with a 7-bit ASCII value, typed the same code
    (no error), typed a code with one bit changed (error found and corrected), and
-   showed that two errors cannot be corrected.
+   showed that two errors cannot be corrected. Then compiled the Java sender/receiver,
+   sent the text Hi once cleanly and once with bit 7 of &#x27;i&#x27; flipped, captured both on the
+   loopback adapter with capture filter tcp port 6003 and read the code words in the
+   TCP payload of frames 4, 6, 15 and 17.
 
 
 <span class="h" id="s7">7. VIVA QUESTIONS AND ANSWERS</span>
@@ -714,6 +1209,41 @@ What we did: compiled with g++, ran with a 7-bit ASCII value, typed the same cod
 <span class="qq">Q28. What happens in the 4-bit case if bit 6 of 0110011 is flipped?</span>
 <span class="aa">A28. check4 = 1, check2 = 1, check1 = 0 -&gt; 110 binary = 6, so &quot;Error detected at bit: 6&quot;</span>
     and the program flips bit 6 back.
+
+
+<span class="qq">Q29. What does &quot;peer to peer mode&quot; mean in this experiment?</span>
+<span class="aa">A29. Two programs (sender and receiver) talk directly to each other over a TCP connection on</span>
+    equal terms, without a central server in between. Here: Hamming_Sender connects to
+    Hamming_Receiver on 127.0.0.1 port 6003.
+
+<span class="qq">Q30. Which protocol and port carry the code words, and why TCP?</span>
+<span class="aa">A30. TCP, receiver port 6003 (the sender gets a random port such as 61322). TCP gives a</span>
+    reliable, ordered byte stream, so the experiment can focus on the bit errors we create
+    ourselves (TCP&#x27;s own checksum would otherwise drop a really corrupted packet).
+
+<span class="qq">Q31. What do you see in Wireshark for one run, in order?</span>
+<span class="aa">A31. Frames 1-3: SYN, SYN-ACK, ACK (3-way handshake). Then one PSH-ACK data frame per code</span>
+    word (13 bytes = 11 digits + CR LF), each followed by an ACK from the receiver. At the
+    end FIN-ACK from each side with their ACKs (connection close).
+
+<span class="qq">Q32. Where is the Hamming code word visible in the capture, and how do you show the error?</span>
+<span class="aa">A32. In the TCP payload (bytes pane or Follow TCP Stream) as plain ASCII digits, e.g.</span>
+    01101011001 in the clean run and 01101001001 in the corrupted run. They differ in the
+    7th digit: that is the flipped bit. Wireshark shows the data as sent; the correction
+    is done by the receiver program afterwards.
+
+<span class="qq">Q33. Why does Wireshark not capture this on the Wi-Fi/Ethernet adapter?</span>
+<span class="aa">A33. 127.0.0.1 traffic never leaves the PC; it goes through the loopback interface, so you</span>
+    must capture on &quot;Adapter for loopback traffic capture&quot; (Npcap loopback).
+
+<span class="qq">Q34. What capture filter and display filter did you use?</span>
+<span class="aa">A34. Capture filter  tcp port 6003  (decided before capturing, Berkeley Packet Filter</span>
+    syntax); display filter  tcp.port == 6003  (applied to what is already captured).
+
+<span class="qq">Q35. Why is the frame 13 bytes of TCP data although a code word has only 11 bits?</span>
+<span class="aa">A35. The code word is sent as 11 text characters (one byte each) plus the line end CR LF</span>
+    (2 bytes) = 13 bytes. Each bit is a character &#x27;0&#x27; or &#x27;1&#x27; (0x30 / 0x31), so the code word
+    is readable in Wireshark. A real link would send the 11 bits as bits, not as text.
 </pre></div></div></div>
 <div class="pane" id="question"><div class="doc"><div class="bar"><b>Question.txt</b><div><button class="btn ghost sm" data-copy="#qt">Copy</button><a class="btn ghost sm" href="../Experiment_3/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="qt">Experiment 3: Error Detection and Correction Using Hamming Code
 ===============================================================
@@ -721,25 +1251,39 @@ What we did: compiled with g++, ran with a 7-bit ASCII value, typed the same cod
 PROBLEM STATEMENT
 -----------------
 Write a program for error detection and correction for 7/8-bit ASCII codes using Hamming code.
+Demonstrate the packets captured traces using Wireshark Packet Analyzer Tool for peer to peer mode.
 
 HOW TO RUN
 ----------
-This is a single C++ program (no server/client).
+There are TWO ways to run this experiment (details are in Guide.txt):
 
-Step 1 - compile:
+PART A - standalone C++ program (no network):
     g++ HammingCode.cpp -o HammingCode.exe
-
-Step 2 - run:
     .\HammingCode.exe
-
 Enter 4 or 7 data bits (e.g. 1011). The program prints the Hamming code word. Then type the &#x27;received&#x27; code:
 type the same code to see &#x27;No error&#x27;, or change one bit to see the error found and corrected.
 Samples: 7 bits 1000001 -&gt; code 00100001001 ; 4 bits 1011 -&gt; code 0110011
 (received 0110001 -&gt; error at bit 6, corrected to 0110011).
 
-Source files in this folder: HammingCode.cpp
+PART B - peer to peer over TCP (this is the one captured with Wireshark):
+Open TWO PowerShell windows. In BOTH, go to this folder:
+    cd &quot;C:\path\to\Experiment_3&quot;
+Compile once (any one window):
+    javac Hamming_Sender.java Hamming_Receiver.java
+Window 1 - start the RECEIVER FIRST (port 6003):
+    java Hamming_Receiver
+Window 2 - start the SENDER:
+    java Hamming_Sender
+Type some text (e.g. Hi). Type 0 to send it unchanged, or a character number and a bit position (1-11) to
+flip one bit on purpose. The receiver prints the syndrome (error position), corrects the bit and prints the
+recovered text. To capture the packets with Wireshark: start capturing on &quot;Adapter for loopback traffic
+capture&quot; with capture filter  tcp port 6003  BEFORE running the sender, then use display filter  tcp.port == 6003.
+A ready capture is included: Experiment_3_capture.pcapng
+
+Source files in this folder: HammingCode.cpp, Hamming_Sender.java, Hamming_Receiver.java,
+Experiment_3_capture.pcapng (Wireshark capture of the peer-to-peer run)
 </pre></div></div>
-<div class="pane" id="code"><div class="fileblock"><h3>HammingCode.cpp</h3><div class="doc"><div class="bar"><b>HammingCode.cpp</b><div><button class="btn ghost sm" data-copy="#fHammingCodecpp">Copy</button><a class="btn ghost sm" href="../Experiment_3/HammingCode.cpp" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="fHammingCodecpp">// Experiment 3: Error Detection and Correction Using Hamming Code
+<div class="pane" id="code"><div class="fileblock"><h3>Experiment_3_capture.pcapng <small>Open this in Wireshark (File > Open)</small></h3><a class="btn primary sm" href="../Experiment_3/Experiment_3_capture.pcapng" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download Experiment_3_capture.pcapng</a></div><div class="fileblock"><h3>HammingCode.cpp</h3><div class="doc"><div class="bar"><b>HammingCode.cpp</b><div><button class="btn ghost sm" data-copy="#fHammingCodecpp">Copy</button><a class="btn ghost sm" href="../Experiment_3/HammingCode.cpp" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="fHammingCodecpp">// Experiment 3: Error Detection and Correction Using Hamming Code
 //
 // Problem Statement:
 // Write a program for error detection and correction for 7/8-bit ASCII codes using Hamming code.
@@ -916,6 +1460,241 @@ int main()
     cout &lt;&lt; &quot;Original Data : &quot; &lt;&lt; extractData(corrected) &lt;&lt; endl;
 
     return 0;
+}
+</pre></div></div><div class="fileblock"><h3>Hamming_Receiver.java</h3><div class="doc"><div class="bar"><b>Hamming_Receiver.java</b><div><button class="btn ghost sm" data-copy="#fHamming_Receiverjava">Copy</button><a class="btn ghost sm" href="../Experiment_3/Hamming_Receiver.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="fHamming_Receiverjava">// Experiment 3: Error Detection and Correction Using Hamming Code
+//
+// Problem Statement:
+// Write a program for error detection and correction for 7/8-bit ASCII codes using Hamming code.
+// Demonstrate the packets captured traces using Wireshark Packet Analyzer Tool for peer to peer mode.
+// File: Hamming_Receiver.java   (run this FIRST, then Hamming_Sender)
+//
+// BEGINNER NOTES:
+// This is the RECEIVER (peer 2). It listens on port 6003, accepts one connection and reads one
+// 11-bit Hamming code word per line. For each code word it:
+//   1. recomputes the 4 parity checks (the &quot;syndrome&quot;),
+//   2. reads the syndrome as a binary number = POSITION of the wrong bit (0 = no error),
+//   3. flips that bit to correct it,
+//   4. removes the parity bits (positions 1,2,4,8) to get the 7 data bits = the ASCII code,
+//   5. prints the recovered character.
+// Hamming code can correct only ONE wrong bit per code word.
+
+// Input/output classes (BufferedReader, InputStreamReader).
+import java.io.*;
+// Networking classes (ServerSocket, Socket).
+import java.net.*;
+
+public class Hamming_Receiver {
+
+    // Returns the error position (0 = no error) for an 11-character code word of 0/1.
+    // Same logic as findErrorPosition() in HammingCode.cpp.
+    static int findErrorPosition(String code) {
+        int error = 0;
+        // Check each parity position 1, 2, 4, 8.
+        for (int p = 1; p &lt;= code.length(); p *= 2) {
+            int value = 0;
+            // XOR all bits whose position number has the bit &#x27;p&#x27; set.
+            for (int pos = 1; pos &lt;= code.length(); pos++) {
+                if ((pos &amp; p) != 0) {
+                    value ^= code.charAt(pos - 1) - &#x27;0&#x27;;
+                }
+            }
+            // A failed check adds its weight (1, 2, 4, 8) to the error position.
+            error += value * p;
+        }
+        return error;
+    }
+
+    public static void main(String[] args) {
+
+        // Port number to listen on (the sender uses the same one).
+        final int PORT = 6003;
+
+        try {
+            System.out.println(&quot;===== HAMMING RECEIVER (peer to peer) =====&quot;);
+
+            // Open the &#x27;door&#x27; on port 6003.
+            ServerSocket serverSocket = new ServerSocket(PORT);
+            System.out.println(&quot;Receiver is listening on port &quot; + PORT + &quot;...&quot;);
+
+            // Wait here until the sender connects.
+            Socket socket = serverSocket.accept();
+            System.out.println(&quot;Sender connected: &quot; + socket.getInetAddress());
+
+            BufferedReader in = new BufferedReader(
+                    new InputStreamReader(socket.getInputStream()));
+
+            StringBuilder message = new StringBuilder();   // the recovered text
+            int number = 0;
+            String line;
+
+            // Read one line (= one code word) at a time until the sender closes.
+            while ((line = in.readLine()) != null) {
+                line = line.trim();
+                number++;
+                System.out.println();
+                System.out.println(&quot;--- Code word &quot; + number + &quot; ---&quot;);
+                System.out.println(&quot;Received code word : &quot; + line);
+
+                // Only 11-bit binary code words are accepted.
+                if (!line.matches(&quot;[01]{11}&quot;)) {
+                    System.out.println(&quot;Invalid code word (need 11 bits of 0/1). Skipped.&quot;);
+                    continue;
+                }
+
+                int errorPosition = findErrorPosition(line);
+                char[] code = line.toCharArray();
+
+                if (errorPosition == 0) {
+                    System.out.println(&quot;Syndrome           : 0  -&gt; No error detected.&quot;);
+                } else {
+                    System.out.println(&quot;Syndrome           : &quot; + errorPosition
+                            + &quot;  -&gt; Error detected at bit: &quot; + errorPosition);
+                    // Flip the wrong bit (positions count from 1, the array from 0).
+                    code[errorPosition - 1] = (code[errorPosition - 1] == &#x27;0&#x27;) ? &#x27;1&#x27; : &#x27;0&#x27;;
+                    System.out.println(&quot;Error corrected.&quot;);
+                }
+                System.out.println(&quot;Corrected code word: &quot; + new String(code));
+
+                // Remove the parity bits: keep positions that are NOT powers of 2.
+                StringBuilder data = new StringBuilder();
+                for (int pos = 1; pos &lt;= 11; pos++) {
+                    if ((pos &amp; (pos - 1)) != 0) {
+                        data.append(code[pos - 1]);
+                    }
+                }
+                int ascii = Integer.parseInt(data.toString(), 2);
+                System.out.println(&quot;Data bits          : &quot; + data + &quot;  (ASCII &quot; + ascii + &quot;)&quot;);
+                System.out.println(&quot;Recovered character: &#x27;&quot; + (char) ascii + &quot;&#x27;&quot;);
+                message.append((char) ascii);
+            }
+
+            System.out.println();
+            System.out.println(&quot;Sender closed the connection.&quot;);
+            System.out.println(&quot;Recovered message  : &quot; + message);
+
+            socket.close();
+            serverSocket.close();
+
+        } catch (Exception e) {
+            System.out.println(&quot;Error: &quot; + e.getMessage());
+        }
+    }
+}
+</pre></div></div><div class="fileblock"><h3>Hamming_Sender.java</h3><div class="doc"><div class="bar"><b>Hamming_Sender.java</b><div><button class="btn ghost sm" data-copy="#fHamming_Senderjava">Copy</button><a class="btn ghost sm" href="../Experiment_3/Hamming_Sender.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="fHamming_Senderjava">// Experiment 3: Error Detection and Correction Using Hamming Code
+//
+// Problem Statement:
+// Write a program for error detection and correction for 7/8-bit ASCII codes using Hamming code.
+// Demonstrate the packets captured traces using Wireshark Packet Analyzer Tool for peer to peer mode.
+// File: Hamming_Sender.java   (run Hamming_Receiver FIRST, then this program)
+//
+// BEGINNER NOTES:
+// This is the SENDER (peer 1). You type some text. Every character has a 7-bit ASCII code
+// (for example &#x27;A&#x27; = 65 = 1000001). Each 7-bit code is turned into an 11-bit Hamming code word
+// (4 parity bits p1,p2,p4,p8 are added at positions 1,2,4,8, even parity).
+// Layout (same as HammingCode.cpp):  p1 p2 d0 p4 d1 d2 d3 p8 d4 d5 d6
+// You may flip ONE bit of ONE code word on purpose to imitate noise on the channel.
+// Each code word is sent as one text line, such as 00100001001, over TCP to the receiver
+// on 127.0.0.1 port 6003. Wireshark can capture these packets on the loopback adapter.
+
+// Input/output classes (PrintWriter, OutputStreamWriter).
+import java.io.*;
+// Networking class (Socket).
+import java.net.*;
+// Scanner reads what you type on the keyboard.
+import java.util.Scanner;
+
+public class Hamming_Sender {
+
+    // Even parity of up to 4 bits: returns 1 if the number of 1s is odd, else 0 (this is XOR).
+    static int parity(int a, int b, int c, int d) {
+        return a ^ b ^ c ^ d;
+    }
+
+    // Builds the 11-bit Hamming code word (as a String of 0/1) from 7 data bits (a String of 0/1).
+    // This is the same calculation as hammingEncode() in HammingCode.cpp.
+    static String encode(String data) {
+        // Convert the characters &#x27;0&#x27;/&#x27;1&#x27; into numbers 0/1.
+        int[] d = new int[7];
+        for (int i = 0; i &lt; 7; i++) {
+            d[i] = data.charAt(i) - &#x27;0&#x27;;
+        }
+        // Each parity bit covers the positions that have its bit set in the position number.
+        int p1 = parity(d[0], d[1], d[3], d[4]) ^ d[6];   // positions 1,3,5,7,9,11
+        int p2 = parity(d[0], d[2], d[3], d[5]) ^ d[6];   // positions 2,3,6,7,10,11
+        int p4 = parity(d[1], d[2], d[3], 0);             // positions 4,5,6,7
+        int p8 = parity(d[4], d[5], d[6], 0);             // positions 8,9,10,11
+        // Positions: 1=p1 2=p2 3=d0 4=p4 5=d1 6=d2 7=d3 8=p8 9=d4 10=d5 11=d6
+        return &quot;&quot; + p1 + p2 + d[0] + p4 + d[1] + d[2] + d[3] + p8 + d[4] + d[5] + d[6];
+    }
+
+    public static void main(String[] args) {
+
+        // Receiver address: 127.0.0.1 = this same PC (loopback).
+        final String HOST = &quot;127.0.0.1&quot;;
+        // Port number (must match the receiver).
+        final int PORT = 6003;
+
+        Scanner sc = new Scanner(System.in);
+
+        try {
+            System.out.println(&quot;===== HAMMING SENDER (peer to peer) =====&quot;);
+
+            // Step 1: read the text to send.
+            System.out.print(&quot;Enter text to send (ASCII): &quot;);
+            String text = sc.nextLine();
+            if (text.length() == 0) {
+                System.out.println(&quot;Nothing to send.&quot;);
+                return;
+            }
+
+            // Step 2: build one code word per character.
+            String[] codes = new String[text.length()];
+            for (int i = 0; i &lt; text.length(); i++) {
+                int ascii = text.charAt(i) &amp; 0x7F;   // keep only the low 7 bits
+                // Integer.toBinaryString gives e.g. 1000001; pad with zeros on the left up to 7 bits.
+                String bits = String.format(&quot;%7s&quot;, Integer.toBinaryString(ascii)).replace(&#x27; &#x27;, &#x27;0&#x27;);
+                codes[i] = encode(bits);
+                System.out.println(&quot;Character &#x27;&quot; + text.charAt(i) + &quot;&#x27;  ASCII &quot; + ascii
+                        + &quot;  7-bit &quot; + bits + &quot;  Hamming code &quot; + codes[i]);
+            }
+
+            // Step 3: optionally flip ONE bit to simulate a channel error.
+            System.out.print(&quot;Which character number to corrupt (1-&quot; + text.length() + &quot;, 0 = none): &quot;);
+            int which = Integer.parseInt(sc.nextLine().trim());
+            if (which &gt;= 1 &amp;&amp; which &lt;= text.length()) {
+                System.out.print(&quot;Which bit position to flip (1-11): &quot;);
+                int pos = Integer.parseInt(sc.nextLine().trim());
+                if (pos &gt;= 1 &amp;&amp; pos &lt;= 11) {
+                    char[] c = codes[which - 1].toCharArray();
+                    // Flip the bit (positions count from 1, the array from 0).
+                    c[pos - 1] = (c[pos - 1] == &#x27;0&#x27;) ? &#x27;1&#x27; : &#x27;0&#x27;;
+                    codes[which - 1] = new String(c);
+                    System.out.println(&quot;Bit &quot; + pos + &quot; of character &quot; + which
+                            + &quot; flipped on purpose -&gt; &quot; + codes[which - 1]);
+                }
+            }
+
+            // Step 4: connect to the receiver (TCP 3-way handshake: SYN, SYN-ACK, ACK).
+            Socket socket = new Socket(HOST, PORT);
+            PrintWriter out = new PrintWriter(
+                    new OutputStreamWriter(socket.getOutputStream()), true);   // true = auto flush
+
+            // Step 5: send each code word as one text line.
+            for (int i = 0; i &lt; codes.length; i++) {
+                out.println(codes[i]);
+                System.out.println(&quot;Sent code word &quot; + (i + 1) + &quot;: &quot; + codes[i]);
+            }
+
+            // Step 6: close the connection (TCP FIN).
+            socket.close();
+            System.out.println(&quot;All code words sent. Connection closed.&quot;);
+
+        } catch (ConnectException e) {
+            System.out.println(&quot;Cannot connect. Start Hamming_Receiver first.&quot;);
+        } catch (Exception e) {
+            System.out.println(&quot;Error: &quot; + e.getMessage());
+        }
+    }
 }
 </pre></div></div></div>
 <div class="pn"><a href="2b.html"><small>&larr; Previous</small><span>Exp 2B: Switch and Router Configuration Using Cisco Packet</span></a><a class="next" href="4.html"><small>Next &rarr;</small><span>Exp 4: Error Detection using CRC</span></a></div></main><footer><div class="wrap"><span>CN Lab Hub &middot; Computer Networks lab, exam ready &middot; auto-updated from GitHub</span><span>Question &middot; Guide &middot; Code &middot; Packet Tracer / Wireshark files</span></div></footer><div class="toast" id="toast"></div><script src="../app.js"></script></body></html>

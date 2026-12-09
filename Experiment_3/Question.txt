@@ -4,20 +4,34 @@ Experiment 3: Error Detection and Correction Using Hamming Code
 PROBLEM STATEMENT
 -----------------
 Write a program for error detection and correction for 7/8-bit ASCII codes using Hamming code.
+Demonstrate the packets captured traces using Wireshark Packet Analyzer Tool for peer to peer mode.
 
 HOW TO RUN
 ----------
-This is a single C++ program (no server/client).
+There are TWO ways to run this experiment (details are in Guide.txt):
 
-Step 1 - compile:
+PART A - standalone C++ program (no network):
     g++ HammingCode.cpp -o HammingCode.exe
-
-Step 2 - run:
     .\HammingCode.exe
-
 Enter 4 or 7 data bits (e.g. 1011). The program prints the Hamming code word. Then type the 'received' code:
 type the same code to see 'No error', or change one bit to see the error found and corrected.
 Samples: 7 bits 1000001 -> code 00100001001 ; 4 bits 1011 -> code 0110011
 (received 0110001 -> error at bit 6, corrected to 0110011).
 
-Source files in this folder: HammingCode.cpp
+PART B - peer to peer over TCP (this is the one captured with Wireshark):
+Open TWO PowerShell windows. In BOTH, go to this folder:
+    cd "C:\path\to\Experiment_3"
+Compile once (any one window):
+    javac Hamming_Sender.java Hamming_Receiver.java
+Window 1 - start the RECEIVER FIRST (port 6003):
+    java Hamming_Receiver
+Window 2 - start the SENDER:
+    java Hamming_Sender
+Type some text (e.g. Hi). Type 0 to send it unchanged, or a character number and a bit position (1-11) to
+flip one bit on purpose. The receiver prints the syndrome (error position), corrects the bit and prints the
+recovered text. To capture the packets with Wireshark: start capturing on "Adapter for loopback traffic
+capture" with capture filter  tcp port 6003  BEFORE running the sender, then use display filter  tcp.port == 6003.
+A ready capture is included: Experiment_3_capture.pcapng
+
+Source files in this folder: HammingCode.cpp, Hamming_Sender.java, Hamming_Receiver.java,
+Experiment_3_capture.pcapng (Wireshark capture of the peer-to-peer run)

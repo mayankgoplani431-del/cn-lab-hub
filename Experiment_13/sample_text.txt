@@ -1,0 +1,4 @@
+Computer Networks Lab - Experiment 13
+This is a small sample text file.
+It is sent over UDP using Stop-and-Wait reliability.
+Each 1024-byte chunk is acknowledged by the client.

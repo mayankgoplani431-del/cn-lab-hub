@@ -121,6 +121,15 @@ Why? On loopback Wireshark shows "Null/Loopback" (a 4-byte fake header) instead 
 Ethernet II, because no network card is used. To see MAC addresses we must capture on the
 real adapter. (Wi-Fi frames are shown by Wireshark as "Ethernet II" too - it converts them.)
 
+WIRED NETWORK (LAN cable) - the question says "wired and wireless":
+   Wi-Fi (Part B below) and a LAN cable behave the same in Wireshark: both show an
+   "Ethernet II" header. To capture the wired network, plug a LAN cable into the PC, and in
+   Wireshark double-click the adapter called  Ethernet  (instead of Wi-Fi). Use the same
+   commands (ping the gateway, curl http://example.com, nslookup example.com) and the same
+   filters (icmp, tcp.port == 80, dns), then read the same fields in Part B. In the exam,
+   say: wired = Ethernet adapter, wireless = Wi-Fi adapter; only the adapter you pick differs.
+   (The saved Wi-Fi .pcapng files here were recorded on the Wi-Fi adapter.)
+
 Step B1. Find your default gateway (the router). In PowerShell / Command Prompt type:
        ipconfig
    Look under "Wireless LAN adapter Wi-Fi" for the line:

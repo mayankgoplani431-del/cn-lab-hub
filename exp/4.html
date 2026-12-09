@@ -1,11 +1,11 @@
 <!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070b12"><title>Experiment 4: Error Detection using CRC - CN Lab Hub</title><meta name="description" content="Error Detection using CRC: question, step-by-step guide, code and viva answers."><meta property="og:title" content="Experiment 4: Error Detection using CRC - CN Lab Hub"><meta property="og:description" content="Error Detection using CRC: question, step-by-step guide, code and viva answers."><meta property="og:type" content="website"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338e1ff'/%3E%3Cstop offset='1' stop-color='%238b7bff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='41' font-family='monospace' font-size='24' font-weight='900' text-anchor='middle' fill='%2306101c'%3ECN%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="../style.css"><script>try{var t=localStorage.getItem("cnhub-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script></head><body><div id="prog"></div><header class="nav"><div class="wrap"><a class="brand" href="../index.html"><span class="logo">CN</span>CN Lab <em>Hub</em></a><span class="sp"></span><a class="navlink hide-m" href="../index.html#experiments">Experiments</a><a class="btn primary sm" href="../zips/All_Experiments.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> All (ZIP)</a><button class="icon-btn" data-theme-toggle aria-label="Toggle theme">&#9790;</button></div></header><main class="wrap">
 <div class="crumbs"><a href="../index.html">Home</a><span>/</span><a href="../index.html#experiments">Experiments</a><span>/</span><span>Experiment 4</span></div>
-<div class="ehead"><span class="tag code">Code</span><h1>Experiment 4: Error Detection using CRC</h1></div>
+<div class="ehead"><span class="tag ws">Wireshark + code</span><h1>Experiment 4: Error Detection using CRC</h1></div>
 <div class="dl">
  <div class="panel bigdl"><h2>Download</h2>
-  <a class="btn primary" href="../zips/Experiment_4.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download whole folder (ZIP, 6.2 KB)</a>
-  <p>One click gets the question, the guide, the code and the source file for this experiment. Unzip and follow <b>Guide.txt</b>.</p></div>
- <div class="panel"><h2>Or pick a single file</h2><div class="files"><div class="frow"><span class="fb ">C++</span><div class="fn"><b>CRC.cpp</b><small>Source code &middot; 4.2 KB</small></div><a class="btn ghost sm" href="../Experiment_4/CRC.cpp" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb g">TXT</span><div class="fn"><b>Guide.txt</b><small>Step-by-step guide + viva &middot; 11.1 KB</small></div><a class="btn ghost sm" href="../Experiment_4/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb q">TXT</span><div class="fn"><b>Question.txt</b><small>The question / problem statement &middot; 584 B</small></div><a class="btn ghost sm" href="../Experiment_4/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div></div>
+  <a class="btn primary" href="../zips/Experiment_4.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download whole folder (ZIP, 15.3 KB)</a>
+  <p>One click gets the question, the guide, the code and the Wireshark (.pcapng) file for this experiment. Unzip and follow <b>Guide.txt</b>.</p></div>
+ <div class="panel"><h2>Or pick a single file</h2><div class="files"><div class="frow"><span class="fb ">C++</span><div class="fn"><b>CRC.cpp</b><small>Source code &middot; 4.2 KB</small></div><a class="btn ghost sm" href="../Experiment_4/CRC.cpp" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">JAVA</span><div class="fn"><b>CRC_Receiver.java</b><small>Source code &middot; 3.8 KB</small></div><a class="btn ghost sm" href="../Experiment_4/CRC_Receiver.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">JAVA</span><div class="fn"><b>CRC_Sender.java</b><small>Source code &middot; 4.8 KB</small></div><a class="btn ghost sm" href="../Experiment_4/CRC_Sender.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">CAP</span><div class="fn"><b>Experiment_4_capture.pcapng</b><small>Wireshark capture &middot; 1.9 KB</small></div><a class="btn ghost sm" href="../Experiment_4/Experiment_4_capture.pcapng" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb g">TXT</span><div class="fn"><b>Guide.txt</b><small>Step-by-step guide + viva &middot; 24.2 KB</small></div><a class="btn ghost sm" href="../Experiment_4/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb q">TXT</span><div class="fn"><b>Question.txt</b><small>The question / problem statement &middot; 1.7 KB</small></div><a class="btn ghost sm" href="../Experiment_4/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div></div>
 </div>
 
 <div class="tabs" role="tablist"><button class="on" data-p="guide">Guide</button><button data-p="question">Question</button><button data-p="code">Code &amp; files</button></div>
@@ -17,21 +17,38 @@ GUIDE - EXPERIMENT 4 : ERROR DETECTION USING CRC (Cyclic Redundancy Check)
 
 1. QUESTION (copied from Question.txt)
 -------------------------------------------------------------------------------------
-Write a program for error detection and correction using CRC.
+Write a program for error detection and correction using CRC. Demonstrate the packets
+captured traces using Wireshark Packet Analyzer Tool for peer to peer mode.
 
 
 2. WHAT YOU NEED
 -------------------------------------------------------------------------------------
  - Windows PC with MinGW g++ (already installed here: g++ MinGW.org GCC-6.3.0-1 6.3.0).
    Check with:   g++ --version
- - The file in this folder:  CRC.cpp
- - No internet, no Wireshark.
+ - Java JDK (javac and java) for the peer-to-peer part.  Check with:   javac -version
+ - Wireshark with the Npcap &quot;Adapter for loopback traffic capture&quot; (to open/capture the
+   packets). No internet needed.
 
- *** No Wireshark for this experiment *** (standalone program, no network traffic).
+Files in this folder (Experiment_4):
+   CRC.cpp                      standalone C++ program (sender and receiver in one program)
+   CRC_Sender.java              peer 1: computes the CRC of the data, can flip one bit on
+                                purpose, sends &quot;&lt;generator&gt;:&lt;message&gt;&quot; over TCP
+                                (127.0.0.1, port 6004)
+   CRC_Receiver.java            peer 2: listens on port 6004, divides by the generator,
+                                prints the remainder and NO ERROR / ERROR DETECTED
+   Experiment_4_capture.pcapng  ready-made Wireshark capture of the peer-to-peer run (18 packets)
+   Question.txt                 the question and short run instructions
+   Guide.txt                    this file
+
+The guide has two parts: PART A = standalone C++ program, PART B = peer to peer (sender +
+receiver over TCP) captured with Wireshark. Both use the same division method, so the
+results agree (data 100100, generator 1101 -&gt; CRC 001 in both).
 
 
 3. STEP-BY-STEP
 -------------------------------------------------------------------------------------
+PART A - STANDALONE C++ PROGRAM (CRC.cpp)
+
 Step 1. Open PowerShell and go to this folder. Type:
 
     cd &quot;C:\path\to\Experiment_4&quot;
@@ -106,9 +123,173 @@ REAL RUNS (copied from the real program)
         Status           : ERROR DETECTED
 
 
+PART B - PEER TO PEER OVER TCP (CRC_Sender.java + CRC_Receiver.java)
+
+The sender is one program, the receiver is another. They talk over TCP on this PC
+(127.0.0.1, port 6004). The sender sends ONE text line  &lt;generator&gt;:&lt;message bits&gt;  so the
+receiver knows which generator to divide by. You need TWO PowerShell windows.
+
+Step B1. In BOTH windows go to this folder:
+
+    cd &quot;C:\path\to\Experiment_4&quot;
+
+Step B2. Compile (in one window, once). Nothing is printed when it works:
+
+    javac CRC_Sender.java CRC_Receiver.java
+
+   (javac *.java also works.) It creates CRC_Sender.class and CRC_Receiver.class.
+
+Step B3. (Optional, for Wireshark) start the capture NOW, see section 4, so that the
+   handshake is recorded.
+
+Step B4. Window 1 - start the RECEIVER FIRST:
+
+    java CRC_Receiver
+
+   You see:
+        ===== CRC RECEIVER (peer to peer) =====
+        Receiver is listening on port 6004...
+   It now waits for the sender. That is normal.
+
+Step B5. Window 2 - start the SENDER. Type the data 100100, then the generator 1101
+   (or only press Enter: 1101 is the default), then 0 (= send without any error):
+
+    java CRC_Sender
+
+   Real screen (what you type is the text after each colon):
+        ===== CRC SENDER (peer to peer) =====
+        Enter binary data: 100100
+        Enter binary generator (press Enter for 1101): 1101
+
+        Original Data    : 100100
+        Generator        : 1101
+        CRC              : 001
+        Transmitted Data : 100100001
+        Which bit position to flip (1-9, 0 = none): 0
+        Sent: 1101:100100001
+        Message sent. Connection closed.
+
+   Window 1 (receiver), CLEAN transmission:
+        Sender connected: /127.0.0.1
+
+        Received line    : 1101:100100001
+        Generator        : 1101
+        Received message : 100100001
+        Remainder        : 000
+        Status           : NO ERROR DETECTED
+        Data             : 100100
+
+        Sender closed the connection.
+   The receiver then ends by itself (one sender per run).
+
+Step B6. Run again (receiver first, then sender) with the same data and generator, but
+   CORRUPT one bit: at the last question type 4 (flip bit 4):
+        Enter binary data: 100100
+        Enter binary generator (press Enter for 1101): 1101
+
+        Original Data    : 100100
+        Generator        : 1101
+        CRC              : 001
+        Transmitted Data : 100100001
+        Which bit position to flip (1-9, 0 = none): 4
+        Bit 4 flipped on purpose -&gt; 100000001
+        Sent: 1101:100000001
+        Message sent. Connection closed.
+
+   Receiver (Window 1), CORRUPTED transmission:
+        Received line    : 1101:100000001
+        Generator        : 1101
+        Received message : 100000001
+        Remainder        : 011
+        Status           : ERROR DETECTED
+
+   The remainder is not 000, so the receiver knows the message was damaged. (It cannot
+   tell which bit is wrong; in real life it would ask for a retransmission.)
+
+The result agrees with Part A: CRC.cpp for data 100100 and generator 1101 prints CRC 001 and
+Transmitted Data 100100001, and for the received message 100100001 it prints NO ERROR DETECTED.
+
+How the Java programs work (short):
+ - CRC_Sender: reads data and generator (default 1101), checks they are binary and the
+   generator starts with 1, appends (generator length - 1) zeros, does the XOR long
+   division in remainder() (same method as calculateCRC() in CRC.cpp), builds data + CRC,
+   optionally flips one bit, connects a TCP Socket to 127.0.0.1:6004, sends
+   generator:message with println (text plus CR LF), closes.
+ - CRC_Receiver: opens a ServerSocket on port 6004, accept() waits for the sender, reads a
+   line, splits it at the colon, divides the whole message by the generator, prints the
+   remainder: all zeros = NO ERROR DETECTED, otherwise ERROR DETECTED.
+
+
 4. WIRESHARK PART
 -------------------------------------------------------------------------------------
-No Wireshark for this experiment. (No network packets; everything runs in one program.)
+The peer-to-peer run (Part B) is real network traffic (TCP on the loopback adapter), so
+Wireshark can show it. The standalone C++ program (Part A) produces no packets.
+
+A ready capture is in this folder: Experiment_4_capture.pcapng (18 packets, two TCP
+connections: first the clean run, then the run with bit 4 flipped; data 100100, generator 1101).
+
+Option 1 - just open the ready capture:
+   Double-click Experiment_4_capture.pcapng (or open Wireshark -&gt; File -&gt; Open).
+
+Option 2 - capture it yourself:
+   1. Open Wireshark. On the start screen double-click &quot;Adapter for loopback traffic
+      capture&quot; (the Npcap loopback adapter; traffic to 127.0.0.1 only appears there).
+      Better: type  tcp port 6004  into the &quot;Capture filter&quot; box before starting, so that
+      only this experiment is recorded.
+   2. Capturing starts. Now run Part B: start the receiver, then the sender (Steps B4-B6).
+   3. After the sender prints &quot;Connection closed&quot;, click the red Stop square.
+   4. In the display filter bar (green bar at the top) type:   tcp.port == 6004   and Enter.
+   5. File -&gt; Save As... to keep the capture, e.g. Experiment_4_capture.pcapng.
+   Command-line alternative (needs no mouse):
+      &amp; &quot;C:\Program Files\Wireshark\dumpcap.exe&quot; -i &quot;\Device\NPF_Loopback&quot; -f &quot;tcp port 6004&quot; -w Experiment_4_capture.pcapng
+      (Ctrl+C to stop; run  &amp; &quot;C:\Program Files\Wireshark\dumpcap.exe&quot; -D  to list adapters.)
+      and read it:  &amp; &quot;C:\Program Files\Wireshark\tshark.exe&quot; -r Experiment_4_capture.pcapng
+
+What the ready capture shows (display filter tcp.port == 6004). The sender&#x27;s port is chosen
+by Windows at random each run (here 50487 for the clean run, 50488 for the corrupted run); the
+receiver is always 6004. Your port numbers can differ; the structure is the same. Frame length
+includes the 4-byte loopback header.
+
+ Clean run (TCP stream 0, sender port 50487):
+   Frame  Len  Direction        Flags     What it is
+   1      56   50487 -&gt; 6004    SYN       sender asks to connect (handshake step 1)
+   2      56   6004 -&gt; 50487    SYN, ACK  receiver accepts (step 2)
+   3      44   50487 -&gt; 6004    ACK       connection open (step 3)
+   4      60   50487 -&gt; 6004    PSH, ACK  DATA, 16 bytes: 1101:100100001 + CR LF
+   5      44   6004 -&gt; 50487    ACK       receiver acknowledges the data
+   6      44   50487 -&gt; 6004    FIN, ACK  sender closes its side
+   7      44   6004 -&gt; 50487    ACK       receiver acknowledges the FIN
+   8      44   6004 -&gt; 50487    FIN, ACK  receiver closes its side
+   9      44   50487 -&gt; 6004    ACK       last ACK, connection finished
+
+ Corrupted run (TCP stream 1, sender port 50488), frames 10-18: the same pattern.
+   10-12 handshake (SYN, SYN-ACK, ACK)
+   13    60   DATA 1101:100000001   (the correct message 100100001 with bit 4 flipped)
+   14    ACK from the receiver
+   15-18 FIN / ACK / FIN / ACK
+
+How to look at it in Wireshark:
+ - Click frame 4: in the middle pane &quot;Transmission Control Protocol ... Len: 16&quot;; in the
+   bytes pane the payload 31 31 30 31 3a 31 30 30 31 30 30 30 30 31 0d 0a = the text
+   &quot;1101:100100001&quot; + CR LF. The part before the colon is the generator, the part after
+   it is data (100100) + CRC (001).
+ - Right-click a data frame -&gt; Follow -&gt; TCP Stream: you see the one line that was sent.
+   Do it for tcp.stream eq 1 as well: 1101:100000001.
+ - Compare frame 4 (clean) with frame 13 (corrupted): 100100001 versus 100000001 differ in
+   exactly one position (the 4th digit, 1 -&gt; 0), the error the receiver detected
+   (remainder 011).
+ - Handshake = frames 1-3 (SYN, SYN-ACK, ACK); close = FIN frames (6, 8).
+ - The receiver&#x27;s &quot;ERROR DETECTED&quot; is not in the network: it is computed by the receiver
+   program. There is also no retransmission in this demo (CRC only detects).
+
+Same thing in the terminal (real output from this capture):
+   &amp; &quot;C:\Program Files\Wireshark\tshark.exe&quot; -r Experiment_4_capture.pcapng -T fields -e frame.number -e frame.len -e tcp.srcport -e tcp.dstport -e tcp.flags.str -e tcp.len
+   &amp; &quot;C:\Program Files\Wireshark\tshark.exe&quot; -r Experiment_4_capture.pcapng -z &quot;follow,tcp,ascii,0&quot; -q
+        Follow: tcp,ascii   Filter: tcp.stream eq 0
+        Node 0: 127.0.0.1:50487    Node 1: 127.0.0.1:6004
+        16
+        1101:100100001
+   (the same command with ,1 instead of ,0 shows stream 1: 1101:100000001)
 
 
 5. COMMON ERRORS AND FIXES
@@ -125,6 +306,20 @@ No Wireshark for this experiment. (No network packets; everything runs in one pr
  - You get ERROR DETECTED when you typed the &quot;same&quot; message -&gt; check that you copied
    the whole Transmitted Data (data + CRC), not only the data.
  - The program only DETECTS errors; it does not fix them (see EXPLANATION).
+ - &#x27;javac&#x27; or &#x27;java&#x27; is not recognized -&gt; the JDK is not installed or not in PATH; open a
+   new PowerShell window after installing it, check with  javac -version.
+ - Sender prints &quot;Cannot connect. Start CRC_Receiver first.&quot; -&gt; the receiver is not running
+   yet. Start java CRC_Receiver in the first window, wait for &quot;listening&quot;, then start the sender.
+ - &quot;Address already in use&quot; in the receiver -&gt; an old receiver is still running on port
+   6004. Close the old window (Ctrl+C) and run it again.
+ - &quot;Error: Could not find or load main class CRC_Sender&quot; -&gt; you are not inside the
+   Experiment_4 folder, or you did not compile (run javac again).
+ - The receiver window stays silent after &quot;listening&quot; -&gt; normal until you start the sender.
+ - Sender prints &quot;Invalid binary data or generator!&quot; -&gt; only 0/1, generator starts with 1
+   and has at least 2 bits.
+ - Wireshark shows no packets -&gt; you captured on Wi-Fi/Ethernet instead of &quot;Adapter for
+   loopback traffic capture&quot;, or the filter has the wrong port (use 6004). Start the
+   capture BEFORE the sender, otherwise the SYN packets are missing.
 
 
 6. EXPLANATION
@@ -179,9 +374,20 @@ What the output means:
    CRC = the check bits, Transmitted Data = data followed by CRC, Status tells if the
    remainder of the received message is zero.
 
+What &quot;peer to peer mode&quot; means here: two programs on equal footing exchange data
+   directly with each other over a TCP connection, with no middle server. One peer sends
+   (CRC_Sender), the other receives (CRC_Receiver). The &quot;noisy channel&quot; is simulated by
+   the sender flipping one bit. Wireshark sits on the loopback adapter and records every
+   packet: the TCP 3-way handshake, the message as plain text in the payload, the ACKs
+   and the FIN closing.
+
 What we did: compiled with g++, ran with data 100100 and generator 1101, typed the
    transmitted message back (no error), then typed it with one bit flipped (error
    detected); also used the textbook example 1101011011 with 10011 (CRC 1110).
+   Then compiled the Java sender/receiver, sent 100100 with generator 1101 once cleanly
+   (remainder 000, NO ERROR DETECTED) and once with bit 4 flipped (remainder 011, ERROR
+   DETECTED), captured both on the loopback adapter with capture filter tcp port 6004 and
+   read the message 1101:100100001 / 1101:100000001 in the TCP payload of frames 4 and 13.
 
 
 7. VIVA QUESTIONS AND ANSWERS
@@ -275,24 +481,79 @@ A24. Yes: data*2^(n-1) + remainder is an exact multiple of the generator, that i
 Q25. What is a burst error?
 A25. A run of consecutive wrong bits (typical in noise); CRC is especially good against
     it.
+
+
+Q26. What does &quot;peer to peer mode&quot; mean in this experiment?
+A26. Two programs (sender and receiver) talk directly to each other over a TCP connection
+    on equal terms, without a central server. Here CRC_Sender connects to CRC_Receiver on
+    127.0.0.1 port 6004.
+
+Q27. Which protocol and port carry the message, and why TCP?
+A27. TCP, receiver port 6004 (the sender gets a random port such as 50487). TCP is a
+    reliable, ordered byte stream, so the demo focuses on the bit error we create ourselves.
+
+Q28. What do you see in Wireshark for one run, in order?
+A28. Frames 1-3: SYN, SYN-ACK, ACK (3-way handshake). Then one PSH-ACK data frame with the
+    line 1101:100100001 (16 bytes = 14 characters + CR LF), the receiver&#x27;s ACK, and finally
+    FIN-ACK from each side with their ACKs (connection close).
+
+Q29. How do you show the error in the capture?
+A29. Compare the payloads: the clean frame carries 1101:100100001, the corrupted frame
+    1101:100000001; they differ in one digit (the 4th). Follow -&gt; TCP Stream shows them
+    as plain text. Wireshark shows the data as sent; the CRC check happens in the receiver.
+
+Q30. Why do we send the generator in the message?
+A30. Only so the receiver program knows which generator to divide by without asking the
+    user. In real protocols the generator is fixed by the standard (e.g. CRC-32 in Ethernet),
+    so it is not transmitted.
+
+Q31. Why does Wireshark not capture this on the Wi-Fi/Ethernet adapter?
+A31. 127.0.0.1 traffic never leaves the PC; it goes through the loopback interface, so you
+    must capture on &quot;Adapter for loopback traffic capture&quot; (Npcap loopback).
+
+Q32. What capture filter and display filter did you use?
+A32. Capture filter  tcp port 6004  (set before capturing); display filter
+    tcp.port == 6004  (applied to the captured packets).
+
+Q33. Is the CRC visible in the packet?
+A33. Yes, the last 3 digits of the message (001) are the CRC. But this is our application
+    data. Real Ethernet frames carry a 32-bit CRC (FCS) that the network card checks and
+    removes, so Wireshark normally does not even show it.
 "><span class="rule"></span>
 GUIDE - EXPERIMENT 4 : ERROR DETECTION USING CRC (Cyclic Redundancy Check)
 <span class="rule"></span>
 
 <span class="h" id="s1">1. QUESTION (copied from Question.txt)</span>
-Write a program for error detection and correction using CRC.
+Write a program for error detection and correction using CRC. Demonstrate the packets
+captured traces using Wireshark Packet Analyzer Tool for peer to peer mode.
 
 
 <span class="h" id="s2">2. WHAT YOU NEED</span>
  - Windows PC with MinGW g++ (already installed here: g++ MinGW.org GCC-6.3.0-1 6.3.0).
    Check with:   g++ --version
- - The file in this folder:  CRC.cpp
- - No internet, no Wireshark.
+ - Java JDK (javac and java) for the peer-to-peer part.  Check with:   javac -version
+ - Wireshark with the Npcap &quot;Adapter for loopback traffic capture&quot; (to open/capture the
+   packets). No internet needed.
 
- *** No Wireshark for this experiment *** (standalone program, no network traffic).
+Files in this folder (Experiment_4):
+   CRC.cpp                      standalone C++ program (sender and receiver in one program)
+   CRC_Sender.java              peer 1: computes the CRC of the data, can flip one bit on
+                                purpose, sends &quot;&lt;generator&gt;:&lt;message&gt;&quot; over TCP
+                                (127.0.0.1, port 6004)
+   CRC_Receiver.java            peer 2: listens on port 6004, divides by the generator,
+                                prints the remainder and NO ERROR / ERROR DETECTED
+   Experiment_4_capture.pcapng  ready-made Wireshark capture of the peer-to-peer run (18 packets)
+   Question.txt                 the question and short run instructions
+   Guide.txt                    this file
+
+The guide has two parts: PART A = standalone C++ program, PART B = peer to peer (sender +
+receiver over TCP) captured with Wireshark. Both use the same division method, so the
+results agree (data 100100, generator 1101 -&gt; CRC 001 in both).
 
 
 <span class="h" id="s3">3. STEP-BY-STEP</span>
+PART A - STANDALONE C++ PROGRAM (CRC.cpp)
+
 <span class="st">Step 1. Open PowerShell and go to this folder. Type:</span>
 
     cd &quot;C:\path\to\Experiment_4&quot;
@@ -367,8 +628,172 @@ REAL RUNS (copied from the real program)
         Status           : ERROR DETECTED
 
 
+PART B - PEER TO PEER OVER TCP (CRC_Sender.java + CRC_Receiver.java)
+
+The sender is one program, the receiver is another. They talk over TCP on this PC
+(127.0.0.1, port 6004). The sender sends ONE text line  &lt;generator&gt;:&lt;message bits&gt;  so the
+receiver knows which generator to divide by. You need TWO PowerShell windows.
+
+<span class="st">Step B1. In BOTH windows go to this folder:</span>
+
+    cd &quot;C:\path\to\Experiment_4&quot;
+
+<span class="st">Step B2. Compile (in one window, once). Nothing is printed when it works:</span>
+
+    javac CRC_Sender.java CRC_Receiver.java
+
+   (javac *.java also works.) It creates CRC_Sender.class and CRC_Receiver.class.
+
+<span class="st">Step B3. (Optional, for Wireshark) start the capture NOW, see section 4, so that the</span>
+   handshake is recorded.
+
+<span class="st">Step B4. Window 1 - start the RECEIVER FIRST:</span>
+
+    java CRC_Receiver
+
+   You see:
+        ===== CRC RECEIVER (peer to peer) =====
+        Receiver is listening on port 6004...
+   It now waits for the sender. That is normal.
+
+<span class="st">Step B5. Window 2 - start the SENDER. Type the data 100100, then the generator 1101</span>
+   (or only press Enter: 1101 is the default), then 0 (= send without any error):
+
+    java CRC_Sender
+
+   Real screen (what you type is the text after each colon):
+        ===== CRC SENDER (peer to peer) =====
+        Enter binary data: 100100
+        Enter binary generator (press Enter for 1101): 1101
+
+        Original Data    : 100100
+        Generator        : 1101
+        CRC              : 001
+        Transmitted Data : 100100001
+        Which bit position to flip (1-9, 0 = none): 0
+        Sent: 1101:100100001
+        Message sent. Connection closed.
+
+   Window 1 (receiver), CLEAN transmission:
+        Sender connected: /127.0.0.1
+
+        Received line    : 1101:100100001
+        Generator        : 1101
+        Received message : 100100001
+        Remainder        : 000
+        Status           : NO ERROR DETECTED
+        Data             : 100100
+
+        Sender closed the connection.
+   The receiver then ends by itself (one sender per run).
+
+<span class="st">Step B6. Run again (receiver first, then sender) with the same data and generator, but</span>
+   CORRUPT one bit: at the last question type 4 (flip bit 4):
+        Enter binary data: 100100
+        Enter binary generator (press Enter for 1101): 1101
+
+        Original Data    : 100100
+        Generator        : 1101
+        CRC              : 001
+        Transmitted Data : 100100001
+        Which bit position to flip (1-9, 0 = none): 4
+        Bit 4 flipped on purpose -&gt; 100000001
+        Sent: 1101:100000001
+        Message sent. Connection closed.
+
+   Receiver (Window 1), CORRUPTED transmission:
+        Received line    : 1101:100000001
+        Generator        : 1101
+        Received message : 100000001
+        Remainder        : 011
+        Status           : ERROR DETECTED
+
+   The remainder is not 000, so the receiver knows the message was damaged. (It cannot
+   tell which bit is wrong; in real life it would ask for a retransmission.)
+
+The result agrees with Part A: CRC.cpp for data 100100 and generator 1101 prints CRC 001 and
+Transmitted Data 100100001, and for the received message 100100001 it prints NO ERROR DETECTED.
+
+How the Java programs work (short):
+ - CRC_Sender: reads data and generator (default 1101), checks they are binary and the
+   generator starts with 1, appends (generator length - 1) zeros, does the XOR long
+   division in remainder() (same method as calculateCRC() in CRC.cpp), builds data + CRC,
+   optionally flips one bit, connects a TCP Socket to 127.0.0.1:6004, sends
+   generator:message with println (text plus CR LF), closes.
+ - CRC_Receiver: opens a ServerSocket on port 6004, accept() waits for the sender, reads a
+   line, splits it at the colon, divides the whole message by the generator, prints the
+   remainder: all zeros = NO ERROR DETECTED, otherwise ERROR DETECTED.
+
+
 <span class="h" id="s4">4. WIRESHARK PART</span>
-No Wireshark for this experiment. (No network packets; everything runs in one program.)
+The peer-to-peer run (Part B) is real network traffic (TCP on the loopback adapter), so
+Wireshark can show it. The standalone C++ program (Part A) produces no packets.
+
+A ready capture is in this folder: Experiment_4_capture.pcapng (18 packets, two TCP
+connections: first the clean run, then the run with bit 4 flipped; data 100100, generator 1101).
+
+Option 1 - just open the ready capture:
+   Double-click Experiment_4_capture.pcapng (or open Wireshark -&gt; File -&gt; Open).
+
+Option 2 - capture it yourself:
+   1. Open Wireshark. On the start screen double-click &quot;Adapter for loopback traffic
+      capture&quot; (the Npcap loopback adapter; traffic to 127.0.0.1 only appears there).
+      Better: type  tcp port 6004  into the &quot;Capture filter&quot; box before starting, so that
+      only this experiment is recorded.
+   2. Capturing starts. Now run Part B: start the receiver, then the sender (Steps B4-B6).
+   3. After the sender prints &quot;Connection closed&quot;, click the red Stop square.
+   4. In the display filter bar (green bar at the top) type:   tcp.port == 6004   and Enter.
+   5. File -&gt; Save As... to keep the capture, e.g. Experiment_4_capture.pcapng.
+   Command-line alternative (needs no mouse):
+      &amp; &quot;C:\Program Files\Wireshark\dumpcap.exe&quot; -i &quot;\Device\NPF_Loopback&quot; -f &quot;tcp port 6004&quot; -w Experiment_4_capture.pcapng
+      (Ctrl+C to stop; run  &amp; &quot;C:\Program Files\Wireshark\dumpcap.exe&quot; -D  to list adapters.)
+      and read it:  &amp; &quot;C:\Program Files\Wireshark\tshark.exe&quot; -r Experiment_4_capture.pcapng
+
+What the ready capture shows (display filter tcp.port == 6004). The sender&#x27;s port is chosen
+by Windows at random each run (here 50487 for the clean run, 50488 for the corrupted run); the
+receiver is always 6004. Your port numbers can differ; the structure is the same. Frame length
+includes the 4-byte loopback header.
+
+ Clean run (TCP stream 0, sender port 50487):
+   Frame  Len  Direction        Flags     What it is
+   1      56   50487 -&gt; 6004    SYN       sender asks to connect (handshake step 1)
+   2      56   6004 -&gt; 50487    SYN, ACK  receiver accepts (step 2)
+   3      44   50487 -&gt; 6004    ACK       connection open (step 3)
+   4      60   50487 -&gt; 6004    PSH, ACK  DATA, 16 bytes: 1101:100100001 + CR LF
+   5      44   6004 -&gt; 50487    ACK       receiver acknowledges the data
+   6      44   50487 -&gt; 6004    FIN, ACK  sender closes its side
+   7      44   6004 -&gt; 50487    ACK       receiver acknowledges the FIN
+   8      44   6004 -&gt; 50487    FIN, ACK  receiver closes its side
+   9      44   50487 -&gt; 6004    ACK       last ACK, connection finished
+
+ Corrupted run (TCP stream 1, sender port 50488), frames 10-18: the same pattern.
+   10-12 handshake (SYN, SYN-ACK, ACK)
+   13    60   DATA 1101:100000001   (the correct message 100100001 with bit 4 flipped)
+   14    ACK from the receiver
+   15-18 FIN / ACK / FIN / ACK
+
+How to look at it in Wireshark:
+ - Click frame 4: in the middle pane &quot;Transmission Control Protocol ... Len: 16&quot;; in the
+   bytes pane the payload 31 31 30 31 3a 31 30 30 31 30 30 30 30 31 0d 0a = the text
+   &quot;1101:100100001&quot; + CR LF. The part before the colon is the generator, the part after
+   it is data (100100) + CRC (001).
+ - Right-click a data frame -&gt; Follow -&gt; TCP Stream: you see the one line that was sent.
+   Do it for tcp.stream eq 1 as well: 1101:100000001.
+ - Compare frame 4 (clean) with frame 13 (corrupted): 100100001 versus 100000001 differ in
+   exactly one position (the 4th digit, 1 -&gt; 0), the error the receiver detected
+   (remainder 011).
+ - Handshake = frames 1-3 (SYN, SYN-ACK, ACK); close = FIN frames (6, 8).
+ - The receiver&#x27;s &quot;ERROR DETECTED&quot; is not in the network: it is computed by the receiver
+   program. There is also no retransmission in this demo (CRC only detects).
+
+Same thing in the terminal (real output from this capture):
+   &amp; &quot;C:\Program Files\Wireshark\tshark.exe&quot; -r Experiment_4_capture.pcapng -T fields -e frame.number -e frame.len -e tcp.srcport -e tcp.dstport -e tcp.flags.str -e tcp.len
+   &amp; &quot;C:\Program Files\Wireshark\tshark.exe&quot; -r Experiment_4_capture.pcapng -z &quot;follow,tcp,ascii,0&quot; -q
+        Follow: tcp,ascii   Filter: tcp.stream eq 0
+        Node 0: 127.0.0.1:50487    Node 1: 127.0.0.1:6004
+        16
+        1101:100100001
+   (the same command with ,1 instead of ,0 shows stream 1: 1101:100000001)
 
 
 <span class="h" id="s5">5. COMMON ERRORS AND FIXES</span>
@@ -384,6 +809,20 @@ No Wireshark for this experiment. (No network packets; everything runs in one pr
  - You get ERROR DETECTED when you typed the &quot;same&quot; message -&gt; check that you copied
    the whole Transmitted Data (data + CRC), not only the data.
  - The program only DETECTS errors; it does not fix them (see EXPLANATION).
+ - &#x27;javac&#x27; or &#x27;java&#x27; is not recognized -&gt; the JDK is not installed or not in PATH; open a
+   new PowerShell window after installing it, check with  javac -version.
+ - Sender prints &quot;Cannot connect. Start CRC_Receiver first.&quot; -&gt; the receiver is not running
+   yet. Start java CRC_Receiver in the first window, wait for &quot;listening&quot;, then start the sender.
+ - &quot;Address already in use&quot; in the receiver -&gt; an old receiver is still running on port
+   6004. Close the old window (Ctrl+C) and run it again.
+ - &quot;Error: Could not find or load main class CRC_Sender&quot; -&gt; you are not inside the
+   Experiment_4 folder, or you did not compile (run javac again).
+ - The receiver window stays silent after &quot;listening&quot; -&gt; normal until you start the sender.
+ - Sender prints &quot;Invalid binary data or generator!&quot; -&gt; only 0/1, generator starts with 1
+   and has at least 2 bits.
+ - Wireshark shows no packets -&gt; you captured on Wi-Fi/Ethernet instead of &quot;Adapter for
+   loopback traffic capture&quot;, or the filter has the wrong port (use 6004). Start the
+   capture BEFORE the sender, otherwise the SYN packets are missing.
 
 
 <span class="h" id="s6">6. EXPLANATION</span>
@@ -437,9 +876,20 @@ What the output means:
    CRC = the check bits, Transmitted Data = data followed by CRC, Status tells if the
    remainder of the received message is zero.
 
+What &quot;peer to peer mode&quot; means here: two programs on equal footing exchange data
+   directly with each other over a TCP connection, with no middle server. One peer sends
+   (CRC_Sender), the other receives (CRC_Receiver). The &quot;noisy channel&quot; is simulated by
+   the sender flipping one bit. Wireshark sits on the loopback adapter and records every
+   packet: the TCP 3-way handshake, the message as plain text in the payload, the ACKs
+   and the FIN closing.
+
 What we did: compiled with g++, ran with data 100100 and generator 1101, typed the
    transmitted message back (no error), then typed it with one bit flipped (error
    detected); also used the textbook example 1101011011 with 10011 (CRC 1110).
+   Then compiled the Java sender/receiver, sent 100100 with generator 1101 once cleanly
+   (remainder 000, NO ERROR DETECTED) and once with bit 4 flipped (remainder 011, ERROR
+   DETECTED), captured both on the loopback adapter with capture filter tcp port 6004 and
+   read the message 1101:100100001 / 1101:100000001 in the TCP payload of frames 4 and 13.
 
 
 <span class="h" id="s7">7. VIVA QUESTIONS AND ANSWERS</span>
@@ -532,6 +982,44 @@ What we did: compiled with g++, ran with data 100100 and generator 1101, typed t
 <span class="qq">Q25. What is a burst error?</span>
 <span class="aa">A25. A run of consecutive wrong bits (typical in noise); CRC is especially good against</span>
     it.
+
+
+<span class="qq">Q26. What does &quot;peer to peer mode&quot; mean in this experiment?</span>
+<span class="aa">A26. Two programs (sender and receiver) talk directly to each other over a TCP connection</span>
+    on equal terms, without a central server. Here CRC_Sender connects to CRC_Receiver on
+    127.0.0.1 port 6004.
+
+<span class="qq">Q27. Which protocol and port carry the message, and why TCP?</span>
+<span class="aa">A27. TCP, receiver port 6004 (the sender gets a random port such as 50487). TCP is a</span>
+    reliable, ordered byte stream, so the demo focuses on the bit error we create ourselves.
+
+<span class="qq">Q28. What do you see in Wireshark for one run, in order?</span>
+<span class="aa">A28. Frames 1-3: SYN, SYN-ACK, ACK (3-way handshake). Then one PSH-ACK data frame with the</span>
+    line 1101:100100001 (16 bytes = 14 characters + CR LF), the receiver&#x27;s ACK, and finally
+    FIN-ACK from each side with their ACKs (connection close).
+
+<span class="qq">Q29. How do you show the error in the capture?</span>
+<span class="aa">A29. Compare the payloads: the clean frame carries 1101:100100001, the corrupted frame</span>
+    1101:100000001; they differ in one digit (the 4th). Follow -&gt; TCP Stream shows them
+    as plain text. Wireshark shows the data as sent; the CRC check happens in the receiver.
+
+<span class="qq">Q30. Why do we send the generator in the message?</span>
+<span class="aa">A30. Only so the receiver program knows which generator to divide by without asking the</span>
+    user. In real protocols the generator is fixed by the standard (e.g. CRC-32 in Ethernet),
+    so it is not transmitted.
+
+<span class="qq">Q31. Why does Wireshark not capture this on the Wi-Fi/Ethernet adapter?</span>
+<span class="aa">A31. 127.0.0.1 traffic never leaves the PC; it goes through the loopback interface, so you</span>
+    must capture on &quot;Adapter for loopback traffic capture&quot; (Npcap loopback).
+
+<span class="qq">Q32. What capture filter and display filter did you use?</span>
+<span class="aa">A32. Capture filter  tcp port 6004  (set before capturing); display filter</span>
+    tcp.port == 6004  (applied to the captured packets).
+
+<span class="qq">Q33. Is the CRC visible in the packet?</span>
+<span class="aa">A33. Yes, the last 3 digits of the message (001) are the CRC. But this is our application</span>
+    data. Real Ethernet frames carry a 32-bit CRC (FCS) that the network card checks and
+    removes, so Wireshark normally does not even show it.
 </pre></div></div></div>
 <div class="pane" id="question"><div class="doc"><div class="bar"><b>Question.txt</b><div><button class="btn ghost sm" data-copy="#qt">Copy</button><a class="btn ghost sm" href="../Experiment_4/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="qt">Experiment 4: Error Detection using CRC
 =======================================
@@ -539,21 +1027,36 @@ What we did: compiled with g++, ran with data 100100 and generator 1101, typed t
 PROBLEM STATEMENT
 -----------------
 Write a program for error detection and correction using CRC.
+Demonstrate the packets captured traces using Wireshark Packet Analyzer Tool for peer to peer mode.
 
 HOW TO RUN
 ----------
-This is a single C++ program (no server/client).
+There are TWO ways to run this experiment (details are in Guide.txt):
 
-Step 1 - compile:
+PART A - standalone C++ program (no network):
     g++ CRC.cpp -o CRC.exe
-
-Step 2 - run:
     .\CRC.exe
-
 Enter the data bits (e.g. 100100) and the generator bits (e.g. 1101). The program prints the CRC and the transmitted data.
 Then type the received message: the same bits = NO ERROR DETECTED; flip a bit = ERROR DETECTED.
 
-Source files in this folder: CRC.cpp
+PART B - peer to peer over TCP (this is the one captured with Wireshark):
+Open TWO PowerShell windows. In BOTH, go to this folder:
+    cd &quot;C:\path\to\Experiment_4&quot;
+Compile once (any one window):
+    javac CRC_Sender.java CRC_Receiver.java
+Window 1 - start the RECEIVER FIRST (port 6004):
+    java CRC_Receiver
+Window 2 - start the SENDER:
+    java CRC_Sender
+Type the data bits (e.g. 100100) and the generator (e.g. 1101, or just press Enter for 1101). Type 0 to send the
+message unchanged, or a bit position to flip one bit on purpose. The receiver divides by the generator and prints
+the remainder and NO ERROR DETECTED / ERROR DETECTED.
+To capture the packets with Wireshark: start capturing on &quot;Adapter for loopback traffic capture&quot; with capture
+filter  tcp port 6004  BEFORE running the sender, then use display filter  tcp.port == 6004.
+A ready capture is included: Experiment_4_capture.pcapng
+
+Source files in this folder: CRC.cpp, CRC_Sender.java, CRC_Receiver.java,
+Experiment_4_capture.pcapng (Wireshark capture of the peer-to-peer run)
 </pre></div></div>
 <div class="pane" id="code"><div class="fileblock"><h3>CRC.cpp</h3><div class="doc"><div class="bar"><b>CRC.cpp</b><div><button class="btn ghost sm" data-copy="#fCRCcpp">Copy</button><a class="btn ghost sm" href="../Experiment_4/CRC.cpp" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="fCRCcpp">// Experiment 4: Error Detection using CRC
 //
@@ -681,5 +1184,209 @@ int main()
 
     return 0;
 }
-</pre></div></div></div>
+</pre></div></div><div class="fileblock"><h3>CRC_Receiver.java</h3><div class="doc"><div class="bar"><b>CRC_Receiver.java</b><div><button class="btn ghost sm" data-copy="#fCRC_Receiverjava">Copy</button><a class="btn ghost sm" href="../Experiment_4/CRC_Receiver.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="fCRC_Receiverjava">// Experiment 4: Error Detection using CRC
+//
+// Problem Statement:
+// Write a program for error detection and correction using CRC.
+// Demonstrate the packets captured traces using Wireshark Packet Analyzer Tool for peer to peer mode.
+// File: CRC_Receiver.java   (run this FIRST, then CRC_Sender)
+//
+// BEGINNER NOTES:
+// This is the RECEIVER (peer 2). It listens on port 6004 and reads lines of the form
+//         &lt;generator&gt;:&lt;message bits&gt;        e.g.   1101:100100001
+// It divides the whole message (data + CRC) by the generator using XOR long division.
+// Remainder all zeros -&gt; NO ERROR DETECTED. Any 1 in the remainder -&gt; ERROR DETECTED.
+// CRC only DETECTS errors; it does not say which bit is wrong (the receiver would ask for a resend).
+
+// Input/output classes (BufferedReader, InputStreamReader).
+import java.io.*;
+// Networking classes (ServerSocket, Socket).
+import java.net.*;
+
+public class CRC_Receiver {
+
+    // Binary long division, returns the remainder (generator length - 1 bits).
+    static String remainder(String bits, String generator) {
+        char[] work = bits.toCharArray();
+        int g = generator.length();
+        for (int i = 0; i &lt;= work.length - g; i++) {
+            if (work[i] == &#x27;1&#x27;) {
+                for (int j = 0; j &lt; g; j++) {
+                    work[i + j] = (work[i + j] == generator.charAt(j)) ? &#x27;0&#x27; : &#x27;1&#x27;;
+                }
+            }
+        }
+        return new String(work).substring(work.length - g + 1);
+    }
+
+    public static void main(String[] args) {
+
+        // Port number to listen on (the sender uses the same one).
+        final int PORT = 6004;
+
+        try {
+            System.out.println(&quot;===== CRC RECEIVER (peer to peer) =====&quot;);
+
+            ServerSocket serverSocket = new ServerSocket(PORT);
+            System.out.println(&quot;Receiver is listening on port &quot; + PORT + &quot;...&quot;);
+
+            // Wait until the sender connects.
+            Socket socket = serverSocket.accept();
+            System.out.println(&quot;Sender connected: &quot; + socket.getInetAddress());
+
+            BufferedReader in = new BufferedReader(
+                    new InputStreamReader(socket.getInputStream()));
+
+            String line;
+            while ((line = in.readLine()) != null) {
+                line = line.trim();
+                System.out.println();
+                System.out.println(&quot;Received line    : &quot; + line);
+
+                // Split &quot;&lt;generator&gt;:&lt;message&gt;&quot; at the colon.
+                String[] parts = line.split(&quot;:&quot;);
+                if (parts.length != 2 || !parts[0].matches(&quot;1[01]+&quot;) || !parts[1].matches(&quot;[01]+&quot;)
+                        || parts[1].length() &lt; parts[0].length()) {
+                    System.out.println(&quot;Invalid message. Skipped.&quot;);
+                    continue;
+                }
+                String generator = parts[0];
+                String message = parts[1];
+
+                String rem = remainder(message, generator);
+                System.out.println(&quot;Generator        : &quot; + generator);
+                System.out.println(&quot;Received message : &quot; + message);
+                System.out.println(&quot;Remainder        : &quot; + rem);
+                if (rem.matches(&quot;0+&quot;)) {
+                    System.out.println(&quot;Status           : NO ERROR DETECTED&quot;);
+                    // The data is the message without the last (generator length - 1) CRC bits.
+                    System.out.println(&quot;Data             : &quot;
+                            + message.substring(0, message.length() - generator.length() + 1));
+                } else {
+                    System.out.println(&quot;Status           : ERROR DETECTED&quot;);
+                }
+            }
+
+            System.out.println();
+            System.out.println(&quot;Sender closed the connection.&quot;);
+            socket.close();
+            serverSocket.close();
+
+        } catch (Exception e) {
+            System.out.println(&quot;Error: &quot; + e.getMessage());
+        }
+    }
+}
+</pre></div></div><div class="fileblock"><h3>CRC_Sender.java</h3><div class="doc"><div class="bar"><b>CRC_Sender.java</b><div><button class="btn ghost sm" data-copy="#fCRC_Senderjava">Copy</button><a class="btn ghost sm" href="../Experiment_4/CRC_Sender.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div><pre class="t" id="fCRC_Senderjava">// Experiment 4: Error Detection using CRC
+//
+// Problem Statement:
+// Write a program for error detection and correction using CRC.
+// Demonstrate the packets captured traces using Wireshark Packet Analyzer Tool for peer to peer mode.
+// File: CRC_Sender.java   (run CRC_Receiver FIRST, then this program)
+//
+// BEGINNER NOTES:
+// This is the SENDER (peer 1). You type the data bits and the generator bits (CRC.cpp style,
+// for example data 100100 and generator 1101).
+// The sender appends (generator length - 1) zeros to the data and divides by the generator
+// using XOR (binary long division). The remainder is the CRC. Transmitted message = data + CRC.
+// You may flip ONE bit on purpose to imitate noise. The line sent over TCP has the form
+//         &lt;generator&gt;:&lt;message bits&gt;        e.g.   1101:100100001
+// to 127.0.0.1 port 6004, so the receiver knows which generator to divide by.
+
+// Input/output classes (PrintWriter, OutputStreamWriter).
+import java.io.*;
+// Networking class (Socket).
+import java.net.*;
+// Scanner reads what you type on the keyboard.
+import java.util.Scanner;
+
+public class CRC_Sender {
+
+    // Binary long division. Returns the remainder (generator length - 1 bits) of &#x27;bits&#x27; / &#x27;generator&#x27;.
+    // Same method as calculateCRC()/checkCRC() in CRC.cpp.
+    static String remainder(String bits, String generator) {
+        char[] work = bits.toCharArray();
+        int g = generator.length();
+        for (int i = 0; i &lt;= work.length - g; i++) {
+            if (work[i] == &#x27;1&#x27;) {
+                // XOR the generator into the data starting at position i.
+                for (int j = 0; j &lt; g; j++) {
+                    work[i + j] = (work[i + j] == generator.charAt(j)) ? &#x27;0&#x27; : &#x27;1&#x27;;
+                }
+            }
+        }
+        // The last (g - 1) bits are the remainder.
+        return new String(work).substring(work.length - g + 1);
+    }
+
+    // True if the text has only 0s and 1s.
+    static boolean isBinary(String s) {
+        return s.matches(&quot;[01]+&quot;);
+    }
+
+    public static void main(String[] args) {
+
+        // Receiver address (this same PC) and port (must match the receiver).
+        final String HOST = &quot;127.0.0.1&quot;;
+        final int PORT = 6004;
+
+        Scanner sc = new Scanner(System.in);
+
+        try {
+            System.out.println(&quot;===== CRC SENDER (peer to peer) =====&quot;);
+
+            System.out.print(&quot;Enter binary data: &quot;);
+            String data = sc.nextLine().trim();
+            System.out.print(&quot;Enter binary generator (press Enter for 1101): &quot;);
+            String generator = sc.nextLine().trim();
+            if (generator.length() == 0) {
+                generator = &quot;1101&quot;;   // default generator x^3 + x^2 + 1
+            }
+
+            // The generator must be binary, at least 2 bits, and start with 1.
+            if (!isBinary(data) || !isBinary(generator) || generator.length() &lt; 2 || generator.charAt(0) != &#x27;1&#x27;) {
+                System.out.println(&quot;Invalid binary data or generator!&quot;);
+                return;
+            }
+
+            // Sender: append zeros, divide, the remainder is the CRC.
+            String zeros = &quot;0&quot;.repeat(generator.length() - 1);
+            String crc = remainder(data + zeros, generator);
+            String transmitted = data + crc;
+
+            System.out.println();
+            System.out.println(&quot;Original Data    : &quot; + data);
+            System.out.println(&quot;Generator        : &quot; + generator);
+            System.out.println(&quot;CRC              : &quot; + crc);
+            System.out.println(&quot;Transmitted Data : &quot; + transmitted);
+
+            // Optionally flip ONE bit to simulate a channel error.
+            System.out.print(&quot;Which bit position to flip (1-&quot; + transmitted.length() + &quot;, 0 = none): &quot;);
+            int pos = Integer.parseInt(sc.nextLine().trim());
+            if (pos &gt;= 1 &amp;&amp; pos &lt;= transmitted.length()) {
+                char[] c = transmitted.toCharArray();
+                c[pos - 1] = (c[pos - 1] == &#x27;0&#x27;) ? &#x27;1&#x27; : &#x27;0&#x27;;   // positions count from 1
+                transmitted = new String(c);
+                System.out.println(&quot;Bit &quot; + pos + &quot; flipped on purpose -&gt; &quot; + transmitted);
+            }
+
+            // Connect to the receiver (TCP 3-way handshake) and send ONE text line.
+            Socket socket = new Socket(HOST, PORT);
+            PrintWriter out = new PrintWriter(
+                    new OutputStreamWriter(socket.getOutputStream()), true);
+            out.println(generator + &quot;:&quot; + transmitted);
+            System.out.println(&quot;Sent: &quot; + generator + &quot;:&quot; + transmitted);
+
+            // Close the connection (TCP FIN).
+            socket.close();
+            System.out.println(&quot;Message sent. Connection closed.&quot;);
+
+        } catch (ConnectException e) {
+            System.out.println(&quot;Cannot connect. Start CRC_Receiver first.&quot;);
+        } catch (Exception e) {
+            System.out.println(&quot;Error: &quot; + e.getMessage());
+        }
+    }
+}
+</pre></div></div><div class="fileblock"><h3>Experiment_4_capture.pcapng <small>Open this in Wireshark (File > Open)</small></h3><a class="btn primary sm" href="../Experiment_4/Experiment_4_capture.pcapng" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download Experiment_4_capture.pcapng</a></div></div>
 <div class="pn"><a href="3.html"><small>&larr; Previous</small><span>Exp 3: Error Detection and Correction Using Hamming Code</span></a><a class="next" href="5.html"><small>Next &rarr;</small><span>Exp 5: One-Bit Sliding Window Protocol (Stop-and-Wait ARQ</span></a></div></main><footer><div class="wrap"><span>CN Lab Hub &middot; Computer Networks lab, exam ready &middot; auto-updated from GitHub</span><span>Question &middot; Guide &middot; Code &middot; Packet Tracer / Wireshark files</span></div></footer><div class="toast" id="toast"></div><script src="../app.js"></script></body></html>

@@ -4,18 +4,33 @@ Experiment 4: Error Detection using CRC
 PROBLEM STATEMENT
 -----------------
 Write a program for error detection and correction using CRC.
+Demonstrate the packets captured traces using Wireshark Packet Analyzer Tool for peer to peer mode.
 
 HOW TO RUN
 ----------
-This is a single C++ program (no server/client).
+There are TWO ways to run this experiment (details are in Guide.txt):
 
-Step 1 - compile:
+PART A - standalone C++ program (no network):
     g++ CRC.cpp -o CRC.exe
-
-Step 2 - run:
     .\CRC.exe
-
 Enter the data bits (e.g. 100100) and the generator bits (e.g. 1101). The program prints the CRC and the transmitted data.
 Then type the received message: the same bits = NO ERROR DETECTED; flip a bit = ERROR DETECTED.
 
-Source files in this folder: CRC.cpp
+PART B - peer to peer over TCP (this is the one captured with Wireshark):
+Open TWO PowerShell windows. In BOTH, go to this folder:
+    cd "C:\path\to\Experiment_4"
+Compile once (any one window):
+    javac CRC_Sender.java CRC_Receiver.java
+Window 1 - start the RECEIVER FIRST (port 6004):
+    java CRC_Receiver
+Window 2 - start the SENDER:
+    java CRC_Sender
+Type the data bits (e.g. 100100) and the generator (e.g. 1101, or just press Enter for 1101). Type 0 to send the
+message unchanged, or a bit position to flip one bit on purpose. The receiver divides by the generator and prints
+the remainder and NO ERROR DETECTED / ERROR DETECTED.
+To capture the packets with Wireshark: start capturing on "Adapter for loopback traffic capture" with capture
+filter  tcp port 6004  BEFORE running the sender, then use display filter  tcp.port == 6004.
+A ready capture is included: Experiment_4_capture.pcapng
+
+Source files in this folder: CRC.cpp, CRC_Sender.java, CRC_Receiver.java,
+Experiment_4_capture.pcapng (Wireshark capture of the peer-to-peer run)

@@ -15,6 +15,10 @@ Files in this folder:
     ServerUDP.java                 the server (holds the files, sends them)
     ClientUDP.java                 the client (asks for a file, saves a copy)
     Experiment_13_capture.pcapng   ready-made Wireshark capture (UDP port 9876)
+    sample_text.txt                REAL sample text file   (177 bytes)
+    sample_script.py               REAL sample script file (137 bytes)
+    sample_audio.wav               REAL sample audio file  (128078 bytes, 4 s sine tone)
+    sample_video.mp4               REAL sample video file  (12396 bytes, 4 s H.264 test pattern)
     Question.txt                   the question
     Guide.txt                      this file
 
@@ -27,30 +31,20 @@ Files in this folder:
    If you see "javac is not recognized", see section 5 (COMMON ERRORS).
  * Wireshark (with Npcap, so the "Adapter for loopback traffic capture" exists).
  * Two PowerShell windows.
- * Sample files that the SERVER can find. The server looks in the folder in which
-   you start it (this folder). Put these four files next to ServerUDP.java:
+ * The four sample files are ALREADY IN THIS FOLDER (the server looks for files in the
+   folder in which you start it, i.e. this folder). Nothing to create or copy:
 
-     sample_text.txt     5760 bytes (the capture used exactly this file)
-     sample_script.py    any tiny python/script file
-     sample_audio.wav    any wav/mp3 file (made below from a Windows sound)
-     sample_video.mp4    any mp4 file (see below; a dummy copy is fine for the demo)
+     sample_text.txt     177 bytes     4-line text file
+     sample_script.py    137 bytes     3-line Python script
+     sample_audio.wav    128078 bytes  real 4-second 440 Hz sine tone (mono, 16 kHz, 16-bit)
+     sample_video.mp4    12396 bytes   real 4-second H.264 test-pattern clip (320x240, 15 fps)
 
-   How to make them quickly (type in PowerShell, inside this folder):
-
-     1..120 | % { "UDP file transfer line {0:000} - Computer Networks" -f $_ } | Set-Content sample_text.txt
-
-   (this makes a text file of exactly 5760 bytes = 120 lines x 48 bytes)
-
-     Set-Content sample_script.py 'print("Hello from UDP transfer")'
-
-     Copy-Item C:\Windows\Media\Alarm01.wav sample_audio.wav
-
-   For the video use any small .mp4 you have (phone clip, download) and rename it
-   sample_video.mp4. (If you have no mp4 at all, type this to make a dummy one:
-       Copy-Item sample_script.py sample_video.mp4
-   It still transfers - the server only looks at the extension - but it will not play.)
-   Tip: keep audio/video small (under 1 MB) - every 1 KB needs its own ACK, so a
-   100 MB file would take very long.
+   (audio and video were made with ffmpeg; both play in any media player.) The menu
+   options of the client use exactly these file names. You may use your own files too:
+   copy them into this folder and use menu option 5 (custom file name) - for audio, option 3
+   also accepts a typed name. Tip: keep audio/video small (under 1 MB) - every 1 KB
+   needs its own ACK, so a 100 MB file would take very long.
+ * Nothing else may use UDP port 9876.
 
 ----------------------------------------------------------------------------------
 3. STEP-BY-STEP (RUNNING THE PROGRAMS)
@@ -134,56 +128,75 @@ STEP 7  TEXT FILE. Type  2  and press Enter. Client window SEES (real output):
             ===============================================================
               File Name        : sample_text.txt
               Category         : [TEXT]
-              File Size        : 5760 bytes (5.63 KB)
-              Total Datagrams  : 6 chunks
+              File Size        : 177 bytes (177 B)
+              Total Datagrams  : 1 chunks
             ===============================================================
             Receiving UDP datagrams...
-              -> Progress: 100% | Chunk [6/6] | 5760/5760 bytes received
+              -> Progress: 100% | Chunk [1/1] | 177/177 bytes received
 
             [SUCCESS] File saved locally to: received_text_sample_text.txt
             ...  CATEGORY DIFFERENTIATION & VERIFICATION  ...
             [CATEGORY: TEXT FILE]
               * Text Content Preview:
-                1 | UDP file transfer line 001 - Computer Networks
-                2 | UDP file transfer line 002 - Computer Networks
-                ... (first 15 lines) ...
-                  | ... (remaining lines truncated for display)
+                1 | Computer Networks Lab - Experiment 13
+                2 | This is a small sample text file.
+                3 | It is sent over UDP using Stop-and-Wait reliability.
+                4 | Each 1024-byte chunk is acknowledged by the client.
 
-        (The progress line is redrawn in place for chunks 1..6: 17%, 35%, 53%, 71%,
-        88%, 100%.) The menu then appears again.
+        The menu then appears again.
         SERVER window (Window 1) SEES:
 
-            [REQUEST RECEIVED] from 127.0.0.1:64162        <- the port number differs on your PC
+            [REQUEST RECEIVED] from 127.0.0.1:63885        <- the port number differs on your PC
             Message: "REQ:FILE:sample_text.txt"
             ---------------------------------------------------------------
             File Identified      : sample_text.txt
             File Category        : [TEXT]
-            File Size            : 5760 bytes (5.63 KB)
-            Total UDP Chunks     : 6 chunks (1024bytes/chunk)
+            File Size            : 177 bytes (177 B)
+            Total UDP Chunks     : 1 chunks (1024bytes/chunk)
             ---------------------------------------------------------------
             Client ready. Starting reliable datagram stream...
-              -> Progress: 100% | Chunk [6/6] | 5760/5760 bytes sent
-            All 6 chunks sent successfully. Sending END marker...
+              -> Progress: 100% | Chunk [1/1] | 177/177 bytes sent
+            All 1 chunks sent successfully. Sending END marker...
             [COMPLETED] TEXT file 'sample_text.txt' transferred successfully!
 
             >> Waiting for file request from client...
 
-STEP 8  SCRIPT FILE. At the menu type  1  and Enter. Result: Category [SCRIPT],
-        1 chunk, saved as received_script_sample_script.py, and the script's lines are
-        shown as "Script Code Preview".
+STEP 8  SCRIPT FILE. At the menu type  1  and Enter. Real result: Category [SCRIPT],
+        File Size 137 bytes, 1 chunk, saved as received_script_sample_script.py, and the
+        script's three lines are shown as "Script Code Preview":
+
+              1 | # sample_script.py - tiny script used to test UDP file transfer
+              2 | for i in range(1, 4):
+              3 |     print("Hello from the sample script, line", i)
 
 STEP 9  AUDIO FILE. Type  3  and Enter. It asks:
             Enter audio filename [sample_audio.wav / sample_audio.mp3]:
-        Press Enter (default sample_audio.wav) or type your file name. Result (with the
-        Alarm01.wav copy made above, 491516 bytes): Category [AUDIO], 480 chunks, saved as
-        received_audio_sample_audio.wav. (A different audio file gives a different size and
-        chunk count: chunks = size / 1024, rounded up.) Audio files are not previewed as text; you
-        simply play the received file to prove it works.
+        Press Enter (default sample_audio.wav) or type your file name. Real result:
 
-STEP 10 VIDEO FILE. Type  4  and Enter. Result: Category [VIDEO], saved as
-        received_video_sample_video.mp4. With the 34-byte dummy file made above it is 1
-        chunk; a real 7684-byte mp4 would be 8 chunks. A real mp4 can be played in VLC or
-        Movies & TV; the dummy cannot.
+              File Name        : sample_audio.wav
+              Category         : [AUDIO]
+              File Size        : 128078 bytes (125.08 KB)
+              Total Datagrams  : 126 chunks
+              -> Progress: 100% | Chunk [126/126] | 128078/128078 bytes received
+            [SUCCESS] File saved locally to: received_audio_sample_audio.wav
+            [CATEGORY: AUDIO MEDIA FILE]   Audio Size : 125.08 KB
+
+        (chunks = size / 1024 rounded up: 125 x 1024 + 78 = 128078, so 126 chunks. The
+        progress line is redrawn in place from 0% up to 100%.) Audio files are not
+        previewed as text; you simply play the received file to prove it works.
+
+STEP 10 VIDEO FILE. Type  4  and Enter. Real result:
+
+              File Name        : sample_video.mp4
+              Category         : [VIDEO]
+              File Size        : 12396 bytes (12.11 KB)
+              Total Datagrams  : 13 chunks
+              -> Progress: 100% | Chunk [13/13] | 12396/12396 bytes received
+            [SUCCESS] File saved locally to: received_video_sample_video.mp4
+            [CATEGORY: VIDEO MEDIA FILE]   Video Size : 12.11 KB
+
+        (12 x 1024 + 108 = 12396, so 13 chunks.) The received mp4 can be played in VLC
+        or Movies & TV.
 
 STEP 11 (Extra) FILE THAT DOES NOT EXIST. Type  5  and Enter, then at
         "Enter filename on server:" type  nosuch.txt  and Enter. You SEE:
@@ -197,13 +210,23 @@ STEP 12 Leave. Type  6  and Enter in the client. It prints:
         The client ends. The SERVER never ends by itself (it loops forever) - click on
         Window 1 and press Ctrl+C to stop it. Server prints: Client notified termination.
 
-STEP 13 CHECK THE COPY IS PERFECT (optional, in PowerShell inside the folder):
+        (The exam question asks for all four kinds, so do the sequence  1, 2, 3 (Enter),
+        4, 6  in one client session - one file of each type, then exit. That is exactly
+        what the provided capture contains.)
+
+STEP 13 CHECK THE COPIES ARE PERFECT (in PowerShell inside the folder):
 
             Get-FileHash sample_text.txt, received_text_sample_text.txt
+            Get-FileHash sample_script.py, received_script_sample_script.py
+            Get-FileHash sample_audio.wav, received_audio_sample_audio.wav
+            Get-FileHash sample_video.mp4, received_video_sample_video.mp4
 
-        Both Hash values must be identical (the real run produced identical files).
-        The "received_..." files are the copies the client made. Delete them and the
-        .class files after the demo if you want a clean folder.
+        In each pair the two Hash values must be identical (in our run all four pairs
+        were identical; SHA-256 starts: text 1A8E4CDE..., script 0022F09E..., audio
+        7C860EC3..., video 807B7D05...). The "received_..." files are the copies the
+        client made. Play the audio and video copy to prove they work. Delete the copies
+        and the .class files after the demo if you want a clean folder (keep the sample_
+        files).
 
 ----------------------------------------------------------------------------------
 4. WIRESHARK PART
@@ -213,57 +236,81 @@ Port to filter on: UDP 9876 (the server's port).  Display filter:   udp.port == 
 (a) OPEN THE PROVIDED CAPTURE (no programs needed)
     1. Start Wireshark.  2. File > Open > choose Experiment_13_capture.pcapng from this folder.
     3. In the green bar above the packet list type   udp.port == 9876   and press Enter.
-    You see 18 packets (client port 58932 <-> server port 9876). It is the transfer of
-    sample_text.txt (5760 bytes). The "Info" column is short ("58932 -> 9876 Len=24"), so
-    read the meaning from the table below, or click a packet and look at the bottom pane
+    You see 303 packets (client port 49677 <-> server port 9876). They are the FOUR
+    transfers asked in the question, one file each, in one client session: script, text,
+    audio, video, then EXIT. The "Info" column is short ("49677 -> 9876 Len=24"), so read the
+    meaning from the table below, or click a packet and look at the bottom pane
     (hex + text) / "Data" line.
 
-    Packet  Direction          UDP Len  Data (what the program says)
-    ------  -----------------  -------  ------------------------------------------------
-      1     client -> server      32    "REQ:FILE:sample_text.txt"        (request)
-      2     server -> client      46    "RESP:FOUND:TEXT:5760:6:sample_text.txt" (file info)
-      3     client -> server      17    "ACK:READY"                       (client is ready)
-      4     server -> client    1038    chunk 0: 6-byte header + 1024 bytes of file
-      5     client -> server      13    "ACK:0"
-      6     server -> client    1038    chunk 1 (header 00 00 00 01 04 00 ...)
-      7     client -> server      13    "ACK:1"
-      8     server -> client    1038    chunk 2
-      9     client -> server      13    "ACK:2"
-     10     server -> client    1038    chunk 3
-     11     client -> server      13    "ACK:3"
-     12     server -> client    1038    chunk 4
-     13     client -> server      13    "ACK:4"
-     14     server -> client     654    chunk 5 (LAST: 6 + 640 bytes)
-     15     client -> server      13    "ACK:5"
-     16     server -> client      34    "END:TEXT:sample_text.txt:6"     (end marker)
-     17     client -> server      15    "ACK:END"
-     18     client -> server      12    "EXIT"   (about 6 s later: user chose option 6)
+    Frames  File / step         Contents
+    ------  ------------------  -----------------------------------------------------
+    1-7     SCRIPT  137 bytes   1 REQ:FILE:sample_script.py, 2 RESP:FOUND:SCRIPT:137:1:sample_script.py,
+                                3 ACK:READY, 4 chunk 0 (UDP length 151 = 8 + 6 + 137),
+                                5 ACK:0, 6 END:SCRIPT:sample_script.py:1, 7 ACK:END
+    8-14    TEXT    177 bytes   8 REQ:FILE:sample_text.txt, 9 RESP:FOUND:TEXT:177:1:sample_text.txt,
+                                10 ACK:READY, 11 chunk 0 (UDP length 191), 12 ACK:0,
+                                13 END:TEXT:sample_text.txt:1, 14 ACK:END
+    15-271  AUDIO  128078 bytes 15 REQ:FILE:sample_audio.wav, 16 RESP:FOUND:AUDIO:128078:126:sample_audio.wav,
+                                17 ACK:READY, then 126 chunks alternate with their ACKs:
+                                18 chunk 0, 19 ACK:0, 20 chunk 1, 21 ACK:1 ... 266 chunk 124,
+                                267 ACK:124, 268 chunk 125 (LAST), 269 ACK:125,
+                                270 END:AUDIO:sample_audio.wav:126, 271 ACK:END
+    272-302 VIDEO   12396 bytes 272 REQ:FILE:sample_video.mp4, 273 RESP:FOUND:VIDEO:12396:13:sample_video.mp4,
+                                274 ACK:READY, 13 chunks with ACKs: 275 chunk 0, 276 ACK:0 ...
+                                299 chunk 12 (LAST), 300 ACK:12, 301 END:VIDEO:sample_video.mp4:13,
+                                302 ACK:END
+    303     EXIT                "EXIT" (client option 6)
 
-    (Wireshark's "Len" in the Info column is the data only: 24, 38, 9, 1030, 5 ... and
-    the "Length" field of the UDP header is data + 8: 32, 46, 17, 1038, 13 ...)
-    Useful second filter that hides the tiny ACKs:   udp.port == 9876 && udp.length > 20
+    Count check: 7 + 7 + 257 + 31 + 1 = 303 packets. 141 chunk (data) datagrams
+    (1 + 1 + 126 + 13), each answered by its own ACK = 141 ACK:n packets; 4 requests,
+    4 RESP:FOUND, 4 ACK:READY, 4 END, 4 ACK:END and 1 EXIT. 154 packets go client -> server,
+    149 server -> client.
+
+    Sizes (the "Length" field of the UDP header = data + 8):
+     * full chunk datagram: UDP length 1038 (= 8 + 6 + 1024), frame length 1062. There are
+       137 of them (125 audio + 12 video).
+     * last chunk of each file is smaller: script 151, text 191, audio 92 (= 8 + 6 + 78),
+       video 122 (= 8 + 6 + 108).
+     * ACK:n packets: UDP length 13 for ACK:0..ACK:9, 14 for ACK:10..99, 15 for
+       ACK:100.. and ACK:END; ACK:READY = 17; EXIT = 12.
+    (Wireshark's "Len" in the Info column is the data only = UDP length - 8: 1030 for a full
+    chunk, 5 for ACK:0 ...)
+    Useful filters:   udp.length == 1038  (only the full chunks)
+                      udp.length > 20     (hides the tiny ACKs)
+                      frame contains "REQ:FILE"   (only the four requests: 1, 8, 15, 272)
 
     WHAT TO CLICK / EXPAND (click packet, then the small triangles in the middle pane)
-     * Packet 1: expand "User Datagram Protocol": Source Port 58932, Destination Port
-       9876, Length 32, Checksum. That is ALL a UDP header has: only 4 fields, 8 bytes.
+     * Packet 1: expand "User Datagram Protocol": Source Port 49677, Destination Port
+       9876, Length 33, Checksum. That is ALL a UDP header has: only 4 fields, 8 bytes.
        No sequence number, no flags, no window (unlike TCP).
      * Expand "Internet Protocol Version 4": Source 127.0.0.1, Destination 127.0.0.1,
        Protocol: UDP (17).
      * Expand "Null/Loopback": only a 4-byte header (Family: IP). There is no Ethernet
        and no MAC address on loopback. That is normal.
-     * Expand "Data": click packet 1 -> "Data: 5245513a46494c453a73616d706c655f..." which
-       is the ASCII text REQ:FILE:sample_text.txt. Click packet 4 to see the first
-       bytes 00 00 00 00 04 00 = chunk number 0, length 0x0400 = 1024, followed by the
-       file text "UDP file transfer line 001 ...".
-     * Packet 14: bytes 00 00 00 05 02 80 = chunk number 5, length 0x0280 = 640.
-       (5 x 1024 + 640 = 5760 = the file size.)
-    Timing: packet 1 at 0.000 s, last chunk ACK at 0.065 s, EXIT at 5.99 s.
+     * Expand "Data": click packet 1 -> the ASCII text REQ:FILE:sample_script.py (the
+       Data line starts 5245513a46494c453a...). Packets 8, 15, 272 are the requests for
+       the text, audio and video file.
+     * Packet 4 (script chunk 0): bytes 00 00 00 00 00 89 = chunk number 0, length 0x0089 =
+       137, followed by the script text "# sample_script.py - tiny script ...". Packet 11 is
+       the same for the text file (length 0x00b1 = 177, readable text).
+     * Packet 18 (audio chunk 0): 00 00 00 00 04 00 = chunk 0, length 0x0400 = 1024, then
+       "RIFF....WAVEfmt " = the WAV file header. Packet 20: 00 00 00 01 04 00 = chunk 1.
+     * Packet 268 (audio chunk 125, last): 00 00 00 7d 00 4e = chunk 125, length 0x004e = 78.
+       (125 x 1024 + 78 = 128078 = the file size.)
+     * Packet 275 (video chunk 0): the data contains "ftypisom" (MP4 signature). Packet 299:
+       00 00 00 0c 00 6c = chunk 12, length 0x006c = 108 (12 x 1024 + 108 = 12396).
+    Timing: packet 1 at 0.000 s; the whole script, text, audio, video, EXIT session takes
+    0.316 s. Audio: request (15) at 0.084 s, ACK:END (271) at 0.291 s, i.e. about 0.2 s for
+    126 chunks = about 1.6 ms per chunk/ACK round trip (stop-and-wait). Video: 272 at
+    0.294 s to 302 at 0.314 s. The first transfer (script) is slowest: JVM warm-up.
     There is NO SYN, NO FIN, NO "Follow TCP stream" for UDP (the option is greyed
     out). If the examiner asks for "Follow UDP Stream": right-click packet 1 >
-    Follow > UDP Stream, it shows the whole conversation as text.
+    Follow > UDP Stream, it shows the whole conversation (the four sessions) - the text
+    and script are readable, audio/video look like random symbols.
 
-    Handy extras: Statistics > Conversations > "UDP" tab (one conversation, 18 packets),
-    Statistics > Flow Graph (arrows request/ACK/chunk/ACK - shows stop-and-wait).
+    Handy extras: Statistics > Conversations > "UDP" tab (one conversation: 303 packets,
+    about 146 kB server -> client and 6 kB client -> server), Statistics > Flow Graph
+    (arrows request/ACK/chunk/ACK - shows stop-and-wait), Statistics > I/O Graph.
 
 (b) CAPTURE IT YOURSELF
     1. Open Wireshark. On the start screen double-click
@@ -272,8 +319,10 @@ Port to filter on: UDP 9876 (the server's port).  Display filter:   udp.port == 
        adapters would show nothing.) Optional: before double-clicking, type
        the capture filter   udp port 9876   in the box above the adapter list.
        Capture starts (the packet list is empty until traffic arrives).
-    2. NOW (capture already running) do STEP 4 to STEP 7 and STEP 12 of section 3:
-       java ServerUDP, java ClientUDP, Enter, Enter, 2, then 6.
+    2. NOW (capture already running) do STEP 4 to STEP 10 and STEP 12 of section 3:
+       java ServerUDP, java ClientUDP, Enter, Enter, then the menu choices
+       1 (script), 2 (text), 3 and Enter (audio), 4 (video), and finally 6 (exit).
+       This gives all four files, one of each type, in ONE capture.
     3. After "Exiting UDP Client" click the RED SQUARE (Stop) button.
     4. In the display filter bar type   udp.port == 9876   and press Enter.
     5. Click packets one by one as in part (a). Your port numbers differ (the client
@@ -330,9 +379,9 @@ TCP VS UDP (the heart of this experiment)
  its own safety rules. That is what this code does.
 
 HOW THE FILE IS TRANSFERRED (the protocol invented in the code)
- 1. File is cut into pieces ("chunks") of 1024 bytes. A 5760-byte file = 5 full chunks
-    + 1 chunk of 640 bytes = 6 chunks. (A datagram must be small; we do not put the whole
-    file in one.)
+ 1. File is cut into pieces ("chunks") of 1024 bytes. The 128078-byte audio file = 125 full
+    chunks + 1 chunk of 78 bytes = 126 chunks (the 177-byte text file is just 1 chunk).
+    (A datagram must be small; we do not put the whole file in one.)
  2. Each chunk is sent with a 6-byte header: [4 bytes chunk number][2 bytes data length],
     then the data. Chunk numbers let the receiver check order and spot duplicates.
  3. STOP-AND-WAIT: server sends ONE chunk, then waits for the reply "ACK:<number>". Only
@@ -365,7 +414,7 @@ HOW THE CODE WORKS, BLOCK BY BLOCK
   * sendString(): turns a text into bytes and sends it as one DatagramPacket.
  ClientUDP.java
   * Asks the IP and port (defaults 127.0.0.1 and 9876), creates  new DatagramSocket()
-    (the system chooses a free random local port, e.g. 58932), setSoTimeout(3000).
+    (the system chooses a free random local port, e.g. 49677), setSoTimeout(3000).
   * Menu switch: chooses targetFile (option 1..5) or sends EXIT (option 6).
   * requestAndReceiveFile(): sends REQ:FILE:<name>, receives RESP, splits it by ':' to
     get category, size, chunk count; sends ACK:READY; opens FileOutputStream with the
@@ -379,22 +428,24 @@ HOW THE CODE WORKS, BLOCK BY BLOCK
  for requests on the server.
 
 WHAT THE OUTPUT MEANS
- "Chunk [3/6] ... 3072/5760 bytes" = 3 of 6 chunks done, 3072 of 5760 bytes. File
+ "Chunk [3/126] ... 3072/128078 bytes" = 3 of 126 chunks done, 3072 of 128078 bytes. File
  saved as received_<category>_<name>. The hash check (Get-FileHash) proves the copy is
  bit-for-bit the same file, even for audio and video.
 
 WHAT THE WIRESHARK PICTURE MEANS
- No SYN/SYN-ACK/ACK at the start and no FIN at the end: UDP has no connection. You see
- request, answer, ready, then strictly alternating "chunk (1038) / tiny ACK (13)". The
- big packets are 1038 = 8 (UDP header) + 6 (our header) + 1024 (file data); the last
- chunk is smaller (654). The tiny 13-byte packets are our own ACK:n messages. A file
- that is 5760 bytes became 6 separate datagrams (this is "chunking"), unlike TCP where
- Java just writes bytes and TCP decides the packet sizes itself.
+ No SYN/SYN-ACK/ACK at the start and no FIN at the end: UDP has no connection. For EACH
+ of the four files you see: request, answer (RESP:FOUND), ready, then strictly alternating
+ "chunk (1038) / tiny ACK (13-15)", then END / ACK:END. The big packets are 1038 = 8 (UDP
+ header) + 6 (our header) + 1024 (file data); the last chunk of each file is smaller (151,
+ 191, 92, 122). The tiny packets are our own ACK:n messages. The script (137 bytes) and text
+ (177 bytes) need 1 datagram each, the video (12396 bytes) 13, the audio (128078 bytes) 126
+ (this is "chunking"), unlike TCP where Java just writes bytes and TCP decides the
+ packet sizes itself. The whole capture is 303 packets on one client/server port pair.
 
 WHAT WE DID
  Wrote server + client with DatagramSocket/DatagramPacket, added chunk numbers, ACKs
- and timeout-retransmission on top of UDP, tested all four file types, verified the
- copies with file hashes, and captured the traffic with Wireshark on the loopback
+ and timeout-retransmission on top of UDP, transferred all four file types (script,
+ text, audio, video - one real sample file each), verified the copies with file hashes, and captured the traffic with Wireshark on the loopback
  adapter to show that it is plain UDP with no connection set-up.
 
 ----------------------------------------------------------------------------------
@@ -428,7 +479,7 @@ A7. No connection exists in UDP. The server just does receive() on its socket.
 
 Q8. Which port does the server use? And the client?
 A8. Server: 9876 (fixed, known to the client). Client: a random free port chosen by the
-    OS when we write new DatagramSocket() (e.g. 58932 in our capture).
+    OS when we write new DatagramSocket() (e.g. 49677 in our capture).
 
 Q9. How does the server know where to send the reply?
 A9. From the received packet: getAddress() and getPort() give the client's IP and port;
@@ -461,9 +512,10 @@ A16. Keeps each datagram small enough to avoid IP fragmentation on a normal netw
      (MTU about 1500). Max UDP payload is 65507 bytes but large datagrams get fragmented
      and are more likely to be lost.
 
-Q17. How many chunks for your 5760-byte file? Why is the last one smaller?
-A17. 6 chunks: 5 x 1024 + 640 = 5760. The last chunk holds the remainder (654 = 8 + 6 +
-     640 in the UDP length).
+Q17. How many chunks for your files? Why is the last one smaller?
+A17. Audio: 126 chunks = 125 x 1024 + 78 = 128078. Video: 13 chunks = 12 x 1024 + 108 =
+     12396. Script and text: 1 chunk each (137 and 177 bytes). The last chunk holds the
+     remainder (audio: UDP length 92 = 8 + 6 + 78).
 
 Q18. Why do audio/video files work although the code never "plays" them?
 A18. The program moves raw bytes; a file is just bytes. File category only changes the
@@ -498,9 +550,10 @@ A25. udp.port == 9876: matches the packets whose source or destination UDP port 
      server's 9876. (tcp.port is for TCP.)
 
 Q26. Which packets in the capture are the data packets, which are ACKs?
-A26. Packets 4,6,8,10,12,14 are chunks 0-5 (server -> client). Packets 5,7,9,11,13,15 are
-     ACK:0..ACK:5 (client -> server). 1 = request, 2 = file info, 3 = ACK:READY, 16 = END,
-     17 = ACK:END, 18 = EXIT.
+A26. Per file: request, RESP:FOUND, ACK:READY, then chunk 0 / ACK:0, chunk 1 / ACK:1 ...,
+     END, ACK:END. Frames: script 1-7, text 8-14, audio 15-271 (chunks are the even frames
+     18, 20 ... 268, ACK:n is the next odd frame), video 272-302 (chunks 275 ... 299),
+     EXIT = 303. Server -> client: chunks, RESP, END. Client -> server: REQ, ACKs, EXIT.
 
 Q27. Why are there no SYN/FIN packets?
 A27. UDP has no connection set-up or tear-down.
@@ -536,4 +589,28 @@ A34. 65535 bytes total (65507 data bytes with IPv4 and an 8-byte UDP header).
 Q35. TFTP is a real protocol with this same idea - which?
 A35. TFTP (Trivial File Transfer Protocol) sends files over UDP in fixed-size blocks with
      an ACK for each block - exactly like our stop-and-wait.
+
+Q36. Which files did you transfer and how big are they?
+A36. One file of each kind: sample_script.py (137 bytes), sample_text.txt (177 bytes),
+     sample_audio.wav (128078 bytes, 4-second sine tone), sample_video.mp4 (12396 bytes,
+     4-second H.264 clip). All are real files; the received copies have identical hashes.
+
+Q37. How does one capture show all four transfers?
+A37. The client is run once and menu options 1, 2, 3, 4 are chosen one after another, so
+     the same client port (49677) sends four REQ:FILE requests: frames 1, 8, 15 and 272.
+     Each request starts a separate request / chunks+ACKs / END sequence.
+
+Q38. How many datagrams did the whole session need?
+A38. 303: 141 file chunks, 141 chunk ACKs, 4 REQ, 4 RESP:FOUND, 4 ACK:READY, 4 END,
+     4 ACK:END and 1 EXIT. UDP gives no way to send a file in fewer packets than size / 1024.
+
+Q39. Why is the audio so much slower than the video in the capture?
+A39. Stop-and-wait: every 1 KB chunk waits for its ACK (about 1.6 ms here). The audio has
+     126 chunks (about 0.2 s), the video only 13 (about 0.02 s). Time grows with file size.
+
+Q40. How do you recognise the file type inside a chunk in Wireshark?
+A40. From the first bytes of chunk 0: "RIFF....WAVEfmt " for WAV (frame 18), "ftypisom"
+     for MP4 (frame 275), readable text for the script/text (frames 4 and 11). The UDP
+     header itself does not carry the type; our server decides the category from the file
+     extension.
 ==================================================================================

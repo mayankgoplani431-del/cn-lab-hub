@@ -17,6 +17,7 @@ Files in this folder:
     Receiver.java                  the SERVER side: waits, receives, saves the file
     Sender.java                    the CLIENT side: asks for a file name, sends it
     Experiment_12b_capture.pcapng  ready-made Wireshark capture (TCP port 5000)
+    sample_video.mp4              REAL sample video file (12396 bytes) - the file the demo sends
     Question.txt                   the question
     Guide.txt                      this file
 
@@ -33,22 +34,13 @@ File" from the extension. So in this folder you demonstrate video (.mp4 / .mkv /
    Expected:  javac 23   (any version is fine).
  * Wireshark with Npcap (for "Adapter for loopback traffic capture").
  * Two PowerShell windows.
- * ONE SAMPLE VIDEO FILE. The Sender asks you for its name; it must exist in the folder
-   where you start the Sender (or type the full path). Put it in THIS folder:
-
-       Easiest way (type this in PowerShell, inside this folder). It makes a dummy file named
-       sample_video.mp4 of exactly 24223 bytes, the same size as the file used in the
-       ready-made capture, so you will see the same packet counts as the tables below:
-
-           [IO.File]::WriteAllBytes("$PWD\sample_video.mp4", (New-Object byte[] 24223))
-
-       The Receiver only looks at the file EXTENSION (.mp4), so this dummy file is accepted
-       and copied byte for byte, but it is not a real video and will not play.
-       Want a real, playable clip? Copy any short .mp4 (phone clip, downloaded sample) into
-       this folder and rename it sample_video.mp4 (or, if you have ffmpeg:
-       ffmpeg -f lavfi -i testsrc=size=160x120:duration=2 -pix_fmt yuv420p sample_video.mp4 ).
-       A different size just gives different packet counts than the capture - that is fine.
-   Keep the file small (under a few MB) so the demo is quick.
+ * THE SAMPLE VIDEO FILE IS ALREADY IN THIS FOLDER: sample_video.mp4 (12396 bytes,
+   a real 4-second H.264 MP4 test-pattern clip (320x240, 15 fps),
+   made with ffmpeg; it plays in any media player). The Sender asks you for its name;
+   the file must exist in the folder where you start the Sender (or type a full path).
+   Nothing to create or copy. (Or use your own file: any .mp4 / .mkv / .avi / .mov file
+   copied into this folder; then type ITS name in the Sender. A different size just gives
+   different packet counts than the capture tables below.)
  * Nothing else may use TCP port 5000 (close other experiments' servers first).
  * The received copy is saved next to the original as received_<name>, because both
    programs run in the same folder on one PC.
@@ -92,31 +84,31 @@ STEP 5  Open a SECOND PowerShell window (Window 2 = the Sender). cd into the sam
 
 STEP 6  Type the file name and press Enter:
 
-            sample_video.mp4
+            sample_audio.wav
 
-        Window 2 (Sender) SEES (real output of our run):
+        Window 2 (Sender) SEES (real output of our run; the Path line shows your own folder):
 
             --- File Details ---
-            Name: sample_video.mp4
+            Name: sample_audio.wav
             Path: C:\...\Experiment_12b\sample_video.mp4
-            Size: 24223 bytes
+            Size: 12396 bytes
             --------------------
 
             Connected to receiver. Initiating transfer...
-            Transfer complete! Total bytes sent: 24223
+            Transfer complete! Total bytes sent: 12396
 
         Window 1 (Receiver) SEES at the same moment:
 
             Sender connected.
 
             --- Incoming Transfer ---
-            File Name: sample_video.mp4
-            File Type: Video File
-            File Size: 24223 bytes
+            File Name: sample_audio.wav
+            File Type: Audio File
+            File Size: 12396 bytes
             -------------------------
 
             Receiving media data...
-            Transfer complete! File saved as: received_sample_video.mp4
+            Transfer complete! File saved as: received_sample_audio.wav
 
         Both programs end by themselves (the prompt comes back). If one does not end,
         press Ctrl+C in that window.
@@ -125,15 +117,13 @@ STEP 7  Check the copy. In PowerShell (inside the folder) type:
 
             dir received_sample_video.mp4
 
-        The Length must be 24223, the same as the original (if you used another file, the
-        same number as that file). Compare the content:
+        The Length must be 12396, the same as the original. Compare the content:
 
             Get-FileHash sample_video.mp4, received_sample_video.mp4
 
-        Both Hash values must be identical (they were in our run - the copy is
-        bit-for-bit the same). If you used a REAL video clip, also open
-        received_sample_video.mp4 with a media player to prove that it plays (the dummy
-        file made above is not playable).
+        Both Hash values must be identical. In our run both SHA-256 values were
+        807B7D05744EDAD7... (same for original and copy), so the copy is bit-for-bit the same.
+        Open received_sample_video.mp4 with a media player to prove that it plays.
 
 STEP 8  (Extra - shows the type check) Make a file that is not audio/video, e.g.
 
@@ -147,13 +137,13 @@ STEP 8  (Extra - shows the type check) Make a file that is not audio/video, e.g.
             Attempted file: notes.txt
 
         (It is one long line that we wrapped here.) Nothing is saved. The Sender still prints
-        "Transfer complete! Total bytes sent: 7" (hello + a new-line = 7 bytes) because it does not know the Receiver
+        "Transfer complete! Total bytes sent: 7" (hello + CR/LF = 7 bytes) because it does not know the Receiver
         threw the data away (the Receiver never tells it).
 
 STEP 9  (Extra) File name that does not exist: run the Sender and type   nosuch.mp4
         It prints:   Error: File does not exist or is not a valid file.   and stops.
 
-Clean-up after the demo (optional): delete *.class and the received_ file.
+Clean-up after the demo (optional): delete *.class, notes.txt and the received_ file (keep the sample file).
 
 ----------------------------------------------------------------------------------
 4. WIRESHARK PART
@@ -164,48 +154,48 @@ Only packets that carry data:   tcp.port == 5000 && tcp.len > 0
 (a) OPEN THE PROVIDED CAPTURE
     1. Start Wireshark.  2. File > Open > Experiment_12b_capture.pcapng (this folder).
     3. Click the green display-filter bar, type   tcp.port == 5000   and press Enter.
-    23 packets. Client (Sender) = TCP port 63233, server (Receiver) = port 5000.
-    (In your own capture the client port is random and different.)
+    19 packets. Client (Sender) = TCP port 50643, server (Receiver) = port 5000.
+    (In your own capture the client port is random and different. The capture holds ONE
+    transfer of sample_video.mp4, 12396 bytes, recorded on the loopback adapter.)
 
     Pkt     Direction          Flags     Len   What
     ------  -----------------  --------  ----  -----------------------------------------
     1-3     client <-> server  SYN, SYN+ACK, ACK    TCP 3-way handshake
     4       client -> server   PSH,ACK    18   file NAME "sample_video.mp4" (2 + 16 bytes)
     5       server -> client   ACK         0   ack = 19
-    6       client -> server   PSH,ACK     8   file SIZE: 00 00 00 00 00 00 5e 9f = 24223
+    6       client -> server   PSH,ACK     8   file SIZE: 00 00 00 00 00 00 30 6c = 12396
     7       server -> client   ACK         0   ack = 27
     8       client -> server   PSH,ACK  4096   data 1: contains "ftypisom" (MP4 signature)
     9       server -> client   ACK         0   ack = 4123
     10      client -> server   PSH,ACK  4096   data 2 (seq 4123)      11: ACK, ack 8219
     12      client -> server   PSH,ACK  4096   data 3 (seq 8219)      13: ACK, ack 12315
-    14      client -> server   PSH,ACK  4096   data 4 (seq 12315)     15: ACK, ack 16411
-    16      client -> server   PSH,ACK  4096   data 5 (seq 16411)     17: ACK, ack 20507
-    18      client -> server   PSH,ACK  3743   data 6 = LAST segment (seq 20507)
-    19      server -> client   ACK         0   ack = 24250 (= 1 + 18 + 8 + 24223)
-    20      client -> server   FIN,ACK     0   sender finished
-    21      server -> client   ACK         0
-    22      server -> client   FIN,ACK     0   receiver closes too
-    23      client -> server   ACK         0   connection closed
-    Arithmetic: 5 x 4096 + 3743 = 24223 bytes of file.
+    14      client -> server   PSH,ACK   108   data 4 = LAST segment (seq 12315)
+    15      server -> client   ACK         0   ack = 12423 (= 1 + 18 + 8 + 12396)
+    16      client -> server   FIN,ACK     0   sender finished
+    17      server -> client   ACK         0
+    18      server -> client   FIN,ACK     0   receiver closes too
+    19      client -> server   ACK         0   connection closed
+    Arithmetic: 3 x 4096 + 108 = 12396 bytes of file (4 data segments: packets 8, 10, 12, 14).
+    The whole transfer takes about 8 ms; the data segments 8..14 go out in about 0.13 ms.
 
-    The Info column shows "63233 -> 5000 [PSH, ACK] Seq=... Ack=... Win=... Len=...".
+    The Info column shows "50643 -> 5000 [PSH, ACK] Seq=... Ack=... Win=... Len=...".
     "Len" = the number of data bytes in that segment. Len=0 means "only an
-    acknowledgement". Wireshark may label packet(s) 6 and 8 "[Malformed Packet]"
+    acknowledgement". Wireshark may label some data packets (6 and 8) "[Malformed Packet]"
     or show a strange protocol name (RSL): it only GUESSES the protocol from port number 5000. Ignore it:
     the data is a plain TCP byte stream. (If it annoys you: right-click such a packet >
     Decode As... > set Current to "(none)", or just use the filter tcp.len > 0 and look
     at the bytes.)
 
     WHAT TO CLICK AND EXPAND (click a packet, then use the triangles in the middle pane)
-     * Packet 1: "Transmission Control Protocol": Source Port 63233, Destination Port
+     * Packet 1: "Transmission Control Protocol": Source Port 50643, Destination Port
        5000, Flags: 0x002 (SYN). Packet 2 is SYN+ACK, packet 3 is ACK. This is the
        3-way handshake. (The SYN also shows options MSS=65495 and WS=256.)
      * Packet 4 (Len=18): look at the bottom pane / "Data" bytes: 00 10 followed by
        "sample_video.mp4". The first two bytes (00 10 = 16) are the length of the string - that is
        what writeUTF() adds. So 18 = 2 + 16 characters.
-     * Packet 6 (Len=8): the file size as a long: 00 00 00 00 00 00 5e 9f = 24223 bytes.
+     * Packet 6 (Len=8): the file size as a long: 00 00 00 00 00 00 30 6c = 12396 bytes.
      * Packet 8 (Len=4096): first piece of the file.
-       The bytes start 00 00 00 20 66 74 79 70 69 73 6f 6d = ".... ftypisom" (MP4 signature).
+       The bytes pane shows 00 00 00 20 66 74 79 70 69 73 6f 6d = ".... ftypisom" (MP4 signature).
      * Packet 9 (Len=0, ACK): ack number = 4123 = 27 + 4096: the receiver confirms
        everything up to byte 4122 of the stream. Sequence number of packet 8 is 27 =
        1 + 18 + 8 (the first 26 bytes were the name and the size).
@@ -213,18 +203,18 @@ Only packets that carry data:   tcp.port == 5000 && tcp.len > 0
        "Null/Loopback": only a 4-byte header, NO Ethernet / MAC on loopback (normal).
      * In the TCP section also see Window size (flow control: the receiver tells how
        much more it can take), Checksum, Header Length 20.
-     * Packet 18 (Len=3743) is the last data segment: 20507 + 3743 = 24250. Packets 20-23 are
-      the FIN/ACK close.
+     * Packet 14 (Len=108) is the last data segment: 12315 + 108 = 12423 (Seq + Len = the next ACK, packet 15).
+       Packets 16-19 are the FIN/ACK close.
 
     FOLLOW TCP STREAM: right-click any packet (e.g. 4) > Follow > TCP Stream
     (Ctrl+Alt+Shift+T). A window opens showing the conversation: first the file name
     sample_video.mp4, then the file bytes (mostly unreadable symbols;
-    you can spot ftypisom near the start). At the bottom it says
-    "Entire conversation (24,249 bytes)" = 18 + 8 + 24223 sent by the client.
+    you can spot ftypisom at the start of the data). At the bottom it says
+    "Entire conversation (12,422 bytes)" = 18 + 8 + 12396 sent by the client.
     Close it; Wireshark leaves the filter  tcp.stream eq 0  in the bar - retype tcp.port == 5000.
 
     Other useful views: Statistics > Conversations > TCP tab (one conversation: about
-    24 KB client -> server and almost nothing back = one-directional transfer);
+    12 KB client -> server and almost nothing back = one-directional transfer);
     Statistics > I/O Graph.
 
 (b) CAPTURE IT YOURSELF
@@ -342,18 +332,18 @@ HOW THE CODE WORKS, BLOCK BY BLOCK
 WHAT THE OUTPUT MEANS
  Sender: shows details, "Connected" (handshake done), "Total bytes sent" must equal the
  file size. Receiver: shows name, type (from extension), size and where it saved it.
- Identical hash = a perfect copy; media plays normally. VIDEO and video files are the same to TCP:
+ Identical hash = a perfect copy; media plays normally. VIDEO and audio files are the same to TCP:
  just bytes.
 
 WHAT THE WIRESHARK PICTURE MEANS
  3 packets of handshake, then name (18 bytes), size (8 bytes), then data segments of
  4096 bytes each (the program's buffer size) and a smaller last one, each acknowledged by
  a tiny Len=0 ACK from the receiver, then FIN/ACK in both directions. Add the Len values
- and you get 18 + 8 + 24223 = 24249 bytes. TCP numbers every byte (sequence number)
+ and you get 18 + 8 + 12396 = 12422 bytes. TCP numbers every byte (sequence number)
  and the receiver's ACK number says how many bytes it has got: the ACK number grows
  4096 per data segment. The Receiver's window field shows its free buffer space going
  down and up again (flow control). All of it is on one TCP connection from client port
- 63233 to server port 5000. No Ethernet header: loopback adapter.
+ 50643 to server port 5000. No Ethernet header: loopback adapter.
 
  Difference between TCP and UDP file transfer (Experiment 13): here the OS splits the
  stream into segments and guarantees delivery; in UDP our program had to chunk, number
@@ -403,7 +393,7 @@ Q9. Explain the 3-way handshake and show it in the capture.
 A9. SYN (client), SYN+ACK (server), ACK (client). Packets 1, 2, 3.
 
 Q10. How is the connection closed?
-A10. Each side sends FIN and gets ACK. Packets 20-23 in the capture. Closing the
+A10. Each side sends FIN and gets ACK. Packets 16-19 in the capture. Closing the
      socket (try-with-resources) triggers it.
 
 Q11. What does the Sender transmit, in which order?
@@ -422,8 +412,8 @@ A14. A convenient size for reading/writing: few system calls, small memory. Any 
      4096 bytes.
 
 Q15. How many data packets for your file and why is the last smaller?
-A15. 6 data segments: 5 x 4096 bytes + 1 x 3743 (24223 = 5 x 4096 + 3743).
-     The last piece is the remainder of the file (3743 bytes).
+A15. 4 data segments: 3 x 4096 bytes + 1 x 108 (12396 = 3 x 4096 + 108).
+     The last piece is the remainder of the file (108 bytes).
 
 Q16. What is the sequence number? Why does it start at 1 and why is the first data
      packet's sequence number 27?
@@ -440,7 +430,7 @@ A18. TCP acknowledgements from the receiver (no data), one per data segment here
 Q19. What is the window size field and flow control?
 A19. The receiver's advertised free buffer space. It shrinks when data comes faster than the
      application reads it and grows again; the sender may not send more than the window.
-     (Wireshark shows it scaled: Win=65280, 61184, ...)
+     (Wireshark shows it scaled: Win=65280, 61184, 57088, ...)
 
 Q20. How does TCP handle a lost segment?
 A20. No ACK arrives, a retransmission timer expires, the sender resends it. Our program
@@ -503,4 +493,17 @@ Q35. What is the MSS and why is a 4096-byte write one packet here?
 A35. Maximum Segment Size = largest data in one TCP segment. On loopback the MSS is 65495
      (see the SYN), so 4096 bytes fit in one segment. On Ethernet (MSS about 1460) each
      4096-byte write would be split into three segments.
+
+Q36. What is in the sample video file and how do you know the copy is good?
+A36. sample_video.mp4 is a real 4-second H.264 test-pattern MP4 (12396 bytes) made with ffmpeg. Same
+     Length and identical Get-FileHash SHA-256 for the original and the received_ copy
+     prove it is byte-identical, and the copy plays.
+
+Q37. How can you tell in Wireshark that a video file (not text) was sent?
+A37. Follow TCP Stream / the bytes pane show the file signature at the start of the
+     data: "ftypisom" (MP4) in the first 4096-byte segment (packet 8). TCP itself does
+     not know the type; only the extension check in the Receiver does.
+
+Q38. How many bytes did the Sender put on the wire in total and what is the last ACK?
+A38. 12422 = 18 (name) + 8 (size) + 12396 (file); the last data ACK is 12423 (1 + 12422).
 ==================================================================================

@@ -1,5 +1,5 @@
-Experiment 1: Line Coding – Unipolar NRZ, Polar NRZ, NRZ-Inverted and Bipolar Encoding
-======================================================================================
+Experiment 1: Line Coding – Unipolar NRZ, Polar NRZ, NRZ-Inverted, Bipolar, Manchester and Differential Manchester Encoding
+=============================================================================================================
 
 PROBLEM STATEMENT
 -----------------

@@ -1,4 +1,4 @@
-// Experiment 1: Line Coding – Unipolar NRZ, Polar NRZ, NRZ-Inverted and Bipolar Encoding
+// Experiment 1: Line Coding – Unipolar NRZ, Polar NRZ, NRZ-Inverted, Bipolar, Manchester and Differential Manchester Encoding
 //
 // Problem Statement:
 // To write a program in C++ or Java to implement the following line coding techniques:
