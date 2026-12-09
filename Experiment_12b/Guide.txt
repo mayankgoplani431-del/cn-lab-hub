@@ -30,7 +30,8 @@ prints "Audio File" or "Video File" from the extension.)
 
 2. WHAT YOU NEED (OPEN THESE FIRST)
 ----------------------------------------------------------------------------------
- a) Java JDK. Open PowerShell and check:
+ a) Java JDK. In the VS Code terminal (opened as described under HOW TO OPEN THE FOLDER IN
+    VS CODE below) check:
         javac -version
     You should see   javac 23   (any version number is fine). If it says "not recognized"
     see section 5.
@@ -39,7 +40,9 @@ prints "Audio File" or "Video File" from the extension.)
  b) Wireshark with Npcap installed. Open Wireshark from the Start menu; the first screen
     lists adapters including "Adapter for loopback traffic capture" and "Wi-Fi" /
     "Ethernet". (Needs Npcap; the Wireshark installer offers it.)
- c) Two PowerShell windows (Window 1 = Receiver, Window 2 = Sender).
+ c) VS Code (File > Open Folder) with two terminals: VS Code terminal 1 = Receiver, VS Code
+    terminal 2 = Sender. The VS Code terminal is a PowerShell terminal, so every command in this
+    guide works unchanged. Do ALL the Java work in VS Code (not in loose PowerShell windows).
  d) Files in this folder:
         Receiver.java                   the SERVER: waits on port 5000, receives, saves the file
         Sender.java                     the CLIENT: asks for a file name, sends the file
@@ -51,29 +54,33 @@ prints "Audio File" or "Video File" from the extension.)
     joined by an Ethernet cable / switch, both with Java; Wireshark on at least one.
  f) Nothing else may use TCP port 5000 (close other experiments' servers first).
 
-HOW TO OPEN POWERSHELL INSIDE THE FOLDER:
-    Open the folder Experiment_12b in File Explorer, click the address bar (the path at the
-    top), type   powershell   and press Enter. A blue window opens already inside the
-    folder. (Or open PowerShell anywhere and type, keeping the quotes:
-        cd "C:\path\to\Experiment_12b"
-    The prompt must end with ...\Experiment_12b>)
+HOW TO OPEN THE FOLDER IN VS CODE:
+    Start VS Code > File > Open Folder... > pick the folder Experiment_12b > Select Folder. The
+    source files appear in the Explorer on the left. Open the built-in terminal with
+    Terminal > New Terminal (shortcut Ctrl+`). It opens already inside the folder; the prompt
+    ends with ...\Experiment_12b>  (Fallback only: if it is in another folder, type, keeping the
+    quotes:  cd "C:\path\to\Experiment_12b" ).
+    More terminals: click the + (New Terminal) icon at the top right of the terminal panel.
+    The terminal tabs are listed on the right side of the panel; to switch, click the tab name.
+    Do not use the editor's Run button: the programs must run at once and need typed input
+    in the terminal, so always use the  javac  and  java  commands shown below.
 
 3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
 ----------------------------------------------------------------------------------
 PART A - PREPARE (one PC)
 
-Step 1. WHERE: File Explorer. Open the folder Experiment_12b. Click the address bar, type
-    powershell, press Enter. This is PowerShell WINDOW 1 (the Receiver). The prompt ends
-    with  ...\Experiment_12b>
+Step 1. WHERE: VS Code. File > Open Folder > pick the folder Experiment_12b. Open the terminal:
+    Terminal > New Terminal (Ctrl+`). This is VS Code terminal 1 (the Receiver). The prompt
+    ends with  ...\Experiment_12b>
 
-Step 2. WHERE: Window 1. Check Java and compile (once):
+Step 2. WHERE: VS Code terminal 1. Check Java and compile (once):
     javac -version
     press Enter. You should see:  javac 23   (any version).
     javac *.java
     press Enter. Nothing is printed when it works. Receiver.class and Sender.class appear
     (check with   dir *.class  ).
 
-Step 3. WHERE: Window 1. Check that the video sample file is there:
+Step 3. WHERE: VS Code terminal 1. Check that the video sample file is there:
     dir sample_video.mp4
     You should see the file with Length 12396.
 
@@ -91,21 +98,22 @@ Step 4. WHERE: Wireshark (Start menu > Wireshark). On the first screen ("Capture
          "Ethernet" would show nothing.) The packet list opens empty and the blue shark-fin
          button (Start) turns grey: the capture is running. Leave Wireshark open.
 
-Step 5. WHERE: Window 1 (Receiver). START THE RECEIVER FIRST:
+Step 5. WHERE: VS Code terminal 1 (Receiver). START THE RECEIVER FIRST:
     java Receiver
     press Enter. You should see:
         Receiver is listening on port 5000...
     The cursor just waits - that is correct (the server is blocked in accept()). Do not close it.
 
-Step 6. WHERE: open PowerShell WINDOW 2 the same way as Step 1 (Explorer address bar >
-    powershell > Enter, inside Experiment_12b). Start the Sender:
+Step 6. WHERE: open VS Code terminal 2: click the + (New Terminal) icon at the top right of
+    the terminal panel (it opens inside Experiment_12b too; tabs are listed on the right of the
+    panel). Start the Sender:
     java Sender
     press Enter. You should see:
         Enter the Audio/Video file name or path to transfer:
 
-Step 7. WHERE: Window 2. Type the file name and press Enter:
+Step 7. WHERE: VS Code terminal 2. Type the file name and press Enter:
     sample_video.mp4
-    Window 2 (Sender) shows (real output; the Path line shows your own folder):
+    VS Code terminal 2 (Sender) shows (real output; the Path line shows your own folder):
         --- File Details ---
         Name: sample_video.mp4
         Path: C:\...\Experiment_12b\sample_video.mp4
@@ -114,7 +122,7 @@ Step 7. WHERE: Window 2. Type the file name and press Enter:
 
         Connected to receiver. Initiating transfer...
         Transfer complete! Total bytes sent: 12396
-    Window 1 (Receiver) shows at the same moment:
+    VS Code terminal 1 (Receiver) shows at the same moment:
         Sender connected.
 
         --- Incoming Transfer ---
@@ -125,7 +133,7 @@ Step 7. WHERE: Window 2. Type the file name and press Enter:
 
         Receiving media data...
         Transfer complete! File saved as: received_sample_video.mp4
-    Both programs end by themselves and the prompt comes back (if not, click the window and
+    Both programs end by themselves and the prompt comes back (if not, click in the terminal and
     press Ctrl+C). The copy is saved NEXT TO the original as received_sample_video.mp4 because both
     programs run in the same folder.
 
@@ -227,7 +235,7 @@ Step 14. WHERE: Wireshark. SAVE your capture: File > Save As... (Ctrl+Shift+S). 
     OR, without capturing anything yourself, open the READY file: File > Open... (Ctrl+O)
     > choose Experiment_12b_capture.pcapng from this folder > Open, then do Step 9 onward.
 
-Step 15. WHERE: Window 1 (PowerShell, inside the folder). CHECK THE COPY:
+Step 15. WHERE: VS Code terminal 1 (inside the folder). CHECK THE COPY:
     dir received_sample_video.mp4
     The Length must be 12396, the same as the original. Compare the content:
     Get-FileHash sample_video.mp4, received_sample_video.mp4
@@ -235,11 +243,11 @@ Step 15. WHERE: Window 1 (PowerShell, inside the folder). CHECK THE COPY:
     started 807B7D05744EDAD7... (same for original and copy): the copy is bit-for-bit the same. Open
     received_sample_video.mp4 in a media player (double-click it) to prove it plays.
 
-Step 16. (Extra - shows the type check.) In Window 1 make a file that is not audio/video:
+Step 16. (Extra - shows the type check.) In VS Code terminal 1 make a file that is not audio/video:
     Set-Content notes.txt hello
     Start the Receiver again:
     java Receiver
-    In Window 2 start  java Sender  and type
+    In VS Code terminal 2 start  java Sender  and type
     notes.txt
     The Receiver refuses (one long line, wrapped here):
         Transfer rejected. Only Audio (.mp3, .wav, .aac) or Video (.mp4, .mkv, .avi, .mov)
@@ -264,20 +272,20 @@ Wi-Fi / mobile hotspot (wireless) or joined by an Ethernet cable or switch (wire
 folder Experiment_12b to both PCs (pen drive). Note: some college Wi-Fi blocks PC-to-PC
 traffic ("client isolation"); then use a mobile hotspot or a LAN cable.
 
-Step C1. WHERE: PC-R, PowerShell. Find the Receiver PC's IP address:
+Step C1. WHERE: PC-R, VS Code terminal. Find the Receiver PC's IP address:
     ipconfig
     press Enter. Find the block "Wireless LAN adapter Wi-Fi" (wireless) or "Ethernet adapter
     Ethernet" (wired) and read the line IPv4 Address, e.g.
         IPv4 Address. . . . . . . . . . . : 192.168.1.20
     Write it down: it is called <SERVER-IP> below (example 192.168.1.20). Your value differs.
 
-Step C2. WHERE: PC-S, PowerShell. Check that PC-S can reach PC-R (replace with your <SERVER-IP>):
+Step C2. WHERE: PC-S, VS Code terminal. Check that PC-S can reach PC-R (replace with your <SERVER-IP>):
     ping 192.168.1.20
     You should see "Reply from 192.168.1.20: bytes=32 time=3ms TTL=128" four times. If it says
     "Request timed out", the network/firewall blocks PC-to-PC traffic: fix that first
     (section 5).
 
-Step C3. WHERE: PC-R, PowerShell inside Experiment_12b. Compile:
+Step C3. WHERE: PC-R, VS Code terminal inside Experiment_12b (folder opened in VS Code as in section 2). Compile:
     javac *.java
 
 Step C4. WHERE: PC-R, Wireshark. In the capture-filter box type
@@ -286,7 +294,7 @@ Step C4. WHERE: PC-R, Wireshark. In the capture-filter box type
     wireless run or "Ethernet" for a wired run (the one whose line graph moves). The capture
     now runs. (You may capture on PC-S instead, or on both; the packets look the same.)
 
-Step C5. WHERE: PC-R, PowerShell. Start the Receiver:
+Step C5. WHERE: PC-R, VS Code terminal. Start the Receiver:
     java Receiver
     press Enter. A "Windows Security Alert - Windows Defender Firewall has blocked some
     features of this app" window appears for "OpenJDK Platform binary" / Java. Tick
@@ -297,11 +305,11 @@ Step C5. WHERE: PC-R, PowerShell. Start the Receiver:
     New-NetFirewallRule -DisplayName "CN TCP 5000" -Direction Inbound -Protocol TCP -LocalPort 5000 -Action Allow
     You should see:   Receiver is listening on port 5000...
 
-Step C6. WHERE: PC-S. Open PowerShell inside Experiment_12b. Make the Sender use the
-    Receiver's address instead of localhost. EITHER open Sender.java in Notepad
-    (right-click > Open with > Notepad), find the line
+Step C6. WHERE: PC-S, VS Code (folder Experiment_12b open, terminal open). Make the Sender use the
+    Receiver's address instead of localhost. EITHER click Sender.java in the Explorer on the
+    left (it opens in the editor), find the line
         String serverAddress = "localhost";
-    change it to (your <SERVER-IP>)
+    click that line in the editor, change it to (your <SERVER-IP>)
         String serverAddress = "192.168.1.20";
     and save (Ctrl+S). OR do it with one command:
     (Get-Content Sender.java) -replace 'String serverAddress = "localhost";','String serverAddress = "192.168.1.20";' | Set-Content Sender.java
@@ -310,7 +318,7 @@ Step C6. WHERE: PC-S. Open PowerShell inside Experiment_12b. Make the Sender use
     Check that the sample file is on PC-S:
     dir sample_video.mp4
 
-Step C7. WHERE: PC-S, PowerShell. Run the Sender and type the file name:
+Step C7. WHERE: PC-S, VS Code terminal. Run the Sender and type the file name:
     java Sender
     press Enter, then type
     sample_video.mp4
@@ -341,7 +349,7 @@ Step C8. WHERE: PC-R, Wireshark. Click the RED SQUARE (Stop). In the display-fil
     Step 12.
     Save it: File > Save As... > my_Experiment_12b_wifi_capture.pcapng (or ..._ethernet_...).
 
-Step C9. WHERE: PC-R, PowerShell. Check the copy (the hash of the original is the one printed
+Step C9. WHERE: PC-R, VS Code terminal. Check the copy (the hash of the original is the one printed
     on PC-S):
     Get-FileHash received_sample_video.mp4
     On PC-S run   Get-FileHash sample_video.mp4   - both hashes must be equal.
@@ -373,19 +381,19 @@ Tick these:
  [ ] Follow TCP Stream shows the file name and "Entire conversation (12,422 bytes)".
  [ ] Two-PC run done (Part C) on Wi-Fi and/or Ethernet: capture shows Ethernet II + real IP
      addresses, the same TCP pattern.
-Show the examiner: the two PowerShell windows, the hash comparison, the Wireshark capture
+Show the examiner: the two VS Code terminals, the hash comparison, the Wireshark capture
 with filter tcp.port == 5000, the handshake, Follow TCP Stream, and (if asked) the
 two-PC capture.
 
 5. COMMON ERRORS AND FIXES
 ----------------------------------------------------------------------------------
- * 'javac' is not recognized...  -> JDK missing or not on PATH. Install a JDK, open a NEW
-   PowerShell window, check with  javac -version.
+ * 'javac' is not recognized...  -> JDK missing or not on PATH. Install a JDK, close and reopen
+   VS Code (so it sees the new PATH), open a new terminal, check with  javac -version.
  * Error: Could not find or load main class Receiver (or Sender) -> wrong folder or not
    compiled. Do Steps 1-2 again. Type  java Receiver  (not Receiver.java, not Receiver.class).
  * Receiver: java.net.BindException: Address already in use: bind -> port 5000 is used (an old
    Receiver still waits, or another experiment's server such as Experiment 18). Press Ctrl+C
-   in the old window / close it, or end java.exe in Task Manager, then start again.
+   in the old terminal / close it (trash-can icon), or end java.exe in Task Manager, then start again.
  * Sender: Network Error: Connection refused: connect -> the Receiver is not running (or you
    typed the wrong IP). START THE RECEIVER FIRST, then the Sender.
  * Sender (two PCs): Network Error: Connect timed out -> firewall on PC-R is blocking port
@@ -401,7 +409,7 @@ two-PC capture.
  * Receiver: java.net.SocketException: Connection reset (or the Receiver stops half way) ->
    the Sender was closed (Ctrl+C) or another program connected to port 5000 and left. Run
    both again from the start.
- * Receiver waits forever / Sender prompt did nothing -> you typed in the wrong window, or
+ * Receiver waits forever / Sender prompt did nothing -> you typed in the wrong terminal tab, or
    typed the name without pressing Enter.
  * The received file will not play -> the file you sent was not a real video file (e.g. a
    renamed text file) or the transfer was stopped before the end.

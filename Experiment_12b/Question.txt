@@ -7,16 +7,18 @@ To implement a client-server application using TCP sockets for transferring audi
 
 HOW TO RUN
 ----------
-Open TWO terminal windows (PowerShell or Command Prompt). In BOTH, go to this folder:
-    cd "<path to>\CN_Final_Submission\Experiment_12b"
+In VS Code: File > Open Folder > pick Experiment_12b. Open the built-in terminal (Terminal > New Terminal,
+Ctrl+`): it opens already inside the folder and is a PowerShell terminal. Click the + icon at the top
+right of the terminal panel for a second terminal (switch by clicking the tab names).
+(Fallback: cd "<path to>\CN_Final_Submission\Experiment_12b")
 
-Step 1 - compile once (any one window):
+Step 1 - compile once (in either terminal):
     javac *.java
 
-Step 2 - Window 1: start the RECEIVER FIRST (it must be running before the SENDER):
+Step 2 - VS Code terminal 1: start the RECEIVER FIRST (it must be running before the SENDER):
     java Receiver
 
-Step 3 - Window 2: start the SENDER:
+Step 3 - VS Code terminal 2: start the SENDER:
     java Sender
 
 A real sample video file, sample_video.mp4 (12396 bytes), is already in this folder: in the SENDER type sample_video.mp4

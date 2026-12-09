@@ -10,8 +10,9 @@ HOW TO RUN
 This is a single Java program (no server/client). An internet connection is needed. The full
 steps including the Wireshark capture (filter: dns) are in Guide.txt.
 
-Step 1 - go to the folder:
-    cd "<path to>\CN_Final_Submission\Experiment_16"
+Step 1 - in VS Code: File > Open Folder > pick Experiment_16, then Terminal > New Terminal (Ctrl+`).
+    It opens inside the folder and is a PowerShell terminal.
+    (Fallback: cd "<path to>\CN_Final_Submission\Experiment_16")
 
 Step 2 - compile:
     javac DnsLookup.java

@@ -16,17 +16,17 @@ waits for the ACK, resends on a 2 s timeout, and Wireshark captures every frame,
 retransmission.
 
 PEER TO PEER here means: no middleman - the two programs are equal peers that talk directly to
-each other, one on each side of the connection. You show it on ONE PC (two windows, address
+each other, one on each side of the connection. You show it on ONE PC (two VS Code terminals, address
 127.0.0.1, capture on the loopback adapter) and, if two PCs are available, on TWO PCs (Step 16).
 
 2. WHAT YOU NEED (OPEN THESE FIRST)
 --------------------------------------------------------------------------------
 Tools (check each one):
-  - Java JDK.   In PowerShell type:   javac -version     You should see: javac 23 (or similar)
+  - Java JDK.   In the VS Code terminal type:   javac -version     You should see: javac 23 (or similar)
                 and also:             java -version      You should see: java version "23..."
   - Wireshark with Npcap loopback support.  Start menu > Wireshark must open; on its home
     screen the list of interfaces must contain "Adapter for loopback traffic capture".
-  - Windows PowerShell (two windows).
+  - VS Code with its built-in terminal (two terminals).
 
 Files in this folder (Experiment_5):
   Client_ARQ.java              the SENDER   (sends frames, waits for ACK, resends on timeout)
@@ -36,23 +36,29 @@ Files in this folder (Experiment_5):
   Guide.txt                    this file
 (The .java files are already in the folder - nothing to copy or create.)
 
-Where to type commands: open the folder in File Explorer, click in the address bar (the long
-white bar at the top), type   powershell   and press Enter. A blue PowerShell window opens
-already inside the folder. Or in any PowerShell type (use your real path):
+Where to type commands: use VS Code. Open VS Code > File > Open Folder > pick the Experiment_5
+folder. The source files (Client_ARQ.java, Server_ARQ.java) appear in the left Explorer. Open the
+built-in terminal with Terminal > New Terminal (shortcut Ctrl+`); it opens already inside the
+folder. The VS Code terminal is a PowerShell terminal, so all commands are unchanged.
+Fallback only (if the terminal is not inside the folder), type (use your real path):
     cd "C:\path\to\Experiment_5"
 The prompt must end with ...\Experiment_5>
 
 Both programs run on this PC over TCP at 127.0.0.1, port 5000 (server port 5000, the client's
-port is chosen randomly). You need TWO PowerShell windows (window 1 = server, window 2 = client)
-plus Wireshark.
+port is chosen randomly). You need TWO VS Code terminals (VS Code terminal 1 = server, VS Code
+terminal 2 = client) plus Wireshark. Terminal 1 is the one you just opened; for terminal 2 click
+the + (New Terminal) icon at the top right of the terminal panel (or the Split Terminal icon).
+The terminal tabs are listed on the right side of the panel; click a tab name to go between them.
+(The editor's Run button is NOT used: the programs need typed input in the terminal and both
+must run at the same time.)
 
 3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
 --------------------------------------------------------------------------------
-Step 1. PowerShell window 1: open it inside the folder (see section 2). Check Java:
+Step 1. VS Code terminal 1: open VS Code on the folder and the terminal (see section 2). Check Java:
     javac -version
   press Enter. You should see:  javac 23 (a version number; any number is fine).
 
-Step 2. PowerShell window 1: compile both programs (only once):
+Step 2. VS Code terminal 1: compile both programs (only once):
     javac *.java
   press Enter. Nothing is printed when it works; the files Client_ARQ.class and Server_ARQ.class
   appear in the folder. (If you see "error:" go to section 5.)
@@ -68,7 +74,7 @@ Step 3. START WIRESHARK FIRST (the capture must be running BEFORE the programs s
   d) Double-click "Adapter for loopback traffic capture". Capture is running (the blue fin
      button is greyed, the red square is active; the list is empty for now).
 
-Step 4. PowerShell window 1: start the SERVER (it must start first):
+Step 4. VS Code terminal 1: start the SERVER (it must start first):
     java Server_ARQ
   press Enter. You should see (then the cursor waits - this is normal):
     =================================
@@ -77,8 +83,9 @@ Step 4. PowerShell window 1: start the SERVER (it must start first):
     Server is listening on port 5000...
     Waiting for client connection...
 
-Step 5. Open a SECOND PowerShell window (window 2) inside the same folder (File Explorer address
-  bar > powershell > Enter, or cd "C:\path\to\Experiment_5"). Start the CLIENT:
+Step 5. Open a SECOND VS Code terminal (VS Code terminal 2): click the + (New Terminal) icon at the
+  top right of the terminal panel (it opens inside the same folder; fallback: cd "C:\path\to\Experiment_5").
+  Start the CLIENT:
     java Client_ARQ
   press Enter. You should see:
     =================================
@@ -90,9 +97,9 @@ Step 5. Open a SECOND PowerShell window (window 2) inside the same folder (File 
     Enter any text to send, or type '/stop' to exit.
 
     Enter data:
-  The SERVER window (1) now also prints:  Client connected: /127.0.0.1
+  The SERVER terminal (1) now also prints:  Client connected: /127.0.0.1
 
-Step 6. In the CLIENT window (2), type these lines, pressing Enter after EACH (each line is ONE
+Step 6. In the CLIENT terminal (2), type these lines, pressing Enter after EACH (each line is ONE
   frame; wait for "Data successfully delivered." before the next):
     hello
     world
@@ -102,7 +109,7 @@ Step 6. In the CLIENT window (2), type these lines, pressing Enter after EACH (e
   (It sends END to the server and closes the connection.)
 
 Step 7. Read the output. REAL output of a normal run (hello, world, bye, /stop):
-  CLIENT window:
+  CLIENT terminal:
     Enter data:
     ---------------------------------
     Sending data: hello
@@ -131,7 +138,7 @@ Step 7. Read the output. REAL output of a normal run (hello, world, bye, /stop):
     All data transmitted successfully.
     =================================
 
-  SERVER window:
+  SERVER terminal:
     ---------------------------------
     Received: ARQ:FRAME:0:hello
     Data = hello
@@ -142,7 +149,7 @@ Step 7. Read the output. REAL output of a normal run (hello, world, bye, /stop):
     ... (same for ARQ:FRAME:1:world with ACK 1, and ARQ:FRAME:0:bye with ACK 0) ...
     All frames received.
   Notice: the sequence bit goes 0, 1, 0 (flips after every acknowledged frame). The times
-  (9 ms, 1 ms) differ on your PC. Both programs end by themselves (else Ctrl+C in that window).
+  (9 ms, 1 ms) differ on your PC. Both programs end by themselves (else Ctrl+C in that terminal).
 
   The normal run is finished. To also get a timeout/retransmission in the SAME capture, do
   Step 8 now (Wireshark keeps capturing), then continue with Step 9.
@@ -156,17 +163,15 @@ Step 8. (RECOMMENDED for the viva) MAKE A TIMEOUT AND A RETRANSMISSION. The serv
     b) Windows key, type  Resource Monitor , Enter. Click the CPU tab. In the list find the two
        java.exe rows. The SERVER's row is the one that was started first (usually the smaller
        PID number). Right-click it > Suspend Process. The server is now frozen.
-    c) Go to the CLIENT window, type:   world   Enter. Wait 3 to 4 seconds: the client prints
+    c) Go to the CLIENT terminal, type:   world   Enter. Wait 3 to 4 seconds: the client prints
        TIMEOUT! and resends.
     d) Back in Resource Monitor right-click the SAME java.exe > Resume Process.
     e) In the client type:   bye   Enter   then   /stop   Enter.
-  Way 2 - only in the classic black console window (NOT in the new Windows Terminal):
-    a) as above;  b) click ONCE with the mouse inside the SERVER window (the text becomes
-       highlighted; the server pauses next time it prints);  c) as above;  d) press Enter in
-       the SERVER window to un-freeze;  e) as above.
+  (The old "click inside the console to pause" trick does NOT work in the VS Code terminal;
+   use Way 1.)
   (Suspending the server for about 3.4 s was tested and gives exactly the output below.)
 
-  REAL output in the CLIENT window while the server was frozen:
+  REAL output in the CLIENT terminal while the server was frozen:
     Sending data: world
     Sequence Bit = 1
     Starting timer...
@@ -190,7 +195,7 @@ Step 8. (RECOMMENDED for the viva) MAKE A TIMEOUT AND A RETRANSMISSION. The serv
     ACK 1 received.
     Data successfully delivered.
 
-  REAL output in the SERVER window after it was un-frozen (it received BOTH copies):
+  REAL output in the SERVER terminal after it was un-frozen (it received BOTH copies):
     Received: ARQ:FRAME:1:world
     Correct frame received. Delivering data: world
     Sending ACK: ARQ:ACK:1
@@ -303,7 +308,7 @@ Step 16. (OPTIONAL, REAL TWO-PC PEER TO PEER - not tested in this folder) If you
   the same Wi-Fi/LAN:
     a) PC A (server): PowerShell > ipconfig > note "IPv4 Address", e.g. 192.168.1.10. Allow Java
        through the Windows firewall if asked (tick Private networks > Allow access).
-    b) PC B (client): copy the folder; open Client_ARQ.java in Notepad and change the line
+    b) PC B (client): copy the folder; open Client_ARQ.java in VS Code and change the line
            final String SERVER_IP = "127.0.0.1";
        to  final String SERVER_IP = "192.168.1.10";  (A's address). Save, then  javac *.java
     c) PC A: java Server_ARQ.   PC B: java Client_ARQ and type the lines of Step 6.
@@ -326,13 +331,13 @@ Tick these:
       ARQ:FRAME:0:hello / ARQ:ACK:0 ..., a repeated ARQ:FRAME with the same bit about 2 s later,
       END and FIN.
   [ ] Capture saved as Experiment_5_capture.pcapng (or the ready file opened).
-Show the examiner: both windows side by side, the Wireshark list with tcp.port == 5000 and the
+Show the examiner: both VS Code terminals (Split Terminal puts them side by side), the Wireshark list with tcp.port == 5000 and the
 Follow TCP Stream window.
 
 5. COMMON ERRORS AND FIXES
 --------------------------------------------------------------------------------
  'javac' is not recognized ...
-     Java JDK is not on PATH. Open a NEW PowerShell window, or use the full path
+     Java JDK is not on PATH. Open a NEW VS Code terminal (restart VS Code after installing Java), or use the full path
      "C:\Program Files\Java\jdk-23\bin\javac.exe" *.java . Check:  javac -version
 
  error: class Server_ARQ is public, should be declared in a file named ...

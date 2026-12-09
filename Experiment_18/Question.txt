@@ -8,18 +8,20 @@ To develop a multithreaded chat application using TCP sockets that enables clien
 HOW TO RUN
 ----------
 The full click-by-click steps (Wireshark filters, two clients, two machines) are in Guide.txt.
-Open THREE terminal windows (PowerShell). In ALL of them go to this folder:
-    cd "<path to>\CN_Final_Submission\Experiment_18"
+In VS Code: File > Open Folder > pick Experiment_18. Open the built-in terminal (Terminal > New Terminal, Ctrl+`):
+it opens already inside the folder and is a PowerShell terminal. Click the + icon at the top right of
+the terminal panel twice more to get THREE terminals (switch by clicking the tab names).
+    (Fallback: cd "<path to>\CN_Final_Submission\Experiment_18")
 
-Step 1 - compile once (any one window):
+Step 1 - compile once (in any terminal):
     javac *.java
 
 Step 2 - start Wireshark on "Adapter for loopback traffic capture" (display filter: tcp.port == 5000).
 
-Step 3 - Window 1: start the SERVER FIRST:
+Step 3 - VS Code terminal 1: start the SERVER FIRST:
     java Server
 
-Step 4 - Window 2 and Window 3: start a CLIENT in each and give different names (Alice, Bob), then chat:
+Step 4 - VS Code terminal 2 and terminal 3: start a CLIENT in each and give different names (Alice, Bob), then chat:
     java Client
 After a message is sent the server waits about 10 seconds before it ACKs it; a second message in that time is rejected (BUSY).
 Type exit to leave. Stop the server with Ctrl+C. Stop the Wireshark capture and apply the filter.

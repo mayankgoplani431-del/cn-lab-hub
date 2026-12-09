@@ -8,14 +8,16 @@ To capture and analyze Ethernet, IP, TCP, and UDP packet formats using Wireshark
 HOW TO RUN
 ----------
 The full click-by-click steps (every command and every Wireshark filter) are in Guide.txt.
-Short form - open TWO PowerShell windows in this folder:
-    cd "<path to>\CN_Final_Submission\Experiment_14"
+Short form - in VS Code: File > Open Folder > pick Experiment_14, then Terminal > New Terminal (Ctrl+`;
+it opens inside the folder and is a PowerShell terminal). Click the + icon at the top right of the
+terminal panel for a second terminal (switch by clicking the tab names).
+    (Fallback: cd "<path to>\CN_Final_Submission\Experiment_14")
 
 Part A (loopback, TCP + UDP):
     javac *.java
     Start Wireshark on "Adapter for loopback traffic capture", filter: tcp.port == 65432 || udp.port == 65433
-    Window 1:  java TrafficServer      (start FIRST)
-    Window 2:  java TrafficClient
+    VS Code terminal 1:  java TrafficServer      (start FIRST)
+    VS Code terminal 2:  java TrafficClient
     Stop the capture and read the 10 packets.
 
 Part B (wireless, Wi-Fi adapter) and Part C (wired, Ethernet adapter): capture on that adapter with

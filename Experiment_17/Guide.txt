@@ -24,10 +24,17 @@ Tools (check each one):
   - JDK.        Check:  javac -version     You should see: javac 23 (or 17, 21...)
   - Wireshark + Npcap.  Start Menu > Wireshark opens an adapter list.
                 Optional: tshark.exe (comes with Wireshark) in C:\Program Files\Wireshark.
-  - A terminal: PowerShell INSIDE the folder: open the folder in File Explorer, click the
-    address bar, type  powershell  and press Enter. Or from anywhere:
-        cd "C:\path\to\Experiment_17"
-    The prompt must end with  ...\Experiment_17>
+  - VS Code (do ALL the Java work and the typed commands there, not in loose PowerShell
+    windows). Start VS Code > File > Open Folder... > pick the folder Experiment_17 > Select Folder.
+    The source files appear in the Explorer on the left. Open the built-in terminal with
+    Terminal > New Terminal (shortcut Ctrl+`). It opens already inside the folder; the prompt
+    ends with  ...\Experiment_17>   (Fallback only: if it is in another folder, type, keeping the
+    quotes:  cd "C:\path\to\Experiment_17" ).
+    More terminals: click the + (New Terminal) icon at the top right of the terminal panel.
+    The terminal tabs are listed on the right side of the panel; to switch, click the tab name.
+    The VS Code terminal is a PowerShell terminal, so every command in this guide works
+    unchanged. Do not use the editor's Run button: the programs must run at once, so always
+    use the  javac  and  java  commands shown below.
   - Internet (for nslookup / curl to create traffic). A LAN cable if you capture wired.
 Files in this folder:
   PacketAnalyzer.java                 the Java program (one file, no server/client)
@@ -45,7 +52,8 @@ program removes spaces, colons and + signs from the text itself.
 
 3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
 --------------------------------------------------------------------------------
-Step 1.  PowerShell window 1: open it in the folder (section 2). Check:
+Step 1.  VS Code: File > Open Folder > pick Experiment_17, then Terminal > New Terminal (Ctrl+`).
+         This is VS Code terminal 1 (section 2). Check:
     dir
          You should see PacketAnalyzer.java, Guide.txt ...
 
@@ -91,7 +99,8 @@ Step 5.  Wireshark: click the green filter bar and type
     dns || tcp.port == 80
          Press Enter (it hides the unrelated background traffic).
 
-Step 6.  PowerShell window 2 (a second window; no need to be in the folder): create known
+Step 6.  VS Code terminal 2 (click the + (New Terminal) icon at the top right of the terminal
+         panel; tabs are listed on the right): create known
          traffic, one command at a time, Enter after each:
     nslookup example.com
          You should see the DNS server name and  Name: example.com  with its addresses.
@@ -128,14 +137,14 @@ Step 9.  EXPORT THE FRAME AS HEX (the key step). In the TOP packet-list pane rig
          header's bytes are copied and the program fails. Do not use "...as Hex Dump" or
          "...as Printable Text".
 
-Step 10. PowerShell window 1 (in the folder): run the analyzer on the clipboard. Type
-         java PacketAnalyzer, a space, a double quote, then paste with right-click (in
-         PowerShell) or Ctrl+V, then a closing double quote, Enter:
+Step 10. VS Code terminal 1 (in the folder): run the analyzer on the clipboard. Type
+         java PacketAnalyzer, a space, a double quote, then paste with Ctrl+V (or
+         right-click > Paste in the terminal), then a closing double quote, Enter:
     java PacketAnalyzer "<paste the hex stream here>"
          Our packet 11 looks like this (you can type it exactly to test; your own paste
          will contain your own addresses):
     java PacketAnalyzer "dc2c6e5b968fe8b0c5169f450800450000341f7f400080060000c0a858886814179ac98d00500dab87e0000000008002ffff99050000020405b40103030801010402"
-         Shortcut that skips pasting (PowerShell):
+         Shortcut that skips pasting (works in the VS Code terminal):
     java PacketAnalyzer (Get-Clipboard)
          You should see (packet 11, the TCP SYN):
     Analyzing packet provided from terminal input...
@@ -213,13 +222,13 @@ Tick these:
   [ ] Every printed number equals the value shown by Wireshark (sequence number = raw one).
   [ ] You can explain that the first 14 bytes are Ethernet, the next 20 are IP, the rest
       TCP/UDP.
-Show the examiner: Wireshark with the packet expanded, the PowerShell output of the
+Show the examiner: Wireshark with the packet expanded, the terminal output of the
 analyzer for that same packet, and the two compared side by side.
 
 
 5. COMMON ERRORS AND FIXES
 --------------------------------------------------------------------------------
-- "javac is not recognized": install a JDK / fix PATH, reopen terminal.
+- "javac is not recognized": install a JDK / fix PATH, close and reopen VS Code, open a new terminal.
 - "Could not find or load main class PacketAnalyzer": wrong folder, or you did not run
   javac first. Use  dir  to check the .class file exists.
 - "Error parsing packet frame..." with ArrayIndexOutOfBoundsException: the hex string is
@@ -242,7 +251,7 @@ analyzer for that same packet, and the two compared side by side.
   frame). Click the packet row in the TOP pane and copy again.
 - Right-click menu has no Copy > ...as a Hex Stream: you right-clicked an empty area; click a
   packet row first (or use the bottom bytes pane).
-- The pasted string breaks over several lines in PowerShell: paste it between double
+- The pasted string breaks over several lines in the terminal: paste it between double
   quotes on ONE command line, or use  java PacketAnalyzer (Get-Clipboard)  .
 - tshark -x output pasted with offsets (0000, 0010 ...) gives wrong values: remove the
   offset column and the ASCII column, or use Copy > ...as a Hex Stream.

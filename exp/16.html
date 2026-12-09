@@ -3,9 +3,9 @@
 <div class="ehead"><span class="tag ws">Wireshark + code</span><h1>Experiment 16: DNS Lookup Program</h1></div>
 <div class="dl">
  <div class="panel bigdl"><h2>Download</h2>
-  <a class="btn primary" href="../zips/Experiment_16.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download whole folder (ZIP, 12.9 KB)</a>
+  <a class="btn primary" href="../zips/Experiment_16.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download whole folder (ZIP, 13.4 KB)</a>
   <p>One click gets the question, the guide, the code and the Wireshark (.pcapng) file for this experiment. Unzip and follow <b>Guide.txt</b>.</p></div>
- <div class="panel"><h2>Or pick a single file</h2><div class="files"><div class="frow"><span class="fb ">JAVA</span><div class="fn"><b>DnsLookup.java</b><small>Source code &middot; 5.6 KB</small></div><a class="btn ghost sm" href="../Experiment_16/DnsLookup.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">CAP</span><div class="fn"><b>Experiment_16_capture.pcapng</b><small>Wireshark capture &middot; 1.9 KB</small></div><a class="btn ghost sm" href="../Experiment_16/Experiment_16_capture.pcapng" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb g">TXT</span><div class="fn"><b>Guide.txt</b><small>Step-by-step guide + viva &middot; 25.8 KB</small></div><a class="btn ghost sm" href="../Experiment_16/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb q">TXT</span><div class="fn"><b>Question.txt</b><small>The question / problem statement &middot; 992 B</small></div><a class="btn ghost sm" href="../Experiment_16/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div></div>
+ <div class="panel"><h2>Or pick a single file</h2><div class="files"><div class="frow"><span class="fb ">JAVA</span><div class="fn"><b>DnsLookup.java</b><small>Source code &middot; 5.6 KB</small></div><a class="btn ghost sm" href="../Experiment_16/DnsLookup.java" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">CAP</span><div class="fn"><b>Experiment_16_capture.pcapng</b><small>Wireshark capture &middot; 1.9 KB</small></div><a class="btn ghost sm" href="../Experiment_16/Experiment_16_capture.pcapng" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb g">TXT</span><div class="fn"><b>Guide.txt</b><small>Step-by-step guide + viva &middot; 26.7 KB</small></div><a class="btn ghost sm" href="../Experiment_16/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb q">TXT</span><div class="fn"><b>Question.txt</b><small>The question / problem statement &middot; 1.1 KB</small></div><a class="btn ghost sm" href="../Experiment_16/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div></div>
 </div>
 
 <div class="tabs" role="tablist"><button class="on" data-p="guide">Guide</button><button data-p="question">Question</button><button data-p="code">Code &amp; files</button></div>
@@ -37,12 +37,20 @@ Tools (check each one):
                         java -version      You should see: java version &quot;23&quot; (...)
   - INTERNET connection (the program asks a DNS server).
   - Wireshark + Npcap. Start Menu &gt; Wireshark opens an adapter list.
-  - A terminal: PowerShell INSIDE the folder: open the folder in File Explorer, click the
-    address bar, type  powershell  and press Enter. Or from anywhere:
-        cd &quot;C:\path\to\Experiment_16&quot;
-    The prompt must end with  ...\Experiment_16&gt;
-  - For flushing the DNS cache: a second PowerShell opened as Administrator (Start &gt;
-    type PowerShell &gt; right-click &gt; Run as administrator).
+  - VS Code (do ALL the Java work and the typed commands there, not in loose PowerShell
+    windows). Start VS Code &gt; File &gt; Open Folder... &gt; pick the folder Experiment_16 &gt; Select Folder.
+    The source files appear in the Explorer on the left. Open the built-in terminal with
+    Terminal &gt; New Terminal (shortcut Ctrl+`). It opens already inside the folder; the prompt
+    ends with  ...\Experiment_16&gt;   (Fallback only: if it is in another folder, type, keeping the
+    quotes:  cd &quot;C:\path\to\Experiment_16&quot; ).
+    More terminals: click the + (New Terminal) icon at the top right of the terminal panel.
+    The terminal tabs are listed on the right side of the panel; to switch, click the tab name.
+    The VS Code terminal is a PowerShell terminal, so every command in this guide works
+    unchanged. Do not use the editor&#x27;s Run button: the programs must run at once, so always
+    use the  javac  and  java  commands shown below.
+  - For flushing the DNS cache (optional): the one exception, a separate PowerShell opened as
+    Administrator (Start &gt; type PowerShell &gt; right-click &gt; Run as administrator), because the
+    normal VS Code terminal is not elevated.
 Files in this folder:
   DnsLookup.java                 the program (the only source file)
   Experiment_16_capture.pcapng   READY Wireshark capture (Wi-Fi) of the lookups below
@@ -56,11 +64,13 @@ hides packets; if you started the capture after the program, run the program aga
 
 3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
 --------------------------------------------------------------------------------
-Step 1.  Open PowerShell in the folder (section 2). Check:
+Step 1.  VS Code: File &gt; Open Folder &gt; pick Experiment_16, then Terminal &gt; New Terminal (Ctrl+`).
+         This is VS Code terminal 1 (section 2). Check:
     dir
          You should see DnsLookup.java, Guide.txt, Question.txt, Experiment_16_capture.pcapng.
 
-Step 2.  PowerShell window 1 (administrator, only for the cache): empty the Windows DNS
+Step 2.  Administrator PowerShell (separate window, only for the cache; skip it if you do
+         not have one): empty the Windows DNS
          cache so that the queries really go out to the network:
     ipconfig /flushdns
          Press Enter. You should see: Successfully flushed the DNS Resolver Cache.
@@ -79,11 +89,11 @@ Step 4.  Wireshark: click the green bar (&quot;Apply a display filter&quot;) and
     dns
          Press Enter. (Lower case. The bar is green when valid.)
 
-Step 5.  PowerShell window 2 (normal, in the experiment folder): compile.
+Step 5.  VS Code terminal 1 (normal, in the experiment folder): compile.
     javac DnsLookup.java
          Press Enter. Nothing is printed when it works; DnsLookup.class appears.
 
-Step 6.  Same window: run the program.
+Step 6.  Same terminal: run the program.
     java DnsLookup
          (no &quot;.class&quot;, no &quot;.java&quot;). You should see:
 
@@ -203,7 +213,7 @@ Step 15. Wireshark: expand an ANSWER. Click packet 7 (the response):
          Click packet 5 (example.com): two A records, TTL 300 each.
          Click packet 12: Flags 0x8183, Reply code: No such name (3), Answer RRs 0.
 
-Step 16. Compare with the standard tool (optional, PowerShell, with the capture running
+Step 16. Compare with the standard tool (optional, in the VS Code terminal, with the capture running
          if you want to see its packets too):
     nslookup www.wikipedia.org
     nslookup 8.8.8.8
@@ -513,12 +523,20 @@ Tools (check each one):
                         java -version      You should see: java version &quot;23&quot; (...)
   - INTERNET connection (the program asks a DNS server).
   - Wireshark + Npcap. Start Menu &gt; Wireshark opens an adapter list.
-  - A terminal: PowerShell INSIDE the folder: open the folder in File Explorer, click the
-    address bar, type  powershell  and press Enter. Or from anywhere:
-        cd &quot;C:\path\to\Experiment_16&quot;
-    The prompt must end with  ...\Experiment_16&gt;
-  - For flushing the DNS cache: a second PowerShell opened as Administrator (Start &gt;
-    type PowerShell &gt; right-click &gt; Run as administrator).
+  - VS Code (do ALL the Java work and the typed commands there, not in loose PowerShell
+    windows). Start VS Code &gt; File &gt; Open Folder... &gt; pick the folder Experiment_16 &gt; Select Folder.
+    The source files appear in the Explorer on the left. Open the built-in terminal with
+    Terminal &gt; New Terminal (shortcut Ctrl+`). It opens already inside the folder; the prompt
+    ends with  ...\Experiment_16&gt;   (Fallback only: if it is in another folder, type, keeping the
+    quotes:  cd &quot;C:\path\to\Experiment_16&quot; ).
+    More terminals: click the + (New Terminal) icon at the top right of the terminal panel.
+    The terminal tabs are listed on the right side of the panel; to switch, click the tab name.
+    The VS Code terminal is a PowerShell terminal, so every command in this guide works
+    unchanged. Do not use the editor&#x27;s Run button: the programs must run at once, so always
+    use the  javac  and  java  commands shown below.
+  - For flushing the DNS cache (optional): the one exception, a separate PowerShell opened as
+    Administrator (Start &gt; type PowerShell &gt; right-click &gt; Run as administrator), because the
+    normal VS Code terminal is not elevated.
 Files in this folder:
   DnsLookup.java                 the program (the only source file)
   Experiment_16_capture.pcapng   READY Wireshark capture (Wi-Fi) of the lookups below
@@ -531,11 +549,13 @@ hides packets; if you started the capture after the program, run the program aga
 
 
 <span class="h" id="s3">3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)</span>
-<span class="st">Step 1.  Open PowerShell in the folder (section 2). Check:</span>
+<span class="st">Step 1.  VS Code: File &gt; Open Folder &gt; pick Experiment_16, then Terminal &gt; New Terminal (Ctrl+`).</span>
+         This is VS Code terminal 1 (section 2). Check:
     dir
          You should see DnsLookup.java, Guide.txt, Question.txt, Experiment_16_capture.pcapng.
 
-<span class="st">Step 2.  PowerShell window 1 (administrator, only for the cache): empty the Windows DNS</span>
+<span class="st">Step 2.  Administrator PowerShell (separate window, only for the cache; skip it if you do</span>
+         not have one): empty the Windows DNS
          cache so that the queries really go out to the network:
     ipconfig /flushdns
          Press Enter. You should see: Successfully flushed the DNS Resolver Cache.
@@ -554,11 +574,11 @@ hides packets; if you started the capture after the program, run the program aga
     dns
          Press Enter. (Lower case. The bar is green when valid.)
 
-<span class="st">Step 5.  PowerShell window 2 (normal, in the experiment folder): compile.</span>
+<span class="st">Step 5.  VS Code terminal 1 (normal, in the experiment folder): compile.</span>
     javac DnsLookup.java
          Press Enter. Nothing is printed when it works; DnsLookup.class appears.
 
-<span class="st">Step 6.  Same window: run the program.</span>
+<span class="st">Step 6.  Same terminal: run the program.</span>
     java DnsLookup
          (no &quot;.class&quot;, no &quot;.java&quot;). You should see:
 
@@ -678,7 +698,7 @@ hides packets; if you started the capture after the program, run the program aga
          Click packet 5 (example.com): two A records, TTL 300 each.
          Click packet 12: Flags 0x8183, Reply code: No such name (3), Answer RRs 0.
 
-<span class="st">Step 16. Compare with the standard tool (optional, PowerShell, with the capture running</span>
+<span class="st">Step 16. Compare with the standard tool (optional, in the VS Code terminal, with the capture running</span>
          if you want to see its packets too):
     nslookup www.wikipedia.org
     nslookup 8.8.8.8
@@ -973,8 +993,9 @@ HOW TO RUN
 This is a single Java program (no server/client). An internet connection is needed. The full
 steps including the Wireshark capture (filter: dns) are in Guide.txt.
 
-Step 1 - go to the folder:
-    cd &quot;&lt;path to&gt;\CN_Final_Submission\Experiment_16&quot;
+Step 1 - in VS Code: File &gt; Open Folder &gt; pick Experiment_16, then Terminal &gt; New Terminal (Ctrl+`).
+    It opens inside the folder and is a PowerShell terminal.
+    (Fallback: cd &quot;&lt;path to&gt;\CN_Final_Submission\Experiment_16&quot;)
 
 Step 2 - compile:
     javac DnsLookup.java

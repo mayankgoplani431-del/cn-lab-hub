@@ -10,8 +10,9 @@ HOW TO RUN
 This is a single Java program (no server/client). The full steps (capture, copy the hex frame,
 compare with Wireshark) are in Guide.txt.
 
-Step 1 - go to the folder and compile:
-    cd "<path to>\CN_Final_Submission\Experiment_17"
+Step 1 - in VS Code: File > Open Folder > pick Experiment_17, then Terminal > New Terminal (Ctrl+`;
+    it opens inside the folder and is a PowerShell terminal). Compile:
+    (Fallback: cd "<path to>\CN_Final_Submission\Experiment_17")
     javac PacketAnalyzer.java
 
 Step 2 - run with the built-in sample packet:
@@ -20,7 +21,7 @@ Step 2 - run with the built-in sample packet:
 Step 3 - analyse a frame captured in Wireshark (Wi-Fi or Ethernet adapter, not loopback):
 right-click the packet in the top pane > Copy > ...as a Hex Stream, then
     java PacketAnalyzer "<paste-hex-here>"
-    (or in PowerShell:  java PacketAnalyzer (Get-Clipboard) )
+    (or in the VS Code terminal:  java PacketAnalyzer (Get-Clipboard) )
 
 Source files in this folder: PacketAnalyzer.java
 Ready files: Experiment_17_capture.pcapng, Experiment_17_analyzer_output.txt (hex strings and outputs for packets 3, 11, 14).

@@ -25,7 +25,7 @@ bit string; it draws the voltage-versus-time picture of that technique as text.
 
 2. WHAT YOU NEED (OPEN THESE FIRST)
 -------------------------------------------------------------------------------------
- - The C++ compiler g++ (MinGW). Check in PowerShell:
+ - The C++ compiler g++ (MinGW). Check in the VS Code terminal (opened as described below):
 
        g++ --version
 
@@ -37,30 +37,34 @@ bit string; it draws the voltage-versus-time picture of that technique as text.
        Question.txt     the question and short run instructions
        Guide.txt        this file
 
- - How to open PowerShell INSIDE the folder (easiest):
-       open the Experiment_1 folder in File Explorer -> click the address bar at the
-       top -> type  powershell  -> press Enter.
-   A blue PowerShell window opens and its prompt already ends with ...\Experiment_1>
-   Or, from any PowerShell window, type this (put your real folder path in the quotes):
+ - How to work in VS Code (all the work is done in VS Code, no loose PowerShell window):
+       open VS Code -> File -> Open Folder -> pick the Experiment_1 folder.
+   The source file (LineCoding.cpp) appears in the left Explorer; click it to see the code.
+   Open the built-in terminal with Terminal -> New Terminal (shortcut Ctrl+`). It opens
+   already inside the folder: its prompt ends with ...\Experiment_1>
+   The VS Code terminal is a PowerShell terminal, so all commands are unchanged.
+   Fallback only (if the terminal is not inside the folder), type this (put your real
+   folder path in the quotes):
 
        cd "C:\path\to\Experiment_1"
 
 
 3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
 -------------------------------------------------------------------------------------
-Everything below happens in ONE PowerShell window opened inside the folder.
+Everything below happens in ONE VS Code terminal opened inside the folder.
 
-Step 1. Open PowerShell inside the folder (see section 2). Check the prompt ends with
+Step 1. Open VS Code on the folder and open the terminal (see section 2: File > Open
+   Folder > Experiment_1, then Terminal > New Terminal). Check the prompt ends with
    ...\Experiment_1>   If not, type the cd line from section 2 and press Enter.
 
-Step 2. COMPILE. In the PowerShell window type this line and press Enter:
+Step 2. COMPILE. In the VS Code terminal type this line and press Enter:
 
     g++ LineCoding.cpp -o LineCoding.exe
 
    You should see: NOTHING printed (no news is good news). A new file LineCoding.exe
    now exists in the folder. (If you see "error:" go to section 5.)
 
-Step 3. RUN. Type this line and press Enter (the .\ is needed in PowerShell):
+Step 3. RUN. Type this line and press Enter (the .\ is needed in the PowerShell terminal):
 
     .\LineCoding.exe
 
@@ -175,7 +179,7 @@ at that voltage (+V, 0, -V) during that bit.
 Example, Unipolar NRZ, bits 1 0 1 1 0 0 1 0: "__" on the +V row for bits 1,3,4,7 and
 "__" on the 0V row for bits 2,5,6,8.
 
-Source for exam: if you need to show the code, open LineCoding.cpp in Notepad or VS Code.
+Source for exam: if you need to show the code, open LineCoding.cpp in VS Code (it is already open in the editor).
 
 
 4. EXPECTED RESULT AND CHECKLIST
@@ -197,14 +201,15 @@ Wireshark capture because no packets are involved.
 -------------------------------------------------------------------------------------
  - 'g++' is not recognized...  -> MinGW is not on PATH. Use the full path:
        C:\MinGW\bin\g++.exe LineCoding.cpp -o LineCoding.exe
-   or open a terminal where g++ works (try "Git Bash" or MSYS2).
- - 'LineCoding.exe' is not recognized -> In PowerShell you MUST put .\ in front:
+   or open a terminal where g++ works (try "Git Bash" or MSYS2; in VS Code use the
+   dropdown next to the + icon of the terminal panel).
+ - 'LineCoding.exe' is not recognized -> In the VS Code (PowerShell) terminal you MUST put .\ in front:
        .\LineCoding.exe
  - "cannot open output file LineCoding.exe: Permission denied" -> the program is still
-   running in another window. Close it (type 7) and compile again.
- - "No such file" for LineCoding.cpp -> PowerShell is not inside the Experiment_1 folder;
+   running in another terminal. Close it (type 7) and compile again.
+ - "No such file" for LineCoding.cpp -> the VS Code terminal is not inside the Experiment_1 folder;
    run the cd line from section 2 (or  dir  to see the files).
- - Weird picture / misaligned output -> use a fixed-width font (the PowerShell window is
+ - Weird picture / misaligned output -> use a fixed-width font (the VS Code terminal is
    fine); do not paste the output into a proportional-font editor.
  - Non-binary characters: the program does not check; type only 0 and 1. Letters or spaces
    in the bit string give meaningless pictures.

@@ -3,9 +3,9 @@
 <div class="ehead"><span class="tag code">Code</span><h1>Experiment 1: Line Coding – Unipolar NRZ, Polar NRZ, NRZ-Inverted, Bipolar, Manchester and Differential Manchester Encoding</h1></div>
 <div class="dl">
  <div class="panel bigdl"><h2>Download</h2>
-  <a class="btn primary" href="../zips/Experiment_1.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download whole folder (ZIP, 10.1 KB)</a>
+  <a class="btn primary" href="../zips/Experiment_1.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download whole folder (ZIP, 10.3 KB)</a>
   <p>One click gets the question, the guide, the code and the source file for this experiment. Unzip and follow <b>Guide.txt</b>.</p></div>
- <div class="panel"><h2>Or pick a single file</h2><div class="files"><div class="frow"><span class="fb g">TXT</span><div class="fn"><b>Guide.txt</b><small>Step-by-step guide + viva &middot; 18.8 KB</small></div><a class="btn ghost sm" href="../Experiment_1/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">C++</span><div class="fn"><b>LineCoding.cpp</b><small>Source code &middot; 8.6 KB</small></div><a class="btn ghost sm" href="../Experiment_1/LineCoding.cpp" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb q">TXT</span><div class="fn"><b>Question.txt</b><small>The question / problem statement &middot; 1.2 KB</small></div><a class="btn ghost sm" href="../Experiment_1/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div></div>
+ <div class="panel"><h2>Or pick a single file</h2><div class="files"><div class="frow"><span class="fb g">TXT</span><div class="fn"><b>Guide.txt</b><small>Step-by-step guide + viva &middot; 19.3 KB</small></div><a class="btn ghost sm" href="../Experiment_1/Guide.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb ">C++</span><div class="fn"><b>LineCoding.cpp</b><small>Source code &middot; 8.6 KB</small></div><a class="btn ghost sm" href="../Experiment_1/LineCoding.cpp" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div><div class="frow"><span class="fb q">TXT</span><div class="fn"><b>Question.txt</b><small>The question / problem statement &middot; 1.2 KB</small></div><a class="btn ghost sm" href="../Experiment_1/Question.txt" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg> Download</a></div></div></div>
 </div>
 
 <div class="tabs" role="tablist"><button class="on" data-p="guide">Guide</button><button data-p="question">Question</button><button data-p="code">Code &amp; files</button></div>
@@ -38,7 +38,7 @@ bit string; it draws the voltage-versus-time picture of that technique as text.
 
 2. WHAT YOU NEED (OPEN THESE FIRST)
 -------------------------------------------------------------------------------------
- - The C++ compiler g++ (MinGW). Check in PowerShell:
+ - The C++ compiler g++ (MinGW). Check in the VS Code terminal (opened as described below):
 
        g++ --version
 
@@ -50,30 +50,34 @@ bit string; it draws the voltage-versus-time picture of that technique as text.
        Question.txt     the question and short run instructions
        Guide.txt        this file
 
- - How to open PowerShell INSIDE the folder (easiest):
-       open the Experiment_1 folder in File Explorer -&gt; click the address bar at the
-       top -&gt; type  powershell  -&gt; press Enter.
-   A blue PowerShell window opens and its prompt already ends with ...\Experiment_1&gt;
-   Or, from any PowerShell window, type this (put your real folder path in the quotes):
+ - How to work in VS Code (all the work is done in VS Code, no loose PowerShell window):
+       open VS Code -&gt; File -&gt; Open Folder -&gt; pick the Experiment_1 folder.
+   The source file (LineCoding.cpp) appears in the left Explorer; click it to see the code.
+   Open the built-in terminal with Terminal -&gt; New Terminal (shortcut Ctrl+`). It opens
+   already inside the folder: its prompt ends with ...\Experiment_1&gt;
+   The VS Code terminal is a PowerShell terminal, so all commands are unchanged.
+   Fallback only (if the terminal is not inside the folder), type this (put your real
+   folder path in the quotes):
 
        cd &quot;C:\path\to\Experiment_1&quot;
 
 
 3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
 -------------------------------------------------------------------------------------
-Everything below happens in ONE PowerShell window opened inside the folder.
+Everything below happens in ONE VS Code terminal opened inside the folder.
 
-Step 1. Open PowerShell inside the folder (see section 2). Check the prompt ends with
+Step 1. Open VS Code on the folder and open the terminal (see section 2: File &gt; Open
+   Folder &gt; Experiment_1, then Terminal &gt; New Terminal). Check the prompt ends with
    ...\Experiment_1&gt;   If not, type the cd line from section 2 and press Enter.
 
-Step 2. COMPILE. In the PowerShell window type this line and press Enter:
+Step 2. COMPILE. In the VS Code terminal type this line and press Enter:
 
     g++ LineCoding.cpp -o LineCoding.exe
 
    You should see: NOTHING printed (no news is good news). A new file LineCoding.exe
    now exists in the folder. (If you see &quot;error:&quot; go to section 5.)
 
-Step 3. RUN. Type this line and press Enter (the .\ is needed in PowerShell):
+Step 3. RUN. Type this line and press Enter (the .\ is needed in the PowerShell terminal):
 
     .\LineCoding.exe
 
@@ -188,7 +192,7 @@ at that voltage (+V, 0, -V) during that bit.
 Example, Unipolar NRZ, bits 1 0 1 1 0 0 1 0: &quot;__&quot; on the +V row for bits 1,3,4,7 and
 &quot;__&quot; on the 0V row for bits 2,5,6,8.
 
-Source for exam: if you need to show the code, open LineCoding.cpp in Notepad or VS Code.
+Source for exam: if you need to show the code, open LineCoding.cpp in VS Code (it is already open in the editor).
 
 
 4. EXPECTED RESULT AND CHECKLIST
@@ -210,14 +214,15 @@ Wireshark capture because no packets are involved.
 -------------------------------------------------------------------------------------
  - &#x27;g++&#x27; is not recognized...  -&gt; MinGW is not on PATH. Use the full path:
        C:\MinGW\bin\g++.exe LineCoding.cpp -o LineCoding.exe
-   or open a terminal where g++ works (try &quot;Git Bash&quot; or MSYS2).
- - &#x27;LineCoding.exe&#x27; is not recognized -&gt; In PowerShell you MUST put .\ in front:
+   or open a terminal where g++ works (try &quot;Git Bash&quot; or MSYS2; in VS Code use the
+   dropdown next to the + icon of the terminal panel).
+ - &#x27;LineCoding.exe&#x27; is not recognized -&gt; In the VS Code (PowerShell) terminal you MUST put .\ in front:
        .\LineCoding.exe
  - &quot;cannot open output file LineCoding.exe: Permission denied&quot; -&gt; the program is still
-   running in another window. Close it (type 7) and compile again.
- - &quot;No such file&quot; for LineCoding.cpp -&gt; PowerShell is not inside the Experiment_1 folder;
+   running in another terminal. Close it (type 7) and compile again.
+ - &quot;No such file&quot; for LineCoding.cpp -&gt; the VS Code terminal is not inside the Experiment_1 folder;
    run the cd line from section 2 (or  dir  to see the files).
- - Weird picture / misaligned output -&gt; use a fixed-width font (the PowerShell window is
+ - Weird picture / misaligned output -&gt; use a fixed-width font (the VS Code terminal is
    fine); do not paste the output into a proportional-font editor.
  - Non-binary characters: the program does not check; type only 0 and 1. Letters or spaces
    in the bit string give meaningless pictures.
@@ -469,7 +474,7 @@ bit string; it draws the voltage-versus-time picture of that technique as text.
 
 
 <span class="h" id="s2">2. WHAT YOU NEED (OPEN THESE FIRST)</span>
- - The C++ compiler g++ (MinGW). Check in PowerShell:
+ - The C++ compiler g++ (MinGW). Check in the VS Code terminal (opened as described below):
 
        g++ --version
 
@@ -481,29 +486,33 @@ bit string; it draws the voltage-versus-time picture of that technique as text.
        Question.txt     the question and short run instructions
        Guide.txt        this file
 
- - How to open PowerShell INSIDE the folder (easiest):
-       open the Experiment_1 folder in File Explorer -&gt; click the address bar at the
-       top -&gt; type  powershell  -&gt; press Enter.
-   A blue PowerShell window opens and its prompt already ends with ...\Experiment_1&gt;
-   Or, from any PowerShell window, type this (put your real folder path in the quotes):
+ - How to work in VS Code (all the work is done in VS Code, no loose PowerShell window):
+       open VS Code -&gt; File -&gt; Open Folder -&gt; pick the Experiment_1 folder.
+   The source file (LineCoding.cpp) appears in the left Explorer; click it to see the code.
+   Open the built-in terminal with Terminal -&gt; New Terminal (shortcut Ctrl+`). It opens
+   already inside the folder: its prompt ends with ...\Experiment_1&gt;
+   The VS Code terminal is a PowerShell terminal, so all commands are unchanged.
+   Fallback only (if the terminal is not inside the folder), type this (put your real
+   folder path in the quotes):
 
        cd &quot;C:\path\to\Experiment_1&quot;
 
 
 <span class="h" id="s3">3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)</span>
-Everything below happens in ONE PowerShell window opened inside the folder.
+Everything below happens in ONE VS Code terminal opened inside the folder.
 
-<span class="st">Step 1. Open PowerShell inside the folder (see section 2). Check the prompt ends with</span>
+<span class="st">Step 1. Open VS Code on the folder and open the terminal (see section 2: File &gt; Open</span>
+   Folder &gt; Experiment_1, then Terminal &gt; New Terminal). Check the prompt ends with
    ...\Experiment_1&gt;   If not, type the cd line from section 2 and press Enter.
 
-<span class="st">Step 2. COMPILE. In the PowerShell window type this line and press Enter:</span>
+<span class="st">Step 2. COMPILE. In the VS Code terminal type this line and press Enter:</span>
 
     g++ LineCoding.cpp -o LineCoding.exe
 
    You should see: NOTHING printed (no news is good news). A new file LineCoding.exe
    now exists in the folder. (If you see &quot;error:&quot; go to section 5.)
 
-<span class="st">Step 3. RUN. Type this line and press Enter (the .\ is needed in PowerShell):</span>
+<span class="st">Step 3. RUN. Type this line and press Enter (the .\ is needed in the PowerShell terminal):</span>
 
     .\LineCoding.exe
 
@@ -618,7 +627,7 @@ at that voltage (+V, 0, -V) during that bit.
 Example, Unipolar NRZ, bits 1 0 1 1 0 0 1 0: &quot;__&quot; on the +V row for bits 1,3,4,7 and
 &quot;__&quot; on the 0V row for bits 2,5,6,8.
 
-Source for exam: if you need to show the code, open LineCoding.cpp in Notepad or VS Code.
+Source for exam: if you need to show the code, open LineCoding.cpp in VS Code (it is already open in the editor).
 
 
 <span class="h" id="s4">4. EXPECTED RESULT AND CHECKLIST</span>
@@ -638,14 +647,15 @@ Wireshark capture because no packets are involved.
 <span class="h" id="s5">5. COMMON ERRORS AND FIXES</span>
  - &#x27;g++&#x27; is not recognized...  -&gt; MinGW is not on PATH. Use the full path:
        C:\MinGW\bin\g++.exe LineCoding.cpp -o LineCoding.exe
-   or open a terminal where g++ works (try &quot;Git Bash&quot; or MSYS2).
- - &#x27;LineCoding.exe&#x27; is not recognized -&gt; In PowerShell you MUST put .\ in front:
+   or open a terminal where g++ works (try &quot;Git Bash&quot; or MSYS2; in VS Code use the
+   dropdown next to the + icon of the terminal panel).
+ - &#x27;LineCoding.exe&#x27; is not recognized -&gt; In the VS Code (PowerShell) terminal you MUST put .\ in front:
        .\LineCoding.exe
  - &quot;cannot open output file LineCoding.exe: Permission denied&quot; -&gt; the program is still
-   running in another window. Close it (type 7) and compile again.
- - &quot;No such file&quot; for LineCoding.cpp -&gt; PowerShell is not inside the Experiment_1 folder;
+   running in another terminal. Close it (type 7) and compile again.
+ - &quot;No such file&quot; for LineCoding.cpp -&gt; the VS Code terminal is not inside the Experiment_1 folder;
    run the cd line from section 2 (or  dir  to see the files).
- - Weird picture / misaligned output -&gt; use a fixed-width font (the PowerShell window is
+ - Weird picture / misaligned output -&gt; use a fixed-width font (the VS Code terminal is
    fine); do not paste the output into a proportional-font editor.
  - Non-binary characters: the program does not check; type only 0 and 1. Letters or spaces
    in the bit string give meaningless pictures.
@@ -886,7 +896,7 @@ Step 1 - compile (MinGW / g++):
     g++ LineCoding.cpp -o LineCoding.exe
 
 Step 2 - run:
-    LineCoding.exe          (in PowerShell use:  .\LineCoding.exe)
+    LineCoding.exe          (in the VS Code terminal use:  .\LineCoding.exe)
 
 Menu: type 1 to 6 to pick a technique, then a bit string such as 10110010. Type 7 to exit.
  1 = Unipolar NRZ, 2 = Polar NRZ-I, 3 = Polar NRZ-L, 4 = Bipolar (AMI), 5 = Manchester, 6 = Differential Manchester.

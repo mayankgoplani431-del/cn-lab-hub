@@ -16,17 +16,17 @@ receiver accepts only in-order frames and loses some on purpose, the sender goes
 the whole window after a 2 s timeout, and Wireshark captures all of it.
 
 PEER TO PEER here means: two equal programs talking directly to each other, no middleman. You
-show it on ONE PC (two windows, 127.0.0.1, loopback capture) and, if two PCs are available, on
+show it on ONE PC (two VS Code terminals, 127.0.0.1, loopback capture) and, if two PCs are available, on
 TWO PCs (Step 15).
 
 2. WHAT YOU NEED (OPEN THESE FIRST)
 --------------------------------------------------------------------------------
 Tools (check each one):
-  - Java JDK.   In PowerShell:   javac -version    You should see: javac 23 (or similar)
+  - Java JDK.   In the VS Code terminal:   javac -version    You should see: javac 23 (or similar)
                                java -version     You should see: java version "23..."
   - Wireshark with Npcap loopback support: the Wireshark home screen must list
     "Adapter for loopback traffic capture".
-  - Windows PowerShell (two windows).
+  - VS Code with its built-in terminal (two terminals).
 
 Files in this folder (Experiment_6):
   Client_GBN.java              the SENDER   (sends a window of frames, handles ACKs and timeout)
@@ -36,22 +36,28 @@ Files in this folder (Experiment_6):
   Guide.txt                    this file
 (The .java files are already in the folder - nothing to copy or create.)
 
-Where to type commands: open the folder in File Explorer, click the address bar, type
-powershell, press Enter. A PowerShell window opens already inside the folder. Or in any
-PowerShell type (your real path):
+Where to type commands: use VS Code. Open VS Code > File > Open Folder > pick the Experiment_6
+folder. The source files (Client_GBN.java, Server_GBN.java) appear in the left Explorer.
+Open the built-in terminal with Terminal > New Terminal (shortcut Ctrl+`); it opens already
+inside the folder. The VS Code terminal is a PowerShell terminal, so all commands are unchanged.
+Fallback only (if the terminal is not inside the folder), type (your real path):
     cd "C:\path\to\Experiment_6"
 The prompt must end with ...\Experiment_6>
 
 Both programs run on this PC over TCP at 127.0.0.1, server port 5000 (the client's own port is
-random). You need TWO PowerShell windows (1 = server, 2 = client) plus Wireshark.
+random). You need TWO VS Code terminals (1 = server, 2 = client) plus Wireshark. Terminal 1 is
+the one you just opened; for terminal 2 click the + (New Terminal) icon at the top right of the
+terminal panel (or the Split Terminal icon). The terminal tabs are listed on the right side of
+the panel; click a tab name to go between them. (The editor's Run button is NOT used: the
+programs need typed input in the terminal and both must run at the same time.)
 
 3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
 --------------------------------------------------------------------------------
-Step 1. PowerShell window 1, inside the folder. Check Java:
+Step 1. VS Code terminal 1, inside the folder (see section 2). Check Java:
     javac -version
   press Enter. You should see:  javac 23 (any version number is fine).
 
-Step 2. PowerShell window 1: compile both programs (once):
+Step 2. VS Code terminal 1: compile both programs (once):
     javac *.java
   press Enter. Nothing is printed when it works; Client_GBN.class and Server_GBN.class appear.
 
@@ -63,7 +69,7 @@ Step 3. START WIRESHARK FIRST (capture must run BEFORE the programs):
          tcp port 5000
   d) Double-click "Adapter for loopback traffic capture". Capture is running (red square active).
 
-Step 4. PowerShell window 1: start the SERVER FIRST:
+Step 4. VS Code terminal 1: start the SERVER FIRST:
     java Server_GBN
   press Enter. You should see (then the cursor waits - normal):
     =================================================
@@ -72,7 +78,8 @@ Step 4. PowerShell window 1: start the SERVER FIRST:
     Server started... Listening on port: 5000
     Waiting for client connection...
 
-Step 5. Open a SECOND PowerShell window (window 2) inside the same folder. Start the CLIENT:
+Step 5. Open a SECOND VS Code terminal (VS Code terminal 2): click the + (New Terminal) icon
+  at the top right of the terminal panel (it opens inside the same folder). Start the CLIENT:
     java Client_GBN
   press Enter. You should see:
     =================================================
@@ -80,7 +87,7 @@ Step 5. Open a SECOND PowerShell window (window 2) inside the same folder. Start
     =================================================
     Enter number of sequence bits (m):
 
-Step 6. In the CLIENT window type, Enter after each:
+Step 6. In the CLIENT terminal type, Enter after each:
     2
   (m = number of sequence bits: window N = 2^2 - 1 = 3, numbers 0..3). Then it asks the number
   of frames; type:
@@ -93,7 +100,7 @@ Step 6. In the CLIENT window type, Enter after each:
     Sender Window Size (N) : 3 [Formula: 2^m - 1]
   and then connects and sends. The server prints its own CONFIGURATION block, including
   "Receiver Window Size : 1". The run ends by itself after all frames are acknowledged (Ctrl+C
-  in a window if one ever hangs).
+  in a terminal if one ever hangs).
 
 Step 7. Read the output. The server randomly loses 25 percent of frames and 15 percent of ACKs
   ("simulated loss"), so EVERY RUN LOOKS DIFFERENT. If a run shows no TIMEOUT, nothing was lost:
@@ -103,7 +110,7 @@ Step 7. Read the output. The server randomly loses 25 percent of frames and 15 p
   clash; on your PC the "Listening on port" line says 5000.)
 
   --- REAL RUN A: a frame loss and Go-Back-N retransmission ---
-  CLIENT window:
+  CLIENT terminal:
     [SENDER] Sending Frame 1 (Seq No: 0)
     [SENDER] Sending Frame 2 (Seq No: 1)
     [SENDER] Sending Frame 3 (Seq No: 2)
@@ -144,7 +151,7 @@ Step 7. Read the output. The server randomly loses 25 percent of frames and 15 p
     All 6 frames transmitted and acknowledged successfully.
     =================================================
 
-  SERVER window (same run):
+  SERVER terminal (same run):
     Received: Frame 1 (Seq No: 0)
     Expected: Frame 1 (Seq No: 0)
     -> Frame 1 ACCEPTED!
@@ -270,7 +277,7 @@ Step 13. OR use the ready file: Wireshark > File > Open ... choose Experiment_6_
   resends are done by our Java program on top of TCP, so for TCP they are new data. The proof
   is the same payload (GBN:FRAME:3:2, GBN:FRAME:4:3, GBN:FRAME:5:0) appearing twice.
 
-Step 14. (Optional) Stop the programs if still running: Ctrl+C in each PowerShell window.
+Step 14. (Optional) Stop the programs if still running: Ctrl+C in each VS Code terminal.
 
 Step 15. (OPTIONAL, REAL TWO-PC PEER TO PEER - not tested in this folder) With two PCs on one LAN:
     a) PC A (server): ipconfig, note "IPv4 Address", e.g. 192.168.1.10. Allow Java through the
@@ -296,13 +303,13 @@ Tick these:
   [ ] Wireshark (loopback adapter, tcp.port == 5000): handshake, GBN:CONFIG:2:6, frames sent
       back to back, a 2 s gap, the same GBN:FRAME payloads sent again, ACKs, END, FIN.
   [ ] Capture saved as Experiment_6_capture.pcapng (or the ready file shown).
-Show the examiner: both windows, the Wireshark list with the filter, and the pair of packets
+Show the examiner: both VS Code terminals, the Wireshark list with the filter, and the pair of packets
 with the same payload (frame 3 first and again after the timeout).
 
 5. COMMON ERRORS AND FIXES
 --------------------------------------------------------------------------------
  'javac' is not recognized ...
-     Open a NEW PowerShell window, or use "C:\Program Files\Java\jdk-23\bin\javac.exe" *.java .
+     Open a NEW VS Code terminal (restart VS Code after installing Java), or use "C:\Program Files\Java\jdk-23\bin\javac.exe" *.java .
 
  Error: Could not find or load main class Client_GBN
      Not compiled or wrong folder. cd "C:\path\to\Experiment_6", run  javac *.java , then
@@ -312,7 +319,7 @@ with the same payload (frame 3 first and again after the timeout).
      Client started first. Start  java Server_GBN  first.
 
  "Server Error: Address already in use: bind"
-     An old server (or another program) holds port 5000. Close the old window with Ctrl+C, then
+     An old server (or another program) holds port 5000. Stop the old server with Ctrl+C in its terminal, then
      start again. Check:  netstat -ano | findstr :5000 . If the OLD server still runs, a new
      client may connect to it and behave strangely.
 

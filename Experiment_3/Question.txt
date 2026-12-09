@@ -19,13 +19,14 @@ Samples: 7 bits 1000001 -> code 00100001001 ; 4 bits 1011 -> code 0110011
 (received 0110001 -> error at bit 6, corrected to 0110011).
 
 PART B - peer to peer over TCP (this is the one captured with Wireshark):
-Open TWO PowerShell windows. In BOTH, go to this folder:
-    cd "C:\path\to\Experiment_3"
-Compile once (any one window):
+In VS Code: File > Open Folder > Experiment_3. Open TWO terminals: Terminal > New Terminal
+(Ctrl+`) and then the + icon at the top right of the terminal panel; both open inside the folder
+(fallback only: cd "C:\path\to\Experiment_3").
+Compile once (in any one terminal):
     javac Hamming_Sender.java Hamming_Receiver.java
-Window 1 - start the RECEIVER FIRST (port 6003):
+VS Code terminal 1 - start the RECEIVER FIRST (port 6003):
     java Hamming_Receiver
-Window 2 - start the SENDER:
+VS Code terminal 2 - start the SENDER:
     java Hamming_Sender
 Type some text (e.g. Hi). Type 0 to send it unchanged, or a character number and a bit position (1-11) to
 flip one bit on purpose. The receiver prints the syndrome (error position), corrects the bit and prints the

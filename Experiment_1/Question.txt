@@ -13,7 +13,7 @@ Step 1 - compile (MinGW / g++):
     g++ LineCoding.cpp -o LineCoding.exe
 
 Step 2 - run:
-    LineCoding.exe          (in PowerShell use:  .\LineCoding.exe)
+    LineCoding.exe          (in the VS Code terminal use:  .\LineCoding.exe)
 
 Menu: type 1 to 6 to pick a technique, then a bit string such as 10110010. Type 7 to exit.
  1 = Unipolar NRZ, 2 = Polar NRZ-I, 3 = Polar NRZ-L, 4 = Bipolar (AMI), 5 = Manchester, 6 = Differential Manchester.

@@ -23,7 +23,7 @@ PLAN:
 
 2. WHAT YOU NEED (OPEN THESE FIRST)
 -------------------------------------------------------------------------------------
-Check each tool in PowerShell:
+Check each tool in the VS Code terminal (how to open it: see the end of this section):
 
     g++ --version       -> first line like:  g++ (MinGW.org GCC-6.3.0-1) 6.3.0
     javac -version      -> javac 17.0.x (any version is fine)
@@ -45,20 +45,30 @@ Files in this folder (Experiment_3):
 Both parts use the SAME code word layout, so results agree ('A' = 1000001 ->
 00100001001 in both). No other file has to be created; everything is already here.
 
-How to open PowerShell INSIDE the folder: open the Experiment_3 folder in File Explorer
--> click the address bar -> type  powershell  -> press Enter. Or in any PowerShell window:
+How to work in VS Code (ALL Java and C++ work is done in VS Code, no loose PowerShell windows):
+open VS Code > File > Open Folder > pick the Experiment_3 folder. The source files (HammingCode.cpp, Hamming_Sender.java, Hamming_Receiver.java)
+appear in the left Explorer; click one to see its code. Open the built-in terminal with
+Terminal > New Terminal (shortcut Ctrl+`); it opens already inside the folder.
+The VS Code terminal is a PowerShell terminal, so all commands are unchanged.
+For Part B you need TWO terminals (call them VS Code terminal 1 and VS Code terminal 2):
+terminal 1 is the one you just opened; for terminal 2 click the + (New Terminal) icon at the
+top right of the terminal panel (or the Split Terminal icon next to it). The terminal tabs are
+listed on the right side of the panel; to go between them click the tab name.
+(The editor's Run button is NOT used for Java: the programs need typed input in the terminal
+and the receiver and sender must run at the same time.)
+Fallback only, if a terminal is not inside the folder:
 
     cd "C:\path\to\Experiment_3"
 
-(put your real folder path in the quotes). For Part B you need TWO PowerShell windows,
-both opened this way (call them Window 1 and Window 2).
+(put your real folder path in the quotes).
 
 
 3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
 -------------------------------------------------------------------------------------
 ------ PART A - C++ PROGRAM (HammingCode.cpp), no network, no Wireshark ------
 
-Step 1. PowerShell window 1 (inside Experiment_3). Compile:
+Step 1. VS Code terminal 1 (inside Experiment_3; open VS Code on the folder first, see
+   section 2; open HammingCode.cpp in the editor to show the code). Compile:
 
     g++ HammingCode.cpp -o HammingCode.exe
 
@@ -139,16 +149,17 @@ Step 6. More runs to show the examiner (each time start .\HammingCode.exe again)
 
 ------ PART B - PEER TO PEER OVER TCP (Hamming_Sender + Hamming_Receiver) ------
 
-Step 7. COMPILE. PowerShell window 1 (inside Experiment_3):
+Step 7. COMPILE. VS Code terminal 1 (inside Experiment_3):
 
     javac Hamming_Sender.java Hamming_Receiver.java
 
    You should see: nothing printed. Hamming_Sender.class and Hamming_Receiver.class
    appear in the folder. (javac *.java also works.)
 
-Step 8. OPEN THE SECOND WINDOW. Open a second PowerShell inside Experiment_3 (Explorer
-   address bar -> powershell -> Enter, or cd "C:\path\to\Experiment_3"). Window 1 will
-   run the receiver, Window 2 the sender.
+Step 8. OPEN THE SECOND TERMINAL. Open a second VS Code terminal: click the + (New Terminal)
+   icon at the top right of the terminal panel (it opens inside Experiment_3; fallback:
+   cd "C:\path\to\Experiment_3"). VS Code terminal 1 will run the receiver, VS Code
+   terminal 2 the sender.
 
 Step 9. START WIRESHARK FIRST (so that the handshake is recorded):
    a) Start menu -> Wireshark -> click it. The start screen lists the adapters.
@@ -164,7 +175,7 @@ Step 9. START WIRESHARK FIRST (so that the handshake is recorded):
       both programs run on this PC, so ONLY the loopback adapter shows the packets.)
    d) The packet list opens and stays empty (nothing is running yet). Leave Wireshark open.
 
-Step 10. WINDOW 1 - start the RECEIVER FIRST (it must wait for the sender):
+Step 10. VS Code terminal 1 - start the RECEIVER FIRST (it must wait for the sender):
 
     java Hamming_Receiver
 
@@ -172,7 +183,7 @@ Step 10. WINDOW 1 - start the RECEIVER FIRST (it must wait for the sender):
         ===== HAMMING RECEIVER (peer to peer) =====
         Receiver is listening on port 6003...
 
-Step 11. WINDOW 2 - start the SENDER (CLEAN transmission, nothing corrupted):
+Step 11. VS Code terminal 2 - start the SENDER (CLEAN transmission, nothing corrupted):
 
     java Hamming_Sender
 
@@ -184,7 +195,7 @@ Step 11. WINDOW 2 - start the SENDER (CLEAN transmission, nothing corrupted):
 
     0
 
-   You should see in Window 2:
+   You should see in VS Code terminal 2:
         ===== HAMMING SENDER (peer to peer) =====
         Enter text to send (ASCII): Hi
         Character 'H'  ASCII 72  7-bit 1001000  Hamming code 00110010000
@@ -194,7 +205,7 @@ Step 11. WINDOW 2 - start the SENDER (CLEAN transmission, nothing corrupted):
         Sent code word 2: 01101011001
         All code words sent. Connection closed.
 
-   Window 1 (receiver) now shows:
+   VS Code terminal 1 (receiver) now shows:
         Sender connected: /127.0.0.1
 
         --- Code word 1 ---
@@ -216,11 +227,11 @@ Step 11. WINDOW 2 - start the SENDER (CLEAN transmission, nothing corrupted):
    The receiver ends by itself (it serves one sender per run), so its prompt returns.
 
 Step 12. SECOND RUN WITH A CORRUPTED BIT (Wireshark keeps capturing, do not stop it).
-   Window 1: start the receiver again FIRST:
+   VS Code terminal 1: start the receiver again FIRST:
 
     java Hamming_Receiver
 
-   Window 2: start the sender, then type  Hi  Enter,  2  Enter (character number 2 = 'i'),
+   VS Code terminal 2: start the sender, then type  Hi  Enter,  2  Enter (character number 2 = 'i'),
    7  Enter (bit position 7):
 
     java Hamming_Sender
@@ -229,7 +240,7 @@ Step 12. SECOND RUN WITH A CORRUPTED BIT (Wireshark keeps capturing, do not stop
     2
     7
 
-   You should see in Window 2:
+   You should see in VS Code terminal 2:
         Enter text to send (ASCII): Hi
         Character 'H'  ASCII 72  7-bit 1001000  Hamming code 00110010000
         Character 'i'  ASCII 105  7-bit 1101001  Hamming code 01101011001
@@ -240,7 +251,7 @@ Step 12. SECOND RUN WITH A CORRUPTED BIT (Wireshark keeps capturing, do not stop
         Sent code word 2: 01101001001
         All code words sent. Connection closed.
 
-   Window 1 (receiver):
+   VS Code terminal 1 (receiver):
         --- Code word 1 ---
         Received code word : 00110010000
         Syndrome           : 0  -> No error detected.
@@ -318,7 +329,7 @@ Step 17. OR USE THE READY FILE. If you cannot capture (for example no Npcap), op
    ready file instead: Wireshark -> File -> Open -> pick Experiment_3_capture.pcapng from
    this folder -> Open. Then continue from Step 14 (filters).
 
-Step 18. (optional, command line, no mouse) read the ready capture in PowerShell:
+Step 18. (optional, command line, no mouse) read the ready capture in the VS Code terminal:
 
     & "C:\Program Files\Wireshark\tshark.exe" -r Experiment_3_capture.pcapng -T fields -e frame.number -e frame.len -e tcp.srcport -e tcp.dstport -e tcp.flags.str -e tcp.len
     & "C:\Program Files\Wireshark\tshark.exe" -r Experiment_3_capture.pcapng -z "follow,tcp,ascii,0" -q
@@ -377,7 +388,7 @@ handshake, one data frame with its bytes, and Follow TCP Stream.
 -------------------------------------------------------------------------------------
  - 'g++' is not recognized -> try the full path:
        C:\MinGW\bin\g++.exe HammingCode.cpp -o HammingCode.exe
- - 'HammingCode.exe' is not recognized -> in PowerShell write the .\ :
+ - 'HammingCode.exe' is not recognized -> in the VS Code (PowerShell) terminal write the .\ :
        .\HammingCode.exe
  - "Permission denied" while linking -> the old .exe is still running; close it.
  - "Only 4-bit or 7-bit binary data is allowed!" -> you typed a different number of bits,
@@ -387,16 +398,16 @@ handshake, one data frame with its bytes, and Follow TCP Stream.
  - "Error position outside the received code" -> more than one bit was wrong; Hamming can
    fix only a single bit.
  - 'javac' or 'java' is not recognized -> the JDK is not installed or not in PATH; open a
-   new PowerShell window after installing it, check with  javac -version.
+   new VS Code terminal (or restart VS Code) after installing it, check with  javac -version.
  - Sender prints "Cannot connect. Start Hamming_Receiver first." -> the receiver is not
-   running yet. Start java Hamming_Receiver in Window 1, wait for "listening", then start
+   running yet. Start java Hamming_Receiver in VS Code terminal 1, wait for "listening", then start
    the sender.
  - Receiver prints "Address already in use" / "Error: Address already in use: bind" -> an
-   old receiver is still running on port 6003. Close the old window (Ctrl+C in it) and run
+   old receiver is still running on port 6003. Stop the old receiver (Ctrl+C in its terminal) and run
    it again.
  - "Error: Could not find or load main class Hamming_Sender" -> you are not inside the
    Experiment_3 folder, or you did not compile (run javac again).
- - The receiver window stays silent after "listening" -> normal until the sender runs.
+ - The receiver terminal stays silent after "listening" -> normal until the sender runs.
  - Wireshark shows no packets -> you captured on Wi-Fi/Ethernet instead of "Adapter for
    loopback traffic capture", or the filter has the wrong port (use 6003). If the loopback
    adapter is missing in the list, Npcap was installed without loopback support (re-run the

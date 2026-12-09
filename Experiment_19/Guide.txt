@@ -25,11 +25,18 @@ Tools (check each one):
   - JDK.        Check:  javac -version     You should see: javac 23 (any version is fine)
   - Wireshark + Npcap (tick "Support loopback" at install). Start Menu > Wireshark shows
     an adapter list containing "Adapter for loopback traffic capture".
-  - THREE PowerShell windows, all inside the folder. Open each one: open the folder in
-    File Explorer, click the address bar, type  powershell  and press Enter (three times).
-    Or in each:
-        cd "C:\path\to\Experiment_19"
-    The prompt must end with  ...\Experiment_19>
+  - VS Code (do ALL the Java work there, not in loose PowerShell windows). Start VS Code >
+    File > Open Folder... > pick the folder Experiment_19 > Select Folder. The source files appear
+    in the Explorer on the left. Open the built-in terminal with Terminal > New Terminal
+    (shortcut Ctrl+`). It opens already inside the folder; the prompt ends with
+    ...\Experiment_19>   (Fallback only: if it is in another folder, type, keeping the quotes:
+    cd "C:\path\to\Experiment_19" ).
+    You need THREE terminals: click the + (New Terminal) icon at the top right of the terminal
+    panel twice more (each opens inside the folder). The terminal tabs are listed on the
+    right side of the panel; to switch, click the tab name.
+    The VS Code terminal is a PowerShell terminal, so every command in this guide works
+    unchanged. Do not use the editor's Run button: the programs must run at once and need
+    typed input in the terminal, so always use the  javac  and  java  commands shown below.
   - Nothing else may be using UDP port 5001.
 Files in this folder:
   Server.java                    the chat server (UDP port 5001)
@@ -37,9 +44,9 @@ Files in this folder:
   Experiment_19_capture.pcapng   READY Wireshark capture (12 packets) - File > Open it
   Question.txt                   the question
   Guide.txt                      this file
-No data files are needed (text chat). Window plan:
-  Window 1 = SERVER      Window 2 = CLIENT "Alice"      Window 3 = CLIENT "Bob"
-  plus Wireshark (a fourth window). Arrange them so that you can see all four.
+No data files are needed (text chat). VS Code terminal plan:
+  VS Code terminal 1 = SERVER   VS Code terminal 2 = CLIENT "Alice"   VS Code terminal 3 = CLIENT "Bob"
+  plus Wireshark (a separate window). Keep VS Code and Wireshark where you can see both.
 
 RULE OF THUMB FOR EVERY CAPTURE: 1) START capture  2) RUN the programs  3) STOP capture
 4) type a DISPLAY filter + Enter  5) click ONE packet and expand it. A display filter only
@@ -50,11 +57,11 @@ hides packets; if you started the capture too late, run the chat again.
 --------------------------------------------------------------------------------
 PART A - ON ONE PC (loopback 127.0.0.1)
 
-Step 1.  PowerShell window 1: check you are in the folder:
+Step 1.  VS Code terminal 1 (Terminal > New Terminal, Ctrl+`): check you are in the folder:
     dir
          You should see Server.java, Client.java, Guide.txt ...
 
-Step 2.  PowerShell window 1: compile both files (one time):
+Step 2.  VS Code terminal 1: compile both files (one time):
     javac *.java
          Press Enter. Nothing is printed when it works. Server.class and Client.class
          appear.
@@ -70,14 +77,14 @@ Step 4.  Wireshark: click the green bar ("Apply a display filter") and type
     udp.port == 5001
          Press Enter (the bar is green when valid).
 
-Step 5.  PowerShell window 1: START THE SERVER FIRST.
+Step 5.  VS Code terminal 1: START THE SERVER FIRST.
     java Server
          You should see:
     UDP Chat Server started on port 5001
     Waiting for clients...
-         Leave this window open. It prints one line for every event from now on.
+         Leave this terminal open. It prints one line for every event from now on.
 
-Step 6.  PowerShell window 2 (inside the folder): start the first client.
+Step 6.  VS Code terminal 2 (click the + icon; inside the folder): start the first client.
     java Client
          It asks:  Enter client name:  Type this and press Enter:
     Alice
@@ -87,10 +94,10 @@ Step 6.  PowerShell window 2 (inside the folder): start the first client.
     You: Connected to UDP chat as Alice
     You:
          ("Connected ..." is printed because the server answered WELCOME|Alice.) The server
-         window now shows:
+         terminal now shows:
     Alice joined the chat.
 
-Step 7.  PowerShell window 3 (inside the folder): start the second client.
+Step 7.  VS Code terminal 3 (click the + icon again; inside the folder): start the second client.
     java Client
          At "Enter client name:" type:
     Bob
@@ -98,38 +105,38 @@ Step 7.  PowerShell window 3 (inside the folder): start the second client.
     Bob joined the chat.
          (The clients must be started AFTER the server - the HELLO is sent only once.)
 
-Step 8.  Click window 2 (Alice), after the "You:" prompt type:
+Step 8.  Click the tab of VS Code terminal 2 (Alice), after the "You:" prompt type:
     Hello Bob
-         Press Enter. Bob's window (window 3) immediately shows:
+         Press Enter. Bob's terminal (VS Code terminal 3) immediately shows:
     [Alice]: Hello Bob
     You:
          The server shows:  Alice: Hello Bob
 
-Step 9.  Click window 3 (Bob) and type:
+Step 9.  Click the tab of VS Code terminal 3 (Bob) and type:
     Hi Alice
-         Press Enter. Alice's window shows:
+         Press Enter. Alice's terminal shows:
     [Bob]: Hi Alice
     You:
          The server shows:  Bob: Hi Alice
 
-Step 10. In Alice's window type:
+Step 10. In Alice's terminal type:
     How are you?
-         Press Enter. Bob's window shows  [Alice]: How are you?  and the server shows
+         Press Enter. Bob's terminal shows  [Alice]: How are you?  and the server shows
          Alice: How are you?   (The extra "You:" prompts can look mixed up when a message
          arrives while you are typing - only the display; keep typing.)
-         Optional: a third client (window 4, name Carol) - every message is forwarded to
+         Optional: a third client (VS Code terminal 4, name Carol) - every message is forwarded to
          all other clients.
 
-Step 11. LEAVE. In Alice's window type  exit  and Enter, then in Bob's window  exit  and
+Step 11. LEAVE. In Alice's terminal type  exit  and Enter, then in Bob's terminal  exit  and
          Enter. Both clients end. The server prints:
     Alice left the chat.
     Bob left the chat.
 
 Step 12. Wireshark: click the red Stop square. File > Save As > file name
-         Experiment_19_mine.pcapng > Save. Then stop the server: click window 1 and press
+         Experiment_19_mine.pcapng > Save. Then stop the server: click the tab of VS Code terminal 1 and press
          Ctrl+C (the server never ends by itself).
 
-Real output of the server window in our run:
+Real output of the server terminal in our run:
     UDP Chat Server started on port 5001
     Waiting for clients...
     Alice joined the chat.
@@ -204,7 +211,8 @@ Step 18. PC-1 (server PC): find its address.
 Step 19. PC-2: check that PC-1 is reachable:
     ping <SERVER-IP>
          You should see replies. (Timeout = different network or firewall.)
-Step 20. PC-1: copy the folder, open PowerShell in it, compile and start the server:
+Step 20. PC-1: copy the folder, open it in VS Code (File > Open Folder), open a terminal
+         (Ctrl+`), compile and start the server:
     javac *.java
     java Server
          When Windows Defender Firewall asks "Allow Java to communicate...", tick Private
@@ -213,14 +221,15 @@ Step 20. PC-1: copy the folder, open PowerShell in it, compile and start the ser
     netsh advfirewall firewall add rule name="Exp19" dir=in action=allow protocol=UDP localport=5001
          and remove it after the demo with
     netsh advfirewall firewall delete rule name="Exp19"  )
-Step 21. PC-2: copy the folder. Open Client.java in Notepad and change the line
+Step 21. PC-2: copy the folder and open it in VS Code. Click Client.java in the Explorer (it
+         opens in the editor), click this line and change it:
     private static final String HOST = "127.0.0.1";
          so that the text between the quotes is <SERVER-IP>, e.g.
     private static final String HOST = "192.168.88.50";
-         Save (Ctrl+S). Then in PowerShell in that folder:
+         Save (Ctrl+S). Then in a VS Code terminal in that folder (Terminal > New Terminal):
     javac Client.java
     java Client
-         Enter a name (Alice). Open a second PowerShell on PC-2 (or use PC-3 with the same
+         Enter a name (Alice). Open a second VS Code terminal on PC-2 (+ icon) (or use PC-3 with the same
          edited file) and start  java Client  with the name Bob.
 Step 22. Wireshark on PC-1 (or PC-2): double-click the REAL adapter (Wi-Fi or Ethernet) -
          NOT loopback. Display filter:
@@ -239,7 +248,7 @@ Step 23. Clean up: del *.class if the teacher wants a clean folder, and restore 
 Tick these:
   [ ] Server prints "UDP Chat Server started on port 5001", "Alice joined the chat.",
       "Bob joined the chat.".
-  [ ] Bob's window shows  [Alice]: Hello Bob  and Alice's shows  [Bob]: Hi Alice.
+  [ ] Bob's terminal shows  [Alice]: Hello Bob  and Alice's shows  [Bob]: Hi Alice.
   [ ] Server prints each message and "Alice left the chat." / "Bob left the chat.".
   [ ] Wireshark (udp.port == 5001) shows 12 datagrams: HELLO/WELCOME x2, chat messages as
       pairs (client -> server, server -> other client), EXIT x2.
@@ -252,13 +261,13 @@ udp.port == 5001, one expanded packet (UDP header), the Follow UDP Stream window
 5. COMMON ERRORS AND FIXES
 --------------------------------------------------------------------------------
  * 'javac' is not recognized...   JDK is not installed / not on PATH. Install a JDK and
-   open a NEW PowerShell window. Check with javac -version.
+   close and reopen VS Code (so it sees the new PATH), open a new terminal. Check with javac -version.
  * Error: Could not find or load main class Server (or Client)
    You are not in the folder or did not compile. Run Step 1 and Step 2 again.
    Type   java Server   (no .java, no .class).
  * Server: java.net.BindException: Address already in use: Cannot bind
    An old Server (or another program) already uses UDP port 5001. Press Ctrl+C in the
-   old server window, or end java.exe in Task Manager, then start again.
+   old server terminal, or end java.exe in Task Manager, then start again.
  * Typed a message but the other client sees nothing:
    - The sender never joined (server ignores MSG from unknown clients). The client
      must be started AFTER the server, because the HELLO at start-up is sent only once.
@@ -287,7 +296,7 @@ udp.port == 5001, one expanded packet (UDP header), the Follow UDP Stream window
 --------------------------------------------------------------------------------
 THE PICTURE OF THE WHOLE SYSTEM
 
-        Alice (Window 2)                 SERVER (Window 1)                 Bob (Window 3)
+        Alice (terminal 2)               SERVER (terminal 1)               Bob (terminal 3)
         UDP port 58933 (random)          UDP port 5001 (fixed)             UDP port 58934 (random)
      +------------------+          +--------------------------+         +------------------+
      | main thread:     | datagram | main loop: receive();    | datagram| main thread:     |
@@ -356,7 +365,7 @@ HOW THE CLIENT WORKS (Client.java)
   * First action: send HELLO|<name>. Typing "exit" sends EXIT|<name> and ends.
 
 WHAT THE OUTPUT MEANS
-  "[Alice]: Hello Bob" in Bob's window = the server received Alice's datagram and
+  "[Alice]: Hello Bob" in Bob's terminal = the server received Alice's datagram and
   forwarded it to Bob's address. The server's line "Alice: Hello Bob" = it received it.
 
 WHAT THE WIRESHARK PICTURE MEANS

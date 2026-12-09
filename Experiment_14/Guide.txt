@@ -29,10 +29,17 @@ Tools (check each one):
                        Npcap must have been installed WITH "Support loopback traffic",
                        otherwise "Adapter for loopback traffic capture" is missing.
   - curl and nslookup (built into Windows 10/11).  Check:  curl.exe --version
-  - A terminal: PowerShell. Open it INSIDE the folder: open the folder in File Explorer,
-    click the address bar, type  powershell  and press Enter.  Or from anywhere:
-        cd "C:\path\to\Experiment_14"
-    The prompt must end with  ...\Experiment_14>
+  - VS Code (do ALL the Java work and the typed commands there, not in loose PowerShell
+    windows). Start VS Code > File > Open Folder... > pick the folder Experiment_14 > Select Folder.
+    The source files appear in the Explorer on the left. Open the built-in terminal with
+    Terminal > New Terminal (shortcut Ctrl+`). It opens already inside the folder; the prompt
+    ends with  ...\Experiment_14>   (Fallback only: if it is in another folder, type, keeping the
+    quotes:  cd "C:\path\to\Experiment_14" ).
+    More terminals: click the + (New Terminal) icon at the top right of the terminal panel.
+    The terminal tabs are listed on the right side of the panel; to switch, click the tab name.
+    The VS Code terminal is a PowerShell terminal, so every command in this guide works
+    unchanged. Do not use the editor's Run button: the programs must run at once, so always
+    use the  javac  and  java  commands shown below.
   - For part C (wired): a LAN cable from the PC to the switch/router (turn Wi-Fi OFF if
     you want the Ethernet adapter to carry all traffic).
 
@@ -60,12 +67,12 @@ PART A - LOOPBACK (TrafficServer + TrafficClient, TCP and UDP on one PC)
 Why loopback? Server and client run on the same PC (127.0.0.1); the packets never leave
 the PC, so the Wi-Fi/Ethernet adapters would show NOTHING. Wireshark has a special adapter.
 
-Step 1.  PowerShell window 1: open it inside the folder (see section 2) and check you are
-         in the right place:
+Step 1.  VS Code: File > Open Folder > pick Experiment_14, then Terminal > New Terminal (Ctrl+`).
+         This is VS Code terminal 1 (see section 2). Check you are in the right place:
     dir
          You should see TrafficServer.java, TrafficClient.java, Guide.txt ...
 
-Step 2.  PowerShell window 1: compile both programs.
+Step 2.  VS Code terminal 1: compile both programs.
     javac *.java
          Press Enter. You should see NOTHING and the prompt returns (silence = success).
          TrafficServer.class and TrafficClient.class now exist.
@@ -81,7 +88,7 @@ Step 4.  Wireshark: click in the green bar at the top ("Apply a display filter")
     tcp.port == 65432 || udp.port == 65433
          Press Enter. The bar turns green when valid (red = typo; use two = signs).
 
-Step 5.  PowerShell window 1: start the SERVER first.
+Step 5.  VS Code terminal 1: start the SERVER first.
     java TrafficServer
          Press Enter. You should see:
     [Server] Initializing background listener sockets...
@@ -89,15 +96,16 @@ Step 5.  PowerShell window 1: start the SERVER first.
     [Server] UDP Socket bound to port 65433. Awaiting datagram...
          The cursor stays there: correct, it is waiting for the client.
 
-Step 6.  PowerShell window 2 (open a second PowerShell in the same folder; in VS Code click
-         the + next to the terminal tab). Start the CLIENT.
+Step 6.  VS Code terminal 2 (click the + (New Terminal) icon at the top right of the terminal
+         panel; it opens in the same folder; tabs are listed on the right of the panel).
+         Start the CLIENT.
     java TrafficClient
          Press Enter. You should see:
     [Client] Initializing packet generation sequence...
     [Client] Establishing connection stream to port 65432
     [Client] Dispatching datagram envelope to port 65433
     [Client] Traffic generation pipeline completed execution.
-         and window 1 shows:
+         and VS Code terminal 1 shows:
     [Server] TCP transaction completed successfully.
     [Server] UDP packet received cleanly.
          Both programs end by themselves (if one hangs press Ctrl+C). The client waits
@@ -151,7 +159,7 @@ Step 11. Wireshark: try each small filter, one at a time (type, Enter, look, nex
 PART B - WIRELESS (Wi-Fi adapter): ping, curl, nslookup. Here the REAL Ethernet II header
 (MAC addresses) is visible. Wireshark shows Wi-Fi frames as "Ethernet II" too.
 
-Step 12. PowerShell window 1: find your default gateway (the router).
+Step 12. VS Code terminal 1: find your default gateway (the router).
     ipconfig
          Press Enter. Under "Wireless LAN adapter Wi-Fi" read:
     IPv4 Address. . . . . . . . . . . : 192.168.88.136
@@ -167,7 +175,7 @@ Step 14. Wireshark: type this display filter and press Enter:
     icmp || tcp.port == 80 || dns || arp
          (Wi-Fi carries lots of background traffic; this keeps only our experiment.)
 
-Step 15. PowerShell window 1: type the commands ONE BY ONE, press Enter after each, wait
+Step 15. VS Code terminal 1: type the commands ONE BY ONE, press Enter after each, wait
          for it to finish:
     ping <GATEWAY>
          Expected: four lines  Reply from 192.168.88.1: bytes=32 time=3ms TTL=64  and
@@ -276,7 +284,7 @@ Step 20. HOW TO READ EVERY HEADER FIELD (the middle pane, top to bottom). Click 
 PART C - WIRED (Ethernet adapter): the SAME commands and filters, different adapter.
 
 Step 21. Plug the LAN cable into the PC and the switch/router. (Turn Wi-Fi off to keep the
-         capture clean: taskbar network icon > Wi-Fi button.) PowerShell window 1:
+         capture clean: taskbar network icon > Wi-Fi button.) VS Code terminal 1:
     ipconfig
          Under "Ethernet adapter Ethernet" read IPv4 Address and Default Gateway (call it
          <GATEWAY-ETH>). "Media disconnected" = cable not plugged in / adapter disabled.
@@ -289,7 +297,7 @@ Step 23. Wireshark filter bar:
     icmp || tcp.port == 80 || dns || arp
          Press Enter.
 
-Step 24. PowerShell window 1: run the same small commands, one at a time:
+Step 24. VS Code terminal 1: run the same small commands, one at a time:
     ping <GATEWAY-ETH>
     ping -n 2 8.8.8.8
     curl.exe http://example.com
@@ -312,9 +320,10 @@ PART D - PEER TO PEER (two PCs, optional: the programs across a real network)
 Step 26. PC-1 (server): note its IP with ipconfig (e.g. 192.168.88.50). Start
     java TrafficServer
          If Windows Defender Firewall asks, tick "Private networks" > Allow access.
-Step 27. PC-2 (client): open TrafficClient.java in Notepad, change the line
+Step 27. PC-2 (client): open the folder in VS Code, click TrafficClient.java in the Explorer
+         (it opens in the editor), click this line and change it:
     private static final String TARGET_HOST = "127.0.0.1"; // Loopback Target IP
-         so that it contains PC-1's IP in the quotes (e.g. "192.168.88.50"), save, then
+         so that it contains PC-1's IP in the quotes (e.g. "192.168.88.50"), save (Ctrl+S), then
     javac TrafficClient.java
     java TrafficClient
          Capture on PC-1 (or PC-2) with the Wi-Fi/Ethernet adapter (NOT loopback) and
@@ -345,13 +354,13 @@ protocol (Ethernet, IP, TCP, UDP), the Follow TCP Stream text, the field arithme
 5. COMMON ERRORS AND FIXES
 --------------------------------------------------------------------------------
 - "javac is not recognized": JDK not installed or not on PATH. Install a JDK, close and
-  reopen the terminal.
+  reopen VS Code (so it sees the new PATH) and open a new terminal.
 - "Could not find or load main class TrafficServer": you are in the wrong folder (run cd
   to Experiment_14) or you forgot javac *.java. Type dir to confirm the .class files exist.
 - Client prints "Client Execution Failure: Connection refused": the server was not
   running yet. Start the server FIRST, wait until it prints "Awaiting", then the client.
 - Server prints "Address already in use": an old server is still running. Close that
-  window (Ctrl+C) and start again.
+  terminal (Ctrl+C) and start again.
 - No "Adapter for loopback traffic capture" in Wireshark: Npcap installed without loopback
   support. Reinstall Npcap from the Wireshark installer and tick "Support loopback traffic".
 - Wireshark list is empty after the run: capture was started AFTER the program, or the

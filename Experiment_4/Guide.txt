@@ -22,7 +22,7 @@ PLAN:
 
 2. WHAT YOU NEED (OPEN THESE FIRST)
 -------------------------------------------------------------------------------------
-Check each tool in PowerShell:
+Check each tool in the VS Code terminal (how to open it: see the end of this section):
 
     g++ --version       -> first line like:  g++ (MinGW.org GCC-6.3.0-1) 6.3.0
     javac -version      -> javac 17.0.x (any version is fine)
@@ -44,20 +44,30 @@ Files in this folder (Experiment_4):
 Both parts use the same division method, so results agree (data 100100, generator 1101 ->
 CRC 001 in both). Nothing else has to be created.
 
-How to open PowerShell INSIDE the folder: open the Experiment_4 folder in File Explorer
--> click the address bar -> type  powershell  -> press Enter. Or in any PowerShell window:
+How to work in VS Code (ALL Java and C++ work is done in VS Code, no loose PowerShell windows):
+open VS Code > File > Open Folder > pick the Experiment_4 folder. The source files (CRC.cpp, CRC_Sender.java, CRC_Receiver.java)
+appear in the left Explorer; click one to see its code. Open the built-in terminal with
+Terminal > New Terminal (shortcut Ctrl+`); it opens already inside the folder.
+The VS Code terminal is a PowerShell terminal, so all commands are unchanged.
+For Part B you need TWO terminals (call them VS Code terminal 1 and VS Code terminal 2):
+terminal 1 is the one you just opened; for terminal 2 click the + (New Terminal) icon at the
+top right of the terminal panel (or the Split Terminal icon next to it). The terminal tabs are
+listed on the right side of the panel; to go between them click the tab name.
+(The editor's Run button is NOT used for Java: the programs need typed input in the terminal
+and the receiver and sender must run at the same time.)
+Fallback only, if a terminal is not inside the folder:
 
     cd "C:\path\to\Experiment_4"
 
-(put your real folder path in the quotes). For Part B you need TWO PowerShell windows,
-both opened this way (call them Window 1 and Window 2).
+(put your real folder path in the quotes).
 
 
 3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
 -------------------------------------------------------------------------------------
 ------ PART A - C++ PROGRAM (CRC.cpp), no network, no Wireshark ------
 
-Step 1. PowerShell window 1 (inside Experiment_4). Compile:
+Step 1. VS Code terminal 1 (inside Experiment_4; open VS Code on the folder first, see
+   section 2; open CRC.cpp in the editor to show the code). Compile:
 
     g++ CRC.cpp -o CRC.exe
 
@@ -116,16 +126,17 @@ Step 6. More runs to show the examiner (each time start .\CRC.exe again):
 
 ------ PART B - PEER TO PEER OVER TCP (CRC_Sender + CRC_Receiver) ------
 
-Step 7. COMPILE. PowerShell window 1 (inside Experiment_4):
+Step 7. COMPILE. VS Code terminal 1 (inside Experiment_4):
 
     javac CRC_Sender.java CRC_Receiver.java
 
    You should see: nothing printed. CRC_Sender.class and CRC_Receiver.class appear in
    the folder. (javac *.java also works.)
 
-Step 8. OPEN THE SECOND WINDOW. Open a second PowerShell inside Experiment_4 (Explorer
-   address bar -> powershell -> Enter, or cd "C:\path\to\Experiment_4"). Window 1 will
-   run the receiver, Window 2 the sender.
+Step 8. OPEN THE SECOND TERMINAL. Open a second VS Code terminal: click the + (New Terminal)
+   icon at the top right of the terminal panel (it opens inside Experiment_4; fallback:
+   cd "C:\path\to\Experiment_4"). VS Code terminal 1 will run the receiver, VS Code
+   terminal 2 the sender.
 
 Step 9. START WIRESHARK FIRST (so that the handshake is recorded):
    a) Start menu -> Wireshark -> click it. The start screen lists the adapters.
@@ -140,7 +151,7 @@ Step 9. START WIRESHARK FIRST (so that the handshake is recorded):
       programs run on this PC, so ONLY the loopback adapter shows the packets.)
    d) The packet list opens and stays empty. Leave Wireshark open.
 
-Step 10. WINDOW 1 - start the RECEIVER FIRST (it must wait for the sender):
+Step 10. VS Code terminal 1 - start the RECEIVER FIRST (it must wait for the sender):
 
     java CRC_Receiver
 
@@ -148,7 +159,7 @@ Step 10. WINDOW 1 - start the RECEIVER FIRST (it must wait for the sender):
         ===== CRC RECEIVER (peer to peer) =====
         Receiver is listening on port 6004...
 
-Step 11. WINDOW 2 - start the SENDER (CLEAN transmission):
+Step 11. VS Code terminal 2 - start the SENDER (CLEAN transmission):
 
     java CRC_Sender
 
@@ -159,7 +170,7 @@ Step 11. WINDOW 2 - start the SENDER (CLEAN transmission):
     0
 
    (100100 = data bits; 1101 = generator, or just press Enter to take the default 1101;
-   0 = flip no bit.) You should see in Window 2:
+   0 = flip no bit.) You should see in VS Code terminal 2:
         ===== CRC SENDER (peer to peer) =====
         Enter binary data: 100100
         Enter binary generator (press Enter for 1101): 1101
@@ -172,7 +183,7 @@ Step 11. WINDOW 2 - start the SENDER (CLEAN transmission):
         Sent: 1101:100100001
         Message sent. Connection closed.
 
-   Window 1 (receiver) now shows:
+   VS Code terminal 1 (receiver) now shows:
         Sender connected: /127.0.0.1
 
         Received line    : 1101:100100001
@@ -186,11 +197,11 @@ Step 11. WINDOW 2 - start the SENDER (CLEAN transmission):
    The receiver ends by itself (it serves one sender per run), so its prompt returns.
 
 Step 12. SECOND RUN WITH A CORRUPTED BIT (Wireshark keeps capturing, do not stop it).
-   Window 1: start the receiver again FIRST:
+   VS Code terminal 1: start the receiver again FIRST:
 
     java CRC_Receiver
 
-   Window 2: start the sender and answer 100100, 1101, then 4 (flip bit 4):
+   VS Code terminal 2: start the sender and answer 100100, 1101, then 4 (flip bit 4):
 
     java CRC_Sender
 
@@ -198,7 +209,7 @@ Step 12. SECOND RUN WITH A CORRUPTED BIT (Wireshark keeps capturing, do not stop
     1101
     4
 
-   You should see in Window 2:
+   You should see in VS Code terminal 2:
         Original Data    : 100100
         Generator        : 1101
         CRC              : 001
@@ -208,7 +219,7 @@ Step 12. SECOND RUN WITH A CORRUPTED BIT (Wireshark keeps capturing, do not stop
         Sent: 1101:100000001
         Message sent. Connection closed.
 
-   Window 1 (receiver):
+   VS Code terminal 1 (receiver):
         Received line    : 1101:100000001
         Generator        : 1101
         Received message : 100000001
@@ -273,7 +284,7 @@ Step 17. OR USE THE READY FILE. If you cannot capture (for example no Npcap), op
    ready file: Wireshark -> File -> Open -> pick Experiment_4_capture.pcapng from this
    folder -> Open. Then continue from Step 14 (filters).
 
-Step 18. (optional, command line, no mouse) read the ready capture in PowerShell:
+Step 18. (optional, command line, no mouse) read the ready capture in the VS Code terminal:
 
     & "C:\Program Files\Wireshark\tshark.exe" -r Experiment_4_capture.pcapng -T fields -e frame.number -e frame.len -e tcp.srcport -e tcp.dstport -e tcp.flags.str -e tcp.len
     & "C:\Program Files\Wireshark\tshark.exe" -r Experiment_4_capture.pcapng -z "follow,tcp,ascii,0" -q
@@ -328,7 +339,7 @@ handshake, the data frame with its bytes, and Follow TCP Stream.
 -------------------------------------------------------------------------------------
  - 'g++' is not recognized -> use the full path:
        C:\MinGW\bin\g++.exe CRC.cpp -o CRC.exe
- - 'CRC.exe' is not recognized -> in PowerShell write the .\ :
+ - 'CRC.exe' is not recognized -> in the VS Code (PowerShell) terminal write the .\ :
        .\CRC.exe
  - "Permission denied" when compiling -> CRC.exe is still running; close it first.
  - "Invalid binary data or generator!" -> use only 0 and 1; the generator must begin with 1
@@ -339,14 +350,14 @@ handshake, the data frame with its bytes, and Follow TCP Stream.
    whole Transmitted Data (data + CRC), not only the data.
  - The program only DETECTS errors; it does not fix them (see section 6).
  - 'javac' or 'java' is not recognized -> the JDK is not installed or not in PATH; open a
-   new PowerShell window after installing it, check with  javac -version.
+   new VS Code terminal (or restart VS Code) after installing it, check with  javac -version.
  - Sender prints "Cannot connect. Start CRC_Receiver first." -> the receiver is not running
-   yet. Start java CRC_Receiver in Window 1, wait for "listening", then start the sender.
+   yet. Start java CRC_Receiver in VS Code terminal 1, wait for "listening", then start the sender.
  - "Address already in use" in the receiver -> an old receiver is still running on port
-   6004. Close the old window (Ctrl+C in it) and run it again.
+   6004. Stop the old receiver (Ctrl+C in its terminal) and run it again.
  - "Error: Could not find or load main class CRC_Sender" -> you are not inside the
    Experiment_4 folder, or you did not compile (run javac again).
- - The receiver window stays silent after "listening" -> normal until the sender runs.
+ - The receiver terminal stays silent after "listening" -> normal until the sender runs.
  - Sender prints "Invalid binary data or generator!" -> only 0/1, generator starts with 1
    and has at least 2 bits.
  - Wireshark shows no packets -> you captured on Wi-Fi/Ethernet instead of "Adapter for

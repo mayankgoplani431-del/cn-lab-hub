@@ -7,16 +7,18 @@ To implement client-server communication using UDP sockets to transfer text, scr
 
 HOW TO RUN
 ----------
-Open TWO terminal windows (PowerShell or Command Prompt). In BOTH, go to this folder:
-    cd "<path to>\CN_Final_Submission\Experiment_13"
+In VS Code: File > Open Folder > pick Experiment_13. Open the built-in terminal (Terminal > New Terminal,
+Ctrl+`): it opens already inside the folder and is a PowerShell terminal. Click the + icon at the top
+right of the terminal panel for a second terminal (switch by clicking the tab names).
+(Fallback: cd "<path to>\CN_Final_Submission\Experiment_13")
 
-Step 1 - compile once (any one window):
+Step 1 - compile once (in either terminal):
     javac *.java
 
-Step 2 - Window 1: start the SERVER FIRST (it must be running before the CLIENT):
+Step 2 - VS Code terminal 1: start the SERVER FIRST (it must be running before the CLIENT):
     java ServerUDP
 
-Step 3 - Window 2: start the CLIENT:
+Step 3 - VS Code terminal 2: start the CLIENT:
     java ClientUDP
 
 The four real sample files (sample_script.py, sample_text.txt, sample_audio.wav, sample_video.mp4) are already in this folder (the server looks for files here).

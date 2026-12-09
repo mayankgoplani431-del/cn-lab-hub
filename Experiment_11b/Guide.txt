@@ -34,17 +34,19 @@ How each phrase of the requirement is covered in this guide:
 
 TOOLS (check each one now):
   1. Java JDK (needs BOTH javac to compile and java to run).
-     Check, in PowerShell:
+     Check, in the VS Code terminal (opened as described under HOW TO OPEN THE FOLDER AND THE TERMINAL IN VS CODE below):
     java -version
     javac -version
      Expected: two lines giving a version number (for example  java version "17..."  and  javac 17...).
-     If 'javac' is not recognized, install a JDK and open a NEW PowerShell window.
+     If 'javac' is not recognized, install a JDK, then close VS Code completely and open it again (and open a new terminal) so that it sees the new PATH.
   2. Wireshark (with Npcap, which gives the loopback adapter).
      Check: Start menu > type Wireshark > Enter. The home screen must list adapters, among them
         Adapter for loopback traffic capture   (for one-PC tests)   and   Wi-Fi  and/or  Ethernet   (for two-PC tests).
      (Menu Help > About Wireshark shows the version.)
   3. For the two-PC part only: a second PC with Java and Wireshark (or at least Java), on the same Wi-Fi network,
      the same mobile hotspot, or the same Ethernet switch/cable. Check on each PC with  ipconfig  (Part B, FIND THE IP ADDRESS).
+  4. Visual Studio Code (VS Code). All Java work (editing, javac, java) is done inside VS Code, with its built-in terminal.
+     Wireshark stays a separate program/window.
 
 FILES IN THIS FOLDER (Experiment_11b):
   ServerTCP.java                   server, start it FIRST: receives 'sin 30', calculates, sends the answer
@@ -53,13 +55,21 @@ FILES IN THIS FOLDER (Experiment_11b):
   Experiment_11b_capture.pcapng    ready-made Wireshark capture (21 packets) of this program
   Guide.txt                        this file
 
-HOW TO OPEN POWERSHELL INSIDE THE FOLDER:
-  Method 1 (fastest): open the folder in File Explorer, click once in the address bar (the path at the top),
-     type   powershell   and press Enter. A blue PowerShell window opens already inside the folder.
-  Method 2: Start > type PowerShell > Enter, then type (keep the quotes, they matter when the path has spaces):
+HOW TO OPEN THE FOLDER AND THE TERMINAL IN VS CODE (all Java work is done in VS Code):
+  1. Open VS Code. Click File > Open Folder... and pick the folder Experiment_11b (click Select Folder; if VS Code asks
+     whether you trust the authors, click Yes). The source files (ServerTCP.java, ClientTCP.java, ...) now appear in the
+     Explorer on the left.
+  2. Open the built-in terminal: Terminal > New Terminal (shortcut Ctrl+` , the key above Tab). It opens at the bottom
+     already inside the folder. The prompt must end with  ...\Experiment_11b>
+  3. The VS Code terminal is a PowerShell terminal, so every command in this guide is typed exactly as written.
+  You need TWO terminals: VS Code terminal 1 = SERVER, VS Code terminal 2 = CLIENT. The first terminal is the one you
+  just opened. For the second terminal click the + (New Terminal) icon at the top right of the terminal panel.
+  The open terminals are listed as tabs on the right side of the panel; to switch, click the tab name.
+  Do NOT use the editor Run button (triangle): the server and the client must run at the same time and need typed
+  input in the terminal, so we always type  javac  and  java  commands in the terminals.
+  Fallback only (if a terminal is not inside the folder): type this (keep the quotes, they matter when the path has spaces):
     cd "C:\path\to\Experiment_11b"
-     (use the real path of the folder on your PC). The prompt must end with  ...\Experiment_11b>
-  You need TWO PowerShell windows: window 1 = SERVER, window 2 = CLIENT. Repeat the method for the second one.
+     (use the real path of the folder on your PC).
   Port used by all programs of experiments 10a, 10b, 11a, 11b: 3333. Run only ONE of these servers at a time.
 
 3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
@@ -67,17 +77,18 @@ HOW TO OPEN POWERSHELL INSIDE THE FOLDER:
 
 PART A - ONE PC (server and client on the same computer, address 127.0.0.1 'loopback'; Steps 1 to 17)
 
-Step 1. Open PowerShell inside the folder (window 1).
-  WHERE: File Explorer
-  Open the folder Experiment_11b, click in the address bar, type  powershell  and press Enter.
-  (Or Start > PowerShell, then:)
+Step 1. Open the folder in VS Code and open terminal 1.
+  WHERE: VS Code
+  Open VS Code, click File > Open Folder..., pick the folder Experiment_11b and click Select Folder. The source files appear
+  in the Explorer on the left. Then click Terminal > New Terminal (shortcut Ctrl+` ). The terminal opens at the
+  bottom, already inside the folder. (Fallback only, if it is not inside the folder, type:)
 
     cd "C:\path\to\Experiment_11b"
 
   Press Enter. You should see: a prompt ending with ...\Experiment_11b>
 
 Step 2. Check Java.
-  WHERE: PowerShell window 1
+  WHERE: VS Code terminal 1
   Type these two lines, one at a time, pressing Enter after each:
 
     java -version
@@ -86,7 +97,7 @@ Step 2. Check Java.
   You should see: a version number for each (for example  java version "17..."  and  javac 17...).
 
 Step 3. Compile the two programs (once).
-  WHERE: PowerShell window 1
+  WHERE: VS Code terminal 1
   Type:
 
     javac *.java
@@ -107,8 +118,8 @@ Step 4. START WIRESHARK FIRST (capture before running the programs).
   4. The packet list starts to fill (maybe empty). The blue shark-fin button at the top left is now grey and the
      red square (Stop) is active = capture is RUNNING. Leave Wireshark open and go on.
 
-Step 5. Start the SERVER (first window).
-  WHERE: PowerShell window 1 (this window is the SERVER)
+Step 5. Start the SERVER (first terminal).
+  WHERE: VS Code terminal 1 (this terminal is the SERVER)
   Type:
 
     java ServerTCP
@@ -121,19 +132,18 @@ Step 5. Start the SERVER (first window).
     Server listening on port 3333...
     Waiting for client connection...
 
-  The cursor waits. Leave this window open.
+  The cursor waits. Leave this terminal open.
 
-Step 6. Open a SECOND PowerShell window, go to the same folder, start the CLIENT.
-  WHERE: a NEW PowerShell window 2 (this window is the CLIENT)
+Step 6. Open a SECOND VS Code terminal in the same folder and start the CLIENT.
+  WHERE: VS Code terminal 2 (this terminal is the CLIENT)
+  Click the + (New Terminal) icon at the top right of the terminal panel. The new terminal opens already inside the
+  same folder; a second tab appears on the right side of the panel (click a tab name to switch).
+  (Fallback only, if it is not inside the folder: cd "C:\path\to\Experiment_11b")
   Type:
-
-    cd "C:\path\to\Experiment_11b"
-
-  then:
 
     java ClientTCP
 
-  You should see, in the client window:
+  You should see, in the client terminal:
 
     =================================================
           TRIGONOMETRIC CALCULATOR CLIENT (TCP)
@@ -148,10 +158,10 @@ Step 6. Open a SECOND PowerShell window, go to the same folder, start the CLIENT
 
     Enter Trig Request (e.g. 'sin 30'):
 
-  and in the server window:   Client connected from: /127.0.0.1
+  and in the server terminal:   Client connected from: /127.0.0.1
 
-Step 7. Type requests in the CLIENT window (press Enter after each).
-  WHERE: CLIENT window 2 (then look at SERVER window 1)
+Step 7. Type requests in the CLIENT terminal (press Enter after each).
+  WHERE: CLIENT terminal 2 (then look at SERVER terminal 1)
   Format: function  space  angle. The angle is in DEGREES unless you add the word rad.
   Type:
 
@@ -172,7 +182,7 @@ Step 7. Type requests in the CLIENT window (press Enter after each).
   CLIENT shows:   Server Result: 1
 
 Step 8. Optional: more requests (all really tested).
-  WHERE: CLIENT window 2 (optional)
+  WHERE: CLIENT terminal 2 (optional)
   NOTE: while the Wireshark capture is running these extra requests add more packets, so the packet counts in this
   guide (21 packets, 7 data packets) are only right if you SKIP this step or run it after you stopped the capture.
 
@@ -194,7 +204,7 @@ Step 8. Optional: more requests (all really tested).
     hello           -> Error: Invalid format. Use: <function> <angle> [deg/rad] ...
 
 Step 9. Finish.
-  WHERE: CLIENT window 2 (then look at SERVER window 1)
+  WHERE: CLIENT terminal 2 (then look at SERVER terminal 1)
   Type this and press Enter:
 
     stop
@@ -339,10 +349,11 @@ Step 18. CONNECT THE TWO PCs TO THE SAME NETWORK.
   Wireless: connect both PCs to the same Wi-Fi name (SSID). If the college Wi-Fi blocks PC-to-PC traffic ('client isolation'),
   turn on  Settings > Network & internet > Mobile hotspot  on PC-S (or on a phone) and join it from PC-C.
   Wired: plug both PCs into the same switch/router with Ethernet cables (or one cable between them).
-  Copy the folder Experiment_11b to both PCs (pen drive) so that each has the .java files.
+  Copy the folder Experiment_11b to both PCs (pen drive) so that each has the .java files. On each PC open the folder in VS Code
+  (File > Open Folder... > Experiment_11b) and open a terminal with Terminal > New Terminal, as in Section 2.
 
 Step 19. FIND THE IP ADDRESS OF THE SERVER PC (PC-S).
-  WHERE: PowerShell on PC-S
+  WHERE: VS Code terminal on PC-S
   Type:
 
     ipconfig
@@ -359,7 +370,7 @@ Step 19. FIND THE IP ADDRESS OF THE SERVER PC (PC-S).
   Both PCs must start with the same first three numbers (same network).
 
 Step 20. CHECK THAT PC-C CAN REACH PC-S.
-  WHERE: PowerShell on PC-C
+  WHERE: VS Code terminal on PC-C
   Type (use YOUR server IP):
 
     ping 192.168.1.23
@@ -368,12 +379,9 @@ Step 20. CHECK THAT PC-C CAN REACH PC-S.
   the PCs are not on the same network or the PC-S firewall blocks ping: fix the network first (see Section 5).
 
 Step 21. PUT THE SERVER IP INTO THE CLIENT PROGRAM (PC-C only).
-  WHERE: PC-C: File Explorer / PowerShell in the folder
-  The client has the server address written in the code. Open the file in Notepad:
-
-    notepad ClientTCP.java
-
-  Press Enter. In Notepad find this line (press Ctrl+F and search for  SERVER_IP ):
+  WHERE: PC-C: VS Code, with the folder Experiment_11b open (see Step 20)
+  The client has the server address written in the code. Open it in the VS Code editor: click ClientTCP.java in the
+  Explorer on the left. In the editor find this line (press Ctrl+F and search for  SERVER_IP ):
 
     final String SERVER_IP = "localhost";
 
@@ -381,14 +389,15 @@ Step 21. PUT THE SERVER IP INTO THE CLIENT PROGRAM (PC-C only).
 
     final String SERVER_IP = "192.168.1.23";
 
-  Save (Ctrl+S) and close Notepad. Then compile again on PC-C:
+  Click on that line in the editor, change the text between the quotes, then save with Ctrl+S (the dot on the file
+  tab disappears). Then compile again on PC-C in its VS Code terminal:
 
     javac *.java
 
   You should see: nothing, the prompt returns.
 
 Step 22. COMPILE ON THE SERVER PC (PC-S).
-  WHERE: PowerShell on PC-S inside the folder
+  WHERE: VS Code terminal on PC-S inside the folder
   Type:
 
     javac *.java
@@ -406,7 +415,7 @@ Step 23. START WIRESHARK ON PC-S (or on PC-C; one of them is enough).
   3. The red Stop square is active = capturing.
 
 Step 24. START THE SERVER ON PC-S.
-  WHERE: PowerShell on PC-S
+  WHERE: VS Code terminal on PC-S
   Type:
 
     java ServerTCP
@@ -419,20 +428,20 @@ Step 24. START THE SERVER ON PC-S.
   You should see the same server banner as in Part A.
 
 Step 25. START THE CLIENT ON PC-C AND TYPE THE SAME LINES AS IN PART A.
-  WHERE: PowerShell on PC-C
+  WHERE: VS Code terminal on PC-C
   Type:
 
     java ClientTCP
 
-  Press Enter. You should see the client banner with 'Connecting to server at 192.168.1.23:3333...' and 'Connected to server successfully!'; the server window shows 'Client connected from: /192.168.1.45'.
+  Press Enter. You should see the client banner with 'Connecting to server at 192.168.1.23:3333...' and 'Connected to server successfully!'; the server terminal shows 'Client connected from: /192.168.1.45'.
   Now type, in this order (pressing Enter after each):
 
-    CLIENT PC window:  sin 30   (Enter)   -> Server Result: 0.500000
-    CLIENT PC window:  cos 60   (Enter)   -> Server Result: 0.500000
-    CLIENT PC window:  tan 45   (Enter)   -> Server Result: 1
-    CLIENT PC window:  stop   (Enter)
+    CLIENT PC terminal:  sin 30   (Enter)   -> Server Result: 0.500000
+    CLIENT PC terminal:  cos 60   (Enter)   -> Server Result: 0.500000
+    CLIENT PC terminal:  tan 45   (Enter)   -> Server Result: 1
+    CLIENT PC terminal:  stop   (Enter)
 
-  You should see the same answers as in Part A. PC-S (server window) now prints 'Client connected from: /192.168.1.45' (the client's own IP).
+  You should see the same answers as in Part A. PC-S (server terminal) now prints 'Client connected from: /192.168.1.45' (the client's own IP).
 
 Step 26. STOP THE CAPTURE AND READ THE TWO-PC TRACE.
   WHERE: Wireshark on the capturing PC
@@ -463,8 +472,8 @@ Step 27. (OPTIONAL) WHY FIDDLER IS NOT USED.
   The requirement says 'Wireshark/Fiddler' = either tool; Wireshark is the right one for raw TCP.
 
 Step 28. CLEAN UP.
-  WHERE: PowerShell in the folder (both PCs)
-  Press Ctrl+C in any program that is still running. Put the client line back to the loopback address (Notepad again,
+  WHERE: VS Code terminal in the folder (both PCs)
+  Press Ctrl+C in any program that is still running. Put the client line back to the loopback address (in the VS Code editor again,
   restore the original text:   final String SERVER_IP = "localhost"; ) if you want to run Part A again, then:
 
     del *.class
@@ -478,8 +487,8 @@ Step 28. CLEAN UP.
 -------------------------------------------------------------------------------------
 
 TICK THESE (show them to the examiner):
-  [ ] Client window: Server Result: 0.500000 (sin 30), 0.500000 (cos 60), 1 (tan 45).
-  [ ] Server window: Received request from client: ... / Sending result to client: ... for each one, then the 'stop' lines.
+  [ ] Client terminal: Server Result: 0.500000 (sin 30), 0.500000 (cos 60), 1 (tan 45).
+  [ ] Server terminal: Received request from client: ... / Sending result to client: ... for each one, then the 'stop' lines.
   [ ] Optional extras work: cos 45 -> 0.707107, tan 60 -> 1.732051, sin 1.57 rad -> 1.000000, tan 90 -> Undefined ...
   [ ] Wireshark (loopback): tcp.port == 3333 shows 21 packets; tcp.len > 0 shows 7 (3 requests, 3 results, 1 stop).
   [ ] tcp.flags.syn == 1 shows 2, tcp.flags.fin == 1 shows 2; packet 4 Len 8 (00 06 + 'sin 30'), packet 6 Len 10 ('0.500000').
@@ -488,7 +497,7 @@ TICK THESE (show them to the examiner):
 
 FINAL OUTPUT (real output, verified by running it):
 
-  CLIENT window:
+  CLIENT terminal:
     Enter Trig Request (e.g. 'sin 30'): sin 30
     Server Result: 0.500000
 
@@ -503,7 +512,7 @@ FINAL OUTPUT (real output, verified by running it):
     Exiting trigonometric calculator client...
     Connection closed.
 
-  SERVER window:
+  SERVER terminal:
     Received request from client: sin 30
     Sending result to client: 0.500000
 
@@ -533,7 +542,7 @@ WHAT TO WRITE / SAY IN THE EXAM (observations):
 (symptom, then the cause and the exact fix)
 
  'javac' is not recognized ...
-     JDK not installed or not in PATH. Install a JDK, reopen PowerShell, javac -version.
+     JDK not installed or not in PATH. Install a JDK, close and reopen VS Code, javac -version.
 
  Error: Could not find or load main class ServerTCP
      Wrong folder or not compiled. Check with  dir  for ServerTCP.class, or run javac *.java.
@@ -774,7 +783,7 @@ WHAT TO WRITE / SAY IN THE EXAM (observations):
 
 6.13 What the output means
   sin 30 = 0.5, cos 60 = 0.5 (shown as 0.500000 because of six-decimal formatting) and
-  tan 45 = 1 (a whole number, so no decimals). The server window logs "Received request"
+  tan 45 = 1 (a whole number, so no decimals). The server terminal logs "Received request"
   and "Sending result" for each exchange.
 
 6.14 What the Wireshark packets mean

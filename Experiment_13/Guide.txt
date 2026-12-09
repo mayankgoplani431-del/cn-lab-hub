@@ -27,14 +27,17 @@ audio, video). Run it first on ONE PC (loopback) and then between TWO PCs over a
 
 2. WHAT YOU NEED (OPEN THESE FIRST)
 ----------------------------------------------------------------------------------
- a) Java JDK. Open PowerShell and check:
+ a) Java JDK. In the VS Code terminal (opened as described under HOW TO OPEN THE FOLDER IN
+    VS CODE below) check:
         javac -version
     You should see   javac 23   (any version number is fine). If it says "not recognized"
     see section 5.
  b) Wireshark with Npcap installed. Open Wireshark from the Start menu; the first screen
     lists adapters including "Adapter for loopback traffic capture" and "Wi-Fi" /
     "Ethernet".
- c) Two PowerShell windows (Window 1 = server, Window 2 = client).
+ c) VS Code (File > Open Folder) with two terminals: VS Code terminal 1 = server, VS Code
+    terminal 2 = client. The VS Code terminal is a PowerShell terminal, so every command in this
+    guide works unchanged. Do ALL the Java work in VS Code (not in loose PowerShell windows).
  d) Files in this folder:
         ServerUDP.java                  the server (holds the files, sends them)
         ClientUDP.java                  the client (asks for a file, saves a copy)
@@ -52,29 +55,33 @@ audio, video). Run it first on ONE PC (loopback) and then between TWO PCs over a
     the four sample files.
  f) Nothing else may use UDP port 9876.
 
-HOW TO OPEN POWERSHELL INSIDE THE FOLDER:
-    Open the folder Experiment_13 in File Explorer, click the address bar (the path at the
-    top), type   powershell   and press Enter. A blue window opens already inside the
-    folder. (Or open PowerShell anywhere and type, keeping the quotes:
-        cd "C:\path\to\Experiment_13"
-    The prompt must end with ...\Experiment_13>)
+HOW TO OPEN THE FOLDER IN VS CODE:
+    Start VS Code > File > Open Folder... > pick the folder Experiment_13 > Select Folder. The
+    source files appear in the Explorer on the left. Open the built-in terminal with
+    Terminal > New Terminal (shortcut Ctrl+`). It opens already inside the folder; the prompt
+    ends with ...\Experiment_13>  (Fallback only: if it is in another folder, type, keeping the
+    quotes:  cd "C:\path\to\Experiment_13" ).
+    More terminals: click the + (New Terminal) icon at the top right of the terminal panel.
+    The terminal tabs are listed on the right side of the panel; to switch, click the tab name.
+    Do not use the editor's Run button: the programs must run at once and need typed input
+    in the terminal, so always use the  javac  and  java  commands shown below.
 
 3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
 ----------------------------------------------------------------------------------
 PART A - PREPARE (one PC)
 
-Step 1. WHERE: File Explorer. Open the folder Experiment_13. Click the address bar, type
-    powershell, press Enter. This is PowerShell WINDOW 1 (the server). The prompt ends with
-    ...\Experiment_13>
+Step 1. WHERE: VS Code. File > Open Folder > pick the folder Experiment_13. Open the terminal:
+    Terminal > New Terminal (Ctrl+`). This is VS Code terminal 1 (the server). The prompt ends
+    with  ...\Experiment_13>
 
-Step 2. WHERE: Window 1. Check Java and compile (once):
+Step 2. WHERE: VS Code terminal 1. Check Java and compile (once):
     javac -version
     press Enter. You should see:  javac 23   (any version).
     javac *.java
     press Enter. Nothing is printed when it works. ServerUDP.class and ClientUDP.class appear
     (check with   dir *.class  ).
 
-Step 3. WHERE: Window 1. Check the four sample files are there:
+Step 3. WHERE: VS Code terminal 1. Check the four sample files are there:
     dir sample_*
     You should see sample_audio.wav (128078), sample_script.py (137), sample_text.txt (177),
     sample_video.mp4 (12396).
@@ -93,7 +100,7 @@ Step 4. WHERE: Wireshark (Start menu > Wireshark). On the first screen ("Capture
          would show nothing). The packet list opens empty: the capture is running. Leave
          Wireshark open.
 
-Step 5. WHERE: Window 1 (server). START THE SERVER FIRST:
+Step 5. WHERE: VS Code terminal 1 (server). START THE SERVER FIRST:
     java ServerUDP
     press Enter. You should see:
         ===============================================================
@@ -111,8 +118,9 @@ Step 5. WHERE: Window 1 (server). START THE SERVER FIRST:
         >> Waiting for file request from client...
     The cursor just sits there. That is correct: the server is waiting. Do not close it.
 
-Step 6. WHERE: open PowerShell WINDOW 2 the same way as Step 1 (Explorer address bar >
-    powershell > Enter, inside Experiment_13). Start the client:
+Step 6. WHERE: open VS Code terminal 2: click the + (New Terminal) icon at the top right of
+    the terminal panel (it opens inside Experiment_13 too; tabs are listed on the right of the
+    panel). Start the client:
     java ClientUDP
     press Enter. You should see:
         ===============================================================
@@ -121,7 +129,7 @@ Step 6. WHERE: open PowerShell WINDOW 2 the same way as Step 1 (Explorer address
         ===============================================================
         Enter Server IP address [Default: 127.0.0.1]:
 
-Step 7. WHERE: Window 2. Press Enter (type nothing) -> the default IP 127.0.0.1. The next
+Step 7. WHERE: VS Code terminal 2. Press Enter (type nothing) -> the default IP 127.0.0.1. The next
     line is   Enter Server UDP Port [Default: 9876]:   Press Enter again -> port 9876. You see:
         Client UDP Socket created. Target Server: 127.0.0.1:9876
 
@@ -137,7 +145,7 @@ Step 7. WHERE: Window 2. Press Enter (type nothing) -> the default IP 127.0.0.1.
         ---------------------------------------------------------------
         Choose an option (1-6):
 
-Step 8. WHERE: Window 2. TRANSFER 1 - SCRIPT FILE. Type
+Step 8. WHERE: VS Code terminal 2. TRANSFER 1 - SCRIPT FILE. Type
     1
     press Enter. Real result: Category [SCRIPT], File Size 137 bytes, 1 chunk, saved as
     received_script_sample_script.py, and the script's three lines shown as "Script Code Preview":
@@ -146,9 +154,9 @@ Step 8. WHERE: Window 2. TRANSFER 1 - SCRIPT FILE. Type
           3 |     print("Hello from the sample script, line", i)
     The menu appears again.
 
-Step 9. WHERE: Window 2. TRANSFER 2 - TEXT FILE. At the menu type
+Step 9. WHERE: VS Code terminal 2. TRANSFER 2 - TEXT FILE. At the menu type
     2
-    press Enter. Client window shows (real output):
+    press Enter. Client terminal shows (real output):
         [SENDING REQUEST] Requesting 'sample_text.txt' from server...
 
         ===============================================================
@@ -170,7 +178,7 @@ Step 9. WHERE: Window 2. TRANSFER 2 - TEXT FILE. At the menu type
             2 | This is a small sample text file.
             3 | It is sent over UDP using Stop-and-Wait reliability.
             4 | Each 1024-byte chunk is acknowledged by the client.
-    Window 1 (server) shows at the same time:
+    VS Code terminal 1 (server) shows at the same time:
         [REQUEST RECEIVED] from 127.0.0.1:63885        <- the port number differs on your PC
         Message: "REQ:FILE:sample_text.txt"
         ---------------------------------------------------------------
@@ -186,7 +194,7 @@ Step 9. WHERE: Window 2. TRANSFER 2 - TEXT FILE. At the menu type
 
         >> Waiting for file request from client...
 
-Step 10. WHERE: Window 2. TRANSFER 3 - AUDIO FILE. At the menu type
+Step 10. WHERE: VS Code terminal 2. TRANSFER 3 - AUDIO FILE. At the menu type
     3
     press Enter. It asks:
         Enter audio filename [sample_audio.wav / sample_audio.mp3]:
@@ -201,7 +209,7 @@ Step 10. WHERE: Window 2. TRANSFER 3 - AUDIO FILE. At the menu type
     (126 chunks = 125 x 1024 + 78 = 128078. The progress line is redrawn in place from 0% to
     100%. Audio is not previewed as text; you play the received file to prove it works.)
 
-Step 11. WHERE: Window 2. TRANSFER 4 - VIDEO FILE. At the menu type
+Step 11. WHERE: VS Code terminal 2. TRANSFER 4 - VIDEO FILE. At the menu type
     4
     press Enter. Real result:
           File Name        : sample_video.mp4
@@ -213,19 +221,19 @@ Step 11. WHERE: Window 2. TRANSFER 4 - VIDEO FILE. At the menu type
         [CATEGORY: VIDEO MEDIA FILE]   Video Size : 12.11 KB
     (12 x 1024 + 108 = 12396, so 13 chunks.)
 
-Step 12. WHERE: Window 2. (Extra) A FILE THAT DOES NOT EXIST. Type
+Step 12. WHERE: VS Code terminal 2. (Extra) A FILE THAT DOES NOT EXIST. Type
     5
     press Enter; at "Enter filename on server:" type
     nosuch.txt
     press Enter. You see:
         [SERVER RESPONSE] [ERROR] File 'nosuch.txt' was NOT FOUND on the server!
-    (Server window: [ERROR] File 'nosuch.txt' not found on server.) Note: if you want your
+    (Server terminal: [ERROR] File 'nosuch.txt' not found on server.) Note: if you want your
     own Wireshark capture to hold exactly the four transfers, skip this extra step.
 
-Step 13. WHERE: Window 2. LEAVE. Type
+Step 13. WHERE: VS Code terminal 2. LEAVE. Type
     6
     press Enter. It prints:   Exiting UDP Client. Goodbye!   and the client ends.
-    The server never ends by itself (it loops forever): click Window 1 and press Ctrl+C.
+    The server never ends by itself (it loops forever): click in VS Code terminal 1 and press Ctrl+C.
     (Server prints "Client notified termination." when it receives EXIT.)
     The key sequence for the whole session is:  Enter, Enter, 1, 2, 3 Enter, 4, 6.
 
@@ -335,7 +343,7 @@ Step 20. WHERE: Wireshark. SAVE: File > Save As... (Ctrl+Shift+S), choose the fo
     type pcapng, click Save. OR open the READY file instead of capturing: File > Open...
     (Ctrl+O) > Experiment_13_capture.pcapng from this folder > Open, then do Step 15 onward.
 
-Step 21. WHERE: Window 1 or any PowerShell inside the folder. CHECK THE COPIES ARE PERFECT:
+Step 21. WHERE: VS Code terminal 1 or any VS Code terminal inside the folder. CHECK THE COPIES ARE PERFECT:
     Get-FileHash sample_text.txt, received_text_sample_text.txt
     Get-FileHash sample_script.py, received_script_sample_script.py
     Get-FileHash sample_audio.wav, received_audio_sample_audio.wav
@@ -357,21 +365,22 @@ Ethernet cable or switch (wired). Copy the folder Experiment_13 to both PCs (pen
 Some college Wi-Fi blocks PC-to-PC traffic ("client isolation"); then use a mobile hotspot
 or a LAN cable.
 
-Step C1. WHERE: PC-S, PowerShell. Find the server PC's IP address:
+Step C1. WHERE: PC-S, VS Code terminal. Find the server PC's IP address:
     ipconfig
     press Enter. Find "Wireless LAN adapter Wi-Fi" (wireless) or "Ethernet adapter Ethernet"
     (wired) and read the line IPv4 Address, e.g.
         IPv4 Address. . . . . . . . . . . : 192.168.1.20
     Write it down: <SERVER-IP> (example 192.168.1.20; yours differs).
 
-Step C2. WHERE: PC-C, PowerShell. Check that PC-C can reach PC-S (use your <SERVER-IP>):
+Step C2. WHERE: PC-C, VS Code terminal. Check that PC-C can reach PC-S (use your <SERVER-IP>):
     ping 192.168.1.20
     You should see "Reply from 192.168.1.20: bytes=32 time=3ms TTL=128" four times. If it says
     "Request timed out", fix the network/firewall first (section 5).
 
-Step C3. WHERE: PC-S, PowerShell inside Experiment_13. Compile:
+Step C3. WHERE: PC-S, VS Code terminal inside Experiment_13 (folder opened in VS Code as in section 2). Compile:
     javac *.java
-    On PC-C also open PowerShell inside Experiment_13 and compile:
+    On PC-C also open the folder Experiment_13 in VS Code (File > Open Folder, Terminal > New
+    Terminal) and compile:
     javac *.java
 
 Step C4. WHERE: PC-S, Wireshark. In the capture-filter box type
@@ -380,7 +389,7 @@ Step C4. WHERE: PC-S, Wireshark. In the capture-filter box type
     wireless run or "Ethernet" for a wired run (the one whose little line graph moves). The
     capture runs. (You may capture on PC-C instead, or on both.)
 
-Step C5. WHERE: PC-S, PowerShell. Start the server:
+Step C5. WHERE: PC-S, VS Code terminal. Start the server:
     java ServerUDP
     press Enter. A "Windows Security Alert - Windows Defender Firewall has blocked some
     features of this app" window appears for "OpenJDK Platform binary" / Java. Tick
@@ -390,7 +399,7 @@ Step C5. WHERE: PC-S, PowerShell. Start the server:
     New-NetFirewallRule -DisplayName "CN UDP 9876" -Direction Inbound -Protocol UDP -LocalPort 9876 -Action Allow
     You should see the server banner and ">> Waiting for file request from client...".
 
-Step C6. WHERE: PC-C, PowerShell. Start the client:
+Step C6. WHERE: PC-C, VS Code terminal. Start the client:
     java ClientUDP
     press Enter. At "Enter Server IP address [Default: 127.0.0.1]:" TYPE the server's IP:
     192.168.1.20
@@ -410,7 +419,7 @@ Step C7. WHERE: PC-C. Transfer ALL FOUR files in this one session. At "Choose an
     6
     (exit). The files appear on PC-C as received_script_sample_script.py,
     received_text_sample_text.txt, received_audio_sample_audio.wav and
-    received_video_sample_video.mp4. The server window on PC-S prints "[REQUEST RECEIVED] from
+    received_video_sample_video.mp4. The server terminal on PC-S prints "[REQUEST RECEIVED] from
     <PC-C IP>:<port>" for each request. Stop the server with Ctrl+C when done. If the client says
     "[ERROR] Server did not respond within timeout", see section 5.
 
@@ -436,7 +445,7 @@ Step C8. WHERE: PC-S, Wireshark. Click the RED SQUARE (Stop). In the display-fil
     chunk / ACK ... / END / ACK:END is exactly the same. Also try Statistics > Flow Graph.
     Save: File > Save As... > my_Experiment_13_wifi_capture.pcapng (or ..._ethernet_...).
 
-Step C9. WHERE: PC-C, PowerShell inside the folder. Check the copies (compare with the
+Step C9. WHERE: PC-C, VS Code terminal inside the folder. Check the copies (compare with the
     hashes of the originals on PC-S):
     Get-FileHash received_*
     On PC-S run   Get-FileHash sample_*   - each received_ file must have the same Hash as
@@ -478,13 +487,13 @@ UDP header, and the two-PC capture if asked.
 5. COMMON ERRORS AND FIXES
 ----------------------------------------------------------------------------------
  * 'javac' is not recognized as the name of a cmdlet...  -> JDK is not installed or not on
-   PATH. Install a JDK (Temurin / Oracle) and open a NEW PowerShell window. Check with:
+   PATH. Install a JDK (Temurin / Oracle) and close and reopen VS Code (so it sees the new PATH), open a new terminal. Check with:
    javac -version
  * Error: Could not find or load main class ServerUDP (or ClientUDP) -> you are not in the
    folder, or you forgot  javac *.java.  Do Steps 1-2 again. Type  java ServerUDP  NOT
    java ServerUDP.java and without .class.
  * Server: "Address already in use: Cannot bind" (BindException) -> another ServerUDP is still
-   running (old window). Close it / Ctrl+C, or end java.exe in Task Manager, then start again.
+   running (old terminal). Close it (trash-can icon) / Ctrl+C, or end java.exe in Task Manager, then start again.
  * Client prints: [ERROR] Server did not respond within timeout. Make sure ServerUDP is
    running at <ip>:9876 -> the server was not started first, or the IP/port is wrong, or (two
    PCs) the server PC's firewall blocks UDP 9876 (Step C5), or the PCs are not on the same

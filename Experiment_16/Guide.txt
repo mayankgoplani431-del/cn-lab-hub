@@ -24,12 +24,20 @@ Tools (check each one):
                         java -version      You should see: java version "23" (...)
   - INTERNET connection (the program asks a DNS server).
   - Wireshark + Npcap. Start Menu > Wireshark opens an adapter list.
-  - A terminal: PowerShell INSIDE the folder: open the folder in File Explorer, click the
-    address bar, type  powershell  and press Enter. Or from anywhere:
-        cd "C:\path\to\Experiment_16"
-    The prompt must end with  ...\Experiment_16>
-  - For flushing the DNS cache: a second PowerShell opened as Administrator (Start >
-    type PowerShell > right-click > Run as administrator).
+  - VS Code (do ALL the Java work and the typed commands there, not in loose PowerShell
+    windows). Start VS Code > File > Open Folder... > pick the folder Experiment_16 > Select Folder.
+    The source files appear in the Explorer on the left. Open the built-in terminal with
+    Terminal > New Terminal (shortcut Ctrl+`). It opens already inside the folder; the prompt
+    ends with  ...\Experiment_16>   (Fallback only: if it is in another folder, type, keeping the
+    quotes:  cd "C:\path\to\Experiment_16" ).
+    More terminals: click the + (New Terminal) icon at the top right of the terminal panel.
+    The terminal tabs are listed on the right side of the panel; to switch, click the tab name.
+    The VS Code terminal is a PowerShell terminal, so every command in this guide works
+    unchanged. Do not use the editor's Run button: the programs must run at once, so always
+    use the  javac  and  java  commands shown below.
+  - For flushing the DNS cache (optional): the one exception, a separate PowerShell opened as
+    Administrator (Start > type PowerShell > right-click > Run as administrator), because the
+    normal VS Code terminal is not elevated.
 Files in this folder:
   DnsLookup.java                 the program (the only source file)
   Experiment_16_capture.pcapng   READY Wireshark capture (Wi-Fi) of the lookups below
@@ -43,11 +51,13 @@ hides packets; if you started the capture after the program, run the program aga
 
 3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
 --------------------------------------------------------------------------------
-Step 1.  Open PowerShell in the folder (section 2). Check:
+Step 1.  VS Code: File > Open Folder > pick Experiment_16, then Terminal > New Terminal (Ctrl+`).
+         This is VS Code terminal 1 (section 2). Check:
     dir
          You should see DnsLookup.java, Guide.txt, Question.txt, Experiment_16_capture.pcapng.
 
-Step 2.  PowerShell window 1 (administrator, only for the cache): empty the Windows DNS
+Step 2.  Administrator PowerShell (separate window, only for the cache; skip it if you do
+         not have one): empty the Windows DNS
          cache so that the queries really go out to the network:
     ipconfig /flushdns
          Press Enter. You should see: Successfully flushed the DNS Resolver Cache.
@@ -66,11 +76,11 @@ Step 4.  Wireshark: click the green bar ("Apply a display filter") and type
     dns
          Press Enter. (Lower case. The bar is green when valid.)
 
-Step 5.  PowerShell window 2 (normal, in the experiment folder): compile.
+Step 5.  VS Code terminal 1 (normal, in the experiment folder): compile.
     javac DnsLookup.java
          Press Enter. Nothing is printed when it works; DnsLookup.class appears.
 
-Step 6.  Same window: run the program.
+Step 6.  Same terminal: run the program.
     java DnsLookup
          (no ".class", no ".java"). You should see:
 
@@ -190,7 +200,7 @@ Step 15. Wireshark: expand an ANSWER. Click packet 7 (the response):
          Click packet 5 (example.com): two A records, TTL 300 each.
          Click packet 12: Flags 0x8183, Reply code: No such name (3), Answer RRs 0.
 
-Step 16. Compare with the standard tool (optional, PowerShell, with the capture running
+Step 16. Compare with the standard tool (optional, in the VS Code terminal, with the capture running
          if you want to see its packets too):
     nslookup www.wikipedia.org
     nslookup 8.8.8.8

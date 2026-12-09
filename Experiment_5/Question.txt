@@ -7,16 +7,17 @@ Write a program to simulate the One-Bit ARQ mode of the Sliding Window Protocol 
 
 HOW TO RUN
 ----------
-Open TWO terminal windows (PowerShell or Command Prompt). In BOTH, go to this folder:
-    cd "<path to>\CN_Final_Submission\Experiment_5"
+In VS Code: File > Open Folder > Experiment_5. Open TWO terminals: Terminal > New Terminal
+(Ctrl+`) and then the + icon at the top right of the terminal panel; both open inside the folder
+(fallback only: cd "<path to>\CN_Final_Submission\Experiment_5").
 
-Step 1 - compile once (any one window):
+Step 1 - compile once (in any one terminal):
     javac *.java
 
-Step 2 - Window 1: start the SERVER FIRST (it must be running before the CLIENT):
+Step 2 - VS Code terminal 1: start the SERVER FIRST (it must be running before the CLIENT):
     java Server_ARQ
 
-Step 3 - Window 2: start the CLIENT:
+Step 3 - VS Code terminal 2: start the CLIENT:
     java Client_ARQ
 
 In the client type any text lines (each is one frame). Type /stop to finish.

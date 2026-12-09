@@ -12,19 +12,20 @@ captured traces using Wireshark/Fiddler for traffic analysis tool in peer to pee
 
 HOW TO RUN (one PC, loopback 127.0.0.1, port 3333)
 --------------------------------------------------
-Open TWO PowerShell windows inside this folder (File Explorer: click the address bar, type powershell, Enter),
-or use  cd "<path to>\CN_Final_Submission\Experiment_10b"  in each.
+In VS Code: File > Open Folder > pick Experiment_10b, then open TWO terminals: Terminal > New Terminal (Ctrl+`), and click the + (New Terminal) icon
+at the top right of the terminal panel for the second one (terminal tabs are listed on the right; click a tab name to switch). Each terminal opens inside the folder
+(VS Code terminal = PowerShell, commands unchanged). Fallback only: cd "<path to>\CN_Final_Submission\Experiment_10b" .
 
 Step 0 - create a sample file to send (the folder does not contain one):
     1..200 | ForEach-Object { "Computer Networks lab line ${_}: TCP file transfer demo" } | Set-Content notes.txt -Encoding ascii
 
-Step 1 - compile once (any one window):
+Step 1 - compile once (any one terminal):
     javac *.java
 
-Step 2 - Window 1: start the SERVER FIRST (it must be running before the CLIENT):
+Step 2 - VS Code terminal 1: start the SERVER FIRST (it must be running before the CLIENT):
     java ServerTCP
 
-Step 3 - Window 2: start the CLIENT:
+Step 3 - VS Code terminal 2: start the CLIENT:
     java ClientTCP
 
 In the CLIENT type the file name (notes.txt); it is saved as received_notes.txt. photo.png (blocked type) and missing.txt (not found) show the error replies. Type stop to end.
@@ -38,7 +39,7 @@ then use the display filter   tcp.port == 3333 .  Ready-made capture in this fol
 TWO PCs (wired / wireless, peer to peer)
 ----------------------------------------
 Run ServerTCP on PC-1 and ClientTCP on PC-2 on the same Wi-Fi or Ethernet network. On PC-1 find the IP with ipconfig,
-put that IP in the server address of ClientTCP.java (final String SERVER_IP = "localhost";), recompile on PC-2, allow Java through the Windows firewall
+on PC-2 also open the folder in VS Code and put that IP in the server address of ClientTCP.java (edit the line in the editor, Ctrl+S) (final String SERVER_IP = "localhost";), recompile on PC-2 in the VS Code terminal, allow Java through the Windows firewall
 on PC-1, and capture in Wireshark on the 'Wi-Fi' (or 'Ethernet') adapter. Full click-by-click steps: Guide.txt, Section 3, Part B.
 
 FILES IN THIS FOLDER
