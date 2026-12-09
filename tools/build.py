@@ -61,7 +61,7 @@ def page(title, body, depth=0, desc=""):
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         f"<title>{esc(title)}</title><meta name=\"description\" content=\"{esc(desc or title)}\">"
         f'<link rel="stylesheet" href="{p}style.css"></head><body>'
-        f'<header class="top"><b><a href="{p}index.html" style="color:inherit">CN LAB</a></b>'
+        f'<header class="top"><b><a href="{p}index.html" style="color:inherit">CN Lab Hub</a></b>'
         "<span>Computer Networks - all 23 experiments, exam ready</span></header>"
         f"<main>{body}</main>"
         "<footer>Free for students. Every experiment folder is self-contained: question, guide, "
@@ -137,14 +137,14 @@ def main():
         f'<div class="n">EXPERIMENT {n.upper()}</div><div class="t">{esc(t)}</div><span class="tag">{k}</span></a>'
         for n, t, k in cards
     )
-    body = f"""<h1>Computer Networks Lab - every experiment, exam ready</h1>
+    body = f"""<h1>CN Lab Hub</h1><p class="lead" style="font-size:18px;color:var(--txt)">Computer Networks lab - every experiment, exam ready</p>
 <p class="lead">Pick an experiment. Each one has the question, a step-by-step guide with the exact commands, a plain-English explanation of the concept, viva questions with answers, the code and the Packet Tracer (.pkt) or Wireshark (.pcapng) file.</p>
 <div class="row"><a class="btn" href="zips/All_Experiments.zip">Download everything (.zip)</a></div>
 <input class="s" id="s" placeholder="Search: OSPF, CRC, UDP, VLAN, Hamming...">
 <div class="grid" id="grid">{cardhtml}</div>
 <script>document.getElementById('s').oninput=e=>{{const v=e.target.value.toLowerCase();document.querySelectorAll('#grid .card').forEach(c=>c.style.display=c.dataset.s.includes(v)?'':'none')}}</script>"""
     open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(
-        page("CN Lab - Computer Networks experiments, exam ready", body, 0)
+        page("CN Lab Hub - Computer Networks experiments, exam ready", body, 0)
     )
     open(os.path.join(ROOT, ".nojekyll"), "w").write("")
     print("built", len(exps), "experiments")

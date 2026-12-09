@@ -1,4 +1,4 @@
-# CN Lab - Computer Networks experiments, exam ready
+# CN Lab Hub - Computer Networks experiments, exam ready
 
 Every experiment folder is self-contained. Download one folder and you have everything needed to solve it in the exam:
 
