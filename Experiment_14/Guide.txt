@@ -12,7 +12,7 @@ Official wording (list of experiments):
 (Question.txt of this folder words it as: capture and analyze Ethernet, IP, TCP and UDP
 packet formats using Wireshark or Fiddler in wired or wireless networks.)
 
-PLAN (one sentence): we generate known traffic - (A) two small Java programs talking over
+PLAN (one sentence): we generate known traffic - (A) two small C++ programs talking over
 the loopback adapter (TCP + UDP), (B) ping / curl / nslookup on the WIRELESS adapter
 (Wi-Fi) and (C) the same commands on the WIRED adapter (Ethernet) - capture each with
 Wireshark and read every header field of Ethernet, IP, TCP and UDP (plus ICMP/DNS) in
@@ -24,12 +24,12 @@ Fiddler only shows HTTP/HTTPS (no Ethernet/IP/TCP headers), so Wireshark is used
 2. WHAT YOU NEED (OPEN THESE FIRST)
 --------------------------------------------------------------------------------
 Tools (check each one):
-  - JDK (Java).        Check:  javac -version     You should see: javac 17 (or 21, 23...)
+  - g++ (MinGW C++ compiler). Check:  g++ --version   You should see: g++ (...) 6.3.0 (any version)
   - Wireshark + Npcap. Start Menu > Wireshark opens a window with a list of adapters.
                        Npcap must have been installed WITH "Support loopback traffic",
                        otherwise "Adapter for loopback traffic capture" is missing.
   - curl and nslookup (built into Windows 10/11).  Check:  curl.exe --version
-  - VS Code (do ALL the Java work and the typed commands there, not in loose PowerShell
+  - VS Code (do ALL the C++ work and the typed commands there, not in loose PowerShell
     windows). Start VS Code > File > Open Folder... > pick the folder Experiment_14 > Select Folder.
     The source files appear in the Explorer on the left. Open the built-in terminal with
     Terminal > New Terminal (shortcut Ctrl+`). It opens already inside the folder; the prompt
@@ -39,13 +39,14 @@ Tools (check each one):
     The terminal tabs are listed on the right side of the panel; to switch, click the tab name.
     The VS Code terminal is a PowerShell terminal, so every command in this guide works
     unchanged. Do not use the editor's Run button: the programs must run at once, so always
-    use the  javac  and  java  commands shown below.
+    use the  g++  and  .\Name.exe  commands shown below (the .\ in front is needed in PowerShell).
   - For part C (wired): a LAN cable from the PC to the switch/router (turn Wi-Fi OFF if
     you want the Ethernet adapter to carry all traffic).
 
 Files in this folder:
-  TrafficServer.java          server: listens on TCP 65432 and UDP 65433
-  TrafficClient.java          client: sends 1 TCP line and 1 UDP datagram, then ends
+  TrafficServer.cpp           server: listens on TCP 65432 and UDP 65433 (two threads)
+  TrafficClient.cpp           client: sends 1 TCP line and 1 UDP datagram, then ends
+                              (optional argument = the server's IP, default 127.0.0.1)
   Experiment_14_capture.pcapng  READY loopback capture (10 packets) - File > Open it
   exp14_wifi.pcapng           READY Wi-Fi capture: 1 ping + 1 curl (Ethernet II visible)
   exp14_wifi_dns.pcapng       READY Wi-Fi capture: nslookup / DNS (Ethernet II visible)
@@ -63,19 +64,23 @@ RULE OF THUMB FOR EVERY CAPTURE (remember it):
 
 3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
 --------------------------------------------------------------------------------
-PART A - LOOPBACK (TrafficServer + TrafficClient, TCP and UDP on one PC)
+PART A - LOOPBACK (TrafficServer.exe + TrafficClient.exe, TCP and UDP on one PC)
 Why loopback? Server and client run on the same PC (127.0.0.1); the packets never leave
 the PC, so the Wi-Fi/Ethernet adapters would show NOTHING. Wireshark has a special adapter.
 
 Step 1.  VS Code: File > Open Folder > pick Experiment_14, then Terminal > New Terminal (Ctrl+`).
          This is VS Code terminal 1 (see section 2). Check you are in the right place:
     dir
-         You should see TrafficServer.java, TrafficClient.java, Guide.txt ...
+         You should see TrafficServer.cpp, TrafficClient.cpp, Guide.txt ...
 
-Step 2.  VS Code terminal 1: compile both programs.
-    javac *.java
-         Press Enter. You should see NOTHING and the prompt returns (silence = success).
-         TrafficServer.class and TrafficClient.class now exist.
+Step 2.  VS Code terminal 1: check the compiler, then compile both programs (two lines).
+    g++ --version
+         You should see a line like  g++ (MinGW.org GCC-6.3.0-1) 6.3.0
+    g++ TrafficServer.cpp -o TrafficServer.exe -lws2_32
+    g++ TrafficClient.cpp -o TrafficClient.exe -lws2_32
+         Press Enter after each. You should see NOTHING and the prompt returns (silence =
+         success). TrafficServer.exe and TrafficClient.exe now exist. (-lws2_32 links the
+         Windows socket library; without it you get "undefined reference to WSAStartup".)
 
 Step 3.  Start Wireshark (Start menu > Wireshark). On the home screen, in the list
          "Capture", DOUBLE-CLICK  Adapter for loopback traffic capture.
@@ -89,7 +94,7 @@ Step 4.  Wireshark: click in the green bar at the top ("Apply a display filter")
          Press Enter. The bar turns green when valid (red = typo; use two = signs).
 
 Step 5.  VS Code terminal 1: start the SERVER first.
-    java TrafficServer
+    .\TrafficServer.exe
          Press Enter. You should see:
     [Server] Initializing background listener sockets...
     [Server] TCP Socket bound to port 65432. Awaiting handshake...
@@ -99,7 +104,7 @@ Step 5.  VS Code terminal 1: start the SERVER first.
 Step 6.  VS Code terminal 2 (click the + (New Terminal) icon at the top right of the terminal
          panel; it opens in the same folder; tabs are listed on the right of the panel).
          Start the CLIENT.
-    java TrafficClient
+    .\TrafficClient.exe
          Press Enter. You should see:
     [Client] Initializing packet generation sequence...
     [Client] Establishing connection stream to port 65432
@@ -108,7 +113,7 @@ Step 6.  VS Code terminal 2 (click the + (New Terminal) icon at the top right of
          and VS Code terminal 1 shows:
     [Server] TCP transaction completed successfully.
     [Server] UDP packet received cleanly.
-         Both programs end by themselves (if one hangs press Ctrl+C). The client waits
+         Both programs end by themselves (if one hangs press Ctrl+C). If Windows Firewall asks, click Allow. The client waits
          0.8 s between the TCP and the UDP message on purpose.
 
 Step 7.  Wireshark: click the red square (Stop). Then File > Save As > file name
@@ -118,20 +123,20 @@ Step 7.  Wireshark: click the red square (Stop). Then File > Save As > file name
 Step 8.  Read the 10 packets in the top list (ports differ each run; the ready capture):
 
    No. Source port -> Dest port  Flags           Len  Meaning
-   1   56778 -> 65432            [SYN]           0    handshake step 1 (client asks to connect)
-   2   65432 -> 56778            [SYN, ACK]      0    handshake step 2 (server agrees)
-   3   56778 -> 65432            [ACK]           0    handshake step 3 (connection open)
-   4   56778 -> 65432            [PSH, ACK]      31   the data: ANALYSIS_OF_TCP_PACKET_FORMAT
-   5   65432 -> 56778            [ACK]           0    server acknowledges the 31 bytes (Ack=32)
-   6   65432 -> 56778            [FIN, ACK]      0    server closes its side
-   7   56778 -> 65432            [ACK]           0    client acknowledges
-   8   56778 -> 65432            [FIN, ACK]      0    client closes its side
-   9   65432 -> 56778            [ACK]           0    last acknowledgement, connection closed
-   10  54711 -> 65433 (UDP)      -               29   ANALYSIS_OF_UDP_PACKET_FORMAT (data bytes)
+   1   55260 -> 65432            [SYN]           0    handshake step 1 (client asks to connect)
+   2   65432 -> 55260            [SYN, ACK]      0    handshake step 2 (server agrees)
+   3   55260 -> 65432            [ACK]           0    handshake step 3 (connection open)
+   4   55260 -> 65432            [PSH, ACK]      31   the data: ANALYSIS_OF_TCP_PACKET_FORMAT
+   5   65432 -> 55260            [ACK]           0    server acknowledges the 31 bytes (Ack=32)
+   6   55260 -> 65432            [FIN, ACK]      0    client closes its side (Seq=32)
+   7   65432 -> 55260            [ACK]           0    server acknowledges the FIN (Ack=33)
+   8   65432 -> 55260            [FIN, ACK]      0    server closes its side
+   9   55260 -> 65432            [ACK]           0    last acknowledgement, connection closed
+   10  54352 -> 65433 (UDP)      -               29   ANALYSIS_OF_UDP_PACKET_FORMAT (data bytes)
 
-   Len = 31 and not 29 for TCP: 29 letters + CR LF added by println = 31. The UDP datagram
-   has no newline: exactly 29. Packets 1-3 = three-way handshake; 6-9 = four-packet close.
-   UDP = ONE packet: no handshake, no ACK, no close.
+   Len = 31 and not 29 for TCP: 29 letters + CR LF (the line ending the client sends) = 31.
+   The UDP datagram has no line ending: exactly 29. Packets 1-3 = three-way handshake;
+   6-9 = four-packet close. UDP = ONE packet: no handshake, no ACK, no close.
 
 Step 9.  Wireshark: click packet 4. In the MIDDLE pane click the small triangle at the left
          of each line: Frame, Null/Loopback, Internet Protocol Version 4, Transmission
@@ -150,7 +155,7 @@ Step 11. Wireshark: try each small filter, one at a time (type, Enter, look, nex
     udp.port == 65433                  only the UDP datagram (1 packet)
     tcp.flags.syn == 1                 SYN and SYN+ACK packets only
     tcp.flags.syn == 1 && tcp.flags.ack == 0   only the first SYN (client -> server)
-    tcp.flags.fin == 1                 the two FIN packets
+    tcp.flags.fin == 1                 the two FIN packets (6 and 8)
     tcp.len > 0                        only packets that carry data (packet 4)
     ip.addr == 127.0.0.1               everything to/from 127.0.0.1 (the PC itself)
     frame contains "ANALYSIS"          packets whose bytes contain that text (4 and 10)
@@ -317,20 +322,20 @@ Step 25. Wireshark: Stop; File > Save As > Experiment_14_wired_mine.pcapng. Appl
          capture from steps 21-25 is the wired evidence.)
 
 PART D - PEER TO PEER (two PCs, optional: the programs across a real network)
-Step 26. PC-1 (server): note its IP with ipconfig (e.g. 192.168.88.50). Start
-    java TrafficServer
+Step 26. Copy TrafficServer.exe to PC-1 (server) and TrafficClient.exe to PC-2 (client)
+         (or compile on both PCs as in step 2; both PCs on the same Wi-Fi/LAN). On PC-1 note
+         its IP with ipconfig (e.g. 192.168.88.50). Start
+    .\TrafficServer.exe
          If Windows Defender Firewall asks, tick "Private networks" > Allow access.
-Step 27. PC-2 (client): open the folder in VS Code, click TrafficClient.java in the Explorer
-         (it opens in the editor), click this line and change it:
-    private static final String TARGET_HOST = "127.0.0.1"; // Loopback Target IP
-         so that it contains PC-1's IP in the quotes (e.g. "192.168.88.50"), save (Ctrl+S), then
-    javac TrafficClient.java
-    java TrafficClient
-         Capture on PC-1 (or PC-2) with the Wi-Fi/Ethernet adapter (NOT loopback) and
-         the filter  tcp.port == 65432 || udp.port == 65433  - now Ethernet II with the
-         two PCs' MAC addresses is visible. (Needs two machines; not run in our test.)
+Step 27. PC-2 (client): in its terminal type the server's IP after the program name - no
+         source file is edited:
+    .\TrafficClient.exe 192.168.88.50
+         (use PC-1's real IP). Capture on PC-1 (or PC-2) with the Wi-Fi/Ethernet adapter (NOT
+         loopback) and the filter  tcp.port == 65432 || udp.port == 65433  - now Ethernet II
+         with the two PCs' MAC addresses is visible. (Needs two machines; not run in our
+         test; with no argument the client uses 127.0.0.1.)
 
-Step 28. Clean up: delete the .class files (del *.class) if the teacher wants a clean
+Step 28. Clean up: delete the .exe files (del *.exe) if the teacher wants a clean
          folder.
 
 
@@ -353,14 +358,18 @@ protocol (Ethernet, IP, TCP, UDP), the Follow TCP Stream text, the field arithme
 
 5. COMMON ERRORS AND FIXES
 --------------------------------------------------------------------------------
-- "javac is not recognized": JDK not installed or not on PATH. Install a JDK, close and
-  reopen VS Code (so it sees the new PATH) and open a new terminal.
-- "Could not find or load main class TrafficServer": you are in the wrong folder (run cd
-  to Experiment_14) or you forgot javac *.java. Type dir to confirm the .class files exist.
-- Client prints "Client Execution Failure: Connection refused": the server was not
-  running yet. Start the server FIRST, wait until it prints "Awaiting", then the client.
-- Server prints "Address already in use": an old server is still running. Close that
-  terminal (Ctrl+C) and start again.
+- "g++ is not recognized": MinGW not on PATH. Close and reopen VS Code (so it sees the PATH)
+  and open a new terminal; check with  g++ --version.
+- "undefined reference to WSAStartup / socket / bind": you forgot -lws2_32 at the end of
+  the compile line. Use exactly:  g++ TrafficServer.cpp -o TrafficServer.exe -lws2_32
+- ".\TrafficServer.exe is not recognized": you did not compile yet or you are in the wrong
+  folder (run cd to Experiment_14). Type dir to confirm the .exe files exist.
+- "g++: error: TrafficServer.exe: Permission denied": the old server is still running; press
+  Ctrl+C in its terminal and compile again.
+- Client prints "Client Execution Failure: Connection refused or unreachable": the server was not
+  running yet (or the IP argument is wrong). Start the server FIRST, wait until it prints "Awaiting", then the client.
+- Server prints "cannot bind/listen on port ... Is another server already running?": an old
+  server is still running. Close that terminal (Ctrl+C) and start again.
 - No "Adapter for loopback traffic capture" in Wireshark: Npcap installed without loopback
   support. Reinstall Npcap from the Wireshark installer and tick "Support loopback traffic".
 - Wireshark list is empty after the run: capture was started AFTER the program, or the
@@ -373,8 +382,8 @@ protocol (Ethernet, IP, TCP, UDP), the Follow TCP Stream text, the field arithme
 - curl in PowerShell prints a security warning or odd output: use curl.exe.
 - Port numbers or IDs differ from this guide: normal. Ephemeral (random) client ports and
   IP Identification change every run; fixed ones are 65432 and 65433.
-- Do not leave the .class files in your submission folder if the teacher says so; delete
-  them after the demo.
+- Do not leave the .exe files in your submission folder if the teacher says so; delete
+  them after the demo (del *.exe).
 - Wired capture shows nothing: you double-clicked Wi-Fi while the cable carries the traffic
   (or the reverse). Pick the adapter whose graph moves; turn the other one off.
 - "Ethernet" adapter missing / "Media disconnected": cable not plugged in; check the link
@@ -383,7 +392,7 @@ protocol (Ethernet, IP, TCP, UDP), the Follow TCP Stream text, the field arithme
   Administrator PowerShell and ping again.
 - Statistics: a field says "[unverified]" or "Checksum: incorrect": checksum offload - the
   card fills the checksum after Wireshark copies the packet. Not an error.
-- Two-PC test (part D) times out: Windows Firewall blocks Java - allow it for Private
+- Two-PC test (part D) times out: Windows Firewall blocks the program - allow it for Private
   networks, or ping the other PC first to check the cable/Wi-Fi.
 
 
@@ -419,20 +428,41 @@ THE EXPERIMENT IN THREE PARTS
   "Peer to peer mode" means two ends talk directly (PC <-> router, PC <-> PC); we capture
   at one end and see both directions.
 
-HOW WE IMPLEMENTED THE TRAFFIC GENERATORS (TrafficServer / TrafficClient)
-  TrafficServer.java - main() prints a banner and starts TWO threads so both doors open at
-   the same time:
-     tcpEngine : new ServerSocket(65432) opens the TCP door; accept() blocks until the
-                 client connects (the 3-way handshake happens inside the operating system
-                 here); readLine() reads one line; close() ends the connection (FIN packets).
-     udpEngine : new DatagramSocket(65433) opens the UDP door; receive() blocks until ONE
-                 datagram arrives; then it prints and ends.
-  TrafficClient.java - main() does:
-     new Socket("127.0.0.1", 65432)  -> handshake (packets 1-3)
-     println("ANALYSIS_OF_TCP_PACKET_FORMAT") -> the PSH,ACK data packet (31 bytes with CR LF)
-     try-with-resources closes the socket -> FIN/ACK packets (6-9)
-     Thread.sleep(800) -> a gap so the UDP packet is clearly separate in the Time column
-     new DatagramSocket() + send(DatagramPacket) -> ONE UDP datagram of 29 bytes
+HOW WE IMPLEMENTED THE TRAFFIC GENERATORS (TrafficServer.cpp / TrafficClient.cpp)
+  Our own mini protocol (kept as simple as possible): the TCP client sends ONE line of text
+  ending with CR LF (2 bytes) - so the data is 29 + 2 = 31 bytes; the UDP client sends ONE
+  datagram of plain text, 29 bytes, no line ending. Nothing else is sent (no length byte).
+  Both programs use the Berkeley socket primitives through Winsock (<winsock2.h>):
+     WSAStartup()  starts Winsock (first call, WSACleanup() last)
+     socket()      creates a socket: SOCK_STREAM = TCP, SOCK_DGRAM = UDP
+     bind()        attaches the server socket to a port (65432 / 65433)
+     listen()      marks the TCP socket as a server socket (waiting room)
+     accept()      blocks until a client connects, returns a NEW socket for that client
+     connect()     (client) starts the 3-way handshake with the server
+     send()/recv() send / receive bytes on a connected TCP socket
+     sendto()/recvfrom()  send / receive one UDP datagram (address given each time)
+     closesocket() closes a socket (TCP: sends FIN)
+  TrafficServer.cpp - main() calls WSAStartup, prints the banner and starts TWO threads
+   with CreateThread() so both doors open at the same time (this old MinGW has no
+   std::thread, so the Windows thread function is used), then WaitForMultipleObjects()
+   waits until both threads end:
+     tcpEngine : socket(SOCK_STREAM); setsockopt(SO_REUSEADDR) so the port can be reused at
+                 once; bind() to port 65432; listen(); accept() blocks until the client
+                 connects (the 3-way handshake happens inside the operating system here);
+                 recv() reads the line until the CR LF; closesocket() ends the connection
+                 (FIN packets).
+     udpEngine : socket(SOCK_DGRAM); bind() to port 65433 (no listen/accept for UDP);
+                 recvfrom() blocks until ONE datagram arrives; then it prints and ends.
+   Errors: if bind/listen fails the program prints "cannot bind/listen on port ..."; if
+   a call fails it prints the Winsock error number from WSAGetLastError().
+  TrafficClient.cpp - main() reads the optional argument (argv[1] = server IP, default
+   127.0.0.1) and does:
+     connect() to the IP and port 65432  -> handshake (packets 1-3); on failure it prints
+        "Connection refused or unreachable" and ends
+     send("ANALYSIS_OF_TCP_PACKET_FORMAT\r\n") -> the PSH,ACK data packet (31 bytes)
+     closesocket() -> FIN/ACK packets (6-9)
+     Sleep(800) -> a gap so the UDP packet is clearly separate in the Time column
+     socket(SOCK_DGRAM) + sendto() -> ONE UDP datagram of 29 bytes to port 65433
   Why this program at all? Wireshark needs something to look at. The program creates the
   smallest possible TCP conversation and UDP datagram with a known text, so every byte can be
   identified. Part B/C use ordinary commands for the same reason.
@@ -460,10 +490,9 @@ Analogy: posting a letter. Ethernet = the local postman's tag (which house on TH
 
 What the programs do
   TrafficServer opens two doors on the PC: a TCP door (port 65432) and a UDP door
-  (port 65433) and waits (accept() / receive() block until something arrives).
-  TrafficClient knocks on the TCP door (creating a socket automatically does the 3-way
-  handshake), writes one line (ANALYSIS_OF_TCP_PACKET_FORMAT), and closes (the 4 FIN/ACK
-  packets). It waits 0.8 s, then drops one UDP datagram ANALYSIS_OF_UDP_PACKET_FORMAT into
+  (port 65433) and waits (accept() / recvfrom() block until something arrives).
+  TrafficClient knocks on the TCP door (connect() does the 3-way handshake), writes
+  one line (ANALYSIS_OF_TCP_PACKET_FORMAT + CR LF), and closes (the 4 FIN/ACK packets). It waits 0.8 s, then drops one UDP datagram ANALYSIS_OF_UDP_PACKET_FORMAT into
   the UDP door. Their only purpose is to create known traffic for Wireshark to capture.
 
 Loopback vs Wi-Fi
@@ -496,18 +525,18 @@ FIELD-BY-FIELD (values from Experiment_14_capture.pcapng, packet 4, unless noted
    Header Length = 20 bytes (5) (next 4 bits: 0101, counted in 4-byte words, so 5 x 4 = 20)
    Differentiated Services (DSCP/ECN) = 0x00 (priority tag, unused here)
    Total Length = 71 (header + TCP + data = 20 + 20 + 31); for the SYN it is 52.
-   Identification = 0xc5aa (a counter; packet 1 had 0xc5a7, 2 had 0xc5a8 ... it goes up by
+   Identification = 0x7b16 (a counter; packet 1 had 0x7b13 ... it goes up by
      one per packet; it matters only when a packet is fragmented.)
    Flags = Don't fragment (DF) set; More-fragments = 0. Fragment offset = 0.
    Time to Live = 128 (Windows default; each router subtracts 1; at 0 packet is dropped)
    Protocol = 6 (TCP) or 17 (UDP): says what is inside. 1 = ICMP.
-   Header Checksum = e.g. 0x3704 for packet 4 (checks the IP header only). On loopback
+   Header Checksum = e.g. 0x8198 for packet 4 (checks the IP header only). On loopback
      Wireshark may say "validation disabled": the sender did not fill it in the usual way
      because the PC knows it never leaves the machine ("checksum offload").
    Source = 127.0.0.1, Destination = 127.0.0.1 (the loopback address).
 
  Transmission Control Protocol (20 bytes, or 32 with options in SYN)
-   Source Port = 56778 (random, chosen by Windows); Destination Port = 65432 (server).
+   Source Port = 55260 (random, chosen by Windows); Destination Port = 65432 (server).
    Sequence number (packet 4): relative 1, raw = a large random number. Counts BYTES.
    Acknowledgment number: relative 1 = "I have received everything up to byte 0, send
      byte 1 next". Packet 5 (server) acks 32 = 1 + 31 data bytes.
@@ -522,7 +551,7 @@ FIELD-BY-FIELD (values from Experiment_14_capture.pcapng, packet 4, unless noted
    Payload Len = 31.
 
  User Datagram Protocol (8 bytes, packet 10)
-   Source Port 54711, Destination Port 65433, Length = 37 (= 8 header + 29 data),
+   Source Port 54352, Destination Port 65433, Length = 37 (= 8 header + 29 data),
    Checksum. Only four fields - that is why UDP is lightweight but unreliable. There is
    no sequence number, no ACK, no flags, no window.
 
@@ -574,13 +603,13 @@ Q9. Explain the three-way handshake.
 A9. SYN (client), SYN+ACK (server), ACK (client); now both agree on initial sequence
     numbers and the connection is established. Packets 1-3.
 Q10. How is a TCP connection closed?
-A10. Each side sends FIN and the other ACKs it: four packets (6-9). A reset uses RST.
+A10. Each side sends FIN and the other ACKs it: four packets (6-9; here the client closes first). A reset uses RST.
 Q11. What does PSH mean?
 A11. Push: deliver this data to the application immediately. Packet 4 is PSH,ACK.
 Q12. Why was the TCP payload 31 bytes?
-A12. 29 characters of text plus the CR LF added by println.
+A12. 29 characters of text plus the CR LF (\r\n) line ending that our client sends.
 Q13. What is the UDP payload and why 29 and not 31?
-A13. ANALYSIS_OF_UDP_PACKET_FORMAT = 29 bytes; no newline is sent.
+A13. ANALYSIS_OF_UDP_PACKET_FORMAT = 29 bytes; no line ending is sent.
 Q14. What is the UDP Length value and why?
 A14. 37 = 8 byte UDP header + 29 data bytes (it includes the header).
 Q15. What are the fields of the UDP header?
@@ -667,3 +696,30 @@ A43. The frame only has to reach the next hop; the router then builds a new fram
 Q44. Why is Fiddler not enough for this experiment?
 A44. Fiddler is an HTTP/HTTPS proxy: it shows requests and responses, not the Ethernet,
     IP, TCP or UDP headers. Wireshark captures whole frames.
+Q45. Which socket calls does the TCP server use, in order?
+A45. socket() -> bind() -> listen() -> accept() -> recv() -> closesocket(). The client:
+    socket() -> connect() -> send() -> closesocket(). accept() returns a new socket for the
+    connected client; the first socket keeps listening.
+Q46. Which calls does the UDP side use and why no listen/accept/connect?
+A46. Server: socket(SOCK_DGRAM) -> bind() -> recvfrom(). Client: socket() -> sendto().
+    UDP is connectionless: there is no handshake, so no listen/accept/connect.
+Q47. What does WSAStartup do and what is -lws2_32?
+A47. WSAStartup() initialises the Windows socket library (Winsock 2.2) before any socket
+    call; WSACleanup() releases it. -lws2_32 links ws2_32.lib, which holds these functions.
+Q48. Why does the server use two threads?
+A48. accept() and recvfrom() block (wait). One thread per protocol lets TCP and UDP wait at
+    the same time. We use CreateThread because the old MinGW compiler has no std::thread.
+    (Another way is select() on both sockets in one thread.)
+Q49. What is SO_REUSEADDR?
+A49. A socket option that lets the server bind to its port again immediately after the
+    program ended (otherwise the old connection in TIME_WAIT may block it).
+Q50. Why htons() and what is network byte order?
+A50. Network protocols send multi-byte numbers big-endian (high byte first); a PC is
+    little-endian. htons() (host to network short) converts the port number so that 65432 is
+    sent correctly.
+Q51. How does the client choose the server? What is 127.0.0.1?
+A51. The optional argument (.\TrafficClient.exe 192.168.1.5); no argument = 127.0.0.1, the
+    loopback address of the same PC.
+Q52. Which side closes first in your capture?
+A52. The client (packet 6: FIN, ACK) because it calls closesocket() right after sending; the
+    server then ACKs it (7), sends its own FIN (8) and gets the last ACK (9).

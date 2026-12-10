@@ -1,6 +1,6 @@
 ==================================================================================
 EXPERIMENT 19 - GUIDE
-MULTITHREADED UDP CHAT (Server + 2 Clients in Java) WITH WIRESHARK
+MULTITHREADED UDP CHAT (Server.cpp + Client.cpp, two clients) WITH WIRESHARK
 Do it in the exam from this one file, then use sections 6-7 to answer the examiner
 ==================================================================================
 
@@ -13,19 +13,21 @@ Official wording (list of experiments):
 (Question.txt: develop a multithreaded chat application using UDP sockets for message
 exchange between multiple clients and a server.)
 
-PLAN (one sentence): a Java UDP server (port 5001) keeps a list of clients and forwards every
-chat datagram to the others using one thread per datagram; two clients (Alice and Bob) each
-use a sender thread and a receiver thread; Wireshark captures the datagrams on loopback
-(one PC) or on Wi-Fi/Ethernet (two PCs).
+PLAN (one sentence): a C++ (Winsock) UDP server (port 5019) keeps a list of clients and
+forwards every chat datagram to the others using one thread per datagram; two clients
+(Alice and Bob) each use a sender thread and a receiver thread; Wireshark captures the
+datagrams on loopback (one PC) or on Wi-Fi/Ethernet (two PCs).
 
 
 2. WHAT YOU NEED (OPEN THESE FIRST)
 --------------------------------------------------------------------------------
 Tools (check each one):
-  - JDK.        Check:  javac -version     You should see: javac 23 (any version is fine)
+  - The C++ compiler g++ (MinGW).  Check:  g++ --version
+    You should see a first line like:  g++ (MinGW.org GCC-6.3.0-1) 6.3.0
+    (any version is fine; "not recognized" -> section 5).
   - Wireshark + Npcap (tick "Support loopback" at install). Start Menu > Wireshark shows
     an adapter list containing "Adapter for loopback traffic capture".
-  - VS Code (do ALL the Java work there, not in loose PowerShell windows). Start VS Code >
+  - VS Code (do ALL the work there, not in loose PowerShell windows). Start VS Code >
     File > Open Folder... > pick the folder Experiment_19 > Select Folder. The source files appear
     in the Explorer on the left. Open the built-in terminal with Terminal > New Terminal
     (shortcut Ctrl+`). It opens already inside the folder; the prompt ends with
@@ -35,12 +37,13 @@ Tools (check each one):
     panel twice more (each opens inside the folder). The terminal tabs are listed on the
     right side of the panel; to switch, click the tab name.
     The VS Code terminal is a PowerShell terminal, so every command in this guide works
-    unchanged. Do not use the editor's Run button: the programs must run at once and need
-    typed input in the terminal, so always use the  javac  and  java  commands shown below.
-  - Nothing else may be using UDP port 5001.
+    unchanged. Programs are started with a leading  .\  (for example  .\Server.exe ).
+    Do not use the editor's Run button: the programs need typed input in the terminal, so
+    always use the  g++  and  .\  commands shown below.
+  - Nothing else may be using UDP port 5019.
 Files in this folder:
-  Server.java                    the chat server (UDP port 5001)
-  Client.java                    the chat client (run 2 or more copies)
+  Server.cpp                     the chat server (UDP port 5019)
+  Client.cpp                     the chat client (run 2 or more copies)
   Experiment_19_capture.pcapng   READY Wireshark capture (12 packets) - File > Open it
   Question.txt                   the question
   Guide.txt                      this file
@@ -59,33 +62,37 @@ PART A - ON ONE PC (loopback 127.0.0.1)
 
 Step 1.  VS Code terminal 1 (Terminal > New Terminal, Ctrl+`): check you are in the folder:
     dir
-         You should see Server.java, Client.java, Guide.txt ...
+         You should see Server.cpp, Client.cpp, Guide.txt ...
 
-Step 2.  VS Code terminal 1: compile both files (one time):
-    javac *.java
-         Press Enter. Nothing is printed when it works. Server.class and Client.class
-         appear.
+Step 2.  VS Code terminal 1: compile both programs (one time). Each line prints nothing
+         when it works:
+    g++ Server.cpp -o Server.exe -lws2_32
+    g++ Client.cpp -o Client.exe -lws2_32
+         Press Enter after each line. Server.exe and Client.exe appear in the folder.
+         (-lws2_32 links the Windows socket library; do not forget it.)
 
 Step 3.  Start Wireshark FIRST (before the programs). On the home screen DOUBLE-CLICK
              Adapter for loopback traffic capture
          (client and server are on the same PC, Wi-Fi/Ethernet would show nothing).
          Optional CAPTURE filter, typed into the box above the adapter list BEFORE the
-         double-click:   udp port 5001
+         double-click:   udp port 5019
          The red Stop square at the top left is active = capturing.
 
 Step 4.  Wireshark: click the green bar ("Apply a display filter") and type
-    udp.port == 5001
+    udp.port == 5019
          Press Enter (the bar is green when valid).
 
 Step 5.  VS Code terminal 1: START THE SERVER FIRST.
-    java Server
+    .\Server.exe
          You should see:
-    UDP Chat Server started on port 5001
+    UDP Chat Server started on port 5019
     Waiting for clients...
-         Leave this terminal open. It prints one line for every event from now on.
+         Leave this terminal open. It prints one line for every event from now on. (If
+         Windows Defender Firewall asks to allow Server.exe, tick Private networks and click
+         Allow access.)
 
 Step 6.  VS Code terminal 2 (click the + icon; inside the folder): start the first client.
-    java Client
+    .\Client.exe
          It asks:  Enter client name:  Type this and press Enter:
     Alice
          You should see:
@@ -98,7 +105,7 @@ Step 6.  VS Code terminal 2 (click the + icon; inside the folder): start the fir
     Alice joined the chat.
 
 Step 7.  VS Code terminal 3 (click the + icon again; inside the folder): start the second client.
-    java Client
+    .\Client.exe
          At "Enter client name:" type:
     Bob
          You should see "Connected to UDP chat as Bob". The server shows:
@@ -134,10 +141,11 @@ Step 11. LEAVE. In Alice's terminal type  exit  and Enter, then in Bob's termina
 
 Step 12. Wireshark: click the red Stop square. File > Save As > file name
          Experiment_19_mine.pcapng > Save. Then stop the server: click the tab of VS Code terminal 1 and press
-         Ctrl+C (the server never ends by itself).
+         Ctrl+C (the server never ends by itself; it prints "Server stopped." and the port is
+         free again at once).
 
-Real output of the server terminal in our run:
-    UDP Chat Server started on port 5001
+Real output of the server terminal in our run (a scripted run with exactly the inputs above):
+    UDP Chat Server started on port 5019
     Waiting for clients...
     Alice joined the chat.
     Bob joined the chat.
@@ -146,35 +154,44 @@ Real output of the server terminal in our run:
     Alice: How are you?
     Alice left the chat.
     Bob left the chat.
+Real output of Bob's terminal in the same run:
+    Enter client name: Type messages. Enter exit to leave.
+    You: Connected to UDP chat as Bob
+
+    [Alice]: Hello Bob
+    You: You:
+    [Alice]: How are you?
+    You:
 
 Step 13. Wireshark: read the capture. (Or open the ready file: File > Open >
-         Experiment_19_capture.pcapng, then type  udp.port == 5001  + Enter.) 12 packets;
-         Alice = UDP port 58933, Bob = UDP port 58934, server 5001 (your own capture has
+         Experiment_19_capture.pcapng, then type  udp.port == 5019  + Enter.) 12 packets;
+         Alice = UDP port 65479, Bob = UDP port 65480, server 5019 (your own capture has
          other random client ports):
 
     Pkt  Time(s)  Direction                UDP Length  Data
     ---  -------  -----------------------  ----------  --------------------------
-     1   0.000    Alice -> server (5001)       19      HELLO|Alice
-     2   0.004    server -> Alice (58933)      21      WELCOME|Alice
-     3   1.514    Bob   -> server               17      HELLO|Bob
-     4   1.514    server -> Bob (58934)         19      WELCOME|Bob
-     5   2.504    Alice -> server               27      MSG|Alice|Hello Bob
-     6   2.516    server -> Bob (58934)         27      MSG|Alice|Hello Bob
-     7   3.990    Bob   -> server               24      MSG|Bob|Hi Alice
-     8   3.991    server -> Alice (58933)       24      MSG|Bob|Hi Alice
-     9   5.490    Alice -> server               30      MSG|Alice|How are you?
-    10   5.491    server -> Bob (58934)         30      MSG|Alice|How are you?
-    11   6.991    Alice -> server               18      EXIT|Alice
-    12   7.492    Bob   -> server               16      EXIT|Bob
+     1   0.000    Alice -> server (5019)       19      HELLO|Alice
+     2   0.023    server -> Alice (65479)      21      WELCOME|Alice
+     3   1.636    Bob   -> server               17      HELLO|Bob
+     4   1.640    server -> Bob (65480)         19      WELCOME|Bob
+     5   2.596    Alice -> server               27      MSG|Alice|Hello Bob
+     6   2.599    server -> Bob (65480)         27      MSG|Alice|Hello Bob
+     7   4.097    Bob   -> server               24      MSG|Bob|Hi Alice
+     8   4.105    server -> Alice (65479)       24      MSG|Bob|Hi Alice
+     9   5.601    Alice -> server               30      MSG|Alice|How are you?
+    10   5.614    server -> Bob (65480)         30      MSG|Alice|How are you?
+    11   7.111    Alice -> server               18      EXIT|Alice
+    12   7.617    Bob   -> server               16      EXIT|Bob
 
-    (UDP Length = 8-byte UDP header + data; e.g. "HELLO|Alice" is 11 bytes -> 19.)
+    (UDP Length = 8-byte UDP header + data; e.g. "HELLO|Alice" is 11 bytes -> 19. In UDP
+    one datagram = one message, so no new-line is added: the data is exactly the text.)
 
 Step 14. Wireshark: try each small filter, one at a time (type, Enter, look, next):
-    udp.port == 5001                the whole chat
-    udp.port == 58933               only Alice's conversation (use YOUR port)
-    udp.port == 58934               only Bob's conversation (use YOUR port)
-    udp.srcport == 5001             only packets the SERVER sends (WELCOME and forwards)
-    udp.dstport == 5001             only packets the clients send to the server
+    udp.port == 5019                the whole chat
+    udp.port == 65479               only Alice's conversation (use YOUR port)
+    udp.port == 65480               only Bob's conversation (use YOUR port)
+    udp.srcport == 5019             only packets the SERVER sends (WELCOME and forwards)
+    udp.dstport == 5019             only packets the clients send to the server
     ip.addr == 127.0.0.1            everything on the loopback address
     frame contains "MSG"            the chat messages (not HELLO/EXIT)
     frame contains "HELLO"          the join requests
@@ -184,11 +201,12 @@ Step 14. Wireshark: try each small filter, one at a time (type, Enter, look, nex
 
 Step 15. Wireshark: click packet 5 and expand (triangle on each line): Frame, Null/Loopback,
          Internet Protocol Version 4, User Datagram Protocol, Data.
-         User Datagram Protocol: Source Port 58933, Destination Port 5001, Length 27,
+         User Datagram Protocol: Source Port 65479, Destination Port 5019, Length 27,
          Checksum - only 4 fields (8 bytes): no sequence numbers, no flags, no handshake.
          Internet Protocol: 127.0.0.1 -> 127.0.0.1, Protocol UDP (17). "Null/Loopback" is a
          4-byte header (no Ethernet/MAC on loopback). "Data": click it and read
-         MSG|Alice|Hello Bob in the bottom pane (plain text - nothing is encrypted).
+         MSG|Alice|Hello Bob in the bottom pane (plain text - nothing is encrypted). The
+         19 data bytes are 4d 53 47 7c 41 6c 69 63 65 7c 48 65 6c 6c 6f 20 42 6f 62.
 
 Step 16. Wireshark: compare packet 5 and packet 6: the SAME data, but 5 goes client ->
          server and 6 goes server -> Bob. That is "the server relays the message": 1
@@ -198,12 +216,13 @@ Step 16. Wireshark: compare packet 5 and packet 6: the SAME data, but 5 goes cli
 
 Step 17. Wireshark: right-click packet 5 > Follow > UDP Stream (Ctrl+Alt+Shift+U) shows the
          text of that one client's conversation (the "TCP Stream" entry is greyed - this is
-         UDP). Click Close; retype udp.port == 5001. Extras: Statistics > Conversations >
+         UDP). Click Close; retype udp.port == 5019. Extras: Statistics > Conversations >
          UDP tab (2 conversations: Alice-server, Bob-server); Statistics > Flow Graph.
 
 PART B - ON TWO MACHINES (server on PC-1, clients on PC-2, wired or wireless)
 Both PCs must be on the same network (same Wi-Fi, or cabled to the same switch/router).
-The client source file has the server address written in it, so we edit one line.
+No source file is edited: the client takes the server's IP address as an optional
+command-line argument (default 127.0.0.1).
 Step 18. PC-1 (server PC): find its address.
     ipconfig
          Read IPv4 Address under "Wireless LAN adapter Wi-Fi" or "Ethernet adapter Ethernet",
@@ -213,61 +232,63 @@ Step 19. PC-2: check that PC-1 is reachable:
          You should see replies. (Timeout = different network or firewall.)
 Step 20. PC-1: copy the folder, open it in VS Code (File > Open Folder), open a terminal
          (Ctrl+`), compile and start the server:
-    javac *.java
-    java Server
-         When Windows Defender Firewall asks "Allow Java to communicate...", tick Private
+    g++ Server.cpp -o Server.exe -lws2_32
+    .\Server.exe
+         When Windows Defender Firewall asks to allow Server.exe, tick Private
          networks and click Allow access. (No pop-up and PC-2 never gets "Connected": open
          an Administrator PowerShell on PC-1 and type
-    netsh advfirewall firewall add rule name="Exp19" dir=in action=allow protocol=UDP localport=5001
+    netsh advfirewall firewall add rule name="Exp19" dir=in action=allow protocol=UDP localport=5019
          and remove it after the demo with
     netsh advfirewall firewall delete rule name="Exp19"  )
-Step 21. PC-2: copy the folder and open it in VS Code. Click Client.java in the Explorer (it
-         opens in the editor), click this line and change it:
-    private static final String HOST = "127.0.0.1";
-         so that the text between the quotes is <SERVER-IP>, e.g.
-    private static final String HOST = "192.168.88.50";
-         Save (Ctrl+S). Then in a VS Code terminal in that folder (Terminal > New Terminal):
-    javac Client.java
-    java Client
-         Enter a name (Alice). Open a second VS Code terminal on PC-2 (+ icon) (or use PC-3 with the same
-         edited file) and start  java Client  with the name Bob.
+Step 21. PC-2: copy the folder and open it in VS Code. In a VS Code terminal in that folder
+         (Terminal > New Terminal) compile the client and start it with PC-1's address:
+    g++ Client.cpp -o Client.exe -lws2_32
+    .\Client.exe <SERVER-IP>
+         for example  .\Client.exe 192.168.88.50
+         Enter a name (Alice). Open a second VS Code terminal on PC-2 (+ icon) (or use PC-3
+         with the same folder) and start  .\Client.exe <SERVER-IP>  with the name Bob.
 Step 22. Wireshark on PC-1 (or PC-2): double-click the REAL adapter (Wi-Fi or Ethernet) -
          NOT loopback. Display filter:
-    udp.port == 5001
-         or  ip.addr == <SERVER-IP> && udp.port == 5001 . Chat as in steps 8-11. You now see
+    udp.port == 5019
+         or  ip.addr == <SERVER-IP> && udp.port == 5019 . Chat as in steps 8-11. You now see
          Ethernet II with the two PCs' MAC addresses and the real IPs instead of
          Null/Loopback. Stop, save, read as in steps 13-17. (Needs two machines; our own
          test used one PC, so this part is not run in our test run.)
 
-Step 23. Clean up: del *.class if the teacher wants a clean folder, and restore HOST to
-         "127.0.0.1" in Client.java.
+Step 23. Clean up if the teacher wants a clean folder:
+    del *.exe
 
 
 4. EXPECTED RESULT AND CHECKLIST
 --------------------------------------------------------------------------------
 Tick these:
-  [ ] Server prints "UDP Chat Server started on port 5001", "Alice joined the chat.",
+  [ ] Both g++ lines printed nothing and Server.exe, Client.exe exist.
+  [ ] Server prints "UDP Chat Server started on port 5019", "Alice joined the chat.",
       "Bob joined the chat.".
   [ ] Bob's terminal shows  [Alice]: Hello Bob  and Alice's shows  [Bob]: Hi Alice.
   [ ] Server prints each message and "Alice left the chat." / "Bob left the chat.".
-  [ ] Wireshark (udp.port == 5001) shows 12 datagrams: HELLO/WELCOME x2, chat messages as
+  [ ] Wireshark (udp.port == 5019) shows 12 datagrams: HELLO/WELCOME x2, chat messages as
       pairs (client -> server, server -> other client), EXIT x2.
   [ ] UDP Length = 8 + data (e.g. 27 for "MSG|Alice|Hello Bob"); no ACK, no SYN/FIN.
-  [ ] Two different client ports (e.g. 58933 and 58934), one server port 5001.
+  [ ] Two different client ports (e.g. 65479 and 65480), one server port 5019.
 Show the examiner: three windows (server, Alice, Bob) and the Wireshark list with filter
-udp.port == 5001, one expanded packet (UDP header), the Follow UDP Stream window.
+udp.port == 5019, one expanded packet (UDP header), the Follow UDP Stream window.
 
 
 5. COMMON ERRORS AND FIXES
 --------------------------------------------------------------------------------
- * 'javac' is not recognized...   JDK is not installed / not on PATH. Install a JDK and
-   close and reopen VS Code (so it sees the new PATH), open a new terminal. Check with javac -version.
- * Error: Could not find or load main class Server (or Client)
-   You are not in the folder or did not compile. Run Step 1 and Step 2 again.
-   Type   java Server   (no .java, no .class).
- * Server: java.net.BindException: Address already in use: Cannot bind
-   An old Server (or another program) already uses UDP port 5001. Press Ctrl+C in the
-   old server terminal, or end java.exe in Task Manager, then start again.
+ * 'g++' is not recognized...   MinGW is not on PATH. Close and reopen VS Code (so it sees
+   the new PATH), open a new terminal, check with g++ --version. Or use the full path,
+   e.g. C:\MinGW\bin\g++.exe Server.cpp -o Server.exe -lws2_32
+ * undefined reference to `WSAStartup@8' (or socket, bind, sendto ...)   You forgot
+   -lws2_32 at the end of the g++ line. Type the whole line again.
+ * 'Server.exe' is not recognized...   In PowerShell you must type  .\Server.exe  (with
+   the dot and backslash), and you must have compiled first (Step 2).
+ * Server: "bind() failed (error 10048): port 5019 is already in use?"
+   An old Server.exe (or another program) already uses UDP port 5019. Press Ctrl+C in the
+   old server terminal (or close it with the trash-can icon), then start again.
+ * Compile error "cannot open output file Server.exe: Permission denied": the old
+   Server.exe is still running; stop it (Ctrl+C) and compile again.
  * Typed a message but the other client sees nothing:
    - The sender never joined (server ignores MSG from unknown clients). The client
      must be started AFTER the server, because the HELLO at start-up is sent only once.
@@ -280,16 +301,14 @@ udp.port == 5001, one expanded packet (UDP header), the Follow UDP Stream window
  * Both clients show the same name: that is allowed; use different names to tell them
    apart.
  * Strange "You:" prompts: just display; the receiver thread prints while you type.
- * Capture empty: use the loopback adapter, filter udp.port == 5001, start capture first.
+ * Capture empty: use the loopback adapter, filter udp.port == 5019, start capture first.
  * A message is lost (rare on loopback): that is normal UDP behaviour; nothing resends it.
-
-----------------------------------------------------------------------------------
- * Two-machine test: the client never prints "Connected to UDP chat" -> HOST is wrong in
-   Client.java (edit, then javac Client.java), the server is not running, or the firewall
-   blocks UDP 5001 (allow Java on Private networks or use the netsh rule of Step 20).
+ * You changed a .cpp file but nothing changed: you did not recompile (Step 2).
+ * Two-machine test: the client never prints "Connected to UDP chat" -> wrong server IP in
+   the command  .\Client.exe <SERVER-IP> , the server is not running, or the firewall
+   blocks UDP 5019 (allow Server.exe on Private networks or use the netsh rule of Step 20).
    UDP gives no error message, so check with ping <SERVER-IP> first.
  * Two-machine test: nothing in Wireshark -> you captured on loopback; use Wi-Fi/Ethernet.
- * You changed Client.java but nothing changed: you did not recompile (javac Client.java).
 
 
 6. UNDERSTAND THE ASSIGNMENT (HOW WE IMPLEMENTED IT AND THE CONCEPTS)
@@ -297,10 +316,10 @@ udp.port == 5001, one expanded packet (UDP header), the Follow UDP Stream window
 THE PICTURE OF THE WHOLE SYSTEM
 
         Alice (terminal 2)               SERVER (terminal 1)               Bob (terminal 3)
-        UDP port 58933 (random)          UDP port 5001 (fixed)             UDP port 58934 (random)
+        UDP port 65479 (random)          UDP port 5019 (fixed)             UDP port 65480 (random)
      +------------------+          +--------------------------+         +------------------+
-     | main thread:     | datagram | main loop: receive();    | datagram| main thread:     |
-     |  keyboard -> send|--------->| one new Thread per       |<--------|  keyboard -> send|
+     | main thread:     | datagram | main loop: recvfrom();   | datagram| main thread:     |
+     |  keyboard -> send|--------->| one new thread per       |<--------|  keyboard -> send|
      | receiver thread: |<---------| datagram; address book   |-------->| receiver thread: |
      |  prints incoming |          | (IP:port -> name)        |         |  prints incoming |
      +------------------+          +--------------------------+         +------------------+
@@ -314,7 +333,7 @@ passes each message to everybody else. It must use UDP, and it must be "multithr
 IMPORTANT, HONEST NOTE: "PEER-TO-PEER" VS CLIENT-SERVER
 Some versions of this question call it peer-to-peer. Our program is CLIENT-SERVER, not
 true peer-to-peer: clients never send to each other directly. Every message goes to the
-server (port 5001) and the server forwards it. In real peer-to-peer each program
+server (port 5019) and the server forwards it. In real peer-to-peer each program
 would talk straight to the other programs without a central server. We use the server
 because it gives one fixed address that everyone knows and it keeps the list of who is
 online. The question text itself says "between multiple clients and a server", which
@@ -326,43 +345,78 @@ UDP is like posting postcards. No phone call is set up (no handshake). Every pos
 the post office never confirms delivery. So the chat gives NO guarantee and our code does
 NOT wait for ACKs. (Compare Experiment 18, TCP chat, where there are connections.)
 
-THE MESSAGES (our tiny protocol, all plain text)
+THE BERKELEY SOCKET PRIMITIVES FOR UDP
+  Server:  socket(SOCK_DGRAM) -> bind() -> recvfrom() / sendto() -> closesocket()
+  Client:  socket(SOCK_DGRAM) -> (bind to a free port) -> sendto() / recvfrom() -> closesocket()
+  * socket(AF_INET, SOCK_DGRAM, ...) creates a UDP socket (SOCK_DGRAM = datagrams).
+  * bind() gives the socket its port. The server binds the fixed port 5019. The client binds
+    port 0 = "any free port" (the system picks one, e.g. 65479).
+  * sendto(socket, data, length, 0, address, size) sends ONE datagram to the given IP+port.
+  * recvfrom(socket, buffer, size, 0, &fromAddress, &fromLength) waits for ONE datagram and
+    also tells you who sent it (fromAddress) - that is how the server knows whom to answer.
+  * There is NO listen(), NO accept(), NO connect() in UDP: no connection exists.
+  * Windows only: WSAStartup() at the start, WSACleanup() at the end, link with -lws2_32.
+
+WHY THREADS? (AND WHICH THREADS WE USE)
+recvfrom() blocks until a datagram arrives and reading the keyboard (getline) blocks until
+you press Enter. One thread cannot wait for both, so the client has two threads: the main
+thread reads the keyboard and sends, the receiver thread waits for datagrams and prints
+them. The server's main loop only receives; for every datagram it starts a new thread
+that handles it, so a slow job never stops the receiving.
+The MinGW compiler on this PC (GCC 6.3.0, "win32" thread model) has no std::thread and no
+std::mutex, so we use plain WINDOWS threads from <windows.h>:
+  * CreateThread(NULL, 0, function, parameter, 0, NULL) starts a new thread that runs
+    "DWORD WINAPI function(LPVOID parameter)".
+  * CRITICAL_SECTION with EnterCriticalSection()/LeaveCriticalSection() = a lock (mutex):
+    only one thread at a time may be between Enter and Leave (used for the address book
+    in the server and for printing in the client).
+On Linux the usual choice is POSIX threads (pthread_create, pthread_mutex_t) or, in modern
+C++, std::thread and std::mutex; the idea is exactly the same.
+
+THE MESSAGES (our tiny protocol, all plain text, ONE message = ONE datagram)
   Client -> server :  HELLO|<name>          "I am here"
   Server -> client :  WELCOME|<name>        "registered"
   Client -> server :  MSG|<name>|<text>     chat text
   Server -> others :  MSG|<name>|<text>     the forwarded text
   Client -> server :  EXIT|<name>           "I am leaving"
-The "|" is just a separator; the code splits the text at it.
+The "|" is just a separator; the code looks for it with find('|'). Unlike TCP, UDP keeps
+message boundaries (one sendto = one recvfrom), so we do NOT add a new-line at the end;
+the data in Wireshark is exactly the text.
 
-HOW THE SERVER WORKS (Server.java)
-  * PORT = 5001. DatagramSocket serverSocket = new DatagramSocket(PORT) opens the port.
-  * clients = a LinkedHashMap<SocketAddress,String>: the "address book" mapping
-    (IP + port) -> name. UDP has no connection list, so the server must remember who
-    joined. SocketAddress = IP address + port number of the client.
-  * main(): endless loop. serverSocket.receive(packet) waits (blocks) for a datagram
-    into a 4096-byte buffer. It copies the bytes out (so the buffer can be reused),
-    notes the sender's SocketAddress, converts the bytes to a String (UTF-8).
-  * THREADS: for every datagram it creates a new Thread (handler) that calls
-    processMessage(). Many datagrams can therefore be handled at the same time, and
-    one slow job does not block the receiving loop. Inside the thread the code is
-    wrapped in synchronized(clients) so two threads never change the address book at the
-    same moment (thread safety).
-  * processMessage(): HELLO| -> clients.put(sender, name) and reply WELCOME|name.
-    EXIT| -> clients.remove(sender). MSG| -> if the sender is known: loop over all
-    entries of clients and send "MSG|name|text" to every entry that is NOT the sender.
-  * send(): getBytes(UTF_8), new DatagramPacket(data, length, destination),
-    socket.send().
+HOW THE SERVER WORKS (Server.cpp)
+  * PORT = 5019. socket(AF_INET, SOCK_DGRAM) + bind() opens the port. If bind() fails it
+    prints "bind() failed (error 10048)". (SO_REUSEADDR is not used: on Windows the port can be
+    reused at once after the server stops, and with SO_REUSEADDR a second server would
+    silently share the port.)
+  * clients[] = array of struct Entry { bool used; sockaddr_in addr; string name; }: the
+    "address book" mapping (IP + port) -> name. UDP has no connection list, so the server
+    must remember who joined. sockaddr_in = IP address + port number of the client.
+  * main(): endless loop. recvfrom() waits (blocks) for a datagram into a 4096-byte buffer
+    and fills 'from' with the sender's address. It copies the bytes and the sender into a
+    Job and starts a new thread (CreateThread) for it. Ctrl+C closes the socket, recvfrom()
+    fails, the loop ends and WSACleanup() is called.
+  * THREADS: handleDatagram() runs once per datagram in its own thread. Many datagrams can
+    therefore be handled at the same time. Inside, the code is between EnterCriticalSection
+    and LeaveCriticalSection so two threads never change the address book at the same
+    moment (thread safety).
+  * handleDatagram(): HELLO| -> add (sender address, name) to the address book and reply
+    WELCOME|name. EXIT| -> remove the entry. MSG| -> if the sender is known: loop over all
+    entries and send "MSG|name|text" to every entry that is NOT the sender.
+  * sendText(): sendto() the text to one address.
+  * SIO_UDP_CONNRESET: a Windows detail; it stops recvfrom() reporting a harmless error when a
+    client has already closed its socket.
 
-HOW THE CLIENT WORKS (Client.java)
-  * Asks the name. new DatagramSocket() = one UDP socket for both sending and receiving;
-    the OS picks a free random port (e.g. 58933). HOST = 127.0.0.1, PORT = 5001.
-  * Two threads: (1) the main thread reads the keyboard with Scanner and sends the
-    text; (2) the "receiver" thread (daemon thread) loops on socket.receive() and prints
+HOW THE CLIENT WORKS (Client.cpp)
+  * Server address = first argument of main (argv[1]) or "127.0.0.1" if none is given.
+  * Asks the name. socket(SOCK_DGRAM) = one UDP socket for both sending and receiving;
+    bind() to port 0 lets the system pick a free random port (e.g. 65479). Server port = 5019.
+  * Two threads: (1) the main thread reads the keyboard with getline and sends the text;
+    (2) the "receiver" thread (CreateThread) loops on recvfrom() and prints
     "[name]: text" when a MSG arrives. Two threads are needed because reading the
     keyboard blocks - without a second thread you could not see incoming messages while
-    waiting for the user to type. setDaemon(true) means the receiver thread will not keep
-    the program alive after main ends.
-  * First action: send HELLO|<name>. Typing "exit" sends EXIT|<name> and ends.
+    waiting for the user to type.
+  * First action: send HELLO|<name>. Typing "exit" sends EXIT|<name>, closes the socket
+    (closesocket) which ends the receiver thread, and calls WSACleanup().
 
 WHAT THE OUTPUT MEANS
   "[Alice]: Hello Bob" in Bob's terminal = the server received Alice's datagram and
@@ -371,8 +425,8 @@ WHAT THE OUTPUT MEANS
 WHAT THE WIRESHARK PICTURE MEANS
   12 packets only: HELLO/WELCOME x2, then each chat line shows as a pair (client ->
   server, server -> other client), then two EXIT datagrams. No handshake, no ACKs, no
-  FIN: UDP is connectionless. Different client ports (58933, 58934) = different
-  clients; the server always uses 5001.
+  FIN: UDP is connectionless. Different client ports (65479, 65480) = different
+  clients; the server always uses 5019.
 
 WHAT WE DID
   Wrote a UDP server that keeps a client list and forwards messages using one thread per
@@ -384,8 +438,8 @@ WHAT WE DID
 
 THE MESSAGE FLOW OF ONE CHAT MESSAGE (what you saw in the windows and in Wireshark)
    Alice types "Hello Bob"
-   1. Client: sends one datagram  MSG|Alice|Hello Bob  to 127.0.0.1:5001   (packet 5)
-   2. Server main loop: receive() gets it, notes the sender address, starts a thread
+   1. Client: sends one datagram  MSG|Alice|Hello Bob  to 127.0.0.1:5019   (packet 5)
+   2. Server main loop: recvfrom() gets it, notes the sender address, starts a thread
    3. Thread: sender known (from HELLO) -> for every other entry in the address book sends
       the same text  MSG|Alice|Hello Bob  to Bob's IP:port    (packet 6)
    4. Bob's receiver thread prints  [Alice]: Hello Bob
@@ -423,121 +477,122 @@ A6. Several threads run at the same time. Server: one new thread per received da
     Client: one thread for typing/sending, another for receiving/printing.
 
 Q7. Why does the client need two threads?
-A7. Scanner.nextLine() blocks until you press Enter, and socket.receive() also blocks.
-    One thread cannot wait for both, so the receiver runs in its own thread.
+A7. getline() blocks until you press Enter, and recvfrom() also blocks. One thread cannot
+    wait for both, so the receiver runs in its own thread.
 
-Q8. What is a daemon thread?
-A8. A background thread that does not stop the JVM from exiting; when main ends the
-    receiver thread is killed automatically.
+Q8. Which thread functions did you use and why not std::thread?
+A8. CreateThread (start a thread), CRITICAL_SECTION with EnterCriticalSection/
+    LeaveCriticalSection (lock). The MinGW GCC 6.3.0 here (win32 thread model) has no
+    std::thread/std::mutex. On Linux you would use pthreads or std::thread.
 
-Q9. What is synchronized(clients) for?
-A9. Mutual exclusion: only one thread at a time may modify/read the clients map
-    (LinkedHashMap is not thread-safe). Without it we could get corrupted data.
+Q9. What is the critical section around the address book for?
+A9. Mutual exclusion: only one thread at a time may modify/read the clients array (it is
+    not thread-safe by itself). Without it we could get corrupted data (a race condition).
 
-Q10. Which classes are used?
-A10. DatagramSocket, DatagramPacket, InetAddress, SocketAddress, Thread, Scanner,
-     LinkedHashMap, StandardCharsets.
+Q10. Which socket functions are used?
+A10. Server: WSAStartup, socket(SOCK_DGRAM), bind, recvfrom, sendto, closesocket,
+     WSACleanup. Client: WSAStartup, socket(SOCK_DGRAM), bind (port 0), sendto, recvfrom,
+     closesocket, WSACleanup.
 
-Q11. What is a DatagramPacket? What does it contain?
-A11. One UDP datagram: a byte array, its length, and (for sending) the destination IP and
-     port; after receive() it also tells the sender's IP/port.
+Q11. What do sendto() and recvfrom() do? How do they differ from send() and recv()?
+A11. sendto sends one datagram to a given IP+port; recvfrom receives one datagram and also
+     returns the sender's IP+port. send()/recv() are used on a CONNECTED TCP socket and need no
+     address because the connection already knows it.
 
-Q12. What is the difference between DatagramSocket and Socket?
-A12. DatagramSocket = UDP (no connection, send/receive datagrams). Socket = TCP
-     (connected byte stream).
+Q12. What is the difference between SOCK_DGRAM and SOCK_STREAM?
+A12. SOCK_DGRAM = UDP (no connection, separate datagrams with message boundaries).
+     SOCK_STREAM = TCP (connected byte stream, no message boundaries).
 
 Q13. How does the server know the client's address?
-A13. packet.getSocketAddress() of every received datagram gives the client's IP+port; the
-     server stores it in the map when it receives HELLO.
+A13. recvfrom() fills a sockaddr_in with the IP and port of every received datagram; the
+     server stores it in the address book when it receives HELLO.
 
 Q14. Which port does the client use?
-A14. A random free port chosen by the OS when new DatagramSocket() is created (58933 and
-     58934 in our capture). The server's port 5001 is fixed.
+A14. A random free port chosen by the OS when the client binds to port 0 (65479 and 65480 in
+     our capture). The server's port 5019 is fixed.
 
-Q15. Does the server send an ACK for messages?
-A15. No. UDP chat has no ACKs; the client just sends and does not wait. (Contrast
+Q15. Why are listen(), accept() and connect() not used?
+A15. They belong to connection-oriented TCP. UDP has no connection: each datagram is
+     addressed on its own with sendto().
+
+Q16. Does the server send an ACK for messages?
+A16. No. UDP chat has no ACKs; the client just sends and does not wait. (Contrast
      Experiment 18.)
 
-Q16. What are HELLO, WELCOME, MSG and EXIT?
-A16. Our own application-layer messages: join request, join confirmation, chat text,
+Q17. What are HELLO, WELCOME, MSG and EXIT?
+A17. Our own application-layer messages: join request, join confirmation, chat text,
      leave notice.
 
-Q17. What happens if a datagram is lost?
-A17. The message is lost for good; nothing retransmits it. UDP does not tell anyone.
+Q18. What happens if a datagram is lost?
+A18. The message is lost for good; nothing retransmits it. UDP does not tell anyone.
 
-Q18. What happens if a client does not send EXIT (crashes)?
-A18. The server keeps it in the map and keeps sending datagrams to that address;
+Q19. What happens if a client does not send EXIT (crashes)?
+A19. The server keeps it in the address book and keeps sending datagrams to that address;
      there is no connection to detect the failure. (A real system would add timeouts.)
 
-Q19. What happens if the client is started before the server?
-A19. The HELLO is lost, the server never learns the client, so the client's messages
+Q20. What happens if the client is started before the server?
+A20. The HELLO is lost, the server never learns the client, so the client's messages
      are ignored. Restart the client after the server.
 
-Q20. Why is the sender excluded when forwarding?
-A20. The condition !entry.getKey().equals(sender): the sender already knows what it wrote;
-     so only the other clients get a copy.
+Q21. Why is the sender excluded when forwarding?
+A21. The condition i != me: the sender already knows what it wrote; so only the other
+     clients get a copy.
 
-Q21. How many packets does one chat message produce with 2 clients?
-A21. Two datagrams: client -> server and server -> the other client (packets 5 and 6).
+Q22. How many packets does one chat message produce with 2 clients?
+A22. Two datagrams: client -> server and server -> the other client (packets 5 and 6).
      With N clients: 1 + (N-1).
 
-Q22. What is in the UDP header?
-A22. Source port, destination port, length, checksum (2 bytes each = 8 bytes).
+Q23. What is in the UDP header?
+A23. Source port, destination port, length, checksum (2 bytes each = 8 bytes).
 
-Q23. How do you calculate the UDP length of "MSG|Alice|Hello Bob"?
-A23. The text is 19 characters; 19 + 8 = 27 (packet 5 shows Length 27).
+Q24. How do you calculate the UDP length of "MSG|Alice|Hello Bob"?
+A24. The text is 19 characters; 19 + 8 = 27 (packet 5 shows Length 27).
 
-Q24. Why no handshake or FIN in the capture?
-A24. UDP is connectionless: nothing to establish or close.
+Q25. Why no handshake or FIN in the capture?
+A25. UDP is connectionless: nothing to establish or close.
 
-Q25. Which Wireshark filter did you use?
-A25. udp.port == 5001 (or udp.port == 58933 for Alice only).
+Q26. Which Wireshark filter did you use?
+A26. udp.port == 5019 (or udp.port == 65479 for Alice only).
 
-Q26. Why capture on the loopback adapter?
-A26. Both ends are on the same PC using 127.0.0.1, so the traffic never reaches Wi-Fi or
+Q27. Why capture on the loopback adapter?
+A27. Both ends are on the same PC using 127.0.0.1, so the traffic never reaches Wi-Fi or
      Ethernet.
 
-Q27. Where is the Ethernet/MAC header?
-A27. Not present on loopback; Wireshark shows a 4-byte Null/Loopback header, then IPv4,
+Q28. Where is the Ethernet/MAC header?
+A28. Not present on loopback; Wireshark shows a 4-byte Null/Loopback header, then IPv4,
      then UDP.
 
-Q28. Can the data be read in Wireshark?
-A28. Yes, plain text (e.g. MSG|Alice|Hello Bob). No encryption is used.
+Q29. Can the data be read in Wireshark?
+A29. Yes, plain text (e.g. MSG|Alice|Hello Bob). No encryption is used.
 
-Q29. How would you make it reliable?
-A29. Add sequence numbers + ACK + retransmission (like Experiment 13) or simply use TCP.
+Q30. How would you make it reliable?
+A30. Add sequence numbers + ACK + retransmission (like Experiment 13) or simply use TCP.
 
-Q30. Can this server handle many clients?
-A30. Yes, any number joins via HELLO. But it has no authentication, no limit, no
-     timeout, and no message ordering guarantee.
+Q31. Can this server handle many clients?
+A31. Yes, any number (up to the array size, 20) joins via HELLO. But it has no
+     authentication, no timeout, and no message ordering guarantee.
 
-Q31. How would you make it truly peer-to-peer?
-A31. Each client would open its own port and send datagrams directly to the other clients'
+Q32. How would you make it truly peer-to-peer?
+A32. Each client would open its own port and send datagrams directly to the other clients'
      IP:port (they must learn each other's addresses, e.g. from a directory server).
 
-Q32. What is broadcast / multicast? Is this one of them?
-A32. Broadcast sends to all hosts on a LAN, multicast to a group address. Ours is neither:
+Q33. What is broadcast / multicast? Is this one of them?
+A33. Broadcast sends to all hosts on a LAN, multicast to a group address. Ours is neither:
      the server sends one separate unicast datagram to every other client.
 
-Q33. What is the maximum datagram size? What buffer do you use?
-A33. Maximum 65507 data bytes. Our buffers are 4096 bytes; longer messages would be cut.
+Q34. What are WSAStartup() and -lws2_32?
+A34. WSAStartup(MAKEWORD(2,2), &wsa) starts the Windows sockets library (Winsock 2.2) and
+     must be called before any socket function; WSACleanup() ends it. -lws2_32 links the
+     program with the library that holds the socket functions.
 
-Q34. What is the difference between this and Experiment 18?
-A34. 18 uses TCP (connection per client, one thread per client, ACK|n/BUSY protocol,
-     handshake and FIN). 19 uses UDP (no connection, one thread per datagram, no ACKs).
+Q35. What do htons() and inet_addr() do?
+A35. htons converts the port number to network byte order (big-endian); inet_addr converts
+     "127.0.0.1" to a 32-bit address.
 
-Q35. What is the role of UTF-8 in the code?
-A35. Converts text to bytes and back in a defined encoding so every machine reads the same
-     characters.
-==================================================================================
 Q36. How do you run the chat on two computers?
-A36. Server on PC-1 (java Server), on PC-2 change HOST in Client.java to PC-1's IP, recompile,
-    run java Client; allow UDP 5001 in the firewall; capture on Wi-Fi/Ethernet, not loopback.
-Q37. Which filter shows only the packets the server sends, and which the clients send?
-A37. udp.srcport == 5001 (server -> clients) and udp.dstport == 5001 (clients -> server).
-Q38. What changes in the packets when the chat runs across two machines?
-A38. Loopback's Null header is replaced by Ethernet II with the two MAC addresses; IP addresses
-    are the real LAN addresses; the UDP part (ports, length, data) is the same.
-Q39. How do you read the chat text in Wireshark?
-A39. Click the packet, expand "Data" or look at the ASCII column of the bytes pane; or
-    right-click > Follow > UDP Stream.
+A36. Server on PC-1 (.\Server.exe); on PC-2 run  .\Client.exe <PC-1 IP>  (no source edit);
+     allow UDP 5019 in the firewall; capture on Wi-Fi/Ethernet, not loopback.
+
+Q37. Why is there no new-line at the end of each message, unlike Experiment 18?
+A37. UDP keeps message boundaries: one sendto() arrives as exactly one recvfrom(). TCP is a
+     byte stream, so the TCP chat needs a '\n' to mark where a message ends.

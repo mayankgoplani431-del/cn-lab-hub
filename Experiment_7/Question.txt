@@ -12,20 +12,21 @@ In VS Code: File > Open Folder > Experiment_7. Open TWO terminals: Terminal > Ne
 (fallback only: cd "<path to>\CN_Final_Submission\Experiment_7").
 
 Step 1 - compile once (in any one terminal):
-    javac *.java
+    g++ Server_SR.cpp -o Server_SR.exe -lws2_32
+    g++ Client_SR.cpp -o Client_SR.exe -lws2_32
 
-Step 2 - VS Code terminal 1: start the SERVER FIRST (it must be running before the CLIENT):
-    java Server_SR
+Step 2 - VS Code terminal 1: start the SERVER FIRST (it must be running before the CLIENT; TCP port 5007):
+    .\Server_SR.exe
 
-Step 3 - VS Code terminal 2: start the CLIENT:
-    java Client_SR
+Step 3 - VS Code terminal 2: start the CLIENT (for a server on another PC add its IP: .\Client_SR.exe 192.168.1.10):
+    .\Client_SR.exe
 
 In the client enter m (number of sequence bits, e.g. 3), then the total number of frames (e.g. 10).
 (The server randomly loses some frames/ACKs on purpose, so you will see selective retransmission.)
 Close the programs with Ctrl+C if they do not stop by themselves.
 
 Files in this folder: Guide.txt, Question.txt, Experiment_7_capture.pcapng.
-Source files: Client_SR.java, Server_SR.java
-Wireshark: before starting the server start a capture on "Adapter for loopback traffic capture" (capture filter: tcp port 5000), stop it after the client finishes, display filter: tcp.port == 5000.
+Source files: Client_SR.cpp, Server_SR.cpp
+Wireshark: before starting the server start a capture on "Adapter for loopback traffic capture" (capture filter: tcp port 5007), stop it after the client finishes, display filter: tcp.port == 5007.
 Ready capture in this folder: Experiment_7_capture.pcapng (File > Open in Wireshark).
 Full click-by-click steps, filters and viva questions: Guide.txt

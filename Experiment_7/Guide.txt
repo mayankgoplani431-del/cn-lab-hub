@@ -1,6 +1,6 @@
 ==============================================================================================
  EXPERIMENT 7 - GUIDE
- Selective Repeat Sliding Window Protocol - Java client/server + Wireshark
+ Selective Repeat Sliding Window Protocol - C++ client/server + Wireshark
 ==============================================================================================
 
 1. QUESTION
@@ -10,41 +10,43 @@ Official requirement (experiment list, item 13):
    peer mode and demonstrate the packets captured traces using Wireshark Packet Analyzer Tool
    for peer to peer mode."
 
-PLAN (one sentence): two Java programs (Server_SR = receiver, Client_SR = sender) run as two
-peers over TCP port 5000; the sender sends a window of W = 2^(m-1) frames with one timer per
+PLAN (one sentence): two C++ programs (Server_SR = receiver, Client_SR = sender) run as two
+peers over TCP port 5007; the sender sends a window of W = 2^(m-1) frames with one timer per
 frame, the receiver buffers out-of-order frames and sends an individual ACK per frame, only the
 lost frame is resent, and Wireshark captures all of it.
 
 PEER TO PEER here means: two equal programs talking directly to each other, no middleman. You
 show it on ONE PC (two VS Code terminals, 127.0.0.1, loopback capture) and, if two PCs are available, on
-TWO PCs (Step 15).
+TWO PCs (Step 15: the client gets the server's IP as a command-line argument).
 
 2. WHAT YOU NEED (OPEN THESE FIRST)
 --------------------------------------------------------------------------------
 Tools (check each one):
-  - Java JDK.   In the VS Code terminal:   javac -version    You should see: javac 23 (or similar)
-                               java -version     You should see: java version "23..."
+  - C++ compiler g++ (MinGW).  In the VS Code terminal:   g++ --version
+                You should see: g++ (...) 6.3.0   (any version number is fine)
   - Wireshark with Npcap loopback support: the Wireshark home screen must list
     "Adapter for loopback traffic capture".
   - VS Code with its built-in terminal (two terminals).
 
 Files in this folder (Experiment_7):
-  Client_SR.java               the SENDER   (window of frames, one timer per frame)
-  Server_SR.java               the RECEIVER (buffers out-of-order frames, loses some on purpose)
-  Experiment_7_capture.pcapng  ready-made Wireshark capture (52 packets, m = 2, 6 frames)
+  Client_SR.cpp                the SENDER   (window of frames, one timer per frame, selective resend)
+  Server_SR.cpp                the RECEIVER (buffers out-of-order frames, individual ACKs, random loss)
+  Experiment_7_capture.pcapng  ready-made Wireshark capture (41 packets, m = 2, 6 frames)
   Question.txt                 the question and short how-to-run
   Guide.txt                    this file
-(The .java files are already in the folder - nothing to copy or create.)
+(The .cpp files are already in the folder - nothing to copy or create. The .exe files do not
+exist yet: you create them in Step 2.)
 
 Where to type commands: use VS Code. Open VS Code > File > Open Folder > pick the Experiment_7
-folder. The source files (Client_SR.java, Server_SR.java) appear in the left Explorer.
+folder. The source files (Client_SR.cpp, Server_SR.cpp) appear in the left Explorer.
 Open the built-in terminal with Terminal > New Terminal (shortcut Ctrl+`); it opens already
-inside the folder. The VS Code terminal is a PowerShell terminal, so all commands are unchanged.
+inside the folder. The VS Code terminal is a PowerShell terminal, so a program in the folder is
+started as .\Name.exe (the .\ is needed).
 Fallback only (if the terminal is not inside the folder), type (your real path):
     cd "C:\path\to\Experiment_7"
 The prompt must end with ...\Experiment_7>
 
-Both programs run on this PC over TCP at 127.0.0.1, server port 5000 (the client's own port is
+Both programs run on this PC over TCP at 127.0.0.1, server port 5007 (the client's own port is
 random). You need TWO VS Code terminals (1 = server, 2 = client) plus Wireshark. Terminal 1 is
 the one you just opened; for terminal 2 click the + (New Terminal) icon at the top right of the
 terminal panel (or the Split Terminal icon). The terminal tabs are listed on the right side of
@@ -53,34 +55,37 @@ programs need typed input in the terminal and both must run at the same time.)
 
 3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
 --------------------------------------------------------------------------------
-Step 1. VS Code terminal 1, inside the folder (see section 2). Check Java:
-    javac -version
-  press Enter. You should see:  javac 23 (any version number is fine).
+Step 1. VS Code terminal 1, inside the folder (see section 2). Check g++:
+    g++ --version
+  press Enter. You should see:  g++.exe (MinGW.org GCC-6.3.0-1) 6.3.0  (any version is fine).
 
-Step 2. VS Code terminal 1: compile both programs (once):
-    javac *.java
-  press Enter. Nothing is printed when it works; Client_SR.class and Server_SR.class appear.
+Step 2. VS Code terminal 1: compile both programs (once), one line at a time:
+    g++ Server_SR.cpp -o Server_SR.exe -lws2_32
+  press Enter, then:
+    g++ Client_SR.cpp -o Client_SR.exe -lws2_32
+  press Enter. Nothing is printed when it works; Server_SR.exe and Client_SR.exe appear.
+  (-lws2_32 links the Windows socket library; without it you get "undefined reference" errors.)
 
 Step 3. START WIRESHARK FIRST (capture must run BEFORE the programs):
   a) Start menu > Wireshark > Enter.
   b) On the home screen find "Adapter for loopback traffic capture" (client and server are on
      this PC; Wi-Fi/Ethernet would show nothing).
   c) Optional CAPTURE filter: click the box "Apply a capture filter ..." and type exactly:
-         tcp port 5000
+         tcp port 5007
   d) Double-click "Adapter for loopback traffic capture". Capture is running (red square active).
 
 Step 4. VS Code terminal 1: start the SERVER FIRST:
-    java Server_SR
+    .\Server_SR.exe
   press Enter. You should see (then the cursor waits - normal):
     =================================================
           SELECTIVE REPEAT (SR) ARQ SERVER
     =================================================
-    Server started... Listening on port: 5000
+    Server started... Listening on port: 5007
     Waiting for client connection...
 
 Step 5. Open a SECOND VS Code terminal (VS Code terminal 2): click the + (New Terminal) icon
   at the top right of the terminal panel (it opens inside the same folder). Start the CLIENT:
-    java Client_SR
+    .\Client_SR.exe
   press Enter. You should see:
     =================================================
           SELECTIVE REPEAT (SR) ARQ CLIENT
@@ -105,34 +110,48 @@ Step 7. Read the output. The server randomly loses 25 percent of frames and 15 p
   (simulated), so EVERY RUN LOOKS DIFFERENT; a run with losses can take 10 to 30 seconds because
   every lost frame waits 2 s. If a run shows no TIMEOUT, nothing was lost: both programs have
   ended, so repeat Steps 4 to 6 (Wireshark keeps capturing) until a timeout appears, or use the
-  ready capture (Step 13). A REAL run with m = 2, 6 frames follows. (It was recorded on port 5600
-  only to avoid a clash; on your PC the "Connecting to server" line shows 5000.)
+  ready capture (Step 13). A REAL run with m = 2, 6 frames follows (it is the run stored in the
+  ready capture; the "Connecting to server" line shows 127.0.0.1:5007).
 
   CLIENT terminal:
     [SENDER] Sending Frame 1 (Seq No: 0)
     [SENDER] Sending Frame 2 (Seq No: 1)
 
-    [ACK RECEIVED] Frame 2 (Seq No: 1)ACKNOWLEDGED individually.      <- ACK for 2, not for 1!
-
-    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-           TIMEOUT for Frame 1 (Seq No: 0)!
-    Selective Retransmission: Retransmitting ONLY Frame 1...
-    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
     [ACK RECEIVED] Frame 1 (Seq No: 0)ACKNOWLEDGED individually.
-    >>> Window SLID: Base 1 -> 3 | Window: [3 to 4]                    <- jumps over 1 AND 2
+    >>> Window SLID: Base 1 -> 2 | Window: [2 to 3]
     [SENDER] Sending Frame 3 (Seq No: 2)
+
+    [ACK RECEIVED] Frame 2 (Seq No: 1)ACKNOWLEDGED individually.
+    >>> Window SLID: Base 2 -> 3 | Window: [3 to 4]
     [SENDER] Sending Frame 4 (Seq No: 3)
-    [ACK RECEIVED] Frame 4 (Seq No: 3)ACKNOWLEDGED individually.
-    TIMEOUT for Frame 3 (Seq No: 2)!  Retransmitting ONLY Frame 3...
+
+    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+           TIMEOUT for Frame 3 (Seq No: 2)!
+    Selective Retransmission: Retransmitting ONLY Frame 3...
+    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+           TIMEOUT for Frame 4 (Seq No: 3)!
+    Selective Retransmission: Retransmitting ONLY Frame 4...
+    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
     [ACK RECEIVED] Frame 3 (Seq No: 2)ACKNOWLEDGED individually.
-    >>> Window SLID: Base 3 -> 5 | Window: [5 to 6]
+    >>> Window SLID: Base 3 -> 4 | Window: [4 to 5]
     [SENDER] Sending Frame 5 (Seq No: 0)       <- sequence number wrapped to 0
+
+    [ACK RECEIVED] Frame 4 (Seq No: 3)ACKNOWLEDGED individually.
+    >>> Window SLID: Base 4 -> 5 | Window: [5 to 6]
     [SENDER] Sending Frame 6 (Seq No: 1)
+
+    [ACK RECEIVED] Frame 6 (Seq No: 1)ACKNOWLEDGED individually.      <- ACK for 6, not for 5!
+                                                                        (no slide: base is still 5)
+    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+           TIMEOUT for Frame 5 (Seq No: 0)!
+    Selective Retransmission: Retransmitting ONLY Frame 5...
+    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
     [ACK RECEIVED] Frame 5 (Seq No: 0)ACKNOWLEDGED individually.
-    >>> Window SLID: Base 5 -> 6 | Window: [6 to 6]
-    [ACK RECEIVED] Frame 6 (Seq No: 1)ACKNOWLEDGED individually.
-    >>> Window SLID: Base 6 -> 7 | Window: [7 to 6]
+    >>> Window SLID: Base 5 -> 7 | Window: [7 to 6]                    <- jumps over 5 AND 6
     =================================================
     All 6 frames transmitted and individually acknowledged successfully.
     =================================================
@@ -140,168 +159,191 @@ Step 7. Read the output. The server randomly loses 25 percent of frames and 15 p
   SERVER terminal (same run):
     Received: Frame 1 (Seq No: 0)
     Current Receiver Window: [1 to 2]
-    !!! [SIMULATION] Frame 1 LOST in transit !!!
-    No ACK sent. Sender will timeout for this specific frame.
-    -------------------------------------------------
-    Received: Frame 2 (Seq No: 1)
-    Current Receiver Window: [1 to 2]
-    -> Frame 2 accepted and buffered in receive window.       <- out of order, but KEPT
-    Sending: Individual ACK for Frame 2 (Seq: 1)
-    -------------------------------------------------
-    Received: Frame 1 (Seq No: 0)                             <- the retransmission
     -> Frame 1 accepted and buffered in receive window.
     Sending: Individual ACK for Frame 1 (Seq: 0)
        [DELIVERED] Frame 1 delivered to Application Layer.
-       [DELIVERED] Frame 2 delivered to Application Layer.    <- both handed up in order
-    >>> Receiver Window SLID: [1 to 2] -> [3 to 4]
-    ... (frames 3 and 4 behave the same way) ...
+    >>> Receiver Window SLID: [1 to 2] -> [2 to 3]
+    ... (frame 2 the same) ...
+    Received: Frame 3 (Seq No: 2)
+    Current Receiver Window: [3 to 4]
+    !!! [SIMULATION] Frame 3 LOST in transit !!!
+    No ACK sent. Sender will timeout for this specific frame.
+    -------------------------------------------------
+    Received: Frame 4 (Seq No: 3)
+    Current Receiver Window: [3 to 4]
+    -> Frame 4 accepted and buffered in receive window.       <- out of order, but KEPT
+    !!! [SIMULATION] Individual ACK for Frame 4LOST in transit !!!    <- its ACK is lost
+    -------------------------------------------------
+    Received: Frame 3 (Seq No: 2)                             <- the retransmission
+    -> Frame 3 accepted and buffered in receive window.
+    Sending: Individual ACK for Frame 3 (Seq: 2)
+       [DELIVERED] Frame 3 delivered to Application Layer.
+       [DELIVERED] Frame 4 delivered to Application Layer.    <- both handed up in order
+    >>> Receiver Window SLID: [3 to 4] -> [5 to 6]
+    -------------------------------------------------
+    Received: Frame 4 (Seq No: 3)                             <- the retransmission of frame 4
+    -> Duplicate Frame 4 (already delivered).
+    Re-sending individual ACK for Frame 4 (Seq: 3)
+    ... Frame 5 LOST; Frame 6 accepted and buffered, ACK 6 sent ...
+    Received: Frame 5 (Seq No: 0)  -> accepted and buffered, ACK sent
+       [DELIVERED] Frame 5 delivered to Application Layer.
+       [DELIVERED] Frame 6 delivered to Application Layer.
+    >>> Receiver Window SLID: [5 to 6] -> [7 to 6]
     =================================================
     Transmission completed. All frames delivered to application layer!
     =================================================
 
-  Things to notice: only the LOST frame is resent (frame 1, then frame 3), never the good ones;
-  every frame has its own ACK; frame 2 was acknowledged before frame 1.
-  (A lost ACK shows on the server as "Individual ACK for Frame N LOST", and the client then
-   resends that frame; the server answers a duplicate with "Duplicate Frame ... already
-   delivered" and re-sends the ACK.)
+  Things to notice: only the LOST frame (or the frame whose ACK was lost) is resent, never the
+  good ones; every frame has its own ACK; frame 6 was acknowledged before frame 5; the server
+  answers a duplicate with "Duplicate Frame ... already delivered" and re-sends the ACK.
 
 Step 8. WIRESHARK: STOP the capture. When the client prints "All 6 frames transmitted and
   individually acknowledged successfully", go to Wireshark and click the RED SQUARE (Stop).
 
 Step 9. WIRESHARK: show only our conversation. Click in the green display-filter bar (under the
   toolbar), type exactly:
-    tcp.port == 5000
-  and press Enter. (52 packets in the provided file.) Columns: No., Time (seconds since start),
+    tcp.port == 5007
+  and press Enter. (41 packets in the provided file.) Columns: No., Time (seconds since start),
   Source / Destination (both 127.0.0.1), Protocol TCP, Length, Info (ports, flags, Seq, Ack, Len).
 
 Step 10. WIRESHARK: more filters - type each in the green bar, press Enter, observe, then clear:
-    tcp.port == 5000 && tcp.len > 0        only packets with data (our messages; 22 in the
+    tcp.port == 5007 && tcp.len > 0        only packets with data (our messages; 17 in the
                                            provided file); hides plain TCP ACKs
-    tcp.payload contains "FRAME"           only the frames (14 in the provided file, including
+    tcp.payload contains "FRAME"           only the frames (9 in the provided file, including
                                            resends)
     tcp.payload contains "ACK"             only the ACKs (6)
     tcp.payload contains "CONFIG"          the one SR:CONFIG:2:6 message
-    tcp.payload contains "SR:FRAME:1:"     every copy of frame 1 (original + 3 resends)
+    tcp.payload contains "SR:FRAME:3:"     every copy of frame 3 (original + 1 resend)
     frame contains "SR:FRAME:4:3"          every copy of frame 4
-    tcp.dstport == 5000                    client -> server (frames)
-    tcp.srcport == 5000                    server -> client (ACKs)
+    tcp.dstport == 5007                    client -> server (frames)
+    tcp.srcport == 5007                    server -> client (ACKs)
     ip.addr == 127.0.0.1                   all loopback IP traffic
     tcp.flags.syn == 1                     the handshake SYN and SYN-ACK
     tcp.flags.fin == 1                     the closing FIN packets
-    tcp.analysis.retransmission            TCP-level retransmissions (only a FIN in the provided
-                                           file, none of our ARQ resends; see NOTE)
+    tcp.analysis.retransmission            TCP-level retransmissions (none in the provided file:
+                                           our ARQ resends are not TCP retransmissions; see NOTE)
   To read the time gaps: View > Time Display Format > Seconds Since Previous Displayed Packet,
-  after applying  tcp.payload contains "SR:FRAME:1:"  you see each resend about 2 s after the last.
+  after applying  tcp.payload contains "SR:FRAME:3:"  you see the resend 2 s after the first copy.
 
 Step 11. WIRESHARK: read the conversation as text. Right-click a data packet > Follow > TCP Stream
   (Ctrl+Alt+Shift+T). Client lines (SR:CONFIG, SR:FRAME...) and server lines (SR:ACK...) show in
-  two colours. Close it; retype  tcp.port == 5000  + Enter.
+  two colours. Close it; retype  tcp.port == 5007  + Enter.
 
 Step 12. WIRESHARK: open the layers. (Numbers are from the ready file; in your own capture click
-  the first packet with Len = 14 and text SR:FRAME:1:0.) Click packet 6 and expand with the small
+  the first packet with Len = 13 and text SR:FRAME:1:0.) Click packet 6 and expand with the small
   triangles:
-    Frame 6      : length, arrival time, "Time since reference" 0.003 s.
+    Frame 6      : 57 bytes, "Time since reference" 0.000 s.
     Null/Loopback: Family IP. No Ethernet / MAC on loopback - normal.
-    Internet Protocol Version 4: Source = Destination = 127.0.0.1, Header Length 20, Protocol TCP.
-    Transmission Control Protocol: Source Port 53398, Destination Port 5000, flags PSH, ACK,
-                    Sequence Number, Next Sequence Number, Len = 14, Window size.
-    Data         : the text SR:FRAME:1:0 (also in the bytes pane).
-  Then: click packets 6, 10, 16, 18 in turn: the SAME frame 1 four times (original + 3 resends),
-  each about 2 s after the last. Click packet 14 (SR:ACK:1:2): the ACK for frame 2 arrives BEFORE
-  the ACK for frame 1 (packet 20): the receiver buffered an out-of-order frame. Compare 26 and 28:
-  only the lost frames (3 and 4) are resent, frames 1 and 2 never again - the difference from
-  Go-Back-N. Packet 36: frame 4 resent ALONE - frame 5 (already ACKed) is not resent.
+    Internet Protocol Version 4: Source = Destination = 127.0.0.1, Header Length 20, Total
+                    Length 53, Protocol TCP.
+    Transmission Control Protocol: Source Port 65289 (random, yours differs), Destination Port
+                    5007, flags PSH, ACK, Sequence Number 15, Next Sequence Number 28, Len = 13,
+                    Window size 65280.
+    Data         : the text SR:FRAME:1:0 plus a newline (also in the bytes pane).
+  Then: click packets 12 and 18 (SR:FRAME:3:2) and 16 and 20 (SR:FRAME:4:3): the SAME frame twice,
+  each resend about 2 s after the first copy. Click packet 30 (SR:ACK:1:6): the ACK for frame 6
+  arrives BEFORE the ACK for frame 5 (packet 34, SR:ACK:0:5): the receiver buffered an
+  out-of-order frame. Compare 18 and 20: only frames 3 and 4 are resent, frames 1 and 2 never
+  again - the difference from Go-Back-N. Packet 32: frame 5 resent ALONE - frame 6 (already ACKed)
+  is not resent.
   Save your capture: File > Save As ... File name   Experiment_7_capture   > Save.
 
 Step 13. OR use the ready file: Wireshark > File > Open ... choose Experiment_7_capture.pcapng
   from this folder > Open, then use the filters of Step 10.
 
-  PACKETS IN THE PROVIDED CAPTURE (client 53398 <-> server 5000; m = 2, W = 2, 6 frames)
+  PACKETS IN THE PROVIDED CAPTURE (client 65289 <-> server 5007; m = 2, W = 2, 6 frames)
   Format:  SR:FRAME:<frame no>:<seq no>     SR:ACK:<seq no>:<frame no>   (individual ACK)
+  Every message is a text line ending with a newline (1 byte): SR:FRAME:1:0 + newline = Len 13.
   Pkt   Time    Dir   What
   1-3   0.000   both  TCP handshake [SYN], [SYN, ACK], [ACK]
-   4    0.003   C->S  SR:CONFIG:2:6
-   6    0.003   C->S  SR:FRAME:1:0     first window of 2 frames: frames 1 and 2
-   8    0.154   C->S  SR:FRAME:2:1     (both dropped by the server, no ACK comes back)
-  10    2.060   C->S  SR:FRAME:1:0     TIMEOUT of frame 1 (about 2.06 s after pkt 6): RESEND frame 1 only
-  12    2.320   C->S  SR:FRAME:2:1     TIMEOUT of frame 2 (about 2.17 s after pkt 8): RESEND frame 2 only
-  14    2.588   S->C  SR:ACK:1:2       ACK for FRAME 2 (seq 1) although frame 1 is still missing:
-                                      the receiver BUFFERED frame 2
-  16    4.121   C->S  SR:FRAME:1:0     frame 1 timed out again (lost again) and is resent
-  18    6.127   C->S  SR:FRAME:1:0     and again, 2 s later
-  20    6.380   S->C  SR:ACK:0:1       ACK for frame 1 finally -> window slides from [1,2] to [3,4]
-  22    6.392   C->S  SR:FRAME:3:2     new window: frame 3 (seq 2)
-  24    6.549   C->S  SR:FRAME:4:3     and frame 4 (seq 3); both get lost
-  26    8.445   C->S  SR:FRAME:3:2     resend frame 3 only
-  28    8.710   C->S  SR:FRAME:4:3     resend frame 4 only
-  30    8.710   S->C  SR:ACK:2:3       ACK for frame 3 (frame 4's copy from pkt 28 was lost again)
-  32    8.867   C->S  SR:FRAME:5:0     frame 5, seq 0: sequence number WRAPPED (4 numbers: 0..3)
-  34    9.227   S->C  SR:ACK:0:5       ACK for frame 5
-  36   10.750   C->S  SR:FRAME:4:3     frame 4 resent alone (its own timer)
-  38   11.015   S->C  SR:ACK:3:4       ACK for frame 4 -> window slides
-  40   11.015   C->S  SR:FRAME:6:1     frame 6, seq 1 (lost)
-  42   13.032   C->S  SR:FRAME:6:1     resend frame 6 only
-  44   13.284   S->C  SR:ACK:1:6       ACK for frame 6
-  46   13.284   C->S  END
-  48-52 13.286  both  close: [FIN, ACK] from the client, [FIN, ACK] from the server, ACKs
+   4    0.000   C->S  SR:CONFIG:2:6    (Len 14)
+   6    0.000   C->S  SR:FRAME:1:0     first window of 2 frames: frames 1 and 2
+   8    0.153   C->S  SR:FRAME:2:1
+  10    0.265   S->C  SR:ACK:0:1       ACK for frame 1 -> window slides to [2,3]
+  12    0.308   C->S  SR:FRAME:3:2     frame 3 (seq 2) -- this copy is LOST at the server
+  14    0.528   S->C  SR:ACK:1:2       ACK for frame 2 -> window slides to [3,4]
+  16    0.529   C->S  SR:FRAME:4:3     frame 4 (seq 3): the server keeps it (buffered) but its ACK is lost
+        (no ACK comes for frames 3 and 4: 2 s of silence, each frame has its OWN timer)
+  18    2.311   C->S  SR:FRAME:3:2     TIMEOUT of frame 3 (2.003 s after pkt 12): RESEND frame 3 only
+  20    2.576   C->S  SR:FRAME:4:3     TIMEOUT of frame 4 (2.048 s after pkt 16): RESEND frame 4 only
+  22    2.579   S->C  SR:ACK:2:3       ACK for frame 3 -> window slides to [4,5]
+  24    2.733   C->S  SR:FRAME:5:0     frame 5, seq 0: sequence number WRAPPED (4 numbers: 0..3); lost
+  26    2.846   S->C  SR:ACK:3:4       ACK for frame 4 (server says "Duplicate Frame 4": already
+                                      delivered, ACK re-sent) -> window slides to [5,6]
+  28    2.890   C->S  SR:FRAME:6:1     frame 6, seq 1
+  30    3.372   S->C  SR:ACK:1:6       ACK for FRAME 6 although frame 5 is still missing: the
+                                      receiver BUFFERED frame 6
+  32    4.797   C->S  SR:FRAME:5:0     TIMEOUT of frame 5 (2.063 s after pkt 24): RESEND frame 5 only
+  34    5.062   S->C  SR:ACK:0:5       ACK for frame 5 -> window slides past 5 AND 6 (to 7)
+  36    5.063   C->S  END
+  37-41 5.063   both  connection close: ACK, [FIN, ACK] from the client, ACK, [FIN, ACK] from the server, ACK
   Packets with Len=0 (5, 7, 9, 11, ...) are plain TCP ACKs, not part of our protocol.
 
-  NOTE for the viva: Wireshark marks only ONE packet "[TCP Retransmission]" in this file, and it
-  is packet 51, a TCP FIN. The ARQ resends (packets 10, 12, 16, 18, 26, 28, 36, 42) are done by
-  our Java program on top of TCP: for TCP they are new data. The proof is the identical
-  SR:FRAME payload sent again.
+  NOTE for the viva: Wireshark marks NO packet as "[TCP Retransmission]" in this file. The ARQ
+  resends (packets 18, 20, 32) are done by our C++ program on top of TCP: for TCP they are new
+  data with new TCP sequence numbers. The proof is the identical SR:FRAME payload sent again.
 
 Step 14. (Optional) Stop the programs if still running: Ctrl+C in each VS Code terminal.
 
-Step 15. (OPTIONAL, REAL TWO-PC PEER TO PEER - not tested in this folder) With two PCs on one LAN:
-    a) PC A (server): ipconfig, note "IPv4 Address", e.g. 192.168.1.10. Allow Java through the
-       Windows firewall when asked (Private networks > Allow access).
-    b) PC B (client): copy the folder; in Client_SR.java change
-           final String SERVER_IP = "127.0.0.1";
-       to  final String SERVER_IP = "192.168.1.10";  then  javac *.java
-    c) PC A: java Server_SR.   PC B: java Client_SR, enter 2 and 6.
-    d) In Wireshark capture on "Wi-Fi" (or "Ethernet"); same filter  tcp.port == 5000 . The
+Step 15. (OPTIONAL, REAL TWO-PC PEER TO PEER - not tested in this folder) With two PCs on one
+  LAN (no source file needs editing; the client takes the server's address as an argument):
+    a) PC A (server): ipconfig, note "IPv4 Address", e.g. 192.168.1.10. Copy the folder to both
+       PCs and compile on both (Step 2). Allow the program through the Windows firewall when
+       asked (Private networks > Allow access).
+    b) PC A: .\Server_SR.exe
+    c) PC B (client): start the client with A's address, then enter 2 and 6:
+           .\Client_SR.exe 192.168.1.10
+    d) In Wireshark capture on "Wi-Fi" (or "Ethernet"); same filter  tcp.port == 5007 . The
        packets now show an Ethernet II layer with real MAC addresses.
 
 4. EXPECTED RESULT AND CHECKLIST
 --------------------------------------------------------------------------------
 Tick these:
-  [ ] javac *.java finished without error; Server_SR printed "Waiting for client connection...".
+  [ ] both g++ compile lines finished without error; Server_SR.exe printed "Waiting for client connection...".
   [ ] Client accepted m = 2 and 6 frames; both sides showed window size 2 (2^(m-1)).
   [ ] Server printed "[SIMULATION] Frame n LOST" at least once; client printed
       "TIMEOUT for Frame n" and "Retransmitting ONLY Frame n" (never a whole window).
   [ ] Server printed "accepted and buffered" for an out-of-order frame and later "[DELIVERED]"
       for frames in order; client showed an ACK for a later frame before the earlier one.
-  [ ] Client printed "Window SLID: Base 1 -> 3" (jump over several ACKed frames).
+  [ ] Client printed a "Window SLID" that jumps over several ACKed frames (e.g. Base 5 -> 7).
   [ ] Sequence numbers wrapped (frame 5 has Seq No: 0).
   [ ] Client ended with "All 6 frames transmitted and individually acknowledged successfully."
-  [ ] Wireshark (loopback adapter, tcp.port == 5000): handshake, SR:CONFIG:2:6, frames, a
+  [ ] Wireshark (loopback adapter, tcp.port == 5007): handshake, SR:CONFIG:2:6, frames, a
       repeated single SR:FRAME about 2 s later, individual SR:ACK packets, END, FIN.
   [ ] Capture saved as Experiment_7_capture.pcapng (or the ready file shown).
-Show the examiner: both VS Code terminals, the Wireshark list with the filter, packet SR:ACK:1:2 arriving
-before SR:ACK:0:1, and that only lost frames were repeated.
+Show the examiner: both VS Code terminals, the Wireshark list with the filter, packet SR:ACK:1:6 arriving
+before SR:ACK:0:5, and that only lost frames were repeated.
 
 5. COMMON ERRORS AND FIXES
 --------------------------------------------------------------------------------
- 'javac' is not recognized ...
-     Open a NEW VS Code terminal (restart VS Code after installing Java), or use "C:\Program Files\Java\jdk-23\bin\javac.exe" *.java .
+ 'g++' is not recognized ...
+     Open a NEW VS Code terminal (restart VS Code after installing MinGW) or use the full path
+     of g++.exe. Check:  g++ --version
 
- Error: Could not find or load main class Client_SR
-     Not compiled or wrong folder. cd "C:\path\to\Experiment_7", run  javac *.java , then
-     java Client_SR (no .java / .class).
+ undefined reference to `WSAStartup@8' (or socket, connect, ...)
+     -lws2_32 is missing at the END of the compile line:
+     g++ Server_SR.cpp -o Server_SR.exe -lws2_32
 
- "Could not connect to server. Make sure Server_SR is running first on port 5000."
-     Wrong order. Start  java Server_SR  first and wait for "Waiting for client connection...".
+ The term 'Client_SR.exe' is not recognized ...
+     In PowerShell start programs in the current folder with .\ :  .\Client_SR.exe .
+     Also check the prompt ends with \Experiment_7> and that you compiled (Step 2).
 
- "Server Error: Address already in use: bind"
-     An old server (or another program) holds port 5000. Stop the old server with Ctrl+C in its terminal, then
-     start again. Check:  netstat -ano | findstr :5000 .
+ "Could not connect to server. Make sure Server_SR.exe is running first on port 5007."
+     Wrong order. Start  .\Server_SR.exe  first and wait for "Waiting for client connection...".
+     (Server on another PC: give its IP,  .\Client_SR.exe 192.168.1.10 , and allow it in the firewall.)
+
+ "Server Error: bind failed on port 5007 (is another server already running?)"
+     An old server (or another program) holds port 5007. Stop the old server with Ctrl+C in its
+     terminal, then start again. Check:  netstat -ano | findstr :5007 .
 
  "[ERROR] Window size is 0 (or non-positive)"
      You entered m = 0. Selective Repeat needs m >= 1 (W = 2^(m-1) = 1 for m = 1).
 
- java.util.InputMismatchException
+ "[ERROR] Please type a number."
      You typed text where a number was expected (m or number of frames).
+
+ Cannot overwrite Server_SR.exe (permission denied) when compiling
+     The old program is still running; close it (Ctrl+C) and compile again.
 
  The run takes a long time
      Normal if many frames are lost: each lost frame waits 2 s before being resent. Use m = 2
@@ -309,10 +351,7 @@ before SR:ACK:0:1, and that only lost frames were repeated.
 
  Wireshark shows no packets
      Wrong adapter (use "Adapter for loopback traffic capture") or capture started after the
-     programs. Display filter must be  tcp.port == 5000  (two equal signs).
-
- No "Adapter for loopback traffic capture" in the list
-     Re-run the Wireshark/Npcap installer and tick "Support loopback traffic".
+     programs. Display filter must be  tcp.port == 5007  (two equal signs).
 
 6. UNDERSTAND THE ASSIGNMENT (HOW WE IMPLEMENTED IT AND THE CONCEPTS)
 --------------------------------------------------------------------------------
@@ -360,35 +399,56 @@ MESSAGE FORMATS (plain text lines over TCP)
      SR:FRAME:<frame no>:<seq no>      data frame
      SR:ACK:<seq no>:<frame no>        individual ACK
      END                               all done
+  Every message is ONE text line ending with a newline character (\n). TCP is a byte stream
+  without message boundaries, so the receiver collects bytes until it sees the \n (no length
+  prefix is used). The newline is part of the packet: SR:FRAME:1:0 + newline = 13 bytes.
 
+THE SOCKET FUNCTIONS (Berkeley sockets, Winsock version)
+     WSAStartup()   Windows only: start the socket library once, before anything else.
+     socket()       create a TCP socket (AF_INET = IPv4, SOCK_STREAM = TCP).
+     bind()         SERVER: attach the socket to port 5007.
+     listen()       SERVER: wait for incoming connections.
+     accept()       SERVER: block until a client connects; returns a NEW socket for that client.
+     connect()      CLIENT: connect to the server's IP and port (3-way handshake).
+     send()/recv()  send / receive bytes on a connected TCP socket.
+     select()       wait for data for at most N milliseconds (here 100 ms per loop pass).
+     closesocket()  close the socket; WSACleanup() shuts the library down.
+  (UDP uses sendto() and recvfrom() instead; no connect/accept is needed.)
 (b) HOW WE IMPLEMENTED IT
 
-CLIENT_SR.JAVA (THE SENDER) - BLOCK BY BLOCK
-  - asks m and totalFrames; seqSpace = 1 << m (2^m); windowSize = 1 << (m - 1) (2^(m-1)).
+CLIENT_SR.CPP (THE SENDER) - BLOCK BY BLOCK
+  - asks m and totalFrames with cin; seqSpace = 1 << m (2^m); windowSize = 1 << (m - 1) (2^(m-1)).
     m <= 0 gives a window of 0, so it prints an error and stops.
-  - socket.setSoTimeout(100): readLine() waits at most 100 ms, so the program can keep checking
-    the per-frame timers (the 2 s timeout itself is TIMEOUT = 2000 and uses sentTime[]).
-  - arrays: sent[] (frame already sent?), acked[] (acknowledged?), sentTime[] (when it was last
-    sent). base = 1 is the oldest unacknowledged frame.
+  - the server IP is "127.0.0.1" unless you type one after the program name (argv[1]):
+    .\Client_SR.exe 192.168.1.10
+  - WSAStartup(); socket(); connect() to port 5007 (sockaddr_in holds family, port via htons and
+    the IP via inet_addr).
+  - readLine(sock, pending, line, 100): our helper. select() waits at most 100 ms for data, so the
+    program can keep checking the per-frame timers (the 2 s timeout itself is TIMEOUT = 2000 and
+    uses sentTime[]). It returns 0 when nothing arrived, else one complete text line.
+  - arrays (vector<bool>/vector<DWORD>): sent[] (frame already sent?), acked[] (acknowledged?),
+    sentTime[] (when it was last sent, GetTickCount() in ms). base = 1 is the oldest
+    unacknowledged frame.
   - main loop  while (base <= totalFrames):
       1) SEND LOOP: for frame = base .. base + windowSize - 1: if (!sent[frame] && !acked[frame])
          send "SR:FRAME:" + frame + ":" + seqNo, set sent[frame] = true and sentTime[frame].
       2) TIMEOUT LOOP: for each frame in the window that is sent but not acked: if
          now - sentTime[frame] >= TIMEOUT, print TIMEOUT, resend ONLY that frame, reset its
          sentTime. (This is the "timer per frame".)
-      3) ACK: in.readLine(); if "SR:ACK:s:f" arrives, acked[f] = true and print "ACKNOWLEDGED
-         individually". A SocketTimeoutException after 100 ms is simply ignored.
+      3) ACK: readLine(..., 100); if "SR:ACK:s:f" arrives, acked[f] = true and print "ACKNOWLEDGED
+         individually". If nothing arrives within 100 ms the loop simply goes round again.
       4) if the ACK was for base: while (acked[base]) base++ -> the window SLIDES over every
-         consecutively acknowledged frame (this is how 1 -> 3 happens when 2 was ACKed first).
-  - at the end: out.println("END") and close.
+         consecutively acknowledged frame (this is how 5 -> 7 happens when 6 was ACKed first).
+  - at the end: send "END", closesocket(), WSACleanup().
 
-SERVER_SR.JAVA (THE RECEIVER) - BLOCK BY BLOCK
-  - ServerSocket(5000), accept(); reads "SR:CONFIG" to learn m and totalFrames; creates
-    receivedBuffer[] (boolean per frame = the receive buffer).
+SERVER_SR.CPP (THE RECEIVER) - BLOCK BY BLOCK
+  - WSAStartup(); socket(); SO_REUSEADDR (port reusable at once); bind() to port 5007; listen();
+    accept(); reads "SR:CONFIG" to learn m and totalFrames; creates receivedBuffer[] (a bool per
+    frame = the receive buffer). splitColon() cuts a message at every ':' into its fields.
   - rcvBase = 1 is the first frame not yet delivered. Receiver window = [rcvBase, rcvBase + W - 1]
     (printed as "Current Receiver Window").
-  - for each "SR:FRAME:f:s": Thread.sleep(250); random loss: random.nextInt(100) < 25 -> frame
-    "LOST", no ACK.
+  - for each "SR:FRAME:f:s": Sleep(250); random loss: rand() % 100 < 25 -> frame "LOST", no ACK.
+    (srand() at the start gives a different random sequence on every run.)
        if rcvBase <= f <= rcvEnd : receivedBuffer[f] = true ("accepted and buffered"); then
           (85 percent) send "SR:ACK:" + seqNo + ":" + frameNumber, (15 percent) the ACK is lost.
           if f == rcvBase: deliver frames rcvBase, rcvBase+1, ... while receivedBuffer[] is true
@@ -396,23 +456,23 @@ SERVER_SR.JAVA (THE RECEIVER) - BLOCK BY BLOCK
           Window SLID".
        else if f < rcvBase : "Duplicate Frame ... (already delivered)": re-send its ACK.
        else : "outside receiver window! Discarded."
-  - "END" or null: print "Transmission completed" and close.
+  - "END" or a closed connection: print "Transmission completed" and close the sockets.
 
 HOW TO READ THE OUTPUT
-  "TIMEOUT for Frame 1 ... Retransmitting ONLY Frame 1" = that frame's own timer expired.
+  "TIMEOUT for Frame 3 ... Retransmitting ONLY Frame 3" = that frame's own timer expired.
   "ACKNOWLEDGED individually" = an ACK for one specific frame (not cumulative).
-  "Window SLID: Base 1 -> 3" = frames 1 and 2 are both acknowledged, the window moves past both.
+  "Window SLID: Base 5 -> 7" = frames 5 and 6 are both acknowledged, the window moves past both.
   Server "accepted and buffered" = in-order or out-of-order frame stored in the receive window.
   Server "[DELIVERED]" = frames handed to the application in the correct order.
 
 (c) WHAT THE WIRESHARK OUTPUT PROVES, FIELD BY FIELD
   - Packets 6 and 8: two frames sent together = window W = 2.
-  - Packets 10 and 12: each resent alone about 2 s after its own first send = a timer per frame
-    and selective retransmission (no group resend).
-  - Packet 14 SR:ACK:1:2 before packet 20 SR:ACK:0:1: the receiver buffered frame 2 and ACKed
+  - Packets 18 and 20: frames 3 and 4 each resent alone about 2 s after their own first send (12,
+    16) = a timer per frame and selective retransmission (no group resend).
+  - Packet 30 SR:ACK:1:6 before packet 34 SR:ACK:0:5: the receiver buffered frame 6 and ACKed
     individually.
-  - Packets 6, 10, 16, 18: frame 1 four times = lost three times, each time resent alone.
-  - Packet 32 SR:FRAME:5:0: sequence number wrapped (modulo 4).
+  - Packets 24 and 32: frame 5 twice = lost once, then resent alone.
+  - Packet 24 SR:FRAME:5:0: sequence number wrapped (modulo 4).
   - Null/Loopback + IPv4 127.0.0.1 + TCP: all on one PC, no Ethernet header; Len=0 packets are
     TCP's own ACKs.
 
@@ -424,9 +484,9 @@ HOW TO READ THE OUTPUT
     per frame, resends only the lost frame, receiver buffer needed.
 
 WHAT WE DID (summary)
-  We wrote a Selective Repeat sender (window 2^(m-1), a timer per frame, selective resend) and
+  We wrote, in C++, a Selective Repeat sender (window 2^(m-1), a timer per frame, selective resend) and
   receiver (window 2^(m-1), buffer, individual ACKs, in-order delivery, random loss), ran them
-  with m = 2 and 6 frames, and captured the loopback traffic in Wireshark to show that only the
+  (C++ with Winsock) with m = 2 and 6 frames, and captured the loopback traffic in Wireshark to show that only the
   missing frames are retransmitted and that each frame is acknowledged separately.
 
 7. VIVA QUESTIONS AND ANSWERS
@@ -475,9 +535,10 @@ WHAT WE DID (summary)
  A11. The sentTime[] array stores the last send time of each frame. In every loop pass it checks
       now - sentTime[frame] >= 2000 for sent, un-acked frames in the window and resends only those.
 
- Q12. Why does the client use setSoTimeout(100) in Selective Repeat?
- A12. So readLine() does not block for long; it returns every 100 ms and the loop can check all
-      the frame timers. (In Experiment 6 the readLine timeout itself was the timer.)
+ Q12. Why does the client wait only 100 ms in select() in Selective Repeat?
+ A12. Not to wait long for an ACK: select() with a 100 ms limit returns every 100 ms and the
+      loop can check all the frame timers. (In Experiment 6 the single 2 s select() wait itself
+      was the timer.)
 
  Q13. What does the receiver do with an out-of-order frame in SR?
  A13. If it is inside the receive window it is stored (receivedBuffer[frame] = true) and
@@ -500,41 +561,41 @@ WHAT WE DID (summary)
       rcvBase moves forward over all buffered frames, delivering them in order.
 
  Q18. In your capture which packets show selective retransmission?
- A18. Packet 10 (frame 1 only), 12 (frame 2 only), 16 and 18 (frame 1 again), 26 (frame 3),
-      28 (frame 4), 36 (frame 4), 42 (frame 6). Each resend is a single frame, never a group.
+ A18. Packet 18 (frame 3 only), 20 (frame 4 only) and 32 (frame 5 only). Each resend is a single
+      frame, never a group.
 
  Q19. How do you see the receiver buffering in the capture?
- A19. Packet 14, SR:ACK:1:2, acknowledges frame 2 although frame 1 is still missing (frame 1 is
-      only ACKed in packet 20, SR:ACK:0:1). The receiver stored frame 2 out of order.
+ A19. Packet 30, SR:ACK:1:6, acknowledges frame 6 although frame 5 is still missing (frame 5 is
+      only ACKed in packet 34, SR:ACK:0:5). The receiver stored frame 6 out of order.
 
  Q20. Where does the sequence number wrap in the capture?
- A20. Packet 32: SR:FRAME:5:0 - frame 5 carries seq 0 because m = 2 gives numbers 0..3. Frame 6
-      carries seq 1 (packet 40).
+ A20. Packet 24: SR:FRAME:5:0 - frame 5 carries seq 0 because m = 2 gives numbers 0..3. Frame 6
+      carries seq 1 (packet 28).
 
- Q21. Why does frame 1 appear four times (packets 6, 10, 16, 18)?
- A21. It was lost three times (random 25 percent loss at the server) and each time its own
-      2 s timer expired and it was resent alone.
+ Q21. Why does frame 5 appear twice (packets 24 and 32)?
+ A21. The first copy was lost (random 25 percent loss at the server); its own 2 s timer expired
+      and it was resent alone (2.063 s later).
 
  Q22. How can you tell data from ACK in Wireshark?
- A22. Data: client port -> 5000, payload SR:FRAME:... ACK: 5000 -> client port, payload
+ A22. Data: client port -> 5007, payload SR:FRAME:... ACK: 5007 -> client port, payload
       SR:ACK:... Packets with Len=0 are only TCP-level ACKs.
 
  Q23. Why does Wireshark not label the ARQ resends as [TCP Retransmission]?
- A23. The resends are done by our program at the application layer: TCP sees new data. The one
-      packet labelled [TCP Retransmission] in this file is a FIN (packet 51).
+ A23. The resends are done by our C++ program at the application layer: TCP sees new data. In
+      this file no packet is labelled [TCP Retransmission] at all.
 
  Q24. Why is there no Ethernet header?
  A24. It is a loopback capture: Null/Loopback header, IPv4 (127.0.0.1) and TCP only.
 
  Q25. What display filter did you use?
- A25. tcp.port == 5000, and tcp.port == 5000 && tcp.len > 0 to see just the messages.
+ A25. tcp.port == 5007, and tcp.port == 5007 && tcp.len > 0 to see just the messages.
 
  Q26. Why use TCP for a simulation of a link-layer protocol?
  A26. TCP is just a convenient pipe between two programs on one PC; the loss and the ARQ logic
       are simulated by our code, and the frames can be seen in Wireshark.
 
  Q27. How is the loss simulated?
- A27. Server_SR: random.nextInt(100) < 25 drops an incoming frame (no ACK), and a second roll
+ A27. Server_SR: rand() % 100 < 25 drops an incoming frame (no ACK), and a second roll
       < 15 drops an ACK. So every run looks different.
 
  Q28. What is the efficiency of Selective Repeat?
@@ -553,26 +614,28 @@ WHAT WE DID (summary)
  A31. W = 2^0 = 1: Selective Repeat degenerates into stop-and-wait with 1-bit numbers (0, 1).
 
  Q32. What happens when the window can't slide because frame 1 is lost but frames 2.. were ACKed?
- A32. The sender window stays at base 1 (it can send only frames within [base, base+W-1]) until
-      frame 1 is acknowledged; then it jumps past all the acknowledged frames (1 -> 3).
+ A32. The sender window stays at the old base (it can send only frames within [base, base+W-1])
+      until the base frame is acknowledged; then it jumps past all the acknowledged frames
+      (in our run 5 -> 7 after ACK 0:5).
 
  Q33. What is the maximum frames outstanding in our run?
- A33. W = 2 for m = 2 (frames 1 and 2 at the start, 3 and 4 next, 5 and 6 last).
+ A33. W = 2 for m = 2 (frames 1 and 2 at the start, then 2 and 3, 3 and 4 ... as the window slides).
 
  Q34. What does "peer to peer mode" mean here?
  A34. Two equal endpoints talking directly (one listens, one connects), no intermediate server.
-      We ran them on one PC over loopback; with SERVER_IP changed they work between two PCs.
+      We ran them on one PC over loopback; with the server's IP given as the client's argument
+      (.\Client_SR.exe 192.168.1.10) they work between two PCs.
 
  Q35. How did you start the Wireshark capture and why before the programs?
- A35. Double-click "Adapter for loopback traffic capture" (capture filter tcp port 5000) and run
+ A35. Double-click "Adapter for loopback traffic capture" (capture filter tcp port 5007) and run
       the programs afterwards, otherwise the handshake and first frames are missed.
 
  Q36. Capture filter versus display filter?
- A36. Capture filter (tcp port 5000) decides what is recorded; display filter (tcp.port == 5000)
+ A36. Capture filter (tcp port 5007) decides what is recorded; display filter (tcp.port == 5007)
       only hides packets of an existing capture.
 
- Q37. Which filter shows all copies of frame 1?
- A37. tcp.payload contains "SR:FRAME:1:" - four packets in the provided capture.
+ Q37. Which filter shows all copies of frame 3?
+ A37. tcp.payload contains "SR:FRAME:3:" - two packets (12 and 18) in the provided capture.
 
  Q38. Compare window sizes for m = 4: stop-and-wait, GBN, SR?
  A38. Stop-and-wait 1, GBN 2^4 - 1 = 15, SR 2^3 = 8 (numbers 0..15).
@@ -583,3 +646,35 @@ WHAT WE DID (summary)
  Q40. What is the receiver buffer used for in SR?
  A40. To hold out-of-order frames until the missing ones arrive, so they can be delivered to
       the application in the right order.
+
+ Q41. Which socket functions does the server use, in order? And the client?
+ A41. Server: WSAStartup, socket, bind, listen, accept, recv/send, closesocket, WSACleanup.
+      Client: WSAStartup, socket, connect, send/recv, closesocket, WSACleanup.
+
+ Q42. What does bind() do? What does listen() do? What does accept() return?
+ A42. bind() attaches the socket to a local port (5007). listen() marks it as waiting for
+      connections. accept() blocks until a client connects and returns a NEW socket for that
+      client; the first socket keeps listening.
+
+ Q43. Why WSAStartup()/WSACleanup() and why -lws2_32?
+ A43. On Windows the Winsock library must be started before use and released at the end.
+      -lws2_32 links the Winsock library when compiling.
+
+ Q44. How does your receiver know where a message ends, when TCP is a byte stream?
+ A44. Each message is one text line ending with a newline (\n); the receiver keeps reading bytes
+      into a buffer until a \n appears. TCP does not keep message boundaries.
+
+ Q45. What is SO_REUSEADDR for?
+ A45. It lets the server bind to the same port again at once after the previous run, without
+      "address already in use".
+
+ Q46. How does the client learn the server's address without editing the code?
+ A46. From the command line: .\Client_SR.exe 192.168.1.10 (argv[1]); default 127.0.0.1.
+
+ Q47. send()/recv() versus sendto()/recvfrom()?
+ A47. send/recv are for connected TCP sockets (byte stream); sendto/recvfrom are for UDP
+      datagrams and name the peer address on every call.
+
+ Q48. Why use select() instead of a plain recv() in the sender?
+ A48. recv() would block until data arrives and the frame timers could not be checked. select()
+      with a 100 ms limit lets the loop wake up regularly and handle timeouts.

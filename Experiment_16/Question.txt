@@ -7,21 +7,21 @@ To develop a program that resolves a domain name to its IP address and performs 
 
 HOW TO RUN
 ----------
-This is a single Java program (no server/client). An internet connection is needed. The full
+This is a single C++ program (no server/client). An internet connection is needed. The full
 steps including the Wireshark capture (filter: dns) are in Guide.txt.
 
 Step 1 - in VS Code: File > Open Folder > pick Experiment_16, then Terminal > New Terminal (Ctrl+`).
     It opens inside the folder and is a PowerShell terminal.
     (Fallback: cd "<path to>\CN_Final_Submission\Experiment_16")
 
-Step 2 - compile:
-    javac DnsLookup.java
+Step 2 - compile (g++ MinGW; -lws2_32 links the Windows socket library):
+    g++ DnsLookup.cpp -o DnsLookup.exe -lws2_32
 
 Step 3 - run:
-    java DnsLookup
+    .\DnsLookup.exe
 
-Choose 1 and type a domain (e.g. example.com) for forward lookup, or choose 2 and type an IP (e.g. 8.8.8.8) for reverse lookup. Choose 3 to exit.
+Choose 1 and type a domain (e.g. www.python.org) for forward lookup, or choose 2 and type an IP (e.g. 9.9.9.9 or 8.8.8.8) for reverse lookup. Choose 3 to exit.
 To capture the DNS packets: start Wireshark on Wi-Fi/Ethernet (not loopback) BEFORE running, display filter: dns
 
-Source files in this folder: DnsLookup.java
+Source files in this folder: DnsLookup.cpp
 Ready capture: Experiment_16_capture.pcapng. Guide.txt: complete run-sheet, explanation and viva questions.

@@ -1,7 +1,7 @@
 ==================================================================================
 EXPERIMENT 12b - GUIDE
 TCP SOCKET PROGRAMMING FOR AUDIO AND VIDEO FILE TRANSFER - VIDEO FILE
-Java, Berkeley sockets over TCP, Wireshark traces (one PC or two PCs)
+C++ (Winsock / Berkeley sockets) over TCP, Wireshark traces (one PC or two PCs)
 ==================================================================================
 Read this file top to bottom. Section 3 is a click-by-click run-sheet: do exactly what it
 says, in order, and the assignment is finished. Sections 6 and 7 explain it for the viva.
@@ -18,41 +18,41 @@ Question as written in Question.txt:
   To implement a client-server application using TCP sockets for transferring audio and
   video files between two systems. b. Video File
 
-PLAN: write a SENDER (TCP client, Sender.java) and a RECEIVER (TCP server, Receiver.java)
-in Java. The Sender connects to the Receiver on TCP port 5000 and sends the file name, the
-file size and then the video file bytes; the Receiver saves a copy. Run it first on ONE PC
-(loopback 127.0.0.1) and then between TWO PCs on a wired (Ethernet) or wireless (Wi-Fi)
-network, and capture the packets with Wireshark in both cases.
+PLAN: write a SENDER (TCP client, Sender.cpp) and a RECEIVER (TCP server, Receiver.cpp)
+in C++ with the Berkeley socket calls (Winsock on Windows). The Sender connects to the
+Receiver on TCP port 5013 and sends the file name, the file size and then the video file
+bytes; the Receiver saves a copy. Run it first on ONE PC (loopback 127.0.0.1) and then
+between TWO PCs on a wired (Ethernet) or wireless (Wi-Fi) network, and capture the packets
+with Wireshark in both cases.
 
-(12a and 12b use the same two programs; 12a demonstrates an audio file, 12b a video file.
-The Receiver accepts both kinds: audio .mp3 .wav .aac and video .mp4 .mkv .avi .mov and
-prints "Audio File" or "Video File" from the extension.)
+(12a and 12b use the same two programs, only the port differs (12a = 5012, 12b = 5013);
+12a demonstrates an audio file, 12b a video file. The Receiver accepts both kinds: audio
+.mp3 .wav .aac and video .mp4 .mkv .avi .mov and prints "Audio File" or "Video File" from
+the extension.)
 
 2. WHAT YOU NEED (OPEN THESE FIRST)
 ----------------------------------------------------------------------------------
- a) Java JDK. In the VS Code terminal (opened as described under HOW TO OPEN THE FOLDER IN
-    VS CODE below) check:
-        javac -version
-    You should see   javac 23   (any version number is fine). If it says "not recognized"
-    see section 5.
-        java -version
-    prints the Java runtime version.
+ a) The C++ compiler g++ (MinGW). In the VS Code terminal (opened as described under HOW TO
+    OPEN THE FOLDER IN VS CODE below) check:
+        g++ --version
+    You should see a first line like   g++ (MinGW.org GCC-6.3.0-1) 6.3.0   (any version
+    number is fine). If it says "not recognized" see section 5.
  b) Wireshark with Npcap installed. Open Wireshark from the Start menu; the first screen
     lists adapters including "Adapter for loopback traffic capture" and "Wi-Fi" /
     "Ethernet". (Needs Npcap; the Wireshark installer offers it.)
  c) VS Code (File > Open Folder) with two terminals: VS Code terminal 1 = Receiver, VS Code
     terminal 2 = Sender. The VS Code terminal is a PowerShell terminal, so every command in this
-    guide works unchanged. Do ALL the Java work in VS Code (not in loose PowerShell windows).
+    guide works unchanged. Do ALL the work in VS Code (not in loose PowerShell windows).
  d) Files in this folder:
-        Receiver.java                   the SERVER: waits on port 5000, receives, saves the file
-        Sender.java                     the CLIENT: asks for a file name, sends the file
+        Receiver.cpp                    the SERVER: waits on port 5013, receives, saves the file
+        Sender.cpp                      the CLIENT: asks for a file name, sends the file
         sample_video.mp4   REAL sample video file (12396 bytes) - the file the demo sends
-        Experiment_12b_capture.pcapng   ready-made Wireshark capture of one transfer (TCP port 5000)
+        Experiment_12b_capture.pcapng   ready-made Wireshark capture of one transfer (TCP port 5013)
         Question.txt                    the question
         Guide.txt                       this file
  e) For a TWO-PC run (Part C of section 3): two computers on the same Wi-Fi / hotspot, or
-    joined by an Ethernet cable / switch, both with Java; Wireshark on at least one.
- f) Nothing else may use TCP port 5000 (close other experiments' servers first).
+    joined by an Ethernet cable / switch, both with g++; Wireshark on at least one.
+ f) Nothing else may use TCP port 5013 (close other experiments' servers first).
 
 HOW TO OPEN THE FOLDER IN VS CODE:
     Start VS Code > File > Open Folder... > pick the folder Experiment_12b > Select Folder. The
@@ -63,7 +63,8 @@ HOW TO OPEN THE FOLDER IN VS CODE:
     More terminals: click the + (New Terminal) icon at the top right of the terminal panel.
     The terminal tabs are listed on the right side of the panel; to switch, click the tab name.
     Do not use the editor's Run button: the programs must run at once and need typed input
-    in the terminal, so always use the  javac  and  java  commands shown below.
+    in the terminal, so always use the  g++  command and the  .\Name.exe  commands shown below
+    (the  .\  in front is needed in PowerShell).
 
 3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
 ----------------------------------------------------------------------------------
@@ -73,12 +74,14 @@ Step 1. WHERE: VS Code. File > Open Folder > pick the folder Experiment_12b. Ope
     Terminal > New Terminal (Ctrl+`). This is VS Code terminal 1 (the Receiver). The prompt
     ends with  ...\Experiment_12b>
 
-Step 2. WHERE: VS Code terminal 1. Check Java and compile (once):
-    javac -version
-    press Enter. You should see:  javac 23   (any version).
-    javac *.java
-    press Enter. Nothing is printed when it works. Receiver.class and Sender.class appear
-    (check with   dir *.class  ).
+Step 2. WHERE: VS Code terminal 1. Check g++ and compile BOTH programs (once):
+    g++ --version
+    press Enter. You should see:  g++ (MinGW.org GCC-6.3.0-1) 6.3.0   (any version).
+    g++ Receiver.cpp -o Receiver.exe -lws2_32
+    press Enter. Nothing is printed when it works (takes a few seconds).
+    g++ Sender.cpp -o Sender.exe -lws2_32
+    press Enter. Again nothing is printed. Receiver.exe and Sender.exe now exist
+    (check with   dir *.exe  ). "-lws2_32" links the Windows socket library: never leave it out.
 
 Step 3. WHERE: VS Code terminal 1. Check that the video sample file is there:
     dir sample_video.mp4
@@ -89,8 +92,8 @@ Wireshark is started BEFORE the programs.
 
 Step 4. WHERE: Wireshark (Start menu > Wireshark). On the first screen ("Capture") do:
     (i)  Click in the box "Enter a capture filter ..." and type (CAPTURE filter, only
-         packets of port 5000 are stored):
-             tcp port 5000
+         packets of port 5013 are stored):
+             tcp port 5013
          press Enter.
     (ii) DOUBLE-CLICK the adapter named
              Adapter for loopback traffic capture
@@ -99,15 +102,15 @@ Step 4. WHERE: Wireshark (Start menu > Wireshark). On the first screen ("Capture
          button (Start) turns grey: the capture is running. Leave Wireshark open.
 
 Step 5. WHERE: VS Code terminal 1 (Receiver). START THE RECEIVER FIRST:
-    java Receiver
+    .\Receiver.exe
     press Enter. You should see:
-        Receiver is listening on port 5000...
+        Receiver is listening on port 5013...
     The cursor just waits - that is correct (the server is blocked in accept()). Do not close it.
 
 Step 6. WHERE: open VS Code terminal 2: click the + (New Terminal) icon at the top right of
     the terminal panel (it opens inside Experiment_12b too; tabs are listed on the right of the
     panel). Start the Sender:
-    java Sender
+    .\Sender.exe
     press Enter. You should see:
         Enter the Audio/Video file name or path to transfer:
 
@@ -141,11 +144,11 @@ Step 8. WHERE: Wireshark. Click the RED SQUARE button (Stop capture) in the tool
 
 Step 9. WHERE: Wireshark, green display-filter bar (just below the toolbar). Click in it,
     type
-    tcp.port == 5000
+    tcp.port == 5013
     press Enter. The bar turns green and only the packets of this transfer remain:
     19 packets in the ready capture (yours may differ a little). Other display filters
     you can use (type one, press Enter; clear the bar to see everything):
-        tcp.port == 5000 && tcp.len > 0         only packets that carry data (name, size, file)
+        tcp.port == 5013 && tcp.len > 0         only packets that carry data (name, size, file)
         tcp.len == 0                            only the empty ACK / handshake packets
         tcp.flags.syn == 1                      only SYN and SYN+ACK (the handshake start)
         tcp.flags.syn == 1 && tcp.flags.ack == 0   only the very first SYN
@@ -155,12 +158,12 @@ Step 9. WHERE: Wireshark, green display-filter bar (just below the toolbar). Cli
         frame contains "ftyp"            the packet whose bytes contain ftyp (file signature)
         frame contains "sample_video.mp4"      the packet with the file name
         tcp.analysis.retransmission             retransmitted segments (empty on loopback)
-        tcp.port == 5000 && ip.addr == 127.0.0.1   combined with AND
+        tcp.port == 5013 && ip.addr == 127.0.0.1   combined with AND
 
 Step 10. WHERE: Wireshark packet list. Columns: No. (packet number), Time (seconds since
     start), Source, Destination, Protocol (TCP), Length (bytes of the whole frame), Info
-    (the summary). The Info column reads  "50643 -> 5000 [PSH, ACK] Seq=... Ack=... Win=... Len=..."
-    ("50643" is the Sender's random port; yours is different).
+    (the summary). The Info column reads  "65134 -> 5013 [PSH, ACK] Seq=... Ack=... Win=... Len=..."
+    ("65134" is the Sender's random port; yours is different).
     Len = number of data bytes in that segment, Len=0 means just an acknowledgement.
 
     READ THE CAPTURE (the provided capture; your numbers follow the same pattern):
@@ -168,62 +171,61 @@ Step 10. WHERE: Wireshark packet list. Columns: No. (packet number), Time (secon
     Pkt     Direction          Flags     Len   What
     ------  -----------------  --------  ----  -----------------------------------------
     1-3     client <-> server  SYN, SYN+ACK, ACK    TCP 3-way handshake
-    4       client -> server   PSH,ACK    18   file NAME "sample_video.mp4" (2 + 16 bytes)
-    5       server -> client   ACK         0   ack = 19
-    6       client -> server   PSH,ACK     8   file SIZE: 00 00 00 00 00 00 30 6c = 12396
-    7       server -> client   ACK         0   ack = 27
+    4       client -> server   PSH,ACK    17   file NAME line "sample_video.mp4" + newline (16 + 1 bytes)
+    5       server -> client   ACK         0   ack = 18
+    6       client -> server   PSH,ACK     6   file SIZE line "12396" + newline: 31 32 33 39 36 0a
+    7       server -> client   ACK         0   ack = 24
     8       client -> server   PSH,ACK  4096   data 1: contains "ftypisom" (MP4 signature)
-    9       server -> client   ACK         0   ack = 4123
-    10      client -> server   PSH,ACK  4096   data 2 (seq 4123)      11: ACK, ack 8219
-    12      client -> server   PSH,ACK  4096   data 3 (seq 8219)      13: ACK, ack 12315
-    14      client -> server   PSH,ACK   108   data 4 = LAST segment (seq 12315)
-    15      server -> client   ACK         0   ack = 12423 (= 1 + 18 + 8 + 12396)
+    9       server -> client   ACK         0   ack = 4120
+    10      client -> server   PSH,ACK  4096   data 2 (seq 4120)      11: ACK, ack 8216
+    12      client -> server   PSH,ACK  4096   data 3 (seq 8216)      13: ACK, ack 12312
+    14      client -> server   PSH,ACK   108   data 4 = LAST segment (seq 12312)
+    15      server -> client   ACK         0   ack = 12420 (= 1 + 17 + 6 + 12396)
     16      client -> server   FIN,ACK     0   sender finished
     17      server -> client   ACK         0
     18      server -> client   FIN,ACK     0   receiver closes too
     19      client -> server   ACK         0   connection closed
     Arithmetic: 3 x 4096 + 108 = 12396 bytes of file (4 data segments: packets 8, 10, 12, 14). The whole
-    transfer takes about 8 ms; the data segments 8..14 go out in about 0.13 ms.
-    The "Len" values add up: 18 + 8 + 12396 = 12422 bytes put on the wire by the Sender.
+    transfer takes about 3 ms; the data segments 8..14 go out in about 0.08 ms.
+    The "Len" values add up: 17 + 6 + 12396 = 12419 bytes put on the wire by the Sender.
     Wireshark may label some data packets "[Malformed Packet]" or show a strange protocol
-    name (RSL, LBMSRS): it only GUESSES the protocol from port number 5000. Ignore it: the
-    data is a plain TCP byte stream. (To silence it: right-click such a packet > Decode As...
-    > set Current to "(none)", or just use the filter tcp.len > 0 and look at the bytes.)
+    name: it only GUESSES the protocol from the port number. Ignore it: the data is a plain
+    TCP byte stream. (To silence it: right-click such a packet > Decode As... > set Current
+    to "(none)", or just use the filter tcp.len > 0 and look at the bytes.)
 
 Step 11. WHERE: Wireshark. CLICK packets one at a time and expand the layers in the middle
     pane with the small triangles (click a packet, then click the triangle left of a layer;
     the bottom pane shows the raw bytes):
-     * Packet 1 (SYN): expand "Transmission Control Protocol": Source Port 50643,
-       Destination Port 5000, Flags: 0x002 (SYN). Packet 2 is SYN+ACK (0x012), packet 3 is
+     * Packet 1 (SYN): expand "Transmission Control Protocol": Source Port 65134,
+       Destination Port 5013, Flags: 0x002 (SYN). Packet 2 is SYN+ACK (0x012), packet 3 is
        ACK (0x010). That is the 3-way handshake. The SYN also shows options MSS=65495
        and WS=256 (window scale).
-     * Packet 4 (Len=18): look at the bottom pane / the "Data" line: 00 10 followed by the
-       text "sample_video.mp4". 00 10 (= 16) is the length of the string - what writeUTF()
-       adds. So 18 = 2 + 16 characters.
-     * Packet 6 (Len=8): the file size as a long: 00 00 00 00 00 00 30 6c = 12396 bytes.
+     * Packet 4 (Len=17): look at the bottom pane / the "Data" line: the text "sample_video.mp4"
+       followed by 0a (the newline that ends the line). 16 characters + 1 newline = 17 bytes.
+     * Packet 6 (Len=6): the file size as text: 31 32 33 39 36 0a = "12396" and the newline (0a).
      * Packet 8 (Len=4096): first piece of the file. The bytes pane shows 00 00 00 20 66 74 79 70 69 73 6f 6d = ".... ftypisom" (the MP4 signature).
-     * Packet 9 (Len=0, ACK): ack number = 4123 = 27 + 4096: the receiver confirms every byte
-       up to 4122. The Sequence number of packet 8 is 27 = 1 + 18 + 8 (name + size first).
+     * Packet 9 (Len=0, ACK): ack number = 4120 = 24 + 4096: the receiver confirms every byte
+       up to 4119. The Sequence number of packet 8 is 24 = 1 + 17 + 6 (name + size first).
      * Expand "Internet Protocol Version 4": Source 127.0.0.1, Destination 127.0.0.1,
-       Protocol: TCP (6), Time to Live, Header Length 20 bytes, Total Length.
+       Protocol: TCP (6), Time to Live 128, Header Length 20 bytes, Total Length.
      * Expand "Null/Loopback" (the layer above IP): only a 4-byte header, NO Ethernet / MAC
        address on loopback. That is normal. (On a real Wi-Fi/Ethernet capture - Part C - you
        see "Ethernet II" with MAC addresses instead.)
      * In the TCP section also look at Window size value (flow control: how much more the
        receiver can take), Checksum, Header Length: 20 bytes, Flags (SYN/ACK/PSH/FIN).
-     * Packet 14 (Len=108) is the last data segment: 12315 + 108 = 12423 (Seq + Len = the next
+     * Packet 14 (Len=108) is the last data segment: 12312 + 108 = 12420 (Seq + Len = the next
        ACK, packet 15). Packets 16-19 are the FIN/ACK close.
 
 Step 12. WHERE: Wireshark. FOLLOW TCP STREAM: right-click any packet of the transfer (e.g.
     packet 4) > Follow > TCP Stream (shortcut Ctrl+Alt+Shift+T). A window opens showing the
-    whole conversation: first the file name sample_video.mp4, then the file bytes
+    whole conversation: first the file name sample_video.mp4, then the size, then the file bytes
     (mostly unreadable symbols; you can spot ftyp at the start). At the bottom it says
-    "Entire conversation (12,422 bytes)" = 18 + 8 + 12396 sent by the client. Click Close
+    "Entire conversation (12,419 bytes)" = 17 + 6 + 12396 sent by the client. Click Close
     (or Back). Wireshark leaves the filter  tcp.stream eq 0  in the bar - retype
-    tcp.port == 5000   and press Enter.
+    tcp.port == 5013   and press Enter.
 
 Step 13. WHERE: Wireshark menus (optional but good for the viva):
-    Statistics > Conversations > "TCP" tab: one conversation (50643 <-> 5000), about 12 KB client -> server and
+    Statistics > Conversations > "TCP" tab: one conversation (65134 <-> 5013), about 12 KB client -> server and
     almost nothing back = a one-directional transfer.
     Statistics > I/O Graph: shows the burst of packets. Statistics > Flow Graph: arrows of
     SYN, SYN-ACK, ACK, data, ACK, FIN.
@@ -237,17 +239,22 @@ Step 14. WHERE: Wireshark. SAVE your capture: File > Save As... (Ctrl+Shift+S). 
 
 Step 15. WHERE: VS Code terminal 1 (inside the folder). CHECK THE COPY:
     dir received_sample_video.mp4
-    The Length must be 12396, the same as the original. Compare the content:
+    The Length must be 12396, the same as the original. Compare the content with either of
+    the two commands (both give the same answer):
     Get-FileHash sample_video.mp4, received_sample_video.mp4
-    press Enter. Both Hash values must be identical. In our run both SHA-256 values
-    started 807B7D05744EDAD7... (same for original and copy): the copy is bit-for-bit the same. Open
-    received_sample_video.mp4 in a media player (double-click it) to prove it plays.
+    certutil -hashfile sample_video.mp4 SHA256
+    certutil -hashfile received_sample_video.mp4 SHA256
+    press Enter after each. The hash values of the original and of the copy must be identical.
+    In our run both SHA-256 values started 807B7D05744EDAD7... (same for original and copy): the copy is
+    bit-for-bit the same. This works because both programs open the file in BINARY mode
+    (ios::binary): no byte is changed. Open received_sample_video.mp4 in a media player (double-click it)
+    to prove it plays.
 
 Step 16. (Extra - shows the type check.) In VS Code terminal 1 make a file that is not audio/video:
     Set-Content notes.txt hello
     Start the Receiver again:
-    java Receiver
-    In VS Code terminal 2 start  java Sender  and type
+    .\Receiver.exe
+    In VS Code terminal 2 start  .\Sender.exe  and type
     notes.txt
     The Receiver refuses (one long line, wrapped here):
         Transfer rejected. Only Audio (.mp3, .wav, .aac) or Video (.mp4, .mkv, .avi, .mov)
@@ -255,22 +262,24 @@ Step 16. (Extra - shows the type check.) In VS Code terminal 1 make a file that 
         Attempted file: notes.txt
     Nothing is saved. The Sender still prints "Transfer complete! Total bytes sent: 7"
     (hello + CR/LF = 7 bytes) because the Receiver never tells it that it threw the data away.
+    (If Set-Content wrote a different number of bytes, the Sender prints that number.)
 
-Step 17. (Extra.) File name that does not exist: with the Receiver running, start the Sender
-    and type
+Step 17. (Extra.) File name that does not exist: start the Sender (the Receiver does not need
+    to run for this) and type
     nosuch.mp4
     It prints:   Error: File does not exist or is not a valid file.   and stops.
 
 Step 18. Clean-up after the demo (keep the sample file and the capture):
-    Remove-Item *.class, notes.txt, received_* -ErrorAction SilentlyContinue
+    Remove-Item *.exe, notes.txt, received_* -ErrorAction SilentlyContinue
 
 PART C - TWO PCs ON A WIRED (ETHERNET) OR WIRELESS (WI-FI) NETWORK
 This is the "wired / wireless network, peer to peer" part of the question. PC-R = the PC
-that runs the Receiver (server, port 5000). PC-S = the PC that runs the Sender (client and
+that runs the Receiver (server, port 5013). PC-S = the PC that runs the Sender (client and
 the owner of the file). Both are ordinary computers on the same network: both on the same
 Wi-Fi / mobile hotspot (wireless) or joined by an Ethernet cable or switch (wired). Copy the
-folder Experiment_12b to both PCs (pen drive). Note: some college Wi-Fi blocks PC-to-PC
-traffic ("client isolation"); then use a mobile hotspot or a LAN cable.
+folder Experiment_12b to both PCs (pen drive). No source file has to be edited: the Sender
+takes the Receiver's IP address as a command-line argument. Note: some college Wi-Fi blocks
+PC-to-PC traffic ("client isolation"); then use a mobile hotspot or a LAN cable.
 
 Step C1. WHERE: PC-R, VS Code terminal. Find the Receiver PC's IP address:
     ipconfig
@@ -286,52 +295,43 @@ Step C2. WHERE: PC-S, VS Code terminal. Check that PC-S can reach PC-R (replace 
     (section 5).
 
 Step C3. WHERE: PC-R, VS Code terminal inside Experiment_12b (folder opened in VS Code as in section 2). Compile:
-    javac *.java
+    g++ Receiver.cpp -o Receiver.exe -lws2_32
+    On PC-S also open the folder Experiment_12b in VS Code and compile:
+    g++ Sender.cpp -o Sender.exe -lws2_32
 
 Step C4. WHERE: PC-R, Wireshark. In the capture-filter box type
-    tcp port 5000
+    tcp port 5013
     press Enter, then DOUBLE-CLICK the adapter that carries the traffic: "Wi-Fi" for a
     wireless run or "Ethernet" for a wired run (the one whose line graph moves). The capture
     now runs. (You may capture on PC-S instead, or on both; the packets look the same.)
 
 Step C5. WHERE: PC-R, VS Code terminal. Start the Receiver:
-    java Receiver
+    .\Receiver.exe
     press Enter. A "Windows Security Alert - Windows Defender Firewall has blocked some
-    features of this app" window appears for "OpenJDK Platform binary" / Java. Tick
+    features of this app" window appears for Receiver.exe. Tick
     "Private networks" (tick "Public networks" too if you are on a hotspot/Wi-Fi that Windows
     calls Public) and click "Allow access". If you clicked Cancel by mistake or no window
     appeared, open PowerShell AS ADMINISTRATOR (right-click PowerShell > Run as
     administrator) and type:
-    New-NetFirewallRule -DisplayName "CN TCP 5000" -Direction Inbound -Protocol TCP -LocalPort 5000 -Action Allow
-    You should see:   Receiver is listening on port 5000...
+    New-NetFirewallRule -DisplayName "CN TCP 5013" -Direction Inbound -Protocol TCP -LocalPort 5013 -Action Allow
+    You should see:   Receiver is listening on port 5013...
 
-Step C6. WHERE: PC-S, VS Code (folder Experiment_12b open, terminal open). Make the Sender use the
-    Receiver's address instead of localhost. EITHER click Sender.java in the Explorer on the
-    left (it opens in the editor), find the line
-        String serverAddress = "localhost";
-    click that line in the editor, change it to (your <SERVER-IP>)
-        String serverAddress = "192.168.1.20";
-    and save (Ctrl+S). OR do it with one command:
-    (Get-Content Sender.java) -replace 'String serverAddress = "localhost";','String serverAddress = "192.168.1.20";' | Set-Content Sender.java
-    Compile again:
-    javac Sender.java
-    Check that the sample file is on PC-S:
+Step C6. WHERE: PC-S, VS Code terminal (folder Experiment_12b open). Check that the sample file is on PC-S:
     dir sample_video.mp4
-
-Step C7. WHERE: PC-S, VS Code terminal. Run the Sender and type the file name:
-    java Sender
-    press Enter, then type
+    Run the Sender and give the Receiver's IP address after the program name (your <SERVER-IP>):
+    .\Sender.exe 192.168.1.20
+    press Enter, then type the file name
     sample_video.mp4
     press Enter. PC-S shows the same File Details block and "Transfer complete! Total bytes
     sent: 12396". PC-R shows "Sender connected." and "Transfer complete! File saved as:
-    received_sample_video.mp4" - the file now exists on PC-R. If PC-S prints "Network Error: Connect
-    timed out" or "Connection refused", see section 5.
+    received_sample_video.mp4" - the file now exists on PC-R. If PC-S prints "Network Error: Connection
+    refused" or "Network Error: connect failed (error 10060)", see section 5.
 
-Step C8. WHERE: PC-R, Wireshark. Click the RED SQUARE (Stop). In the display-filter bar type
-    tcp.port == 5000
+Step C7. WHERE: PC-R, Wireshark. Click the RED SQUARE (Stop). In the display-filter bar type
+    tcp.port == 5013
     press Enter. Now useful filters (one at a time):
         ip.addr == 192.168.1.20                 everything to/from the Receiver PC (your <SERVER-IP>)
-        ip.src == 192.168.1.20 && tcp.port == 5000     only the Receiver -> Sender direction
+        ip.src == 192.168.1.20 && tcp.port == 5013     only the Receiver -> Sender direction
         tcp.flags.syn == 1                      the handshake start
         tcp.len > 0                             data segments
         eth                                     only frames that have an Ethernet header
@@ -339,66 +339,74 @@ Step C8. WHERE: PC-R, Wireshark. Click the RED SQUARE (Stop). In the display-fil
       Frame (capture info) > Ethernet II (Source and Destination MAC addresses, Type: IPv4 0x0800)
       > Internet Protocol Version 4 (Source = PC-S IP, Destination = <SERVER-IP>, Protocol TCP (6),
       Time to Live 128 on Windows) > Transmission Control Protocol (Source Port random,
-      Destination Port 5000, Seq, Ack, Flags, Window).
+      Destination Port 5013, Seq, Ack, Flags, Window).
     Differences from the loopback capture: real MAC addresses and an Ethernet II header
     (instead of the 4-byte Null/Loopback), real IP addresses (not 127.0.0.1), and an MSS of
-    1460 in the SYN (Ethernet MTU 1500 - 20 IP - 20 TCP), so every 4096-byte write is split into
+    1460 in the SYN (Ethernet MTU 1500 - 20 IP - 20 TCP), so every 4096-byte send() is split into
     several segments of at most 1460 bytes (Wireshark may show them as one reassembled
     PDU). The transfer takes longer (milliseconds instead of microseconds). Same
     handshake, same name / size / file bytes, same FIN close. Follow > TCP Stream works as in
     Step 12.
     Save it: File > Save As... > my_Experiment_12b_wifi_capture.pcapng (or ..._ethernet_...).
 
-Step C9. WHERE: PC-R, VS Code terminal. Check the copy (the hash of the original is the one printed
+Step C8. WHERE: PC-R, VS Code terminal. Check the copy (the hash of the original is the one printed
     on PC-S):
     Get-FileHash received_sample_video.mp4
-    On PC-S run   Get-FileHash sample_video.mp4   - both hashes must be equal.
+    On PC-S run   Get-FileHash sample_video.mp4   - both hashes must be equal (certutil -hashfile <file> SHA256
+    gives the same value).
 
-Step C10. Wired versus wireless: repeat C4-C8 once on each medium (Wi-Fi, then an Ethernet
+Step C9. Wired versus wireless: repeat C4-C7 once on each medium (Wi-Fi, then an Ethernet
     cable between the two PCs or both on a switch; with a direct cable set fixed IPs such as
     10.0.0.1 and 10.0.0.2 with mask 255.255.255.0 under Network Connections > Ethernet >
     Properties > IPv4, then use 10.0.0.1 as <SERVER-IP>). The TCP part of the capture is
     identical; only the adapter you chose changes. State this to the examiner.
 
-Step C11. Clean-up: delete the firewall rule if you created it (PowerShell as administrator)
-    Remove-NetFirewallRule -DisplayName "CN TCP 5000"
-    and on PC-S undo the edit (type "localhost" back in Sender.java) if the folder is reused.
-    Remove-Item *.class, received_* -ErrorAction SilentlyContinue
+Step C10. Clean-up: delete the firewall rule if you created it (PowerShell as administrator)
+    Remove-NetFirewallRule -DisplayName "CN TCP 5013"
+    and on both PCs
+    Remove-Item *.exe, received_* -ErrorAction SilentlyContinue
 
 4. EXPECTED RESULT AND CHECKLIST
 ----------------------------------------------------------------------------------
 Tick these:
- [ ] Receiver printed "Receiver is listening on port 5000..." before the Sender started.
+ [ ] Receiver printed "Receiver is listening on port 5013..." before the Sender started.
  [ ] Sender printed "Transfer complete! Total bytes sent: 12396".
  [ ] Receiver printed File Type: Video File, File Size: 12396 bytes and
      "File saved as: received_sample_video.mp4".
- [ ] dir shows received_sample_video.mp4 with Length 12396; Get-FileHash of original and copy are
-     identical; the copy plays.
- [ ] Wireshark (filter tcp.port == 5000): 3-way handshake (SYN, SYN+ACK, ACK), then Len 18
-     (file name), Len 8 (file size), data segments of 4096 bytes, a smaller last segment
-     (3 x 4096 + 1 x 108), ACKs, then FIN/ACK in both directions.
- [ ] Total of the Len values = 18 + 8 + 12396 = 12422; last data ACK = 12423.
- [ ] Follow TCP Stream shows the file name and "Entire conversation (12,422 bytes)".
+ [ ] dir shows received_sample_video.mp4 with Length 12396; Get-FileHash (or certutil -hashfile) of
+     original and copy are identical; the copy plays.
+ [ ] Wireshark (filter tcp.port == 5013): 3-way handshake (SYN, SYN+ACK, ACK), then Len 17
+     (file name line), Len 6 (file size line), data segments of 4096 bytes, a smaller last segment
+     (3 x 4096 + 1 x 108), ACKs, then FIN/ACK in both directions (19 packets).
+ [ ] Total of the Len values = 17 + 6 + 12396 = 12419; last data ACK = 12420.
+ [ ] Follow TCP Stream shows the file name and "Entire conversation (12,419 bytes)".
  [ ] Two-PC run done (Part C) on Wi-Fi and/or Ethernet: capture shows Ethernet II + real IP
      addresses, the same TCP pattern.
 Show the examiner: the two VS Code terminals, the hash comparison, the Wireshark capture
-with filter tcp.port == 5000, the handshake, Follow TCP Stream, and (if asked) the
+with filter tcp.port == 5013, the handshake, Follow TCP Stream, and (if asked) the
 two-PC capture.
 
 5. COMMON ERRORS AND FIXES
 ----------------------------------------------------------------------------------
- * 'javac' is not recognized...  -> JDK missing or not on PATH. Install a JDK, close and reopen
-   VS Code (so it sees the new PATH), open a new terminal, check with  javac -version.
- * Error: Could not find or load main class Receiver (or Sender) -> wrong folder or not
-   compiled. Do Steps 1-2 again. Type  java Receiver  (not Receiver.java, not Receiver.class).
- * Receiver: java.net.BindException: Address already in use: bind -> port 5000 is used (an old
-   Receiver still waits, or another experiment's server such as Experiment 18). Press Ctrl+C
-   in the old terminal / close it (trash-can icon), or end java.exe in Task Manager, then start again.
- * Sender: Network Error: Connection refused: connect -> the Receiver is not running (or you
-   typed the wrong IP). START THE RECEIVER FIRST, then the Sender.
- * Sender (two PCs): Network Error: Connect timed out -> firewall on PC-R is blocking port
-   5000 (see Step C5 for the Allow access / New-NetFirewallRule fix), or wrong IP, or the
-   two PCs are not on the same network. Test with  ping <SERVER-IP>.
+ * 'g++' is not recognized as the name of a cmdlet... -> MinGW (g++) is not installed or not on
+   PATH. Install MinGW, add its bin folder (e.g. C:\MinGW\bin) to PATH, close and reopen VS
+   Code (so it sees the new PATH), open a new terminal, check with  g++ --version.
+ * undefined reference to `WSAStartup@8' (or socket, bind, connect ...) -> you forgot  -lws2_32
+   at the end of the g++ line. Use exactly:  g++ Sender.cpp -o Sender.exe -lws2_32
+ * 'Sender.cpp: No such file' / 'The term .\Sender.exe is not recognized' -> wrong folder or not
+   compiled. Do Steps 1-2 again. Run it with the  .\  in front:  .\Sender.exe
+ * ld.exe: cannot open output file Receiver.exe: Permission denied -> an old Receiver.exe is
+   still running. Press Ctrl+C in its terminal (or close that terminal with the trash-can
+   icon), then compile again.
+ * Receiver: "bind failed (error 10048). Port 5013 is probably already in use." -> an old Receiver
+   still waits, or another experiment's server uses port 5013. Press Ctrl+C in the old
+   terminal / close it (trash-can icon), then start again.
+ * Sender: "Network Error: Connection refused (is the Receiver running on ...)" -> the
+   Receiver is not running (or you typed the wrong IP). START THE RECEIVER FIRST, then the Sender.
+ * Sender (two PCs): "Network Error: connect failed (error 10060)" (timed out) -> firewall on PC-R
+   is blocking port 5013 (see Step C5 for the Allow access / New-NetFirewallRule fix), or wrong IP, or
+   the two PCs are not on the same network. Test with  ping <SERVER-IP>.
+ * Sender: "Network Error: unknown host ..." -> the IP after .\Sender.exe was typed wrongly.
  * ping says "Request timed out" -> PC-R blocks ping or the Wi-Fi isolates clients. Use a
    mobile hotspot or an Ethernet cable; check the IPs with  ipconfig  (same first three numbers).
  * Sender: Error: File does not exist or is not a valid file. -> wrong name or the file is
@@ -406,16 +414,15 @@ two-PC capture.
    e.g.  C:\Users\me\Music\song.mp3
  * Receiver: Transfer rejected. Only Audio ... files are allowed. -> the extension is not
    .mp3 .wav .aac .mp4 .mkv .avi .mov. Rename the file.
- * Receiver: java.net.SocketException: Connection reset (or the Receiver stops half way) ->
-   the Sender was closed (Ctrl+C) or another program connected to port 5000 and left. Run
-   both again from the start.
+ * Receiver: "connection lost after ... bytes" (or it stops half way) -> the Sender was closed
+   (Ctrl+C) or another program connected to port 5013 and left. Run both again from the start.
  * Receiver waits forever / Sender prompt did nothing -> you typed in the wrong terminal tab, or
    typed the name without pressing Enter.
  * The received file will not play -> the file you sent was not a real video file (e.g. a
    renamed text file) or the transfer was stopped before the end.
  * Wireshark list is empty -> wrong adapter (loopback for one PC; Wi-Fi/Ethernet for two
    PCs), capture started after the transfer, or the display filter is wrong
-   (tcp.port == 5000). Order: capture, Receiver, Sender.
+   (tcp.port == 5013). Order: capture, Receiver, Sender.
  * Packets labelled "[Malformed Packet]" -> harmless, see Step 10.
  * Wireshark shows no "Adapter for loopback traffic capture" -> Npcap was installed without
    loopback support; reinstall Npcap (Wireshark installer) with the loopback option.
@@ -433,18 +440,25 @@ A socket is the end point of a two-way network connection. The Berkeley (BSD) so
 has a small set of calls ("primitives"):
     server:  socket() -> bind() -> listen() -> accept() -> recv()/send() -> close()
     client:  socket() -> connect() -> send()/recv() -> close()
-Java wraps them:
-    ServerSocket(5000)         = socket + bind + listen      (Receiver)
-    serverSocket.accept()      = accept                       (Receiver waits here)
-    new Socket(host, 5000)     = socket + connect             (Sender)
-    getOutputStream().write()  = send ;  getInputStream().read() = recv
-    close()                    = close (this sends the FIN)
+Windows (Winsock) offers the same calls; the only differences are that you must call
+WSAStartup() once at the start and WSACleanup() at the end, and that the close call is named
+closesocket(). In our code:
+    socket(AF_INET, SOCK_STREAM, IPPROTO_TCP)  = create a TCP socket (both programs)
+    bind(serverSocket, port 5013)              = attach the socket to the port (Receiver)
+    listen(serverSocket, 1)                    = start waiting for connections (Receiver)
+    accept(serverSocket, ...)                  = wait for / take one connection (Receiver)
+    connect(sock, server address)              = TCP handshake with the Receiver (Sender)
+    send(sock, data, length, 0)                = put bytes on the connection (Sender)
+    recv(sock, buffer, length, 0)              = take bytes from the connection (Receiver)
+    closesocket(sock)                          = close (this sends the FIN)
 
 PORTS, IP ADDRESSES, SOCKETS
 An IP address finds the computer, a port (16-bit number, 0-65535) finds the program on it.
 A TCP connection is identified by four numbers: (client IP, client port, server IP, server
-port), e.g. (127.0.0.1, 50643, 127.0.0.1, 5000). The server port 5000 is fixed and known;
+port), e.g. (127.0.0.1, 65134, 127.0.0.1, 5013). The server port 5013 is fixed and known;
 the client port is chosen at random by the operating system.
+Numbers inside the packets are sent "big-endian" (network byte order), so the program
+converts a port with htons() ("host to network short") before putting it in the address.
 
 TCP IN ONE PICTURE
 TCP is a phone call. The Sender "dials" (3-way handshake), then talks non-stop; TCP promises
@@ -456,7 +470,7 @@ write no "resend" code: TCP does it.
         |------------- SYN, seq=0 ------------->|     "can we talk?"
         |<---------- SYN+ACK ack=1 -------------|     "yes"
         |------------- ACK ------------------->|     "ok"  -> connection ESTABLISHED
-        |--- name(18) size(8) file data ------->|     data segments
+        |--- name(17) size(6) file data ------->|     data segments
         |<-------------- ACK -------------------|     one ACK per segment here
         |------------- FIN,ACK ---------------->|     "I am finished"
         |<------------ ACK ---------------------|
@@ -465,11 +479,11 @@ write no "resend" code: TCP does it.
 
 SEQUENCE AND ACK NUMBERS (worked example from this transfer)
 TCP numbers every BYTE. Wireshark shows relative numbers starting at 1 after the SYN.
-  name  = 18 bytes  -> bytes 1..18        (Seq=1, Len=18, next Seq=19)
-  size  =  8 bytes  -> bytes 19..26       (Seq=19, Len=8, next Seq=27)
-  file  first segment Seq=27, Len=4096    -> receiver answers Ack = 27 + 4096 = 4123
-  second segment Seq=4123 -> ACK 8219; third Seq=8219 -> ACK 12315 ...
-  The final ACK = 1 + 18 + 8 + 12396 = 12423.
+  name  = 17 bytes  -> bytes 1..17        (Seq=1, Len=17, next Seq=18)
+  size  =  6 bytes  -> bytes 18..23       (Seq=18, Len=6, next Seq=24)
+  file  first segment Seq=24, Len=4096    -> receiver answers Ack = 24 + 4096 = 4120
+  second segment Seq=4120 -> ACK 8216; third Seq=8216 -> ACK 12312 ...
+  The final ACK = 1 + 17 + 6 + 12396 = 12420.
 An ACK number always means "I have everything before this number; send me this byte next".
 
 ETHERNET, IP, TCP HEADERS (what you see when you expand a packet)
@@ -486,7 +500,7 @@ ETHERNET, IP, TCP HEADERS (what you see when you expand a packet)
 MTU AND MSS
 The Ethernet MTU (largest IP packet) is 1500 bytes. MSS (largest TCP data per segment) =
 1500 - 20 (IP) - 20 (TCP) = 1460. The loopback MTU is much bigger (MSS 65495 in the SYN), so
-on one PC a 4096-byte write fits in one segment; on Ethernet/Wi-Fi it is split into about
+on one PC a 4096-byte send() fits in one segment; on Ethernet/Wi-Fi it is split into about
 three segments (1460 + 1460 + 1176).
 
 WIRED vs WIRELESS, AND "PEER TO PEER"
@@ -505,70 +519,88 @@ Wireshark is a packet analyser: it copies every frame passing the chosen network
 Fiddler is an HTTP/HTTPS proxy: it only shows web (HTTP) traffic that goes through its proxy,
 so it cannot display this plain socket transfer. That is why we use Wireshark ("Wireshark/
 Fiddler" in the question).
-  Capture filter  = decides what is STORED (typed before the capture starts, e.g. tcp port 5000).
-  Display filter  = decides what is SHOWN from what was stored (green bar, e.g. tcp.port == 5000).
+  Capture filter  = decides what is STORED (typed before the capture starts, e.g. tcp port 5013).
+  Display filter  = decides what is SHOWN from what was stored (green bar, e.g. tcp.port == 5013).
 
 (b) HOW WE IMPLEMENTED IT
 
 THE SIMPLE PROTOCOL BETWEEN THE TWO PROGRAMS (the order of bytes on the wire)
-  1. file NAME   (writeUTF: 2 length bytes + the characters)      -> packet 4
-  2. file SIZE   (writeLong: 8 bytes)                              -> packet 6
-  3. the raw file bytes, in pieces of 4096 bytes                   -> packets 8, 10, 12 ...
+  1. file NAME  as ONE TEXT LINE ending with a newline (\n):  sample_video.mp4\n      -> packet 4 (17 bytes)
+  2. file SIZE  as ONE TEXT LINE with the number in digits:  12396\n          -> packet 6 (6 bytes)
+  3. the raw file bytes, in pieces of 4096 bytes                               -> packets 8, 10, 12 ...
 TCP is a stream of bytes with no message boundaries, so the receiver must know how much to
 read: that is why the size is sent first. The receiver reads exactly that many bytes and stops.
+The two metadata lines are simple text ended by a newline (the Receiver reads characters one at
+a time until it meets the newline). No special length bytes or binary encoding are needed, so
+the whole protocol can be read with the eye in Wireshark.
 
 CLIENT AND SERVER
-  * Receiver = SERVER: opens a ServerSocket on port 5000 and waits (accept()). It listens on
-    all addresses of the PC (loopback, Wi-Fi, Ethernet), which is why the same program works
-    for one PC and two PCs.
-  * Sender = CLIENT: opens new Socket("localhost", 5000), i.e. connects to the Receiver
-    ("localhost" = this same PC; for two PCs the IP of the Receiver PC replaces it - Step C6).
-  The server must start FIRST: if nobody listens, the connection is refused.
+  * Receiver = SERVER: creates a socket, bind()s it to port 5013, calls listen() and then
+    accept() and waits. It listens on all addresses of the PC (loopback, Wi-Fi, Ethernet),
+    which is why the same program works for one PC and two PCs.
+  * Sender = CLIENT: creates a socket and connect()s to the Receiver's IP address and port
+    5013. The IP is 127.0.0.1 by default ("this same PC"); for two PCs the IP of the Receiver
+    PC is given on the command line:  .\Sender.exe 192.168.1.20  (Step C6).
+  The server must start FIRST: if nobody listens, connect() fails with "Connection refused".
 
 HOW THE CODE WORKS, BLOCK BY BLOCK
- Sender.java (client)
-  * serverAddress = "localhost", port = 5000.
-  * Scanner reads the file name you type; new File(filePath) checks exists()/isFile(). If not,
-    it prints the error and stops.
-  * Prints name, path and size (file.length()).
-  * try (Socket socket = new Socket(serverAddress, port); DataOutputStream dataOut = ...;
-    FileInputStream fileIn = ...)  "try-with-resources": all three are closed automatically
-    at the end (closing the socket sends the FIN).
-  * dataOut.writeUTF(file.getName()); dataOut.writeLong(file.length());   <- metadata.
-  * byte[] buffer = new byte[4096]; while ((bytesRead = fileIn.read(buffer)) != -1)
-    { dataOut.write(buffer, 0, bytesRead); totalSent += bytesRead; }
-    It reads up to 4096 bytes from the disk file and writes them to the socket until read()
-    returns -1 (end of file). The last read is smaller (that is why the last data packet is
-    not 4096 bytes).
-  * Catches IOException and prints "Network Error: ...".
- Receiver.java (server)
-  * port = 5000; ServerSocket serverSocket = new ServerSocket(port); prints "listening".
-  * Socket socket = serverSocket.accept();  waits until the Sender connects.
-  * DataInputStream dataIn = new DataInputStream(socket.getInputStream());
-  * fileName = dataIn.readUTF(); fileSize = dataIn.readLong();  reads the metadata.
+ Sender.cpp (client)
+  * #include <winsock2.h> gives the socket functions; PORT = 5013; serverAddress = "127.0.0.1"
+    unless argv[1] (the first word after .\Sender.exe) is given.
+  * getline(cin, filePath) reads the file name you type; GetFileAttributesA() checks that it
+    exists and is not a folder. If not, it prints the error and stops.
+  * ifstream fileIn(filePath, ios::binary) opens the file in BINARY mode; seekg/tellg find its
+    size; the name without folder is taken from after the last \ or /. Prints name, path, size.
+  * WSAStartup(MAKEWORD(2,2), &wsa) starts Winsock (needed once in every Windows socket program).
+  * socket(AF_INET, SOCK_STREAM, IPPROTO_TCP) creates the TCP socket (AF_INET = IPv4,
+    SOCK_STREAM = TCP byte stream).
+  * A sockaddr_in structure holds the server address: sin_family = AF_INET, sin_port =
+    htons(PORT), sin_addr = inet_addr("127.0.0.1") (gethostbyname() if a host name such as
+    localhost was given).
+  * connect(sock, &server, sizeof(server)) performs the 3-way handshake. On failure it prints
+    "Network Error: Connection refused ..." (error 10061) or "connect failed (error ...)".
+  * The metadata is sent as two text lines: send(name + "\n") then send(size + "\n").
+    sendAll() is a small helper: send() may accept fewer bytes than asked, so it repeats until
+    every byte has gone out.
+  * char buffer[4096]; while (fileIn.read(buffer, 4096) ...) { sendAll(sock, buffer, bytesRead);
+    totalSent += bytesRead; }  It reads up to 4096 bytes from the disk file (gcount() says how
+    many it really got) and sends them until the file ends. The last read is smaller (that is why the
+    last data packet is not 4096 bytes).
+  * closesocket(sock) sends the FIN; WSACleanup() shuts Winsock down.
+ Receiver.cpp (server)
+  * PORT = 5013; socket() creates the server socket; sockaddr_in addr with sin_addr =
+    htonl(INADDR_ANY) (all addresses of this PC) and sin_port = htons(PORT); bind() attaches
+    the socket to the port (if the port is busy it prints "bind failed (error 10048)").
+    listen(serverSocket, 1) starts listening; prints "Receiver is listening on port 5013...".
+  * SOCKET sock = accept(serverSocket, NULL, NULL);  waits until the Sender connects and gives a
+    NEW socket for that one connection.
+  * recvLine() reads the file name and the size line one character at a time with recv(s, &c,
+    1, 0) until '\n'. atoll() turns the text "12396" into the number.
   * Checks the extension in lower case (endsWith) -> isAudio / isVideo. If neither: prints
     "Transfer rejected", closes everything and returns.
   * Prints the incoming transfer details; saveAs = "received_" + fileName (so it does not
     overwrite the original in the same folder).
-  * FileOutputStream fileOut; byte[] buffer = new byte[4096]; loop:
-    while (totalReceived < fileSize && (bytesRead = dataIn.read(buffer, 0,
-    Math.min(buffer.length, fileSize - totalReceived))) != -1) { fileOut.write(buffer, 0,
-    bytesRead); totalReceived += bytesRead; }
-    It reads at most the bytes still missing, so it never reads beyond the file, writes them to
-    the new file and counts. Then it closes the file and the connection.
+  * ofstream fileOut(saveAs, ios::binary); char buffer[4096]; loop:
+    while (totalReceived < fileSize) { bytesRead = recv(sock, buffer, min(4096, still missing), 0);
+    if (bytesRead <= 0) break; fileOut.write(buffer, bytesRead); totalReceived += bytesRead; }
+    recv() returns how many bytes arrived (0 = the other side closed, negative = error). The
+    Receiver asks for at most the bytes still missing, so it never reads beyond the file. Then it
+    closes the file and the sockets (closesocket) and calls WSACleanup().
  A buffer is a small byte array used as a "bucket" to carry data in pieces so the whole file
- need not fit in memory.
+ need not fit in memory. About the port being free again at once: on Windows a closed port can be
+ bound again immediately, so no special option is needed (SO_REUSEADDR is deliberately not set: on
+ Windows it would even let a second Receiver share the port).
 
 (c) WHAT THE OUTPUT AND THE WIRESHARK PICTURE PROVE
  Sender: details, "Connected" (handshake done), "Total bytes sent" equals the file size.
  Receiver: name, type (from the extension), size and where it saved it. Identical hash = a
  perfect copy; the media plays normally. AUDIO and VIDEO files are the same to TCP: just bytes.
- Wireshark: 3 handshake packets, then name (18 bytes), size (8 bytes), then data segments of
+ Wireshark: 3 handshake packets, then name (17 bytes), size (6 bytes), then data segments of
  4096 bytes (the program's buffer size) and a smaller last one, each acknowledged by a tiny
- Len=0 ACK, then FIN/ACK both ways. Add the Len values: 18 + 8 + 12396 = 12422. TCP numbers every
+ Len=0 ACK, then FIN/ACK both ways. Add the Len values: 17 + 6 + 12396 = 12419. TCP numbers every
  byte and the receiver's ACK number says how many it has: it grows by 4096 per data segment.
  The Receiver's window field shows its free buffer going down and up (flow control). All of
- it is on one TCP connection from client port 50643 to server port 5000.
+ it is on one TCP connection from client port 65134 to server port 5013.
  PSH means "deliver to the application now". No SYN/FIN count in the data: only Len adds.
 
 (d) REAL-LIFE EXAMPLES AND COMPARISONS
@@ -581,11 +613,11 @@ HOW THE CODE WORKS, BLOCK BY BLOCK
    PCs the same bytes travel in Ethernet frames with real MAC addresses.
 
 WHAT WE DID
- Wrote Sender (client) and Receiver (server) with Socket/ServerSocket; transferred the video
- file sample_video.mp4 over TCP port 5000 on one PC and between two PCs; verified the received file with
- a hash and by playing it; captured the transfer with Wireshark (loopback, and Wi-Fi/Ethernet
- for two PCs) and identified the handshake, the name/size, the 4096-byte data segments and the
- close.
+ Wrote Sender (client) and Receiver (server) in C++ with Winsock sockets (socket, bind, listen,
+ accept, connect, send, recv, closesocket); transferred the video file sample_video.mp4 over TCP
+ port 5013 on one PC and between two PCs; verified the received file with a hash and by playing
+ it; captured the transfer with Wireshark (loopback, and Wi-Fi/Ethernet for two PCs) and
+ identified the handshake, the name/size lines, the 4096-byte data segments and the close.
 
 7. VIVA QUESTIONS AND ANSWERS
 ----------------------------------------------------------------------------------
@@ -602,40 +634,42 @@ A3. A file must arrive complete and in order; a single lost byte would corrupt a
     audio/video file. TCP guarantees that without extra code.
 
 Q4. What is a socket? What is a port?
-A4. A port is a 16-bit number that identifies an application on a host (5000 here). A
+A4. A port is a 16-bit number that identifies an application on a host (5013 here). A
     socket is the programming endpoint = IP address + port.
 
-Q5. Which classes did you use?
-A5. ServerSocket and Socket (java.net); DataInputStream, DataOutputStream,
-    FileInputStream, FileOutputStream (java.io); Scanner.
+Q5. Which functions and headers did you use?
+A5. Winsock: <winsock2.h> with WSAStartup, socket, bind, listen, accept, connect, send, recv,
+    closesocket, htons, inet_addr, WSACleanup (linked with -lws2_32); <fstream> ifstream /
+    ofstream in binary mode for the file; <iostream> for cin / cout.
 
 Q6. Who is the client and who is the server?
-A6. Receiver = server (listens, accept()); Sender = client (connect). "Server" does
+A6. Receiver = server (bind, listen, accept); Sender = client (connect). "Server" does
     not mean who sends the data: here the client sends the data.
 
 Q7. Why must the Receiver be started first?
-A7. The Sender connects at once; with no listener on port 5000 it gets "Connection
-    refused".
+A7. The Sender connects at once; with no listener on port 5013 connect() fails with
+    "Connection refused".
 
 Q8. What does accept() do?
-A8. Blocks until a client connects and returns a Socket for that connection.
+A8. Blocks until a client connects and returns a NEW socket for that connection (the
+    original server socket keeps listening).
 
 Q9. Explain the 3-way handshake and show it in the capture.
 A9. SYN (client), SYN+ACK (server), ACK (client). Packets 1, 2, 3.
 
 Q10. How is the connection closed?
-A10. Each side sends FIN and gets ACK. Packets 16-19 in the capture. Closing the socket
-     (try-with-resources) triggers it.
+A10. Each side sends FIN and gets ACK. Packets 16-19 in the capture. closesocket() triggers it.
 
 Q11. What does the Sender transmit, in which order?
-A11. File name, file size (8 bytes), then the file content in 4096-byte chunks.
+A11. File name line, file size line, then the file content in 4096-byte chunks.
 
 Q12. Why send the size first?
 A12. TCP has no message boundaries. The receiver needs to know where the file ends and
      how many bytes to read.
 
-Q13. What does writeUTF do? Why is packet 4 Len 18 for a 16-character name?
-A13. It writes a 2-byte length followed by the text in UTF-8: 2 + 16 = 18.
+Q13. How are the file name and size sent here? Why is packet 4 Len 17 for a 16-character name?
+A13. As two text lines ending with a newline (\n): name 16 characters + 1 newline = 17;
+     size "12396" = 5 digits + newline = 6 bytes. (No binary length prefix is used.)
 
 Q14. Why a buffer of 4096 bytes?
 A14. A convenient size for reading/writing: few system calls, small memory. Any size
@@ -647,13 +681,13 @@ A15. 4 data segments: 3 x 4096 bytes + 1 x 108 (12396 = 3 x 4096 + 108).
      The last piece is the remainder of the file.
 
 Q16. What is the sequence number? Why does it start at 1 and why is the first data
-     packet's sequence number 27?
+     packet's sequence number 24?
 A16. It numbers the bytes of the stream (relative numbers shown by Wireshark; the
-     SYN takes number 0). 1 + 18 (name) + 8 (size) = 27.
+     SYN takes number 0). 1 + 17 (name) + 6 (size) = 24.
 
 Q17. What is the acknowledgement number?
 A17. The sequence number of the next byte the receiver expects. After the first 4096-byte
-     segment (seq 27) the ACK is 4123 (packet 9).
+     segment (seq 24) the ACK is 4120 (packet 9).
 
 Q18. What are the empty Len=0 packets?
 A18. TCP acknowledgements from the receiver (no data), one per data segment here.
@@ -668,7 +702,7 @@ A20. No ACK arrives, a retransmission timer expires, the sender resends it. Our 
      never sees it. (No loss happens on loopback.)
 
 Q21. Why does Wireshark show "[Malformed Packet]"?
-A21. It guesses a protocol from port 5000 and fails to decode our binary data. The data
+A21. It guesses a protocol from port 5013 and fails to decode our binary data. The data
      is just our own protocol over plain TCP.
 
 Q22. What does PSH mean?
@@ -683,17 +717,17 @@ A24. Prints "Transfer rejected..." and closes: the extension check allows only a
      and video types.
 
 Q25. How do you know the received file is correct?
-A25. Same size, identical hash (Get-FileHash), and it plays.
+A25. Same size, identical hash (Get-FileHash or certutil -hashfile), and it plays.
 
 Q26. Why "received_" + name?
 A26. Both programs run in the same folder on one PC; without the prefix the Receiver would
      overwrite the original file.
 
 Q27. How would you run it between two real computers?
-A27. Run the Receiver on PC-R and note its IP (ipconfig). On PC-S put that IP instead of
-     "localhost" in Sender.java (serverAddress), recompile, allow port 5000 in PC-R's
-     firewall (Allow access prompt or New-NetFirewallRule), run the Sender. Capture on the
-     Wi-Fi or Ethernet adapter (Part C of section 3).
+A27. Run the Receiver on PC-R and note its IP (ipconfig). On PC-S give that IP on the
+     command line:  .\Sender.exe 192.168.1.20  (no source edit, no recompile), allow port 5013 in
+     PC-R's firewall (Allow access prompt or New-NetFirewallRule). Capture on the Wi-Fi or
+     Ethernet adapter (Part C of section 3).
 
 Q28. Why is the loopback adapter used in Wireshark on one PC? Why no Ethernet header?
 A28. Both programs are on this PC (127.0.0.1); the traffic never leaves through Wi-Fi or
@@ -701,7 +735,7 @@ A28. Both programs are on this PC (127.0.0.1); the traffic never leaves through 
      instead of Ethernet (no MAC addresses).
 
 Q29. Which display filter and why?
-A29. tcp.port == 5000, shows everything to or from port 5000. tcp.len > 0 shows only
+A29. tcp.port == 5013, shows everything to or from port 5013. tcp.len > 0 shows only
      the data segments. tcp.flags.syn == 1 shows the handshake start.
 
 Q30. Is the data secure?
@@ -720,14 +754,14 @@ A33. 12 = TCP (connection, automatic reliability, byte stream). 13 = UDP (no con
      the program adds chunk numbers, ACKs and retransmission, files in 1024-byte
      datagrams).
 
-Q34. What is the MSS and why is a 4096-byte write one packet here?
+Q34. What is the MSS and why is a 4096-byte send() one packet here?
 A34. Maximum Segment Size = largest data in one TCP segment. On loopback the MSS is 65495
      (see the SYN), so 4096 bytes fit in one segment. On Ethernet (MSS 1460) each
-     4096-byte write is split into about three segments.
+     4096-byte send is split into about three segments.
 
 Q35. What is in the sample file and how do you know the copy is good?
-A35. sample_video.mp4 is a real 4-second H.264 test-pattern MP4 (320x240, 15 fps, 12396 bytes) made with ffmpeg. Same Length and identical Get-FileHash SHA-256 for the original and the
-     received_ copy prove it is byte-identical, and the copy plays.
+A35. sample_video.mp4 is a real 4-second H.264 test-pattern MP4 (320x240, 15 fps, 12396 bytes) made with ffmpeg. Same Length and identical SHA-256 (Get-FileHash / certutil -hashfile) for the original
+     and the received_ copy prove it is byte-identical, and the copy plays.
 
 Q36. How can you tell in Wireshark that a video file (not text) was sent?
 A36. Follow TCP Stream / the bytes pane show the file signature at the start of the
@@ -735,12 +769,12 @@ A36. Follow TCP Stream / the bytes pane show the file signature at the start of 
      not know the type; only the extension check in the Receiver does.
 
 Q37. How many bytes did the Sender put on the wire in total and what is the last ACK?
-A37. 12,422 = 18 (name) + 8 (size) + 12396 (file); the last data ACK is 12423 (1 + 12,422).
+A37. 12,419 = 17 (name line) + 6 (size line) + 12396 (file); the last data ACK is 12420 (1 + 12,419).
 
-Q38. What are the Berkeley socket primitives and which Java calls match them?
-A38. socket, bind, listen, accept, connect, send, recv, close. Java: ServerSocket(port) =
-     socket+bind+listen; accept(); new Socket(host, port) = socket+connect; the stream
-     write/read = send/recv; close().
+Q38. What are the Berkeley socket primitives and which C++ (Winsock) calls are they?
+A38. socket, bind, listen, accept, connect, send, recv, close. In Winsock they are the same
+     function names, except close = closesocket(); extra: WSAStartup() / WSACleanup().
+     Server: socket + bind + listen + accept; client: socket + connect.
 
 Q39. What does "wired / wireless network" and "peer to peer mode" mean for this experiment?
 A39. The same TCP program runs over Ethernet (wired, 802.3) or Wi-Fi (802.11); only the
@@ -752,8 +786,8 @@ A40. Fiddler is an HTTP/HTTPS proxy and shows only web traffic; our raw TCP sock
      visible to Wireshark, which captures every frame on the adapter.
 
 Q41. What is the difference between a capture filter and a display filter?
-A41. Capture filter (tcp port 5000) limits what is saved while capturing; display filter
-     (tcp.port == 5000) hides packets of an already saved capture.
+A41. Capture filter (tcp port 5013) limits what is saved while capturing; display filter
+     (tcp.port == 5013) hides packets of an already saved capture.
 
 Q42. What changes in the capture between one PC and two PCs?
 A42. Ethernet II header with real MAC addresses instead of Null/Loopback, real IP addresses
@@ -762,5 +796,38 @@ A42. Ethernet II header with real MAC addresses instead of Null/Loopback, real I
 
 Q43. Why did Windows show a firewall prompt on the Receiver PC?
 A43. The Receiver opens a listening port; Windows Defender Firewall blocks incoming
-     connections until you click Allow access (or add a rule for TCP 5000).
+     connections until you click Allow access (or add a rule for TCP 5013).
+
+Q44. What does WSAStartup() do? Why is it needed?
+A44. It initialises the Winsock library (asks for version 2.2). Every Windows socket program
+     must call it before any other socket function, and WSACleanup() at the end.
+
+Q45. What does -lws2_32 mean?
+A45. It tells the linker to link the Windows socket library ws2_32.dll. Without it the
+     compiler reports "undefined reference to WSAStartup / socket / connect".
+
+Q46. What is SOCK_STREAM? What would SOCK_DGRAM be?
+A46. SOCK_STREAM = TCP (reliable byte stream, needs connect/accept). SOCK_DGRAM = UDP
+     (separate datagrams, sendto/recvfrom) as in Experiment 13.
+
+Q47. What do htons() and htonl() do?
+A47. They convert a 16-bit / 32-bit number from the PC's byte order (little-endian on x86) to
+     network byte order (big-endian) before it goes into a packet or address, e.g. the port.
+
+Q48. What does recv() return? Why do we loop?
+A48. The number of bytes received; 0 means the other side closed the connection, a negative
+     value (SOCKET_ERROR) an error. TCP may deliver the data in smaller pieces than it was sent, so
+     the Receiver loops until it has exactly "size" bytes.
+
+Q49. Why does the Sender use a sendAll() loop around send()?
+A49. send() may accept fewer bytes than requested; the loop repeats until all bytes of the
+     buffer have been handed to TCP.
+
+Q50. Why is the file opened with ios::binary?
+A50. On Windows text mode converts line endings (\n <-> \r\n) and treats byte 0x1A as end of file,
+     which would corrupt audio/video. Binary mode copies the bytes exactly.
+
+Q51. What do bind(), listen() and the number 1 in listen(serverSocket, 1) mean?
+A51. bind() attaches the socket to port 5013; listen() puts it in the waiting state; the
+     number is the backlog = how many connections may wait in the queue before accept().
 ==================================================================================

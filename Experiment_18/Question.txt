@@ -14,18 +14,21 @@ the terminal panel twice more to get THREE terminals (switch by clicking the tab
     (Fallback: cd "<path to>\CN_Final_Submission\Experiment_18")
 
 Step 1 - compile once (in any terminal):
-    javac *.java
+    g++ Server.cpp -o Server.exe -lws2_32
+    g++ Client.cpp -o Client.exe -lws2_32
 
-Step 2 - start Wireshark on "Adapter for loopback traffic capture" (display filter: tcp.port == 5000).
+Step 2 - start Wireshark on "Adapter for loopback traffic capture" (display filter: tcp.port == 5018).
 
 Step 3 - VS Code terminal 1: start the SERVER FIRST:
-    java Server
+    .\Server.exe
 
 Step 4 - VS Code terminal 2 and terminal 3: start a CLIENT in each and give different names (Alice, Bob), then chat:
-    java Client
+    .\Client.exe
 After a message is sent the server waits about 10 seconds before it ACKs it; a second message in that time is rejected (BUSY).
 Type exit to leave. Stop the server with Ctrl+C. Stop the Wireshark capture and apply the filter.
-To run on two machines: change HOST in Client.java to the server PC's IP, recompile, capture on Wi-Fi/Ethernet.
+To run on two machines: start the client with the server PC's IP address (no source edit), e.g.
+    .\Client.exe 192.168.1.5
+and capture on Wi-Fi/Ethernet.
 
-Source files in this folder: Client.java, Server.java
+Source files in this folder: Client.cpp, Server.cpp
 Ready capture: Experiment_18_capture.pcapng

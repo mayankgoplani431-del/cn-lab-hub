@@ -1,6 +1,6 @@
 ==============================================================================================
  EXPERIMENT 5 - GUIDE
- One-Bit Sliding Window Protocol (Stop-and-Wait ARQ) - Java client/server + Wireshark
+ One-Bit Sliding Window Protocol (Stop-and-Wait ARQ) - C++ client/server + Wireshark
 ==============================================================================================
 
 1. QUESTION
@@ -10,42 +10,45 @@ Official requirement (experiment list, item 11):
    and demonstrate the packets captured traces using Wireshark Packet Analyzer Tool for peer
    to peer mode."
 
-PLAN (one sentence): two Java programs (Server_ARQ = receiver, Client_ARQ = sender) run as two
-peers that talk over TCP port 5000; the sender sends ONE frame with a sequence bit (0,1,0,1..),
-waits for the ACK, resends on a 2 s timeout, and Wireshark captures every frame, ACK and
-retransmission.
+PLAN (one sentence): two C++ programs (Server_ARQ.cpp = receiver, Client_ARQ.cpp = sender) run as
+two peers that talk over TCP port 5005; the sender sends ONE frame with a sequence bit
+(0,1,0,1..), waits for the ACK, resends on a 2 s timeout, and Wireshark captures every frame,
+ACK and retransmission.
 
 PEER TO PEER here means: no middleman - the two programs are equal peers that talk directly to
-each other, one on each side of the connection. You show it on ONE PC (two VS Code terminals, address
-127.0.0.1, capture on the loopback adapter) and, if two PCs are available, on TWO PCs (Step 16).
+each other, one on each side of the connection. You show it on ONE PC (two VS Code terminals,
+address 127.0.0.1, capture on the loopback adapter) and, if two PCs are available, on TWO PCs
+(Step 16: the client simply gets the other PC's IP address as a command-line argument).
 
 2. WHAT YOU NEED (OPEN THESE FIRST)
 --------------------------------------------------------------------------------
 Tools (check each one):
-  - Java JDK.   In the VS Code terminal type:   javac -version     You should see: javac 23 (or similar)
-                and also:             java -version      You should see: java version "23..."
+  - C++ compiler g++ (MinGW).  In the VS Code terminal type:   g++ --version
+                You should see: g++ (...) 6.3.0   (any version number is fine)
   - Wireshark with Npcap loopback support.  Start menu > Wireshark must open; on its home
     screen the list of interfaces must contain "Adapter for loopback traffic capture".
   - VS Code with its built-in terminal (two terminals).
 
 Files in this folder (Experiment_5):
-  Client_ARQ.java              the SENDER   (sends frames, waits for ACK, resends on timeout)
-  Server_ARQ.java              the RECEIVER (checks the sequence bit, sends ACK)
-  Experiment_5_capture.pcapng  ready-made Wireshark capture of a run (28 packets)
+  Client_ARQ.cpp               the SENDER   (sends frames, waits for ACK, resends on timeout)
+  Server_ARQ.cpp               the RECEIVER (checks the sequence bit, sends ACK)
+  Experiment_5_capture.pcapng  ready-made Wireshark capture of a run (26 packets)
   Question.txt                 the question and short how-to-run
   Guide.txt                    this file
-(The .java files are already in the folder - nothing to copy or create.)
+(The .cpp files are already in the folder - nothing to copy or create. The .exe files do not
+exist yet: you create them in Step 2.)
 
 Where to type commands: use VS Code. Open VS Code > File > Open Folder > pick the Experiment_5
-folder. The source files (Client_ARQ.java, Server_ARQ.java) appear in the left Explorer. Open the
+folder. The source files (Client_ARQ.cpp, Server_ARQ.cpp) appear in the left Explorer. Open the
 built-in terminal with Terminal > New Terminal (shortcut Ctrl+`); it opens already inside the
-folder. The VS Code terminal is a PowerShell terminal, so all commands are unchanged.
+folder. The VS Code terminal is a PowerShell terminal, which is why programs are started as
+.\Name.exe (the .\ is needed in PowerShell).
 Fallback only (if the terminal is not inside the folder), type (use your real path):
     cd "C:\path\to\Experiment_5"
 The prompt must end with ...\Experiment_5>
 
-Both programs run on this PC over TCP at 127.0.0.1, port 5000 (server port 5000, the client's
-port is chosen randomly). You need TWO VS Code terminals (VS Code terminal 1 = server, VS Code
+Both programs run on this PC over TCP at 127.0.0.1, port 5005 (the client's own port is chosen
+randomly by Windows). You need TWO VS Code terminals (VS Code terminal 1 = server, VS Code
 terminal 2 = client) plus Wireshark. Terminal 1 is the one you just opened; for terminal 2 click
 the + (New Terminal) icon at the top right of the terminal panel (or the Split Terminal icon).
 The terminal tabs are listed on the right side of the panel; click a tab name to go between them.
@@ -54,14 +57,17 @@ must run at the same time.)
 
 3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
 --------------------------------------------------------------------------------
-Step 1. VS Code terminal 1: open VS Code on the folder and the terminal (see section 2). Check Java:
-    javac -version
-  press Enter. You should see:  javac 23 (a version number; any number is fine).
+Step 1. VS Code terminal 1: open VS Code on the folder and the terminal (see section 2). Check g++:
+    g++ --version
+  press Enter. You should see:  g++.exe (MinGW.org GCC-6.3.0-1) 6.3.0  (any version is fine).
 
-Step 2. VS Code terminal 1: compile both programs (only once):
-    javac *.java
-  press Enter. Nothing is printed when it works; the files Client_ARQ.class and Server_ARQ.class
-  appear in the folder. (If you see "error:" go to section 5.)
+Step 2. VS Code terminal 1: compile both programs (only once), one line at a time:
+    g++ Server_ARQ.cpp -o Server_ARQ.exe -lws2_32
+  press Enter, then:
+    g++ Client_ARQ.cpp -o Client_ARQ.exe -lws2_32
+  press Enter. Nothing is printed when it works; the files Server_ARQ.exe and Client_ARQ.exe
+  appear in the folder. (-lws2_32 links the Windows socket library; if you forget it you get
+  "undefined reference to ..." errors - see section 5.)
 
 Step 3. START WIRESHARK FIRST (the capture must be running BEFORE the programs start):
   a) Start menu > type Wireshark > Enter.
@@ -69,30 +75,30 @@ Step 3. START WIRESHARK FIRST (the capture must be running BEFORE the programs s
      capture"  (both programs are on this PC, so Wi-Fi or Ethernet would show NOTHING).
   c) Optional CAPTURE filter (reduces noise): click the box that says "Apply a capture filter ..."
      above the list and type exactly:
-         tcp port 5000
-     (Capture filters use the words "tcp port 5000"; display filters later use "tcp.port == 5000".)
+         tcp port 5005
+     (Capture filters use the words "tcp port 5005"; display filters later use "tcp.port == 5005".)
   d) Double-click "Adapter for loopback traffic capture". Capture is running (the blue fin
      button is greyed, the red square is active; the list is empty for now).
 
 Step 4. VS Code terminal 1: start the SERVER (it must start first):
-    java Server_ARQ
+    .\Server_ARQ.exe
   press Enter. You should see (then the cursor waits - this is normal):
     =================================
             1-BIT ARQ SERVER
     =================================
-    Server is listening on port 5000...
+    Server is listening on port 5005...
     Waiting for client connection...
 
 Step 5. Open a SECOND VS Code terminal (VS Code terminal 2): click the + (New Terminal) icon at the
   top right of the terminal panel (it opens inside the same folder; fallback: cd "C:\path\to\Experiment_5").
   Start the CLIENT:
-    java Client_ARQ
+    .\Client_ARQ.exe
   press Enter. You should see:
     =================================
             1-BIT ARQ CLIENT
     =================================
     Connecting to server...
-    Connected to server: 127.0.0.1:5000
+    Connected to server: 127.0.0.1:5005
 
     Enter any text to send, or type '/stop' to exit.
 
@@ -117,7 +123,7 @@ Step 7. Read the output. REAL output of a normal run (hello, world, bye, /stop):
     Starting timer...
     Sent: ARQ:FRAME:0:hello
     Waiting for ACK 0...
-    Response received after 9 ms
+    Response received after 15 ms
     Received: ARQ:ACK:0
     ACK 0 received.
     Data successfully delivered.
@@ -129,7 +135,7 @@ Step 7. Read the output. REAL output of a normal run (hello, world, bye, /stop):
     Starting timer...
     Sent: ARQ:FRAME:1:world
     Waiting for ACK 1...
-    Response received after 1 ms
+    Response received after 0 ms
     Received: ARQ:ACK:1
     ACK 1 received.
     Data successfully delivered.
@@ -149,23 +155,23 @@ Step 7. Read the output. REAL output of a normal run (hello, world, bye, /stop):
     ... (same for ARQ:FRAME:1:world with ACK 1, and ARQ:FRAME:0:bye with ACK 0) ...
     All frames received.
   Notice: the sequence bit goes 0, 1, 0 (flips after every acknowledged frame). The times
-  (9 ms, 1 ms) differ on your PC. Both programs end by themselves (else Ctrl+C in that terminal).
+  (15 ms, 0 ms) differ on your PC. Both programs end by themselves (else Ctrl+C in that terminal).
 
-  The normal run is finished. To also get a timeout/retransmission in the SAME capture, do
-  Step 8 now (Wireshark keeps capturing), then continue with Step 9.
+  The normal run is finished. To also get a timeout/retransmission, do Step 8 now (Wireshark
+  keeps capturing), then continue with Step 9.
 
 Step 8. (RECOMMENDED for the viva) MAKE A TIMEOUT AND A RETRANSMISSION. The server never drops
   frames by itself, so you freeze the server for ~4 seconds while the client waits. This is how
-  the provided capture was made. Restart both programs first (Ctrl+C in each, then Step 4 and
-  Step 5 again; Wireshark keeps capturing).
-  Way 1 - Resource Monitor (works everywhere):
+  the provided capture was made. Restart both programs first (Ctrl+C in each if still running,
+  then Step 4 and Step 5 again; Wireshark keeps capturing).
+  Way 1 - Resource Monitor (works for any program):
     a) In the client type:   hello   Enter   (it is delivered normally).
-    b) Windows key, type  Resource Monitor , Enter. Click the CPU tab. In the list find the two
-       java.exe rows. The SERVER's row is the one that was started first (usually the smaller
-       PID number). Right-click it > Suspend Process. The server is now frozen.
+    b) Windows key, type  Resource Monitor , Enter. Click the CPU tab. In the Processes list
+       find the row named  Server_ARQ.exe  (the receiver; the client is Client_ARQ.exe).
+       Right-click the Server_ARQ.exe row > Suspend Process. The server is now frozen.
     c) Go to the CLIENT terminal, type:   world   Enter. Wait 3 to 4 seconds: the client prints
        TIMEOUT! and resends.
-    d) Back in Resource Monitor right-click the SAME java.exe > Resume Process.
+    d) Back in Resource Monitor right-click the SAME Server_ARQ.exe row > Resume Process.
     e) In the client type:   bye   Enter   then   /stop   Enter.
   (The old "click inside the console to pause" trick does NOT work in the VS Code terminal;
    use Way 1.)
@@ -190,13 +196,15 @@ Step 8. (RECOMMENDED for the viva) MAKE A TIMEOUT AND A RETRANSMISSION. The serv
     Starting timer...
     Sent: ARQ:FRAME:1:world
     Waiting for ACK 1...
-    Response received after 1388 ms
+    Response received after 1453 ms
     Received: ARQ:ACK:1
     ACK 1 received.
     Data successfully delivered.
 
   REAL output in the SERVER terminal after it was un-frozen (it received BOTH copies):
     Received: ARQ:FRAME:1:world
+    Data = world
+    Sequence Bit = 1
     Correct frame received. Delivering data: world
     Sending ACK: ARQ:ACK:1
     ---------------------------------
@@ -216,44 +224,47 @@ Step 9. WIRESHARK: STOP the capture. When both programs have ended, go to Wiresh
 
 Step 10. WIRESHARK: show only our conversation. Click in the green display-filter bar (just under
   the toolbar), type exactly:
-    tcp.port == 5000
-  and press Enter. You see every packet between client and server (28 packets in the provided
+    tcp.port == 5005
+  and press Enter. You see every packet between client and server (26 packets in the provided
   file; your count differs if you froze or not). Columns: No. = packet number, Time = seconds
   since start, Source/Destination = 127.0.0.1 both, Protocol = TCP, Length, Info = ports,
   flags, Seq/Ack, Len.
 
 Step 11. WIRESHARK: more filters - type each in the green bar, press Enter, look, then replace it
   with the next one (clear the bar to see all again). Give every one in the viva if asked:
-    tcp.port == 5000 && tcp.len > 0           only packets that carry data (our frames/ACKs,
+    tcp.port == 5005 && tcp.len > 0           only packets that carry data (our frames/ACKs,
                                               11 in the provided file); hides bare TCP ACKs
     tcp.payload contains "FRAME"              only the data frames (pkts 4, 8, 10, 16, 18)
     tcp.payload contains "ACK"                only the ARQ ACKs   (pkts 6, 12, 14, 20, 22)
     frame contains "ARQ:FRAME:1"              every copy of frame with bit 1 (original + resend)
-    tcp.dstport == 5000                       packets going to the server (client -> server)
-    tcp.srcport == 5000                       packets coming from the server (ACKs)
+    tcp.dstport == 5005                       packets going to the server (client -> server)
+    tcp.srcport == 5005                       packets coming from the server (ACKs)
     ip.addr == 127.0.0.1                      all loopback IP traffic
     tcp.flags.syn == 1                        the handshake SYN and SYN-ACK
-    tcp.flags.fin == 1                        the closing FIN packets
-    tcp.analysis.retransmission               TCP-level retransmissions (shows nothing useful
-                                              for our resends - see NOTE below)
+    tcp.flags.fin == 1                        the closing FIN packets (none in the provided file,
+                                              see packet 26 below)
+    tcp.analysis.retransmission               TCP-level retransmissions (shows nothing for our
+                                              resends - see NOTE below)
 
 Step 12. WIRESHARK: read the data as text. Right-click a packet with Len>0 > Follow > TCP Stream
   (shortcut Ctrl+Alt+Shift+T). A window shows the whole chat; client text in one colour, server
   text in the other (ARQ:FRAME:0:hello then ARQ:ACK:0, ...). Close it. Clear the filter bar and
-  retype  tcp.port == 5000  + Enter to return to the list.
+  retype  tcp.port == 5005  + Enter to return to the list.
 
 Step 13. WIRESHARK: open the layers. (Numbers below are from the ready file; in your own capture
-  click the first packet whose Info says Len=19, the ARQ:FRAME:0:hello frame.) Click packet 4. In the middle pane click the small triangle left of each line:
-    Frame 4: 63 bytes; "Arrival Time" and "Time since first frame" = 0.913 s.
+  click the first packet whose Info says Len=18, the ARQ:FRAME:0:hello frame.) Click packet 4.
+  In the middle pane click the small triangle left of each line:
+    Frame 4: 62 bytes; "Time since first frame" = 0.531 s.
     Null/Loopback: Family = IP (2). Loopback has NO Ethernet header and NO MAC address: normal.
     Internet Protocol Version 4: Source and Destination 127.0.0.1, Header Length 20 bytes,
-        Total Length 59, Time to Live 128, Protocol TCP (6).
-    Transmission Control Protocol: Source Port 56784 (random), Destination Port 5000,
-        Flags 0x018 (PSH, ACK), Sequence Number 1, Next Sequence Number 20, TCP payload (19 bytes).
-    Data: the text ARQ:FRAME:0:hello (also in the bytes pane at the bottom).
-  Then: click packet 6: payload ARQ:ACK:0 (11 bytes), direction server (5000) -> client.
+        Total Length 58, Time to Live 128, Protocol TCP (6).
+    Transmission Control Protocol: Source Port 53297 (random, yours differs), Destination Port 5005,
+        Flags 0x018 (PSH, ACK), Sequence Number 1, Next Sequence Number 19, TCP payload (18 bytes).
+    Data: the text ARQ:FRAME:0:hello followed by a newline (also in the bytes pane at the
+        bottom: 41 52 51 3a 46 52 41 4d 45 3a 30 3a 68 65 6c 6c 6f 0a).
+  Then: click packet 6: payload ARQ:ACK:0 (10 bytes), direction server (5005) -> client.
   Click packets 8 and 10 one after the other: same payload ARQ:FRAME:1:world, same bit 1;
-  Time column 3.401 and 5.416 -> difference 2.015 s = the 2 s timer.
+  Time column 2.081 and 4.091 -> difference 2.010 s = the 2 s timer.
   To read time gaps easily: View > Time Display Format > Seconds Since Previous Displayed Packet.
 
 Step 14. WIRESHARK: save the capture. File > Save As ... choose the folder, File name:
@@ -264,111 +275,121 @@ Step 15. OR use the ready file instead of capturing: Wireshark > File > Open ...
     Experiment_5_capture.pcapng
   from this folder > Open, then use the filters of Step 11. The packets are explained next.
 
-  PACKETS IN THE PROVIDED CAPTURE (client 56784 <-> server 5000; times in seconds)
+  PACKETS IN THE PROVIDED CAPTURE (client 53297 <-> server 5005; times in seconds)
+  Our protocol is plain text lines, each ending with a newline character (\n, one byte), so
+  "ARQ:FRAME:0:hello" + newline = 18 bytes (Len=18).
   Pkt  Time    Direction          What it is
    1   0.000   client -> server   [SYN]                       TCP handshake, step 1
    2   0.000   server -> client   [SYN, ACK]                  step 2
    3   0.000   client -> server   [ACK]                       step 3 (connection open)
-   4   0.913   client -> server   DATA frame 0:  ARQ:FRAME:0:hello   (Len=19)
-   5   0.913   server -> client   plain TCP ACK (Len=0) - TCP's own, NOT the ARQ ACK
-   6   0.921   server -> client   ARQ ACK 0:     ARQ:ACK:0           (Len=11)
-   7   0.921   client -> server   plain TCP ACK (Len=0)
-   8   3.401   client -> server   DATA frame 1:  ARQ:FRAME:1:world   (Len=19)
-   9   3.401   server -> client   plain TCP ACK. But NO ARQ:ACK follows: server was frozen.
-  10   5.416   client -> server   RETRANSMISSION of ARQ:FRAME:1:world (same bit 1), about
+   4   0.531   client -> server   DATA frame 0:  ARQ:FRAME:0:hello   (Len=18)
+   5   0.531   server -> client   plain TCP ACK (Len=0) - TCP's own, NOT the ARQ ACK
+   6   0.534   server -> client   ARQ ACK 0:     ARQ:ACK:0           (Len=10)
+   7   0.534   client -> server   plain TCP ACK (Len=0)
+   8   2.081   client -> server   DATA frame 1:  ARQ:FRAME:1:world   (Len=18)
+   9   2.081   server -> client   plain TCP ACK. But NO ARQ:ACK follows: server was frozen.
+  10   4.091   client -> server   RETRANSMISSION of ARQ:FRAME:1:world (same bit 1), about
                                   2.0 s after packet 8 = the client's 2000 ms timer expired
-  11   5.416   server -> client   plain TCP ACK
-  12   6.002   server -> client   ARQ:ACK:1   (reply to the first copy; server unfrozen)
-  13   6.002   client -> server   plain TCP ACK
-  14   6.006   server -> client   ARQ:ACK:1 AGAIN (reply to the duplicate: "Re-sending ACK")
-  15   6.006   client -> server   plain TCP ACK
-  16   9.504   client -> server   DATA frame 0:  ARQ:FRAME:0:bye     (Len=17)
-  17   9.504   server -> client   plain TCP ACK
-  18   9.504   client -> server   second copy of ARQ:FRAME:0:bye, sent at once, because the
+  11   4.091   server -> client   plain TCP ACK
+  12   5.550   server -> client   ARQ:ACK:1   (reply to the first copy; server unfrozen)
+  13   5.550   client -> server   plain TCP ACK
+  14   5.560   server -> client   ARQ:ACK:1 AGAIN (reply to the duplicate: "Re-sending ACK")
+  15   5.560   client -> server   plain TCP ACK
+  16   8.063   client -> server   DATA frame 0:  ARQ:FRAME:0:bye     (Len=16)
+  17   8.063   server -> client   plain TCP ACK
+  18   8.063   client -> server   second copy of ARQ:FRAME:0:bye, sent at once, because the
                                   stale ARQ:ACK:1 (pkt 14) was read instead of ARQ:ACK:0
-  19   9.504   server -> client   plain TCP ACK
-  20   9.505   server -> client   ARQ:ACK:0
-  21   9.505   client -> server   plain TCP ACK
-  22   9.505   server -> client   ARQ:ACK:0 again (reply to the duplicate bye)
-  23   9.505   client -> server   plain TCP ACK
-  24  12.003   client -> server   END  (Len=5) - sent when /stop was typed
-  25  12.003   server -> client   plain TCP ACK
-  26  12.004   client -> server   [FIN, ACK]   connection closing
-  27  12.004   server -> client   [ACK]
-  28  12.004   client -> server   [RST, ACK]   reset (server program had already exited)
+  19   8.063   server -> client   plain TCP ACK
+  20   8.069   server -> client   ARQ:ACK:0
+  21   8.069   client -> server   plain TCP ACK
+  22   8.072   server -> client   ARQ:ACK:0 again (reply to the duplicate bye)
+  23   8.072   client -> server   plain TCP ACK
+  24  11.071   client -> server   END  (Len=4) - sent when /stop was typed
+  25  11.071   server -> client   plain TCP ACK
+  26  11.071   client -> server   [RST, ACK]   connection closed abruptly: the client closed its
+                                  socket while the last duplicate ACK (pkt 22) was still unread, and
+                                  Windows then sends RST instead of the normal FIN. In a run
+                                  WITHOUT such a leftover you see [FIN, ACK] / [ACK] / [FIN, ACK] / [ACK].
   Packets with Len=0 are only TCP's own acknowledgements; those with Len>0 carry the frames
   and ACKs of OUR protocol.
 
   NOTE for the viva: Wireshark does NOT mark packet 10 as "[TCP Retransmission]". Our
-  retransmission is done by the Java program (application layer): it writes the same text again,
-  so TCP sees NEW data with a new TCP sequence number (39 instead of 20). The proof of the
+  retransmission is done by the C++ program (application layer): it sends the same text again,
+  so TCP sees NEW data with a new TCP sequence number (37 instead of 19). The proof of the
   retransmission is the identical payload and bit.
 
 Step 16. (OPTIONAL, REAL TWO-PC PEER TO PEER - not tested in this folder) If you have two PCs on
-  the same Wi-Fi/LAN:
-    a) PC A (server): PowerShell > ipconfig > note "IPv4 Address", e.g. 192.168.1.10. Allow Java
-       through the Windows firewall if asked (tick Private networks > Allow access).
-    b) PC B (client): copy the folder; open Client_ARQ.java in VS Code and change the line
-           final String SERVER_IP = "127.0.0.1";
-       to  final String SERVER_IP = "192.168.1.10";  (A's address). Save, then  javac *.java
-    c) PC A: java Server_ARQ.   PC B: java Client_ARQ and type the lines of Step 6.
+  the same Wi-Fi/LAN (no source file needs editing; the client takes the server's address as an
+  argument):
+    a) PC A (server): PowerShell > ipconfig > note "IPv4 Address", e.g. 192.168.1.10. Copy the
+       folder to both PCs and compile on both (Step 2). When Windows asks to allow the program
+       through the firewall, tick Private networks > Allow access.
+    b) PC A: start the server:   .\Server_ARQ.exe
+    c) PC B (client): start the client with A's address:
+           .\Client_ARQ.exe 192.168.1.10
+       and type the lines of Step 6.
     d) In Wireshark choose "Wi-Fi" (or "Ethernet") instead of the loopback adapter; filters
-       the same:  tcp.port == 5000   (or  ip.addr == 192.168.1.10 && tcp.port == 5000 ).
+       the same:  tcp.port == 5005   (or  ip.addr == 192.168.1.10 && tcp.port == 5005 ).
        The packets now have an Ethernet II layer with real MAC addresses.
 
 4. EXPECTED RESULT AND CHECKLIST
 --------------------------------------------------------------------------------
 Tick these:
-  [ ] javac *.java finished with no error; Server_ARQ started first and printed "Waiting for client".
-  [ ] Client printed "Connected to server: 127.0.0.1:5000".
+  [ ] both g++ compile lines finished with no error; Server_ARQ.exe started first and printed "Waiting for client".
+  [ ] Client printed "Connected to server: 127.0.0.1:5005".
   [ ] Each typed line gave "ACK n received. Data successfully delivered." with the sequence
       bit alternating 0, 1, 0, ...
   [ ] After /stop the client printed "All data transmitted successfully." and the server
       printed "All frames received."
   [ ] Timeout demo (Step 8): client printed TIMEOUT! and "Retransmitting data...", server
       printed "Duplicate frame received. Discarding data" and "Re-sending ACK".
-  [ ] Wireshark (loopback adapter, filter tcp.port == 5000) shows SYN, SYN-ACK, ACK, then
+  [ ] Wireshark (loopback adapter, filter tcp.port == 5005) shows SYN, SYN-ACK, ACK, then
       ARQ:FRAME:0:hello / ARQ:ACK:0 ..., a repeated ARQ:FRAME with the same bit about 2 s later,
-      END and FIN.
+      END and the closing FIN (or RST) packet.
   [ ] Capture saved as Experiment_5_capture.pcapng (or the ready file opened).
-Show the examiner: both VS Code terminals (Split Terminal puts them side by side), the Wireshark list with tcp.port == 5000 and the
+Show the examiner: both VS Code terminals (Split Terminal puts them side by side), the Wireshark list with tcp.port == 5005 and the
 Follow TCP Stream window.
 
 5. COMMON ERRORS AND FIXES
 --------------------------------------------------------------------------------
- 'javac' is not recognized ...
-     Java JDK is not on PATH. Open a NEW VS Code terminal (restart VS Code after installing Java), or use the full path
-     "C:\Program Files\Java\jdk-23\bin\javac.exe" *.java . Check:  javac -version
+ 'g++' is not recognized ...
+     The compiler is not on PATH. Open a NEW VS Code terminal (restart VS Code after installing
+     MinGW), or use the full path of g++.exe from your MinGW bin folder. Check:  g++ --version
 
- error: class Server_ARQ is public, should be declared in a file named ...
-     A file was renamed. The file name must equal the class name (Client_ARQ.java, Server_ARQ.java).
+ undefined reference to `WSAStartup@8' (or socket, connect, bind ... )
+     You forgot -lws2_32 at the END of the compile line. Use exactly:
+     g++ Server_ARQ.cpp -o Server_ARQ.exe -lws2_32
 
- Error: Could not find or load main class Client_ARQ
-     Not compiled, or wrong folder. Run  cd "C:\path\to\Experiment_5"  then  javac *.java .
-     Type the class name WITHOUT .java or .class:  java Client_ARQ
+ The term 'Server_ARQ.exe' is not recognized ...
+     In PowerShell a program in the current folder must be started with .\ in front:
+     .\Server_ARQ.exe . Also check you are in the right folder (prompt ends with \Experiment_5>).
 
  Client prints "Could not connect to server."
-     The client was started before the server, or the server stopped. Start  java Server_ARQ
-     first and wait for "Waiting for client connection...", then the client.
+     The client was started before the server, or the server stopped. Start  .\Server_ARQ.exe
+     first and wait for "Waiting for client connection...", then the client. (If the server is
+     on another PC: give its IP,  .\Client_ARQ.exe 192.168.1.10 , and allow it in the firewall.)
 
- Server prints "Server Error: Address already in use: bind"
-     An old server (or another program) holds port 5000. Close the old server window with
-     Ctrl+C, then start again. (Find the owner:  netstat -ano | findstr :5000 .)
+ Server prints "Server Error: bind failed on port 5005 ..."
+     An old server (or another program) holds port 5005. Close the old server window with
+     Ctrl+C, then start again. (Find the owner:  netstat -ano | findstr :5005 .)
 
  Wireshark shows 0 packets / empty list
      You captured on Wi-Fi/Ethernet instead of "Adapter for loopback traffic capture", or you
      started the capture AFTER the programs, or the display filter is wrong: it must read
-     tcp.port == 5000 (two equal signs). Port 5000 is used by other programs too; run only these.
+     tcp.port == 5005 (two equal signs).
 
  No "Adapter for loopback traffic capture" in the list
      Npcap was installed without loopback support. Re-run the Wireshark/Npcap installer and tick
      "Support loopback traffic".
 
  Window shows no new text after a mouse click
-     You clicked inside the console (QuickEdit pause). Press Enter or Esc in that window.
+     You clicked inside a classic console window (QuickEdit pause). Press Enter or Esc in that window.
 
  Client seems stuck at "Enter data:"
      It is waiting for YOU. Type text and press Enter.
+
+ Cannot overwrite Server_ARQ.exe (permission denied) when compiling
+     The old program is still running. Close it (Ctrl+C in its terminal) and compile again.
 
 6. UNDERSTAND THE ASSIGNMENT (HOW WE IMPLEMENTED IT AND THE CONCEPTS)
 --------------------------------------------------------------------------------
@@ -418,7 +439,7 @@ EFFICIENCY
 
 PEER TO PEER AND TCP
   Our two programs are peers: no router/server farm between them; they simply open one
-  connection to each other. We use TCP sockets as a convenient pipe so that Wireshark can see
+  connection to each other. We use TCP sockets (the C++ Winsock library) as a convenient pipe so that Wireshark can see
   every message. Real ARQ lives in the data-link layer over an unreliable link; here the ARQ
   logic is written at the application layer on top of TCP.
 
@@ -426,54 +447,81 @@ MESSAGE FORMATS USED IN OUR PROGRAMS (plain text lines over TCP)
      Frame : ARQ:FRAME:<seq bit>:<data>     e.g. ARQ:FRAME:0:hello
      ACK   : ARQ:ACK:<seq bit>              e.g. ARQ:ACK:0
      End   : END
+  Every message is ONE line of text ending with a newline character (\n). TCP is a byte stream
+  with no message boundaries, so the receiver reads bytes until it sees the \n: that is how it
+  knows where a message ends. (No length prefix is used.) The newline is part of the packet:
+  "ARQ:FRAME:0:hello" is 17 characters + 1 newline = 18 bytes of TCP payload.
+
+THE SOCKET FUNCTIONS (Berkeley sockets, the Winsock version) - memorise this table
+     WSAStartup()   Windows only: start the socket library once (version 2.2) before anything else.
+     socket()       create a socket (AF_INET = IPv4, SOCK_STREAM = TCP). Like getting a telephone.
+     bind()         SERVER: attach the socket to a port number (5005). Like choosing a phone number.
+     listen()       SERVER: mark the socket as waiting for incoming connections.
+     accept()       SERVER: wait (block) until a client connects; returns a NEW socket for that client.
+     connect()      CLIENT: dial the server's IP and port (this starts the 3-way handshake).
+     send()/recv()  send bytes / receive bytes on a connected TCP socket (recv blocks until data comes).
+     select()       wait for data on a socket for at most N milliseconds: our timer.
+     closesocket()  close the socket (sends FIN); WSACleanup() shuts the library down.
+  (UDP programs use sendto() and recvfrom() instead of send/recv; they need no connect/accept.)
+  Order  server: socket - bind - listen - accept - recv/send - closesocket
+         client: socket - connect - send/recv - closesocket
 
 (b) HOW WE IMPLEMENTED IT
 
-CLIENT_ARQ.JAVA (THE SENDER) - BLOCK BY BLOCK
-  - constants: SERVER_IP 127.0.0.1 (this PC), PORT 5000, TIMEOUT 2000 ms.
-  - new Socket(SERVER_IP, PORT): connects to the server (TCP 3-way handshake = packets 1-3).
-  - socket.setSoTimeout(TIMEOUT): the key trick. Afterwards in.readLine() waits at most 2000 ms
-    and then throws SocketTimeoutException. That exception IS the retransmission timer.
+CLIENT_ARQ.CPP (THE SENDER) - BLOCK BY BLOCK
+  - constants: PORT 5005, TIMEOUT 2000 ms. The server IP is serverIp = "127.0.0.1" unless you
+    type an address after the program name (argv[1]):  .\Client_ARQ.exe 192.168.1.10
+  - WSAStartup(), then socket(AF_INET, SOCK_STREAM, IPPROTO_TCP) makes the TCP socket.
+  - sockaddr_in server holds the address: family, port (htons converts to network byte order)
+    and the IP (inet_addr turns "127.0.0.1" into 4 bytes).
+  - connect(): the TCP 3-way handshake = packets 1-3. If it fails: "Could not connect to server."
+  - readLine(sock, pending, line, 2000): our helper. It calls select() with a 2000 ms limit; if
+    nothing arrives it returns 0 = TIMEOUT, otherwise recv() reads bytes into a buffer until a
+    newline appears and returns one complete line. This select() wait IS the retransmission timer.
   - sequenceBit starts at 0.
-  - outer while(true): reads a line with sc.nextLine() (the data). "/stop" breaks the loop.
+  - outer while(true): reads a line with getline(cin, data). "/stop" breaks the loop.
   - inner while(!acknowledged): the retransmission loop.
        builds frameMessage = "ARQ:FRAME:" + sequenceBit + ":" + data
-       out.println(frameMessage)            -> SEND the frame
-       response = in.readLine()             -> WAIT for the ACK (max 2 s)
-       expectedACK = "ARQ:ACK:" + sequenceBit
-       if response equals expectedACK -> acknowledged = true (frame delivered)
-       catch SocketTimeoutException       -> prints TIMEOUT; acknowledged stays false, so the
-                                              loop runs again and sends the SAME frame again
-       if a WRONG ACK arrives (stale ACK) nothing is set, so the frame is sent again too.
-  - after success: sequenceBit = 1 - sequenceBit (toggle 0->1->0), Thread.sleep(500).
-  - after /stop: out.println("END") and socket.close().
+       sendLine(sock, frameMessage)         -> send() the frame plus the newline
+       r = readLine(...)                    -> WAIT for the ACK (max 2 s)
+       r == 0 (timeout)                     -> prints TIMEOUT; acknowledged stays false, so the
+                                               loop runs again and sends the SAME frame again
+       response == "ARQ:ACK:" + sequenceBit -> acknowledged = true (frame delivered)
+       a WRONG ACK (stale one) changes nothing, so the frame is sent again too.
+  - after success: sequenceBit = 1 - sequenceBit (toggle 0->1->0), Sleep(500).
+  - after /stop: sendLine(sock, "END"), closesocket(sock), WSACleanup().
 
-SERVER_ARQ.JAVA (THE RECEIVER) - BLOCK BY BLOCK
-  - new ServerSocket(PORT) opens port 5000; serverSocket.accept() waits for the client.
+SERVER_ARQ.CPP (THE RECEIVER) - BLOCK BY BLOCK
+  - WSAStartup(); socket(); setsockopt(SO_REUSEADDR) so the port can be reused at once after the
+    program ends; bind() to port 5005 on every network card (INADDR_ANY); listen(); accept()
+    waits for the client and gives the socket 'client'.
   - expectedBit = 0: the bit the server is waiting for.
-  - loop: message = in.readLine(); null or "END" ends the loop.
-  - message.split(":", 4) cuts "ARQ:FRAME:0:hello" into ARQ / FRAME / 0 / hello.
+  - loop: readLine() returns one text line; a closed connection or "END" ends the loop.
+  - the frame text "ARQ:FRAME:0:hello" is cut at the colons (find(':')) into ARQ / FRAME / 0 / hello;
+    the data part may itself contain ':' because we cut only at the first three colons.
   - if sequenceBit == expectedBit : NEW frame -> print "Correct frame received", send
         "ARQ:ACK:" + sequenceBit, then expectedBit = 1 - expectedBit.
   - else : DUPLICATE -> print "Duplicate frame received. Discarding data", send the ACK again
         (the earlier ACK was probably lost), do NOT deliver the data again.
+  - at the end closesocket() on both sockets and WSACleanup().
 
 HOW TO READ THE OUTPUT
-  "Response received after 9 ms"   = round-trip time from sending the frame to getting its ACK.
+  "Response received after 15 ms"   = round-trip time from sending the frame to getting its ACK.
   "TIMEOUT! ACK 1 not received within 2000 ms. Retransmitting data..." = no ACK in 2 s, resend.
   Server "Duplicate frame received" = it saw the same sequence bit twice.
 
 (c) WHAT THE WIRESHARK OUTPUT PROVES, FIELD BY FIELD
   - SYN / SYN-ACK / ACK (packets 1-3): TCP three-way handshake opened the pipe.
-  - Len=19 PSH,ACK from port 56784 to 5000 with ARQ:FRAME:0:hello: a data frame; the PSH flag
-    means "deliver to the application now" because the program flushed its println.
-  - Len=11 from 5000 to client with ARQ:ACK:0: our protocol's ACK. Len=0 packets are TCP's own
+  - Len=18 PSH,ACK from port 53297 to 5005 with ARQ:FRAME:0:hello: a data frame; the PSH flag
+    means "deliver to the application now" because send() pushed the whole line out at once.
+  - Len=10 from 5005 to client with ARQ:ACK:0: our protocol's ACK. Len=0 packets are TCP's own
     ACKs and are a different thing.
-  - Same payload twice, about 2.0 s apart (packets 8 and 10): the retransmission after timeout.
+  - Same payload twice, about 2.0 s apart (packets 8 and 10, 2.081 s and 4.091 s): the retransmission after timeout.
   - ARQ:ACK:1 twice (packets 12 and 14): ACK for the first copy and for the duplicate.
   - TTL 128 and 127.0.0.1 in IP: the packet never left this PC. Null/Loopback header instead of
     Ethernet: no MAC addresses on loopback.
-  - FIN / RST at the end: connection closing (RST because the server program had already exited).
+  - RST at the end (packet 26): connection closed abruptly because an unread duplicate ACK was still
+    in the client's receive buffer when it closed; a clean run ends with FIN/ACK packets.
 
 (d) REAL-LIFE EXAMPLES AND COMPARISONS
   - Sending a registered letter and waiting for the receipt before the next: stop-and-wait.
@@ -484,8 +532,8 @@ HOW TO READ THE OUTPUT
     TCP (sliding window with cumulative ACK, plus SACK).
 
 WHAT WE DID (summary)
-  We wrote a sender and receiver that exchange ARQ frames/ACKs over a TCP socket on loopback,
-  ran them, forced one timeout by freezing the server, and captured the traffic in Wireshark
+  We wrote a sender and receiver in C++ that exchange ARQ frames/ACKs over a TCP socket on loopback,
+  ran them (compiled with g++ and Winsock), forced one timeout by freezing the server, and captured the traffic in Wireshark
   on the loopback adapter to show the data frames, ACKs, the 2 s timer and the retransmission.
 
 7. VIVA QUESTIONS AND ANSWERS
@@ -529,8 +577,8 @@ WHAT WE DID (summary)
       Ours is 2000 ms, long for loopback, so the demo is easy to see.
 
  Q11. How is the timer implemented in your code?
- A11. socket.setSoTimeout(2000). in.readLine() then throws SocketTimeoutException after 2 s,
-      which we catch and treat as a timeout.
+ A11. select() with a 2000 ms limit before recv(). If no data arrives in 2 s select() returns 0,
+      which we treat as a timeout and resend the frame.
 
  Q12. How does the receiver detect a duplicate frame?
  A12. It keeps expectedBit. If the received bit differs from expectedBit it is a duplicate.
@@ -567,15 +615,15 @@ WHAT WE DID (summary)
  A20. Packets 1-3: TCP three-way handshake that opens the connection before our data is sent.
 
  Q21. How can you tell a data frame from an ACK in Wireshark?
- A21. Data frame: client port -> server port 5000 with payload ARQ:FRAME:... ACK: server port
-      5000 -> client, payload ARQ:ACK:... Packets with Len=0 are only TCP acknowledgements.
+ A21. Data frame: client port -> server port 5005 with payload ARQ:FRAME:... ACK: server port
+      5005 -> client, payload ARQ:ACK:... Packets with Len=0 are only TCP acknowledgements.
 
  Q22. Which packets show the retransmission in your capture?
- A22. Packet 8 (ARQ:FRAME:1:world at 3.40 s) and packet 10 (the same frame at 5.416 s, 2.0 s
+ A22. Packet 8 (ARQ:FRAME:1:world at 2.081 s) and packet 10 (the same frame at 4.091 s, 2.0 s
       later). Same payload, same sequence bit.
 
  Q23. Why does Wireshark not say [TCP Retransmission] for packet 10?
- A23. The resend is done by our Java program, not by TCP. TCP sends new data with a new TCP
+ A23. The resend is done by our C++ program, not by TCP. TCP sends new data with a new TCP
       sequence number, so for TCP it is a normal segment.
 
  Q24. Why does the "bye" frame appear twice in the capture?
@@ -591,7 +639,7 @@ WHAT WE DID (summary)
  A26. Client and server run on the same PC, so traffic never leaves through Wi-Fi/Ethernet.
 
  Q27. What display filter did you use?
- A27. tcp.port == 5000. For only the message packets: tcp.port == 5000 && tcp.len > 0.
+ A27. tcp.port == 5005. For only the message packets: tcp.port == 5005 && tcp.len > 0.
       For only data frames: tcp.payload contains "FRAME".
 
  Q28. What is piggybacking?
@@ -616,15 +664,16 @@ WHAT WE DID (summary)
  Q33. What does "peer to peer mode" mean in this experiment?
  A33. Both programs are equal endpoints that talk directly to each other (no intermediate
       server); one listens (receiver peer), the other connects (sender peer). We ran them on one
-      PC over loopback, and the same programs work between two PCs by changing SERVER_IP.
+      PC over loopback, and the same programs work between two PCs by giving the server's IP as
+      the client's argument (.\Client_ARQ.exe 192.168.1.10).
 
  Q34. How do you start a Wireshark capture for programs on the same PC?
- A34. Select "Adapter for loopback traffic capture", optionally capture filter tcp port 5000,
+ A34. Select "Adapter for loopback traffic capture", optionally capture filter tcp port 5005,
       double-click it, then run the programs, then press Stop.
 
  Q35. What is the difference between a capture filter and a display filter?
- A35. A capture filter (tcp port 5000, BPF syntax) decides what is recorded; a display filter
-      (tcp.port == 5000) only hides packets in the list after recording.
+ A35. A capture filter (tcp port 5005, BPF syntax) decides what is recorded; a display filter
+      (tcp.port == 5005) only hides packets in the list after recording.
 
  Q36. What is the maximum utilisation of stop-and-wait if Tp = 0?
  A36. a = 0, U = 1 (100 percent). It falls as Tp grows.
@@ -633,4 +682,37 @@ WHAT WE DID (summary)
  A37. One frame per round trip: frame size / (Tt + 2 Tp).
 
  Q38. What does PSH in the TCP flags mean?
- A38. Push: deliver the data to the application immediately; our println/flush causes it.
+ A38. Push: deliver the data to the application immediately; our send() of the whole line causes it.
+
+ Q39. Which socket functions does the server use, in order? And the client?
+ A39. Server: WSAStartup, socket, bind, listen, accept, recv/send, closesocket, WSACleanup.
+      Client: WSAStartup, socket, connect, send/recv, closesocket, WSACleanup.
+
+ Q40. What does bind() do? What does listen() do? What does accept() return?
+ A40. bind() attaches the socket to a local port (5005). listen() marks it as a passive socket that
+      waits for connections. accept() blocks until a client connects and returns a NEW socket used
+      only for that client (the original keeps listening).
+
+ Q41. Why WSAStartup()/WSACleanup() and why -lws2_32?
+ A41. On Windows the socket library (Winsock) must be initialised before use and released at the
+      end. -lws2_32 tells the linker to link the Winsock library (ws2_32.dll).
+
+ Q42. How does your receiver know where one message ends, when TCP is a byte stream?
+ A42. Every message is one text line ending with a newline (\n); recv() bytes are collected in a
+      buffer until a \n is found. TCP itself keeps no message boundaries.
+
+ Q43. What is SO_REUSEADDR for?
+ A43. It lets the server bind to the port again immediately after a previous run (otherwise the old
+      connection in TIME_WAIT may give "address already in use").
+
+ Q44. How can a client give the server's address without editing the source?
+ A44. The server IP is a command-line argument: .\Client_ARQ.exe 192.168.1.10 (argv[1]); the
+      default is 127.0.0.1.
+
+ Q45. What is the difference between send()/recv() and sendto()/recvfrom()?
+ A45. send/recv work on a connected TCP socket (stream). sendto/recvfrom are used with UDP
+      datagram sockets and carry the peer address with every call.
+
+ Q46. Why does select() act as the timer?
+ A46. select() waits until the socket has data or the given time is over; it returns 0 when
+      the time ran out with no data, which is exactly "ACK not received in time".

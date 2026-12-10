@@ -1,6 +1,6 @@
 ==============================================================================================
  EXPERIMENT 6 - GUIDE
- Go-Back-N Sliding Window Protocol - Java client/server + Wireshark
+ Go-Back-N Sliding Window Protocol - C++ client/server + Wireshark
 ==============================================================================================
 
 1. QUESTION
@@ -10,41 +10,43 @@ Official requirement (experiment list, item 12):
    demonstrate the packets captured traces using Wireshark Packet Analyzer Tool for peer to
    peer mode."
 
-PLAN (one sentence): two Java programs (Server_GBN = receiver, Client_GBN = sender) run as two
-peers over TCP port 5000; the sender sends a WINDOW of N = 2^m - 1 frames without waiting, the
+PLAN (one sentence): two C++ programs (Server_GBN.cpp = receiver, Client_GBN.cpp = sender) run as
+two peers over TCP port 5006; the sender sends a WINDOW of N = 2^m - 1 frames without waiting, the
 receiver accepts only in-order frames and loses some on purpose, the sender goes back and resends
 the whole window after a 2 s timeout, and Wireshark captures all of it.
 
 PEER TO PEER here means: two equal programs talking directly to each other, no middleman. You
-show it on ONE PC (two VS Code terminals, 127.0.0.1, loopback capture) and, if two PCs are available, on
-TWO PCs (Step 15).
+show it on ONE PC (two VS Code terminals, 127.0.0.1, loopback capture) and, if two PCs are
+available, on TWO PCs (Step 15: the client gets the server's IP as a command-line argument).
 
 2. WHAT YOU NEED (OPEN THESE FIRST)
 --------------------------------------------------------------------------------
 Tools (check each one):
-  - Java JDK.   In the VS Code terminal:   javac -version    You should see: javac 23 (or similar)
-                               java -version     You should see: java version "23..."
+  - C++ compiler g++ (MinGW).  In the VS Code terminal:   g++ --version
+                You should see: g++ (...) 6.3.0   (any version number is fine)
   - Wireshark with Npcap loopback support: the Wireshark home screen must list
     "Adapter for loopback traffic capture".
   - VS Code with its built-in terminal (two terminals).
 
 Files in this folder (Experiment_6):
-  Client_GBN.java              the SENDER   (sends a window of frames, handles ACKs and timeout)
-  Server_GBN.java              the RECEIVER (accepts frames in order, loses some on purpose)
-  Experiment_6_capture.pcapng  ready-made Wireshark capture (41 packets, m = 2, 6 frames)
+  Client_GBN.cpp               the SENDER   (sends a window of frames, handles ACKs and timeout)
+  Server_GBN.cpp               the RECEIVER (accepts frames in order, loses some on purpose)
+  Experiment_6_capture.pcapng  ready-made Wireshark capture (53 packets, m = 2, 6 frames)
   Question.txt                 the question and short how-to-run
   Guide.txt                    this file
-(The .java files are already in the folder - nothing to copy or create.)
+(The .cpp files are already in the folder - nothing to copy or create. The .exe files do not
+exist yet: you create them in Step 2.)
 
 Where to type commands: use VS Code. Open VS Code > File > Open Folder > pick the Experiment_6
-folder. The source files (Client_GBN.java, Server_GBN.java) appear in the left Explorer.
+folder. The source files (Client_GBN.cpp, Server_GBN.cpp) appear in the left Explorer.
 Open the built-in terminal with Terminal > New Terminal (shortcut Ctrl+`); it opens already
-inside the folder. The VS Code terminal is a PowerShell terminal, so all commands are unchanged.
+inside the folder. The VS Code terminal is a PowerShell terminal, so a program in the folder is
+started as .\Name.exe (the .\ is needed).
 Fallback only (if the terminal is not inside the folder), type (your real path):
     cd "C:\path\to\Experiment_6"
 The prompt must end with ...\Experiment_6>
 
-Both programs run on this PC over TCP at 127.0.0.1, server port 5000 (the client's own port is
+Both programs run on this PC over TCP at 127.0.0.1, server port 5006 (the client's own port is
 random). You need TWO VS Code terminals (1 = server, 2 = client) plus Wireshark. Terminal 1 is
 the one you just opened; for terminal 2 click the + (New Terminal) icon at the top right of the
 terminal panel (or the Split Terminal icon). The terminal tabs are listed on the right side of
@@ -53,34 +55,37 @@ programs need typed input in the terminal and both must run at the same time.)
 
 3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
 --------------------------------------------------------------------------------
-Step 1. VS Code terminal 1, inside the folder (see section 2). Check Java:
-    javac -version
-  press Enter. You should see:  javac 23 (any version number is fine).
+Step 1. VS Code terminal 1, inside the folder (see section 2). Check g++:
+    g++ --version
+  press Enter. You should see:  g++.exe (MinGW.org GCC-6.3.0-1) 6.3.0  (any version is fine).
 
-Step 2. VS Code terminal 1: compile both programs (once):
-    javac *.java
-  press Enter. Nothing is printed when it works; Client_GBN.class and Server_GBN.class appear.
+Step 2. VS Code terminal 1: compile both programs (once), one line at a time:
+    g++ Server_GBN.cpp -o Server_GBN.exe -lws2_32
+  press Enter, then:
+    g++ Client_GBN.cpp -o Client_GBN.exe -lws2_32
+  press Enter. Nothing is printed when it works; Server_GBN.exe and Client_GBN.exe appear.
+  (-lws2_32 links the Windows socket library; without it you get "undefined reference" errors.)
 
 Step 3. START WIRESHARK FIRST (capture must run BEFORE the programs):
   a) Start menu > Wireshark > Enter.
   b) On the home screen find "Adapter for loopback traffic capture" (client and server are on
      this PC; Wi-Fi/Ethernet would show nothing).
   c) Optional CAPTURE filter: click the box "Apply a capture filter ..." and type exactly:
-         tcp port 5000
+         tcp port 5006
   d) Double-click "Adapter for loopback traffic capture". Capture is running (red square active).
 
 Step 4. VS Code terminal 1: start the SERVER FIRST:
-    java Server_GBN
+    .\Server_GBN.exe
   press Enter. You should see (then the cursor waits - normal):
     =================================================
               GO-BACK-N (GBN) ARQ SERVER
     =================================================
-    Server started... Listening on port: 5000
+    Server started... Listening on port: 5006
     Waiting for client connection...
 
 Step 5. Open a SECOND VS Code terminal (VS Code terminal 2): click the + (New Terminal) icon
   at the top right of the terminal panel (it opens inside the same folder). Start the CLIENT:
-    java Client_GBN
+    .\Client_GBN.exe
   press Enter. You should see:
     =================================================
               GO-BACK-N (GBN) ARQ CLIENT
@@ -106,10 +111,10 @@ Step 7. Read the output. The server randomly loses 25 percent of frames and 15 p
   ("simulated loss"), so EVERY RUN LOOKS DIFFERENT. If a run shows no TIMEOUT, nothing was lost:
   both programs have ended by themselves, so just repeat Steps 4 to 6 (Wireshark keeps
   capturing) until a timeout appears, or use the ready capture (Step 13).
-  Two REAL runs with m = 2, 6 frames follow. (They were recorded on port 5600 only to avoid a
-  clash; on your PC the "Listening on port" line says 5000.)
+  A REAL run with m = 2, 6 frames follows (it is the run stored in the ready capture; the
+  Listening line there said port 5006, as on your PC). Lines are shortened where marked "...".
 
-  --- REAL RUN A: a frame loss and Go-Back-N retransmission ---
+  --- REAL RUN: frame 2 lost, go-back of 3 frames, later losses of frames 5 and 6 ---
   CLIENT terminal:
     [SENDER] Sending Frame 1 (Seq No: 0)
     [SENDER] Sending Frame 2 (Seq No: 1)
@@ -117,33 +122,38 @@ Step 7. Read the output. The server randomly loses 25 percent of frames and 15 p
     >>> Current Window: [1 to 3] | Base: 1 | Next to Send: 4
     >>> Waiting for ACK for Base Frame 1...
 
-    [ACK RECEIVED] GBN:ACK:2:2
-    --> Cumulative ACK up to Frame 2 (Next Expected Seq: 2)
-    >>> Window SLID from Base 1 -> 3
+    [ACK RECEIVED] GBN:ACK:1:1
+    --> Cumulative ACK up to Frame 1 (Next Expected Seq: 1)
+    >>> Window SLID from Base 1 -> 2
 
     [SENDER] Sending Frame 4 (Seq No: 3)
-    [SENDER] Sending Frame 5 (Seq No: 0)
-    >>> Current Window: [3 to 5] | Base: 3 | Next to Send: 6
-    >>> Waiting for ACK for Base Frame 3...
+    >>> Current Window: [2 to 4] | Base: 2 | Next to Send: 5
+    >>> Waiting for ACK for Base Frame 2...
 
-    [ACK RECEIVED] GBN:ACK:2:2
-    --> Cumulative ACK up to Frame 2 (Next Expected Seq: 2)
-    >>> Current Window: [3 to 5] | Base: 3 | Next to Send: 6
-    >>> Waiting for ACK for Base Frame 3...
-    (the same duplicate ACK arrives once more, then silence)
+    [ACK RECEIVED] GBN:ACK:1:1            <- the same duplicate ACK arrives twice more
+    --> Cumulative ACK up to Frame 1 (Next Expected Seq: 1)
+    >>> Current Window: [2 to 4] | Base: 2 | Next to Send: 5      (the window did NOT slide)
+    >>> Waiting for ACK for Base Frame 2...
+    ... then silence ...
 
     !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                    TIMER TIMEOUT!
-    ACK for Base Frame 3 not received within 2000 ms.
-    Retransmitting ALL frames in window starting from Frame 3 to 5 (Go-Back-N)...
+    ACK for Base Frame 2 not received within 2000 ms.
+    Retransmitting ALL frames in window starting from Frame 2 to 4 (Go-Back-N)...
     !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
+    [SENDER] Sending Frame 2 (Seq No: 1)
     [SENDER] Sending Frame 3 (Seq No: 2)
     [SENDER] Sending Frame 4 (Seq No: 3)
-    [SENDER] Sending Frame 5 (Seq No: 0)
-    >>> Waiting for ACK for Base Frame 3...
-    [ACK RECEIVED] GBN:ACK:3:3
-    ...
+    >>> Waiting for ACK for Base Frame 2...
+    [ACK RECEIVED] GBN:ACK:2:2
+    >>> Window SLID from Base 2 -> 3
+    [SENDER] Sending Frame 5 (Seq No: 0)          <- sequence number wraps to 0
+    [ACK RECEIVED] GBN:ACK:3:3   ... Window SLID from Base 3 -> 4
+    [SENDER] Sending Frame 6 (Seq No: 1)
+    [ACK RECEIVED] GBN:ACK:0:4   ... Window SLID from Base 4 -> 5
+    ... TIMER TIMEOUT for Base Frame 5, resend 5 and 6; ACK 1:5 ...
+    ... TIMER TIMEOUT for Base Frame 6 twice (frame 6 lost, then its ACK lost) ...
     [ACK RECEIVED] GBN:ACK:2:6
     --> Cumulative ACK up to Frame 6 (Next Expected Seq: 2)
     >>> Window SLID from Base 6 -> 7
@@ -155,46 +165,38 @@ Step 7. Read the output. The server randomly loses 25 percent of frames and 15 p
     Received: Frame 1 (Seq No: 0)
     Expected: Frame 1 (Seq No: 0)
     -> Frame 1 ACCEPTED!
-    !!! [SIMULATION] ACK for Frame 1 LOST in transit !!!        <- ACK lost, frame is fine
+    Sending: Cumulative ACK for Frame 1 (NextExpected Seq: 1)
     -------------------------------------------------
     Received: Frame 2 (Seq No: 1)
-    -> Frame 2 ACCEPTED!
-    Sending: Cumulative ACK for Frame 2 (NextExpected Seq: 2)   <- covers frames 1 AND 2
-    -------------------------------------------------
-    Received: Frame 3 (Seq No: 2)
-    Expected: Frame 3 (Seq No: 2)
-    !!! [SIMULATION] Frame 3 LOST / CORRUPTED in transit !!!
+    Expected: Frame 2 (Seq No: 1)
+    !!! [SIMULATION] Frame 2 LOST / CORRUPTED in transit !!!
     No ACK sent. Sender will timeout.
     -------------------------------------------------
-    Received: Frame 4 (Seq No: 3)
-    Expected: Frame 3 (Seq No: 2)
-    -> Out-of-order Frame! Expected Frame 3, received Frame 4
-    -> Discarding Frame 4.
-    Re-sending ACK for last valid Frame 2 (Seq: 2)
-    (frame 5 is treated the same way: discarded, ACK for frame 2 re-sent)
+    Received: Frame 3 (Seq No: 2)
+    Expected: Frame 2 (Seq No: 1)
+    -> Out-of-order Frame! Expected Frame 2, received Frame 3
+    -> Discarding Frame 3.
+    Re-sending ACK for last valid Frame 1 (Seq: 1)
+    (frame 4 is treated the same way: discarded, ACK for frame 1 re-sent)
     -------------------------------------------------
-    Received: Frame 3 (Seq No: 2)      <- the retransmission after the timeout
-    -> Frame 3 ACCEPTED!
-    Sending: Cumulative ACK for Frame 3 (NextExpected Seq: 3)
-    Received: Frame 4 ... ACCEPTED (its ACK was lost), Frame 5 ACCEPTED, Frame 6 ACCEPTED
+    Received: Frame 2 (Seq No: 1)      <- the retransmission after the timeout
+    -> Frame 2 ACCEPTED!
+    Sending: Cumulative ACK for Frame 2 (NextExpected Seq: 2)
+    Received: Frame 3 ... ACCEPTED, Frame 4 ... ACCEPTED (each with its cumulative ACK)
+    Received: Frame 5 ... !!! [SIMULATION] Frame 5 LOST / CORRUPTED in transit !!!
+    Received: Frame 6 ... !!! [SIMULATION] Frame 6 LOST / CORRUPTED in transit !!!
+    ... after the go-back: Frame 5 ACCEPTED, Frame 6 LOST again, then
+    Received: Frame 6 (Seq No: 1)
+    -> Frame 6 ACCEPTED!
+    !!! [SIMULATION] ACK for Frame 6 LOST in transit !!!   <- ACK lost, frame is fine
+    Received: Frame 6 (Seq No: 1)
+    Expected: Frame 7 (Seq No: 2)
+    -> Out-of-order Frame! Expected Frame 7, received Frame 6      <- the duplicate copy
+    -> Discarding Frame 6.
+    Re-sending ACK for last valid Frame 6 (Seq: 2)
     =================================================
     Transmission completed. All frames received!
     =================================================
-
-  --- REAL RUN B: only one frame lost at the end (plain timeout, window of 1) ---
-  CLIENT:
-    >>> Current Window: [6 to 6] | Base: 6 | Next to Send: 7
-    >>> Waiting for ACK for Base Frame 6...
-    TIMER TIMEOUT!  ACK for Base Frame 6 not received within 2000 ms.
-    Retransmitting ALL frames in window starting from Frame 6 to 6 (Go-Back-N)...
-    [SENDER] Sending Frame 6 (Seq No: 1)
-    [ACK RECEIVED] GBN:ACK:2:6
-    >>> Window SLID from Base 6 -> 7
-  SERVER:
-    Received: Frame 6 (Seq No: 1)
-    !!! [SIMULATION] Frame 6 LOST / CORRUPTED in transit !!!
-    No ACK sent. Sender will timeout.
-    Received: Frame 6 (Seq No: 1)   -> Frame 6 ACCEPTED!
 
   A run in which nothing is lost shows: every frame ACCEPTED, ACKs 1:1, 2:2, 3:3, 0:4, 1:5, 2:6
   and no timeout. Notice the sequence numbers wrap: frame 4 has Seq 3 and frame 5 has Seq 0.
@@ -204,95 +206,107 @@ Step 8. WIRESHARK: STOP the capture. When the client prints "All 6 frames transm
 
 Step 9. WIRESHARK: show only our conversation. Click in the green display-filter bar (under the
   toolbar), type exactly:
-    tcp.port == 5000
-  and press Enter. (41 packets in the provided file.) Columns: No., Time (seconds since start),
+    tcp.port == 5006
+  and press Enter. (53 packets in the provided file.) Columns: No., Time (seconds since start),
   Source / Destination (both 127.0.0.1), Protocol TCP, Length, Info (ports, flags, Seq, Ack, Len).
 
 Step 10. WIRESHARK: more filters - type each in the green bar, press Enter, observe, then clear:
-    tcp.port == 5000 && tcp.len > 0        only packets with data (our messages; 17 in the
+    tcp.port == 5006 && tcp.len > 0        only packets with data (our messages; 23 in the
                                            provided file); hides plain TCP ACKs
-    tcp.payload contains "FRAME"           only the data frames (9 in the provided file)
-    tcp.payload contains "ACK"             only the ACKs (6)
+    tcp.payload contains "FRAME"           only the data frames (13 in the provided file)
+    tcp.payload contains "ACK"             only the ACKs (8)
     tcp.payload contains "CONFIG"          the one GBN:CONFIG:2:6 message
     frame contains "GBN:FRAME:3:2"         every copy of frame 3 (original + go-back resend)
-    tcp.dstport == 5000                    client -> server (frames)
-    tcp.srcport == 5000                    server -> client (ACKs)
+    tcp.dstport == 5006                    client -> server (frames)
+    tcp.srcport == 5006                    server -> client (ACKs)
     ip.addr == 127.0.0.1                   all loopback IP traffic
     tcp.flags.syn == 1                     the handshake SYN and SYN-ACK
     tcp.flags.fin == 1                     the closing FIN packets
     tcp.analysis.retransmission            TCP-level retransmissions (none for our resends; see NOTE)
   To read the time gaps: View > Time Display Format > Seconds Since Previous Displayed Packet.
-  (After  tcp.port == 5000 && tcp.len > 0  a 2-second gap in that column is the timer.)
+  (After  tcp.port == 5006 && tcp.len > 0  a 2-second gap in that column is the timer.)
 
 Step 11. WIRESHARK: read the whole conversation as text. Right-click a data packet > Follow >
   TCP Stream (Ctrl+Alt+Shift+T). Client lines (GBN:CONFIG, GBN:FRAME...) and server lines
-  (GBN:ACK...) show in two colours. Close it; retype  tcp.port == 5000  + Enter.
+  (GBN:ACK...) show in two colours. Close it; retype  tcp.port == 5006  + Enter.
 
 Step 12. WIRESHARK: open the layers. (Numbers are from the ready file; in your own capture
-  click the first packet with Len = 15 and text GBN:FRAME:1:0.) Click packet 6 and expand with
+  click the first packet with Len = 14 and text GBN:FRAME:1:0.) Click packet 6 and expand with
   the small triangles:
-    Frame 6      : length, arrival time, "Time since reference" 0.003 s.
+    Frame 6      : 58 bytes, "Time since reference" 0.000 s.
     Null/Loopback: Family IP. No Ethernet / MAC on loopback - normal.
     Internet Protocol Version 4: Source = Destination = 127.0.0.1, Header Length 20 bytes,
-                    Protocol TCP.
-    Transmission Control Protocol: Source Port 64402, Destination Port 5000, flags PSH, ACK,
-                    Sequence Number, Next Sequence Number, Len = 15, Window size.
-    Data         : the text GBN:FRAME:1:0 (also in the bytes pane).
-  Then compare packets 12 and 14: frames go out back to back, before any ACK (up to N = 3
-  outstanding). Click 18 and 20: frame 5 first sent at 0.83 s; frame 3 resent at 3.05 s. Packets
-  20, 22, 26 are frames 3, 4, 5 sent AGAIN: that is the "go back". Click packets 10, 16, 24, 30,
-  32, 34 to read the ACK payloads (ACK 3:3 = frames up to 3 received, expecting seq 3).
+                    Total Length 54, Time to Live 128, Protocol TCP.
+    Transmission Control Protocol: Source Port 61687 (random, yours differs), Destination Port
+                    5006, flags PSH, ACK, Sequence Number 16, Next Sequence Number 30, Len = 14,
+                    Window size 65280.
+    Data         : the text GBN:FRAME:1:0 plus a newline (also in the bytes pane).
+  Then compare packets 6, 8, 12 and 14: frames go out back to back, before the ACK for the base
+  frame arrives (up to N = 3 outstanding). Click 14 and 20: frame 4 first sent at 0.620 s; frame 2
+  resent at 3.270 s, 2.016 s after the last ACK (pkt 18). Packets 20, 22, 26 are frames 2, 3, 4
+  sent AGAIN: that is the "go back". Click packets 10, 16, 18, 24, 30, 34 to read the ACK payloads
+  (ACK 2:2 = frames up to 2 received, expecting seq 2).
   Save your capture: File > Save As ... File name   Experiment_6_capture   > Save.
 
 Step 13. OR use the ready file: Wireshark > File > Open ... choose Experiment_6_capture.pcapng
   from this folder > Open, then use the filters of Step 10.
 
-  PACKETS IN THE PROVIDED CAPTURE (client 64402 <-> server 5000; m = 2, N = 3, 6 frames)
+  PACKETS IN THE PROVIDED CAPTURE (client 61687 <-> server 5006; m = 2, N = 3, 6 frames)
   Format:  GBN:FRAME:<frame no>:<seq no>     GBN:ACK:<next expected seq>:<last frame acked>
+  Every message is a text line ending with a newline (1 byte): GBN:FRAME:1:0 + newline = Len 14.
   Pkt   Time   Dir   What
    1-3  0.000  both  TCP handshake [SYN], [SYN, ACK], [ACK]
-    4   0.003  C->S  GBN:CONFIG:2:6   (client tells server m = 2 and 6 frames)
-    6   0.003  C->S  GBN:FRAME:1:0    \
-    8   0.206  C->S  GBN:FRAME:2:1     > first window of 3 frames goes out back to back
-   10   0.331  S->C  GBN:ACK:1:1       cumulative ACK for frame 1 -> window slides
-   12   0.408  C->S  GBN:FRAME:3:2    /   (no waiting for ACKs between them)
-   14   0.626  C->S  GBN:FRAME:4:3     window slid, so frame 4 may go
-   16   0.644  S->C  GBN:ACK:2:2       ACK for frame 2
-   18   0.830  C->S  GBN:FRAME:5:0     sequence number WRAPS to 0 (only 4 numbers 0..3)
-        (frames 3, 4, 5 get no ACK: lost at the receiver -> nothing comes back for 2 s)
-   20   3.048  C->S  GBN:FRAME:3:2     TIMEOUT -> RETRANSMISSION (Go-Back-N: back to frame 3)
-   22   3.250  C->S  GBN:FRAME:4:3     retransmission of frame 4
-   24   3.358  S->C  GBN:ACK:3:3       frame 3 finally acknowledged
-   26   3.451  C->S  GBN:FRAME:5:0     retransmission of frame 5
-   28   3.654  C->S  GBN:FRAME:6:1     new frame 6 (seq 1)
-   30   3.669  S->C  GBN:ACK:0:4       ACK frame 4  (next expected seq 0)
-   32   3.981  S->C  GBN:ACK:1:5       ACK frame 5
-   34   4.295  S->C  GBN:ACK:2:6       ACK frame 6 -> everything acknowledged
-   36   4.295  C->S  END
-  37-41 4.296  both  connection close: ACK, [FIN, ACK] from each side, final ACK
+    4   0.000  C->S  GBN:CONFIG:2:6   (client tells server m = 2 and 6 frames; Len 15)
+    6   0.000  C->S  GBN:FRAME:1:0    \
+    8   0.215  C->S  GBN:FRAME:2:1     > first window of 3 frames goes out back to back
+   10   0.310  S->C  GBN:ACK:1:1       cumulative ACK for frame 1 -> window slides to base 2
+   12   0.417  C->S  GBN:FRAME:3:2    /   (frame 2 was LOST at the server; no ACK for it)
+   14   0.620  C->S  GBN:FRAME:4:3     window [2 to 4]: frame 4 may go
+   16   0.936  S->C  GBN:ACK:1:1       duplicate ACK: frame 3 arrived out of order and was discarded
+   18   1.254  S->C  GBN:ACK:1:1       duplicate ACK again: frame 4 discarded too
+        (nothing comes back for 2 s: the base frame 2 is missing)
+   20   3.270  C->S  GBN:FRAME:2:1     TIMEOUT -> RETRANSMISSION (Go-Back-N: back to frame 2)
+   22   3.485  C->S  GBN:FRAME:3:2     retransmission of frame 3
+   24   3.581  S->C  GBN:ACK:2:2       frame 2 finally acknowledged
+   26   3.686  C->S  GBN:FRAME:4:3     retransmission of frame 4
+   28   3.890  C->S  GBN:FRAME:5:0     new frame 5: sequence number WRAPS to 0 (only 4 numbers 0..3)
+   30   3.894  S->C  GBN:ACK:3:3       ACK frame 3
+   32   4.105  C->S  GBN:FRAME:6:1     new frame 6 (seq 1)
+   34   4.202  S->C  GBN:ACK:0:4       ACK frame 4  (next expected seq 0)
+        (frames 5 and 6 were lost at the server -> 2 s of silence)
+   36   6.316  C->S  GBN:FRAME:5:0     TIMEOUT -> go back: retransmission of frame 5
+   38   6.518  C->S  GBN:FRAME:6:1     retransmission of frame 6 (this copy is lost again)
+   40   6.630  S->C  GBN:ACK:1:5       ACK frame 5
+   42   8.727  C->S  GBN:FRAME:6:1     TIMEOUT -> frame 6 sent again (accepted, but its ACK is lost)
+   44  10.940  C->S  GBN:FRAME:6:1     TIMEOUT -> frame 6 once more (server discards it as out of
+                                      order, because it already accepted frame 6)
+   46  11.269  S->C  GBN:ACK:2:6       ACK frame 6 -> everything acknowledged
+   48  11.269  C->S  END
+   49-53 11.269 both  connection close: ACK, [FIN, ACK] from each side, final ACK
   The other packets (5, 7, 9, 11, 13 ...) have Len=0: plain TCP ACKs, not our protocol.
-  The gap between packet 18 (0.83 s) and packet 20 (3.05 s) is the 2 s timer.
+  The gap between packet 18 (1.254 s) and packet 20 (3.270 s) is the 2 s timer.
 
   NOTE for the viva: Wireshark does NOT mark packets 20-26 as "[TCP Retransmission]". The
-  resends are done by our Java program on top of TCP, so for TCP they are new data. The proof
-  is the same payload (GBN:FRAME:3:2, GBN:FRAME:4:3, GBN:FRAME:5:0) appearing twice.
+  resends are done by our C++ program on top of TCP, so for TCP they are new data. The proof
+  is the same payload (GBN:FRAME:2:1, GBN:FRAME:3:2, GBN:FRAME:4:3) appearing twice.
 
 Step 14. (Optional) Stop the programs if still running: Ctrl+C in each VS Code terminal.
 
-Step 15. (OPTIONAL, REAL TWO-PC PEER TO PEER - not tested in this folder) With two PCs on one LAN:
-    a) PC A (server): ipconfig, note "IPv4 Address", e.g. 192.168.1.10. Allow Java through the
-       Windows firewall when asked (Private networks > Allow access).
-    b) PC B (client): copy the folder; in Client_GBN.java change
-           final String SERVER_IP = "127.0.0.1";
-       to  final String SERVER_IP = "192.168.1.10";  then  javac *.java
-    c) PC A: java Server_GBN.   PC B: java Client_GBN, enter 2 and 6.
-    d) In Wireshark capture on "Wi-Fi" (or "Ethernet"); same filter  tcp.port == 5000 . The
+Step 15. (OPTIONAL, REAL TWO-PC PEER TO PEER - not tested in this folder) With two PCs on one
+  LAN (no source file needs editing; the client takes the server's address as an argument):
+    a) PC A (server): ipconfig, note "IPv4 Address", e.g. 192.168.1.10. Copy the folder to both
+       PCs and compile on both (Step 2). Allow the program through the Windows firewall when
+       asked (Private networks > Allow access).
+    b) PC A: .\Server_GBN.exe
+    c) PC B (client): start the client with A's address, then enter 2 and 6:
+           .\Client_GBN.exe 192.168.1.10
+    d) In Wireshark capture on "Wi-Fi" (or "Ethernet"); same filter  tcp.port == 5006 . The
        packets now show an Ethernet II layer with real MAC addresses.
 
 4. EXPECTED RESULT AND CHECKLIST
 --------------------------------------------------------------------------------
 Tick these:
-  [ ] javac *.java finished without error; Server_GBN printed "Waiting for client connection...".
+  [ ] both g++ compile lines finished without error; Server_GBN.exe printed "Waiting for client connection...".
   [ ] Client accepted m = 2 and 6 frames and showed Sender Window Size (N) : 3.
   [ ] Several frames "[SENDER] Sending Frame ..." appear before the first ACK (window of 3).
   [ ] Server printed "[SIMULATION] ... LOST" at least once; client printed "TIMER TIMEOUT" and
@@ -300,28 +314,34 @@ Tick these:
   [ ] Server printed "Out-of-order Frame ... Discarding" for frames after the lost one.
   [ ] Sequence numbers wrapped (frame 5 has Seq No: 0).
   [ ] Client ended with "All 6 frames transmitted and acknowledged successfully."
-  [ ] Wireshark (loopback adapter, tcp.port == 5000): handshake, GBN:CONFIG:2:6, frames sent
+  [ ] Wireshark (loopback adapter, tcp.port == 5006): handshake, GBN:CONFIG:2:6, frames sent
       back to back, a 2 s gap, the same GBN:FRAME payloads sent again, ACKs, END, FIN.
   [ ] Capture saved as Experiment_6_capture.pcapng (or the ready file shown).
 Show the examiner: both VS Code terminals, the Wireshark list with the filter, and the pair of packets
-with the same payload (frame 3 first and again after the timeout).
+with the same payload (frame 2 first and again after the timeout).
 
 5. COMMON ERRORS AND FIXES
 --------------------------------------------------------------------------------
- 'javac' is not recognized ...
-     Open a NEW VS Code terminal (restart VS Code after installing Java), or use "C:\Program Files\Java\jdk-23\bin\javac.exe" *.java .
+ 'g++' is not recognized ...
+     Open a NEW VS Code terminal (restart VS Code after installing MinGW) or use the full path
+     of g++.exe. Check:  g++ --version
 
- Error: Could not find or load main class Client_GBN
-     Not compiled or wrong folder. cd "C:\path\to\Experiment_6", run  javac *.java , then
-     java Client_GBN (no .java / .class).
+ undefined reference to `WSAStartup@8' (or socket, connect, ...)
+     -lws2_32 is missing at the END of the compile line:
+     g++ Server_GBN.cpp -o Server_GBN.exe -lws2_32
 
- "Could not connect to server. Make sure Server_GBN is running first on port 5000."
-     Client started first. Start  java Server_GBN  first.
+ The term 'Client_GBN.exe' is not recognized ...
+     In PowerShell start programs in the current folder with .\ :  .\Client_GBN.exe .
+     Also check the prompt ends with \Experiment_6> and that you compiled (Step 2).
 
- "Server Error: Address already in use: bind"
-     An old server (or another program) holds port 5000. Stop the old server with Ctrl+C in its terminal, then
-     start again. Check:  netstat -ano | findstr :5000 . If the OLD server still runs, a new
-     client may connect to it and behave strangely.
+ "Could not connect to server. Make sure Server_GBN.exe is running first on port 5006."
+     Client started first. Start  .\Server_GBN.exe  first. (Server on another PC: give its IP,
+     .\Client_GBN.exe 192.168.1.10 , and allow it in the firewall.)
+
+ "Server Error: bind failed on port 5006 (is another server already running?)"
+     An old server (or another program) holds port 5006. Stop the old server with Ctrl+C in its
+     terminal, then start again. Check:  netstat -ano | findstr :5006 . If the OLD server still
+     runs, a new client may connect to it and behave strangely.
 
  Client keeps printing TIMER TIMEOUT again and again
      Normal if frame 1 keeps being dropped (25 percent each time), but if it NEVER ends you
@@ -330,12 +350,15 @@ with the same payload (frame 3 first and again after the timeout).
  "[ERROR] Window size is 0 (or non-positive)"
      You typed m = 0. Window 2^0 - 1 = 0. Use m = 2 or 3.
 
- java.util.InputMismatchException
+ "[ERROR] Please type a number."
      You typed text instead of a number at the m / frames questions.
+
+ Cannot overwrite Server_GBN.exe (permission denied) when compiling
+     The old program is still running; close it (Ctrl+C) and compile again.
 
  Wireshark shows no packets
      Wrong adapter (use "Adapter for loopback traffic capture") or capture started after the
-     programs. Display filter must be  tcp.port == 5000  (two equal signs).
+     programs. Display filter must be  tcp.port == 5006  (two equal signs).
 
  No "Adapter for loopback traffic capture" in the list
      Re-run the Wireshark/Npcap installer and tick "Support loopback traffic".
@@ -377,7 +400,7 @@ SEQUENCE NUMBERS AND WINDOW SIZE
 CUMULATIVE ACK
   GBN:ACK:<next expected seq>:<last frame acked> means "I have received everything up to this
   frame in order". One ACK may confirm many frames, and a lost ACK is harmless if a later ACK
-  arrives (run A: the ACK for frame 1 was lost but ACK 2:2 covered frames 1 and 2).
+  arrives (in our capture the ACK of frame 6 was lost, yet the re-sent ACK 2:6 still confirmed it).
 
 EFFICIENCY
   a = Tp / Tt. GBN utilisation = N / (1 + 2a) if N < 1 + 2a, else 1. Example: a = 9, N = 3:
@@ -388,61 +411,85 @@ MESSAGE FORMATS (plain text lines over TCP)
      GBN:FRAME:<frame no>:<seq no>                    data frame
      GBN:ACK:<next expected seq>:<last frame acked>   cumulative ACK
      END                                              all done
-  TCP is only the pipe; the ARQ logic is in the Java programs so Wireshark can show it.
+  TCP is only the pipe; the ARQ logic is in the C++ programs so Wireshark can show it.
+  Every message is ONE text line ending with a newline character (\n). TCP is a byte stream
+  without message boundaries, so the receiver collects bytes until it sees the \n (no length
+  prefix is used). The newline is part of the packet: GBN:FRAME:1:0 + newline = 14 bytes.
+
+THE SOCKET FUNCTIONS (Berkeley sockets, Winsock version)
+     WSAStartup()   Windows only: start the socket library once, before anything else.
+     socket()       create a TCP socket (AF_INET = IPv4, SOCK_STREAM = TCP).
+     bind()         SERVER: attach the socket to port 5006.
+     listen()       SERVER: wait for incoming connections.
+     accept()       SERVER: block until a client connects; returns a NEW socket for that client.
+     connect()      CLIENT: connect to the server's IP and port (3-way handshake).
+     send()/recv()  send / receive bytes on a connected TCP socket.
+     select()       wait for data for at most N milliseconds: our timer.
+     closesocket()  close the socket; WSACleanup() shuts the library down.
+  (UDP uses sendto() and recvfrom() instead; no connect/accept is needed.)
 
 (b) HOW WE IMPLEMENTED IT
 
-CLIENT_GBN.JAVA (THE SENDER) - BLOCK BY BLOCK
-  - asks m and totalFrames; seqSpace = 1 << m (2^m); windowSize = seqSpace - 1 (N = 2^m - 1).
+CLIENT_GBN.CPP (THE SENDER) - BLOCK BY BLOCK
+  - asks m and totalFrames with cin; seqSpace = 1 << m (2^m); windowSize = seqSpace - 1 (N = 2^m - 1).
     If m = 0, windowSize is 0: it prints an error and stops.
-  - socket = new Socket(...); socket.setSoTimeout(2000): readLine() gives up after 2 s ->
-    SocketTimeoutException = the timer.
+  - the server IP is "127.0.0.1" unless you type one after the program name (argv[1]):
+    .\Client_GBN.exe 192.168.1.10
+  - WSAStartup(); socket(); connect() to port 5006 (sockaddr_in holds family, port via htons and
+    the IP via inet_addr).
+  - readLine(sock, pending, line, 2000): our helper. select() waits at most 2000 ms for data;
+    if nothing arrives it returns 0 = TIMEOUT, else recv() reads bytes until a full line
+    (ended by the newline) is available. This select() wait is the timer.
   - sends "GBN:CONFIG:m:totalFrames" first.
   - base = 1: oldest un-acknowledged frame (left edge of the window).
     nextSeqNum = 1: next frame to send (right edge).
   - main loop  while (base <= totalFrames):
       1) inner loop: while (nextSeqNum < base + windowSize && nextSeqNum <= totalFrames):
          builds seqNo = (nextSeqNum - 1) % seqSpace, sends "GBN:FRAME:" + nextSeqNum + ":" +
-         seqNo, then nextSeqNum++ (200 ms pause between frames). = "fill the window".
+         seqNo with send(), then nextSeqNum++ (Sleep(200) between frames). = "fill the window".
       2) prints "Current Window: [base to ...]".
-      3) in.readLine() waits for an ACK. If "GBN:ACK:a:b" arrives, lastAckedFrame = b; if
+      3) readLine() waits for an ACK. If "GBN:ACK:a:b" arrives, lastAckedFrame = b; if
          (lastAckedFrame >= base) base = lastAckedFrame + 1 -> the window SLIDES and the next
          loop turn sends the newly allowed frames.
-      4) catch SocketTimeoutException: nextSeqNum = base. The inner loop then sends base,
+      4) readLine returned 0 (timeout): nextSeqNum = base. The inner loop then sends base,
          base+1, ... again = GO BACK N.
-  - when base > totalFrames: out.println("END"), close the socket.
+  - when base > totalFrames: send "END", closesocket(), WSACleanup().
 
-SERVER_GBN.JAVA (THE RECEIVER) - BLOCK BY BLOCK
-  - ServerSocket(5000), accept() waits for the client.
+SERVER_GBN.CPP (THE RECEIVER) - BLOCK BY BLOCK
+  - WSAStartup(); socket(); SO_REUSEADDR (port reusable at once); bind() to port 5006;
+    listen(); accept() waits for the client.
   - reads "GBN:CONFIG": gets m, totalFrames, seqSpace, windowSize and prints them (Receiver
-    Window Size : 1).
+    Window Size : 1). splitColon() cuts a message at every ':' into its fields.
   - expectedFrame = 1: next frame it will accept. lastAckedFrame = 0.
   - for each "GBN:FRAME:f:s":
-       Thread.sleep(300) (pretend processing),
-       chance = random.nextInt(100): if chance < 25 the frame is "LOST": print it and send no
-       ACK (continue).
+       Sleep(300) (pretend processing),
+       chance = rand() % 100: if chance < 25 the frame is "LOST": print it and send no
+       ACK (continue). (srand() at the start gives a different random sequence each run.)
        if frameNumber == expectedFrame && seqNo == expectedSeq: ACCEPT: lastAckedFrame =
           expectedFrame; expectedFrame++; with ackChance < 15 the ACK is "lost", else send
           "GBN:ACK:" + nextExpectedSeq + ":" + lastAckedFrame.
        else: OUT-OF-ORDER: print "Discarding Frame" and re-send the ACK for lastAckedFrame (so
           the sender knows where the receiver is).
-  - "END" or null: prints "Transmission completed" and closes.
+  - "END" or a closed connection: prints "Transmission completed" and closes the sockets.
 
 HOW TO READ THE OUTPUT
-  Client "Window SLID from Base 1 -> 3": a cumulative ACK for frame 2 moved the left edge 1 -> 3.
-  Client "TIMER TIMEOUT ... Retransmitting ALL frames in window starting from Frame 3 to 5":
-     go back to 3 and resend 3, 4, 5.
-  Server "Out-of-order Frame! Expected Frame 3, received Frame 4 ... Discarding": the strict
+  Client "Window SLID from Base 2 -> 3": the cumulative ACK for frame 2 moved the left edge 2 -> 3.
+  Client "TIMER TIMEOUT ... Retransmitting ALL frames in window starting from Frame 2 to 4":
+     go back to 2 and resend 2, 3, 4.
+  Server "Out-of-order Frame! Expected Frame 2, received Frame 3 ... Discarding": the strict
      in-order receiver of GBN.
   Server "[SIMULATION] ... LOST": the intentional random loss that creates the situation.
 
 (c) WHAT THE WIRESHARK OUTPUT PROVES, FIELD BY FIELD
   - Packet 4 GBN:CONFIG:2:6: the sender told the receiver m = 2 and 6 frames.
-  - Packets 6, 8, 12 (frames 1, 2, 3) leave before ACK for frame 3 exists: pipelining, window 3.
-  - Packet 18 GBN:FRAME:5:0: sequence number wrapped (modulo 4).
-  - 2.2 s of silence after packet 18 then packets 20, 22, 26 repeat frames 3, 4, 5: timeout and
+  - Packets 6, 8, 12, 14 (frames 1, 2, 3, 4) leave while only ACK 1:1 has come back: pipelining,
+    window 3.
+  - Packets 10, 16, 18 are all GBN:ACK:1:1: the duplicate ACKs of an in-order receiver that
+    keeps saying "I only have frame 1" because frame 2 was lost.
+  - Packet 28 GBN:FRAME:5:0: sequence number wrapped (modulo 4).
+  - 2.0 s of silence after packet 18 then packets 20, 22, 26 repeat frames 2, 3, 4: timeout and
     go-back (one timer for the base frame).
-  - ACKs 3:3, 0:4, 1:5, 2:6: cumulative, next-expected sequence moves 3, 0, 1, 2.
+  - ACKs 2:2, 3:3, 0:4, 1:5, 2:6: cumulative, next-expected sequence moves 2, 3, 0, 1, 2.
   - Null/Loopback + IPv4 127.0.0.1 + TCP: all on one PC; no Ethernet header.
   - Len=0 packets: TCP's own ACKs, unrelated to our ACKs.
 
@@ -455,8 +502,8 @@ HOW TO READ THE OUTPUT
     selective idea).
 
 WHAT WE DID (summary)
-  We wrote a GBN sender (window 2^m - 1, timer, go-back on timeout) and a GBN receiver (in-order
-  only, cumulative ACKs, random loss), ran them for m = 2 and 6 frames, and captured the loopback
+  We wrote, in C++, a GBN sender (window 2^m - 1, timer, go-back on timeout) and a GBN receiver (in-order
+  only, cumulative ACKs, random loss), ran them (C++ with Winsock) for m = 2 and 6 frames, and captured the loopback
   traffic in Wireshark to show the window sliding, the wrap of sequence numbers, the timeout and
   the retransmission of the whole window.
 
@@ -512,8 +559,8 @@ WHAT WE DID (summary)
  A13. 7.
 
  Q14. What is the role of the timer? How is it implemented in your code?
- A14. It detects a lost frame/ACK. socket.setSoTimeout(2000): in.readLine() throws
-      SocketTimeoutException after 2 s without data; the catch block sets nextSeqNum = base.
+ A14. It detects a lost frame/ACK. select() waits at most 2000 ms for data; if it returns 0
+      (no ACK in 2 s) the program sets nextSeqNum = base.
 
  Q15. What are base and nextSeqNum in your program?
  A15. base = oldest unacknowledged frame (left edge of window); nextSeqNum = next frame to
@@ -524,14 +571,14 @@ WHAT WE DID (summary)
       sends the frames that now fit in the window.
 
  Q17. How does the program go back on timeout?
- A17. nextSeqNum = base in the catch block; the send loop restarts from base and resends all
+ A17. nextSeqNum = base when the 2 s wait ends with no ACK; the send loop restarts from base and resends all
       frames up to the window end.
 
  Q18. What does the receiver do with an out-of-order frame?
  A18. Discards it and re-sends the ACK for the last in-order frame (lastAckedFrame).
 
  Q19. How is loss simulated?
- A19. In the server: random.nextInt(100) < 25 drops a frame (no ACK), and a second roll with
+ A19. In the server: rand() % 100 < 25 drops a frame (no ACK), and a second roll with
       < 15 drops an ACK. So each run differs.
 
  Q20. What is GBN:CONFIG?
@@ -539,31 +586,32 @@ WHAT WE DID (summary)
       server can compute the sequence space and window size.
 
  Q21. In your capture, which packets are the retransmissions?
- A21. Packets 20, 22 and 26: GBN:FRAME:3:2, 4:3 and 5:0 sent again about 2.6 s after the first
-      copies (packets 12, 14, 18). Packet 28 (frame 6) is a first transmission.
+ A21. Packets 20, 22 and 26: GBN:FRAME:2:1, 3:2 and 4:3 sent again after the 2 s timeout (the
+      first copies were packets 8, 12, 14). Packet 28 (frame 5) is a first transmission; packets 36
+      and 38 (frames 5 and 6) and 42 and 44 (frame 6 again) are later retransmissions.
 
  Q22. In your capture, how can you see that several frames are sent before an ACK?
- A22. Frames 1, 2, 3 are sent at 0.003, 0.206 and 0.408 s; the first ACK (1:1) only arrives at
-      0.331 s, before frame 3 is out. Frame 4 goes after ACK 1:1 and frame 5 after ACK 2:2: up to
-      3 frames are in flight together, not one at a time.
+ A22. Frames 1, 2, 3, 4 are sent at 0.000, 0.215, 0.417 and 0.620 s; the first ACK (1:1) only
+      arrives at 0.310 s, before frame 3 is out. Frame 4 goes after ACK 1:1 slid the window: up to
+      3 frames (2, 3, 4) are in flight together, not one at a time.
 
  Q23. Where in the capture does the sequence number wrap?
- A23. Packet 18: GBN:FRAME:5:0. Frame 5 carries seq 0 because m = 2 gives numbers 0..3.
+ A23. Packet 28: GBN:FRAME:5:0. Frame 5 carries seq 0 because m = 2 gives numbers 0..3.
 
  Q24. Why does Wireshark not show [TCP Retransmission] for them?
- A24. They are application-level resends by our program; TCP treats them as new data.
+ A24. They are application-level resends by our C++ program; TCP treats them as new data.
 
  Q25. Why are there packets with Len=0?
  A25. They are TCP's own acknowledgements, not our ACKs. Filter tcp.len > 0 to hide them.
 
- Q26. What are packets 1-3 and 37-41?
- A26. 1-3: TCP three-way handshake. 37-41: connection closing with FIN and ACK.
+ Q26. What are packets 1-3 and 49-53?
+ A26. 1-3: TCP three-way handshake. 49-53: connection closing with ACK, FIN and ACK.
 
  Q27. Why is there no Ethernet header in the capture?
  A27. Captured on the loopback adapter: Null/Loopback header, then IPv4 127.0.0.1, then TCP.
 
  Q28. Which Wireshark filter did you use?
- A28. tcp.port == 5000, and tcp.port == 5000 && tcp.len > 0 for just the messages.
+ A28. tcp.port == 5006, and tcp.port == 5006 && tcp.len > 0 for just the messages.
 
  Q29. What happens if m = 1 in GBN?
  A29. N = 2^1 - 1 = 1: GBN degenerates into stop-and-wait (window 1).
@@ -571,10 +619,10 @@ WHAT WE DID (summary)
  Q30. What if the ACKs are lost but frames arrive?
  A30. The receiver has accepted them; the sender times out, resends from base; the receiver sees
       them as out-of-order/duplicate and re-sends the last ACK. A later cumulative ACK can also
-      cover earlier lost ACKs (run A in section 3).
+      cover earlier lost ACKs (see the capture: ACK of frame 6 lost).
 
  Q31. How many timers does GBN use?
- A31. Conceptually one timer, for the oldest unacknowledged frame (ours: the readLine timeout).
+ A31. Conceptually one timer, for the oldest unacknowledged frame (ours: the 2 s select() wait).
 
  Q32. Is GBN used in real life?
  A32. Yes: data-link ARQ modes (e.g. HDLC) use it, and TCP's cumulative ACKs are similar to GBN;
@@ -588,18 +636,19 @@ WHAT WE DID (summary)
 
  Q35. What does "peer to peer mode" mean here?
  A35. Two equal endpoints talking directly (one listens, one connects), no intermediate server.
-      We ran them on one PC over loopback; with SERVER_IP changed they work between two PCs.
+      We ran them on one PC over loopback; with the server's IP given as the client's argument
+      (.\Client_GBN.exe 192.168.1.10) they work between two PCs.
 
  Q36. How did you start the Wireshark capture and why before the programs?
- A36. Double-click "Adapter for loopback traffic capture" (capture filter tcp port 5000) and
+ A36. Double-click "Adapter for loopback traffic capture" (capture filter tcp port 5006) and
       run the programs afterwards, otherwise the handshake and first frames are missed.
 
  Q37. Capture filter versus display filter?
- A37. Capture filter (tcp port 5000) decides what is recorded; display filter (tcp.port == 5000)
+ A37. Capture filter (tcp port 5006) decides what is recorded; display filter (tcp.port == 5006)
       only hides packets of an existing capture.
 
- Q38. Which filter shows only the go-back resends of frame 3?
- A38. frame contains "GBN:FRAME:3:2" - two packets: original and retransmission.
+ Q38. Which filter shows only the copies of frame 3 (original and go-back resend)?
+ A38. frame contains "GBN:FRAME:3:2" - two packets (12 and 22): original and retransmission.
 
  Q39. Why does the receiver re-send the ACK of the last good frame for out-of-order frames?
  A39. So that the sender learns the receiver is still waiting for the lost frame (and can
@@ -607,3 +656,35 @@ WHAT WE DID (summary)
 
  Q40. Utilisation example: Tt = 1 ms, Tp = 9 ms, N = 3?
  A40. a = 9, U = N/(1+2a) = 3/19 = about 16 percent.
+
+ Q41. Which socket functions does the server use, in order? And the client?
+ A41. Server: WSAStartup, socket, bind, listen, accept, recv/send, closesocket, WSACleanup.
+      Client: WSAStartup, socket, connect, send/recv, closesocket, WSACleanup.
+
+ Q42. What does bind() do? What does listen() do? What does accept() return?
+ A42. bind() attaches the socket to a local port (5006). listen() marks it as waiting for
+      connections. accept() blocks until a client connects and returns a NEW socket for that
+      client; the first socket keeps listening.
+
+ Q43. Why WSAStartup()/WSACleanup() and why -lws2_32?
+ A43. On Windows the Winsock library must be started before use and released at the end.
+      -lws2_32 links the Winsock library when compiling.
+
+ Q44. How does your receiver know where a message ends, when TCP is a byte stream?
+ A44. Each message is one text line ending with a newline (\n); the receiver keeps reading bytes
+      into a buffer until a \n appears. TCP does not keep message boundaries.
+
+ Q45. How is the 2 second timer built in C++?
+ A45. select() waits for the socket to become readable for at most 2000 ms. A return value of 0
+      means no ACK arrived in time, so the sender goes back.
+
+ Q46. What is SO_REUSEADDR for?
+ A46. It lets the server bind to the same port again at once after the previous run, without
+      "address already in use".
+
+ Q47. How does the client learn the server's address without editing the code?
+ A47. From the command line: .\Client_GBN.exe 192.168.1.10 (argv[1]); default 127.0.0.1.
+
+ Q48. send()/recv() versus sendto()/recvfrom()?
+ A48. send/recv are for connected TCP sockets (byte stream); sendto/recvfrom are for UDP
+      datagrams and name the peer address on every call.

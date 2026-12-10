@@ -1,11 +1,12 @@
 =====================================================================================
 EXPERIMENT 11b - GUIDE
-EXPERIMENT 11b : TCP SOCKET TRIGONOMETRIC CALCULATOR
-(Berkeley/TCP sockets in Java, Wireshark traces, one PC and two PCs)
+EXPERIMENT 11b : TCP SOCKETS - TRIGONOMETRIC CALCULATOR (CLIENT-SERVER)
+(Berkeley/TCP sockets in C++ (Winsock), Wireshark traces, one PC and two PCs)
 =====================================================================================
 
 1. QUESTION
 -------------------------------------------------------------------------------------
+
 
 Official requirement (experiment 11 of the list):
   "Write a program using TCP Berkeley socket primitives for wired /wireless network for following.
@@ -14,16 +15,16 @@ Official requirement (experiment 11 of the list):
   Item for this experiment:  Calculator (Trigonometry)
 
 Problem statement (as in Question.txt):
-  To develop a client-server calculator using TCP sockets that performs arithmetic and trigonometric operations based on client requests. b. Trignometric Calculator
+  To develop a client-server calculator using TCP sockets that performs arithmetic and trigonometric operations based on
+  client requests. b. Trignometric Calculator
 
 PLAN IN ONE SENTENCE:
-  We build a TCP trigonometric calculator server (ServerTCP.java) that receives a request such as
-  sin 30, calculates it and sends the answer back, and a client (ClientTCP.java) in which you type
-  the requests, then capture the TCP packets with Wireshark, first on one PC (loopback) and then
-  between two PCs over Wi-Fi/Ethernet.
+  We build a TCP trigonometric calculator server (ServerTCP.cpp) and client (ClientTCP.cpp) in C++: the client sends a
+  request such as sin 30 as text, the server calculates it and sends the result back; we capture the TCP packets with
+  Wireshark, first on one PC (loopback) and then between two PCs over Wi-Fi/Ethernet.
 
 How each phrase of the requirement is covered in this guide:
-  - TCP Berkeley socket primitives .... Java ServerSocket/Socket (socket, bind, listen, accept, connect).
+  - TCP Berkeley socket primitives .... C++ Winsock calls socket, bind, listen, accept, connect, send, recv, closesocket.
   - wired / wireless network .......... Part B of Section 3: two PCs on Wi-Fi (wireless) or an Ethernet cable/switch (wired).
   - Wireshark / Fiddler ............... Wireshark is used (start capture, run, stop, filters, Follow TCP Stream, save).
                                         Fiddler is an HTTP proxy and cannot show a raw TCP socket (see Section 6).
@@ -32,50 +33,54 @@ How each phrase of the requirement is covered in this guide:
 2. WHAT YOU NEED (OPEN THESE FIRST)
 -------------------------------------------------------------------------------------
 
+
 TOOLS (check each one now):
-  1. Java JDK (needs BOTH javac to compile and java to run).
+  1. A C++ compiler: g++ (MinGW). It turns the .cpp file into a .exe program.
      Check, in the VS Code terminal (opened as described under HOW TO OPEN THE FOLDER AND THE TERMINAL IN VS CODE below):
-    java -version
-    javac -version
-     Expected: two lines giving a version number (for example  java version "17..."  and  javac 17...).
-     If 'javac' is not recognized, install a JDK, then close VS Code completely and open it again (and open a new terminal) so that it sees the new PATH.
+
+    g++ --version
+
+     Expected: a first line starting with  g++  and a version number (for example  g++ (MinGW.org GCC-6.3.0-1) 6.3.0 ).
+     If 'g++' is not recognized, install MinGW (or MSYS2), add its bin folder to PATH, then close VS Code completely and open it
+     again (and open a new terminal) so that it sees the new PATH.
   2. Wireshark (with Npcap, which gives the loopback adapter).
      Check: Start menu > type Wireshark > Enter. The home screen must list adapters, among them
         Adapter for loopback traffic capture   (for one-PC tests)   and   Wi-Fi  and/or  Ethernet   (for two-PC tests).
      (Menu Help > About Wireshark shows the version.)
-  3. For the two-PC part only: a second PC with Java and Wireshark (or at least Java), on the same Wi-Fi network,
+  3. For the two-PC part only: a second PC with g++ (to compile) and Wireshark (optional), on the same Wi-Fi network,
      the same mobile hotspot, or the same Ethernet switch/cable. Check on each PC with  ipconfig  (Part B, FIND THE IP ADDRESS).
-  4. Visual Studio Code (VS Code). All Java work (editing, javac, java) is done inside VS Code, with its built-in terminal.
+  4. Visual Studio Code (VS Code). All C++ work (editing, g++, running the .exe) is done inside VS Code, with its built-in terminal.
      Wireshark stays a separate program/window.
 
 FILES IN THIS FOLDER (Experiment_11b):
-  ServerTCP.java                   server, start it FIRST: receives 'sin 30', calculates, sends the answer
-  ClientTCP.java                   client: you type the requests here (connects to localhost port 3333)
+  ServerTCP.cpp                    server, start it FIRST: receives 'sin 30', calculates, sends the answer (port 3313)
+  ClientTCP.cpp                    client: you type the requests here (server IP optional argument)
   Question.txt                     the question and a short how-to-run
   Experiment_11b_capture.pcapng    ready-made Wireshark capture (21 packets) of this program
   Guide.txt                        this file
 
-HOW TO OPEN THE FOLDER AND THE TERMINAL IN VS CODE (all Java work is done in VS Code):
+HOW TO OPEN THE FOLDER AND THE TERMINAL IN VS CODE (all C++ work is done in VS Code):
   1. Open VS Code. Click File > Open Folder... and pick the folder Experiment_11b (click Select Folder; if VS Code asks
-     whether you trust the authors, click Yes). The source files (ServerTCP.java, ClientTCP.java, ...) now appear in the
+     whether you trust the authors, click Yes). The source files (ServerTCP.cpp, ClientTCP.cpp, ...) now appear in the
      Explorer on the left.
   2. Open the built-in terminal: Terminal > New Terminal (shortcut Ctrl+` , the key above Tab). It opens at the bottom
      already inside the folder. The prompt must end with  ...\Experiment_11b>
-  3. The VS Code terminal is a PowerShell terminal, so every command in this guide is typed exactly as written.
+  3. The VS Code terminal is a PowerShell terminal, so every command in this guide is typed exactly as written. Programs
+     in the current folder are started with a leading  .\  (for example  .\ServerTCP.exe ); PowerShell needs the .\ .
   You need TWO terminals: VS Code terminal 1 = SERVER, VS Code terminal 2 = CLIENT. The first terminal is the one you
   just opened. For the second terminal click the + (New Terminal) icon at the top right of the terminal panel.
   The open terminals are listed as tabs on the right side of the panel; to switch, click the tab name.
   Do NOT use the editor Run button (triangle): the server and the client must run at the same time and need typed
-  input in the terminal, so we always type  javac  and  java  commands in the terminals.
+  input in the terminal, so we always type  g++  and  .\Name.exe  commands in the terminals.
   Fallback only (if a terminal is not inside the folder): type this (keep the quotes, they matter when the path has spaces):
     cd "C:\path\to\Experiment_11b"
      (use the real path of the folder on your PC).
-  Port used by all programs of experiments 10a, 10b, 11a, 11b: 3333. Run only ONE of these servers at a time.
+  Port used by this experiment: 3313 (10a = 3310, 10b = 3311, 11a = 3312, 11b = 3313, one port per experiment).
 
 3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
 -------------------------------------------------------------------------------------
 
-PART A - ONE PC (server and client on the same computer, address 127.0.0.1 'loopback'; Steps 1 to 17)
+PART A - ONE PC (server and client on the same computer, address 127.0.0.1 'loopback'; Steps 1 to 18)
 
 Step 1. Open the folder in VS Code and open terminal 1.
   WHERE: VS Code
@@ -87,68 +92,80 @@ Step 1. Open the folder in VS Code and open terminal 1.
 
   Press Enter. You should see: a prompt ending with ...\Experiment_11b>
 
-Step 2. Check Java.
+Step 2. Check the C++ compiler.
   WHERE: VS Code terminal 1
-  Type these two lines, one at a time, pressing Enter after each:
+  Type this line and press Enter:
 
-    java -version
-    javac -version
+    g++ --version
 
-  You should see: a version number for each (for example  java version "17..."  and  javac 17...).
+  You should see: a first line like  g++ (MinGW.org GCC-6.3.0-1) 6.3.0  (any version number is fine).
+  If you see 'g++ is not recognized', the compiler is not installed or not in PATH: see Section 5.
 
-Step 3. Compile the two programs (once).
+Step 3. Compile the SERVER (once).
   WHERE: VS Code terminal 1
   Type:
 
-    javac *.java
+    g++ ServerTCP.cpp -o ServerTCP.exe -lws2_32
 
-  Press Enter. You should see: nothing at all and the prompt returns = success.
-  Two new files ServerTCP.class and ClientTCP.class appear (check with   dir  ).
+  Press Enter. You should see: nothing at all and the prompt returns = success. A new file ServerTCP.exe appears
+  (check with   dir  ). (-o names the output file; -lws2_32 links the Windows socket library and must come LAST.)
 
-Step 4. START WIRESHARK FIRST (capture before running the programs).
+Step 4. Compile the CLIENT (once).
+  WHERE: VS Code terminal 1
+  Type:
+
+    g++ ClientTCP.cpp -o ClientTCP.exe -lws2_32
+
+  Press Enter. You should see: nothing, the prompt returns. A new file ClientTCP.exe appears.
+
+Step 5. START WIRESHARK FIRST (capture before running the programs).
   WHERE: Wireshark
   1. Start menu > Wireshark. The home screen shows 'Capture' and a list of adapters.
   2. OPTIONAL capture filter: click in the box 'Enter a capture filter ...' above the list and type exactly:
 
-    tcp port 3333
+    tcp port 3313
 
-     (A capture filter keeps only packets of port 3333 so the file stays small. Leave it empty to capture everything.)
+     (A capture filter keeps only packets of port 3313 so the file stays small. Leave it empty to capture everything.)
   3. Double-click   Adapter for loopback traffic capture   (both programs run on this PC, so the packets go through
      the loopback interface and NOT through Wi-Fi/Ethernet).
   4. The packet list starts to fill (maybe empty). The blue shark-fin button at the top left is now grey and the
      red square (Stop) is active = capture is RUNNING. Leave Wireshark open and go on.
 
-Step 5. Start the SERVER (first terminal).
+Step 6. Start the SERVER (in this first terminal).
   WHERE: VS Code terminal 1 (this terminal is the SERVER)
   Type:
 
-    java ServerTCP
+    .\ServerTCP.exe
 
-  You should see:
+  Press Enter. You should see (real output):
 
     =================================================
           TRIGONOMETRIC CALCULATOR SERVER (TCP)
     =================================================
-    Server listening on port 3333...
+    Server listening on port 3313...
     Waiting for client connection...
 
-  The cursor waits. Leave this terminal open.
 
-Step 6. Open a SECOND VS Code terminal in the same folder and start the CLIENT.
+  The cursor then waits (the server is in accept()). Leave this terminal alone.
+
+Step 7. Open a SECOND VS Code terminal in the same folder and start the CLIENT.
   WHERE: VS Code terminal 2 (this terminal is the CLIENT)
   Click the + (New Terminal) icon at the top right of the terminal panel. The new terminal opens already inside the
   same folder; a second tab appears on the right side of the panel (click a tab name to switch).
-  (Fallback only, if it is not inside the folder: cd "C:\path\to\Experiment_11b")
-  Type:
+  (Fallback only, if it is not inside the folder, type:)
 
-    java ClientTCP
+    cd "C:\path\to\Experiment_11b"
 
-  You should see, in the client terminal:
+  Then type:
+
+    .\ClientTCP.exe
+
+  Press Enter. You should see, in the client terminal:
 
     =================================================
           TRIGONOMETRIC CALCULATOR CLIENT (TCP)
     =================================================
-    Connecting to server at localhost:3333...
+    Connecting to server at 127.0.0.1:3313...
     Connected to server successfully!
 
     Usage examples:
@@ -160,7 +177,7 @@ Step 6. Open a SECOND VS Code terminal in the same folder and start the CLIENT.
 
   and in the server terminal:   Client connected from: /127.0.0.1
 
-Step 7. Type requests in the CLIENT terminal (press Enter after each).
+Step 8. Type requests in the CLIENT terminal (press Enter after each).
   WHERE: CLIENT terminal 2 (then look at SERVER terminal 1)
   Format: function  space  angle. The angle is in DEGREES unless you add the word rad.
   Type:
@@ -181,7 +198,7 @@ Step 7. Type requests in the CLIENT terminal (press Enter after each).
 
   CLIENT shows:   Server Result: 1
 
-Step 8. Optional: more requests (all really tested).
+Step 9. Optional: more requests (all really tested).
   WHERE: CLIENT terminal 2 (optional)
   NOTE: while the Wireshark capture is running these extra requests add more packets, so the packet counts in this
   guide (21 packets, 7 data packets) are only right if you SKIP this step or run it after you stopped the capture.
@@ -190,20 +207,17 @@ Step 8. Optional: more requests (all really tested).
     tan 60          -> 1.732051
     cot 45          -> 1
     sec 60          -> 2.000000
-    cosec 30        -> 2.000000
+    cosec 30        -> 2
     sin(30)         -> 0.500000      (brackets are accepted too)
     sin 1.57 rad    -> 1.000000      (radians: add the word rad)
     cos 3.14 rad    -> -0.999999
     sin 180         -> 0
-    tan 90          -> Undefined (tan 90.0 ... tends to infinity)
-        (the server prints a degree sign there; in a Windows console that sign may show
-         as a strange character like ?. That only affects the display.)
-    foo 30          -> Error: Unknown trigonometric function 'foo'. Supported: sin, cos,
-                       tan, cot, sec, cosec
+    tan 90          -> Undefined (tan 90.0 deg tends to infinity)
+    foo 30          -> Error: Unknown trigonometric function 'foo'. Supported: sin, cos, tan, cot, sec, cosec
     sin abc         -> Error: Invalid angle value in 'sin abc'
-    hello           -> Error: Invalid format. Use: <function> <angle> [deg/rad] ...
+    hello           -> Error: Invalid format. Use: <function> <angle> [deg/rad] (e.g., 'sin 30', 'cos 45', 'tan 60 deg')
 
-Step 9. Finish.
+Step 10. Finish.
   WHERE: CLIENT terminal 2 (then look at SERVER terminal 1)
   Type this and press Enter:
 
@@ -221,111 +235,100 @@ Step 9. Finish.
 
   Both programs end and the prompts return. (Ctrl+C if one hangs.)
 
-Step 10. STOP THE CAPTURE.
+Step 11. STOP THE CAPTURE.
   WHERE: Wireshark
   Click the red square (Stop) in the toolbar (or menu Capture > Stop). The packets stay on the screen.
   The status bar (bottom) shows 'Packets: 21  Displayed: 21' (with the optional capture filter or on a quiet
   PC you get exactly the 21 packets of this run).
 
-Step 11. SHOW ONLY THIS CONVERSATION (display filter).
+Step 12. SHOW ONLY THIS CONVERSATION (display filter).
   WHERE: Wireshark, green display-filter bar (just under the toolbar)
   Click in the green bar, type exactly:
 
-    tcp.port == 3333
+    tcp.port == 3313
 
   Press Enter. You should see: 21 packets (bottom right 'Displayed: 21'). The bar turns green = filter is valid
   (red = a typing mistake: remember the double equals sign ==).
   The columns are: No. (packet number), Time, Source, Destination (both 127.0.0.1 on loopback), Protocol (TCP),
-  Length (bytes of the frame), Info (client port -> 3333, flags in [ ], Seq, Ack, Win, Len).
+  Length (bytes of the frame), Info (client port -> 3313, flags in [ ], Seq, Ack, Win, Len).
   To go back to all packets click the X at the right end of the bar and press Enter.
 
-Step 12. TRY EVERY FILTER (type each one in the green bar, press Enter, read the 'Displayed' number, then change it).
+Step 13. TRY EVERY FILTER (type each one in the green bar, press Enter, read the 'Displayed' number, then change it).
   WHERE: Wireshark display-filter bar
     ip.addr == 127.0.0.1                      -> 21 packets: everything between this PC and itself.
-    tcp.port == 3333                          -> 21 packets: client <-> server port 3333 (source OR destination).
-    tcp.srcport == 3333                       -> 10 packets: only what the SERVER sent (source port 3333).
-    tcp.dstport == 3333                       -> 11 packets: only what the CLIENT sent (destination port 3333).
+    tcp.port == 3313                          -> 21 packets: client <-> server port 3313 (source OR destination).
+    tcp.srcport == 3313                       -> 10 packets: only what the SERVER sent (source port 3313).
+    tcp.dstport == 3313                       -> 11 packets: only what the CLIENT sent (destination port 3313).
     tcp.flags.syn == 1                        -> 2 packets: SYN (client) and SYN,ACK (server) = handshake steps 1 and 2.
     tcp.flags.syn == 1 && tcp.flags.ack == 0  -> 1 packet: only the very first SYN ("I want to connect").
     tcp.flags.fin == 1                        -> 2 packets: the two FIN,ACK = connection closing.
-    tcp.flags.push == 1                       -> 7 packets: the data packets (the program called flush()).
+    tcp.flags.push == 1                       -> 7 packets: the data packets (every send() of a message gives one PSH,ACK here).
     tcp.len > 0                               -> 7 packets: only packets that carry application data (hides pure ACKs).
-    tcp.port == 3333 && tcp.len > 0           -> the same 7 packets, limited to port 3333.
-    frame contains "sin 30"                   -> 1 packet: the packet whose bytes contain this text (proves the data is readable).
+    tcp.port == 3313 && tcp.len > 0           -> the same 7 packets, limited to port 3313.
+    frame contains "sin 30"                    -> 1 packet: the packet whose bytes contain this text (proves the data is readable).
     tcp.stream eq 0                           -> 21 packets: the first (here the only) TCP connection, from SYN to the last ACK.
   (All these counts were checked on the ready-made capture Experiment_11b_capture.pcapng.)
 
-Step 13. LOOK INSIDE ONE PACKET.
+Step 14. LOOK INSIDE ONE PACKET.
   WHERE: Wireshark, middle pane (Packet Details) and bottom pane (Packet Bytes)
-  Set the filter back to  tcp.port == 3333 . Click packet 1 (the SYN) and look at the middle pane. Click the small
+  Set the filter back to  tcp.port == 3313 . Click packet 1 (the SYN) and look at the middle pane. Click the small
   triangle in front of each layer to expand it, from top to bottom:
     Frame ................ how many bytes were captured.
     Null/Loopback ........ a 4-byte header only (family IPv4). There is NO Ethernet header and no MAC address on loopback.
     Internet Protocol Version 4 .... Source = Destination = 127.0.0.1, Protocol TCP (6), Time to Live 128.
-    Transmission Control Protocol .. Source Port (client, random), Destination Port 3333, Sequence Number, Acknowledgment
+    Transmission Control Protocol .. Source Port (client, random), Destination Port 3313, Sequence Number, Acknowledgment
                                      Number, Flags, Window, Options (expand: Maximum segment size 65495, Window scale 8).
     Data ................. (only in packets with Len > 0) the application bytes.
-  Then click packet 4 (the first data packet) and read the hex in the bottom pane: the first two bytes are the length
-  that writeUTF adds, the rest is the text.  Details of every packet are in the table and the list below.
+  Then click packet 4 (the first data packet) and read the hex in the bottom pane: it is plain text, every message
+  ends with the byte 0a (the newline that ends the line).  Details of every packet are in the table and the list below.
 
-Step 14. READ THE PACKET TABLE OF THE READY-MADE CAPTURE (yours has the same pattern; only the client port differs).
+Step 15. READ THE PACKET TABLE OF THE READY-MADE CAPTURE (yours has the same pattern; only the client port differs).
   WHERE: this guide
-WHAT YOU SEE (provided capture; client port 63222 <-> server port 3333)
-  Pkt  Direction           Flags        Len   Meaning
-  ---  ------------------  -----------  ----  ---------------------------------------
-   1   63222 -> 3333       [SYN]           0  handshake 1
-   2   3333 -> 63222       [SYN, ACK]      0  handshake 2
-   3   63222 -> 3333       [ACK]           0  handshake 3 - connected
-   4   63222 -> 3333       [PSH, ACK]      8  request "sin 30"   (2 length bytes + 6)
-   5   3333 -> 63222       [ACK]           0  ACK number 9 (= 1 + 8)
-   6   3333 -> 63222       [PSH, ACK]     10  result "0.500000"  (2 + 8)
-   7   63222 -> 3333       [ACK]           0  ACK number 11 (= 1 + 10)
-   8   63222 -> 3333       [PSH, ACK]      8  request "cos 60"
-   9   3333 -> 63222       [ACK]           0
-  10   3333 -> 63222       [PSH, ACK]     10  result "0.500000"
-  11   63222 -> 3333       [ACK]           0
-  12   63222 -> 3333       [PSH, ACK]      8  request "tan 45"
-  13   3333 -> 63222       [ACK]           0
-  14   3333 -> 63222       [PSH, ACK]      3  result "1"         (2 + 1)
-  15   63222 -> 3333       [ACK]           0
-  16   63222 -> 3333       [PSH, ACK]      6  "stop"            (2 + 4)
-  17   3333 -> 63222       [ACK]           0  (server does not reply to stop)
-  18   63222 -> 3333       [FIN, ACK]      0  client closes
-  19   3333 -> 63222       [ACK]           0
-  20   3333 -> 63222       [FIN, ACK]      0  server closes
-  21   63222 -> 3333       [ACK]           0  last ACK - connection closed
+WHAT YOU SEE (provided capture; client port 60987 <-> server port 3313)
+  Pkt  Direction            Flags         Len  Meaning
+  ---  -------------------  ------------  ---  -------------------------------------------
+    1  60987 -> 3313        [SYN]           0  Client: "I want to connect"  (handshake step 1)
+    2  3313 -> 60987        [SYN, ACK]      0  Server: "OK, me too"  (handshake step 2)
+    3  60987 -> 3313        [ACK]           0  Client: "Good"  -> connection ESTABLISHED (handshake step 3)
+    4  60987 -> 3313        [PSH, ACK]      7  request "sin 30" + newline (6 + 1)
+    5  3313 -> 60987        [ACK]           0  pure ACK, ACK number = 8
+    6  3313 -> 60987        [PSH, ACK]      9  result "0.500000" + newline (8 + 1)
+    7  60987 -> 3313        [ACK]           0  pure ACK, ACK number = 10
+    8  60987 -> 3313        [PSH, ACK]      7  request "cos 60" + newline (6 + 1)
+    9  3313 -> 60987        [ACK]           0  pure ACK, ACK number = 15
+   10  3313 -> 60987        [PSH, ACK]      9  result "0.500000" + newline (8 + 1)
+   11  60987 -> 3313        [ACK]           0  pure ACK, ACK number = 19
+   12  60987 -> 3313        [PSH, ACK]      7  request "tan 45" + newline (6 + 1)
+   13  3313 -> 60987        [ACK]           0  pure ACK, ACK number = 22
+   14  3313 -> 60987        [PSH, ACK]      2  result "1" + newline (1 + 1)
+   15  60987 -> 3313        [ACK]           0  pure ACK, ACK number = 21
+   16  60987 -> 3313        [PSH, ACK]      5  "stop" + newline (4 + 1)
+   17  3313 -> 60987        [ACK]           0  pure ACK, ACK number = 27
+   18  3313 -> 60987        [FIN, ACK]      0  close: this side sends FIN
+   19  60987 -> 3313        [ACK]           0  pure ACK, ACK number = 22
+   20  60987 -> 3313        [FIN, ACK]      0  close: the other side sends FIN
+   21  3313 -> 60987        [ACK]           0  pure ACK, ACK number = 28
 
-PACKETS TO CLICK AND FIELDS TO EXPAND (click a packet in the top list; expand with the
-small triangles in the middle pane)
-  - Packet 1: expand "Transmission Control Protocol": Source Port 63222, Destination Port
-    3333, Flags SYN, Sequence 0. Options: Maximum segment size 65495, Window scale 8.
-  - Packets 2 and 3: SYN+ACK then ACK = the three-way handshake complete.
-  - Packet 4: expand Frame (52 bytes), Null/Loopback (4-byte header; there is no
-    Ethernet/MAC on loopback - normal), Internet Protocol Version 4 (Source and
-    Destination both 127.0.0.1, protocol TCP (6), TTL 128), Transmission Control
-    Protocol (Seq 1, ACK 1, Flags PSH+ACK, TCP Segment Len 8). The bytes pane shows
-         00 06 73 69 6e 20 33 30      = length 6, then the ASCII text "sin 30"
-  - Packet 6: bytes  00 08 30 2e 35 30 30 30 30 30  = length 8, then "0.500000".
-    Frame length 54.
-  - Packet 5: ACK number 9 = 1 + 8 (server confirms the 8-byte request). Packet 7: ACK
-    number 11 = 1 + 10 (client confirms the 10-byte result).
-  - Packet 8: "cos 60" = 00 06 63 6f 73 20 36 30.  Packet 12: "tan 45" = 00 06 74 61 6e 20
-    34 35.  Packet 14: result "1" = 00 01 31.
+
+PACKETS TO CLICK AND FIELDS TO EXPAND
+  - Packets 1-3: the handshake (SYN, SYN+ACK, ACK). Packet 1 Options: Maximum segment size 65495, Window scale 8.
+  - Packet 4: expand Frame (51 bytes), Null/Loopback (no Ethernet/MAC on loopback), Internet Protocol Version 4
+    (127.0.0.1 -> 127.0.0.1, TTL 128) and Transmission Control Protocol (Seq 1, ACK 1, Len 7, PSH,ACK).
+    Hex pane:  73 69 6e 20 33 30 0a  = "sin 30" followed by 0a (newline).
+  - Packet 6: 30 2e 35 30 30 30 30 30 0a = "0.500000" + newline, the server's answer (Len 9). Its ACK is 8 (= 1 + 7).
+  - Packets 8/10 and 12/14: "cos 60" -> "0.500000" and "tan 45" -> "1" (Len 2: the digit and the newline).
+  - Packet 16: "stop" + newline (Len 5). The server does not answer it; it closes instead.
   - Packets 18-21: FIN,ACK / ACK / FIN,ACK / ACK = the four-segment close.
-  (Compare with Experiment 11a: identical packet pattern; only the application data
-  is different: function + angle instead of two numbers and an operator.)
 
-Step 15. SEE THE TEXT OF THE WHOLE SESSION (Follow TCP Stream).
+Step 16. SEE THE TEXT OF THE WHOLE SESSION (Follow TCP Stream).
   WHERE: Wireshark
-  Right-click any packet with data (for example packet 4) > Follow > TCP Stream
-  (shortcut Ctrl+Alt+Shift+T). A window opens showing the conversation in two colours:
-      sin 30   0.500000   cos 60   0.500000   tan 45   1   stop
-  (A dot or odd character before each item is the 2-byte length from writeUTF.)
-  Close the window; clear the extra filter (tcp.stream eq 0) to see all packets again.
-  Optional: menu Statistics > Conversations > TCP tab shows the two ports, packets and bytes of the connection;
-  Statistics > Flow Graph shows the packets as arrows between the two addresses.
+  Right-click packet 4 (or any packet with data) > Follow > TCP Stream (shortcut Ctrl+Alt+Shift+T). A window shows
+  the conversation as text, one message per line, client and server in different colours:
+      sin 30 / 0.500000 / cos 60 / 0.500000 / tan 45 / 1 / stop
+  Click Close, then clear the filter Wireshark added (tcp.stream eq 0) if you want all packets back.
+  Optional: menu Statistics > Conversations > TCP tab; Statistics > Flow Graph shows the packets as arrows.
 
-Step 16. SAVE THE CAPTURE.
+Step 17. SAVE THE CAPTURE.
   WHERE: Wireshark
   Menu File > Save As (Ctrl+Shift+S). Choose this folder, File name:
 
@@ -333,26 +336,27 @@ Step 16. SAVE THE CAPTURE.
 
   Save as type: pcapng, click Save. (If Wireshark asks 'Save before closing?' when you quit, choose Save.)
 
-Step 17. OR OPEN THE READY-MADE CAPTURE (no need to run anything).
+Step 18. OR OPEN THE READY-MADE CAPTURE (no need to run anything).
   WHERE: Wireshark
   Menu File > Open (Ctrl+O), browse to this folder, choose  Experiment_11b_capture.pcapng  and click Open.
-  You should see: 21 packets. Type  tcp.port == 3333  in the green bar and press Enter; all 21 packets match.
+  You should see: 21 packets. Type  tcp.port == 3313  in the green bar and press Enter; all 21 packets match.
 
 PART B - TWO PCs (peer to peer over wired or wireless network). Do this to satisfy 'wired / wireless' and 'peer to peer'.
   Idea: PC-S (server) and PC-C (client) are two ordinary computers on the same network. Nothing else is needed: no
-  central server. Each PC runs the same two programs; PC-S starts ServerTCP, PC-C starts ClientTCP and connects to the
-  IP address of PC-S. WIRELESS = both on the same Wi-Fi (or one PC's mobile hotspot). WIRED = both plugged by Ethernet cable
-  into the same switch/router, or one cable directly between the two PCs.
+  central server. Each PC has the same two programs; PC-S starts ServerTCP, PC-C starts ClientTCP and connects to the
+  IP address of PC-S, which is given on the command line (no source file is edited). WIRELESS = both on the same Wi-Fi
+  (or one PC's mobile hotspot). WIRED = both plugged by Ethernet cable into the same switch/router, or one cable directly
+  between the two PCs.
 
-Step 18. CONNECT THE TWO PCs TO THE SAME NETWORK.
+Step 19. CONNECT THE TWO PCs TO THE SAME NETWORK.
   WHERE: both PCs
   Wireless: connect both PCs to the same Wi-Fi name (SSID). If the college Wi-Fi blocks PC-to-PC traffic ('client isolation'),
   turn on  Settings > Network & internet > Mobile hotspot  on PC-S (or on a phone) and join it from PC-C.
   Wired: plug both PCs into the same switch/router with Ethernet cables (or one cable between them).
-  Copy the folder Experiment_11b to both PCs (pen drive) so that each has the .java files. On each PC open the folder in VS Code
+  Copy the folder Experiment_11b to both PCs (pen drive) so that each has the .cpp files. On each PC open the folder in VS Code
   (File > Open Folder... > Experiment_11b) and open a terminal with Terminal > New Terminal, as in Section 2.
 
-Step 19. FIND THE IP ADDRESS OF THE SERVER PC (PC-S).
+Step 20. FIND THE IP ADDRESS OF THE SERVER PC (PC-S).
   WHERE: VS Code terminal on PC-S
   Type:
 
@@ -369,7 +373,7 @@ Step 19. FIND THE IP ADDRESS OF THE SERVER PC (PC-S).
   Write down the IPv4 Address (in this guide 192.168.1.23 = PC-S; the client PC-C is for example 192.168.1.45).
   Both PCs must start with the same first three numbers (same network).
 
-Step 20. CHECK THAT PC-C CAN REACH PC-S.
+Step 21. CHECK THAT PC-C CAN REACH PC-S.
   WHERE: VS Code terminal on PC-C
   Type (use YOUR server IP):
 
@@ -378,37 +382,24 @@ Step 20. CHECK THAT PC-C CAN REACH PC-S.
   You should see: Reply from 192.168.1.23: bytes=32 time=2ms TTL=128  (four replies). If you see 'Request timed out',
   the PCs are not on the same network or the PC-S firewall blocks ping: fix the network first (see Section 5).
 
-Step 21. PUT THE SERVER IP INTO THE CLIENT PROGRAM (PC-C only).
-  WHERE: PC-C: VS Code, with the folder Experiment_11b open (see Step 20)
-  The client has the server address written in the code. Open it in the VS Code editor: click ClientTCP.java in the
-  Explorer on the left. In the editor find this line (press Ctrl+F and search for  SERVER_IP ):
+Step 22. COMPILE ON BOTH PCs.
+  WHERE: VS Code terminal on PC-S and on PC-C, inside the folder
+  On PC-S type:
 
-    final String SERVER_IP = "localhost";
+    g++ ServerTCP.cpp -o ServerTCP.exe -lws2_32
 
-  and change the text between the quotes to the IP of PC-S, so it reads:
+  On PC-C type:
 
-    final String SERVER_IP = "192.168.1.23";
+    g++ ClientTCP.cpp -o ClientTCP.exe -lws2_32
 
-  Click on that line in the editor, change the text between the quotes, then save with Ctrl+S (the dot on the file
-  tab disappears). Then compile again on PC-C in its VS Code terminal:
-
-    javac *.java
-
-  You should see: nothing, the prompt returns.
-
-Step 22. COMPILE ON THE SERVER PC (PC-S).
-  WHERE: VS Code terminal on PC-S inside the folder
-  Type:
-
-    javac *.java
-
-  You should see: nothing, the prompt returns.
+  You should see: nothing, the prompt returns. (No source file has to be edited: the server IP is given when the client
+  is started, in the step 'START THE CLIENT ON PC-C'.)
 
 Step 23. START WIRESHARK ON PC-S (or on PC-C; one of them is enough).
   WHERE: Wireshark
   1. On the home screen click in the box 'Enter a capture filter ...' and type exactly (use YOUR server IP):
 
-    host 192.168.1.23 and tcp port 3333
+    host 192.168.1.23 and tcp port 3313
 
   2. Double-click the adapter that carries the traffic: the one named   Wi-Fi   for wireless or   Ethernet   for wired
      (the adapter with the moving sparkline graph next to it is the one in use). Do NOT use the loopback adapter now.
@@ -418,43 +409,38 @@ Step 24. START THE SERVER ON PC-S.
   WHERE: VS Code terminal on PC-S
   Type:
 
-    java ServerTCP
+    .\ServerTCP.exe
 
   Press Enter.
   A window 'Windows Security Alert - Windows Defender Firewall has blocked some features of this app' may pop up
-  for 'Java(TM) Platform SE binary'. Tick 'Private networks' (and also 'Public networks' if this is a college or
+  for 'ServerTCP.exe'. Tick 'Private networks' (and also 'Public networks' if this is a college or
   hotspot network that Windows calls Public), then click  Allow access.
-  (Without this the client later says 'Connection timed out'.)
-  You should see the same server banner as in Part A.
+  (Without this the client later says 'Could not connect to server'.)
+  You should see: the same banner as in Part A, then the server waits in accept().
 
-Step 25. START THE CLIENT ON PC-C AND TYPE THE SAME LINES AS IN PART A.
+Step 25. START THE CLIENT ON PC-C (give the server IP) AND TYPE THE SAME LINES AS IN PART A.
   WHERE: VS Code terminal on PC-C
-  Type:
+  Type (use YOUR server IP after the program name):
 
-    java ClientTCP
+    .\ClientTCP.exe 192.168.1.23
 
-  Press Enter. You should see the client banner with 'Connecting to server at 192.168.1.23:3333...' and 'Connected to server successfully!'; the server terminal shows 'Client connected from: /192.168.1.45'.
-  Now type, in this order (pressing Enter after each):
-
-    CLIENT PC terminal:  sin 30   (Enter)   -> Server Result: 0.500000
-    CLIENT PC terminal:  cos 60   (Enter)   -> Server Result: 0.500000
-    CLIENT PC terminal:  tan 45   (Enter)   -> Server Result: 1
-    CLIENT PC terminal:  stop   (Enter)
-
-  You should see the same answers as in Part A. PC-S (server terminal) now prints 'Client connected from: /192.168.1.45' (the client's own IP).
+  Press Enter. The banner now says
+  'Connecting to server at 192.168.1.23:3313...' and 'Connected to server successfully!'.
+  Now type, at the client prompt, in this order (Enter after each):  sin 30   cos 60   tan 45   stop
+  You should see the same results as in Part A (0.500000, 0.500000, 1).
 
 Step 26. STOP THE CAPTURE AND READ THE TWO-PC TRACE.
   WHERE: Wireshark on the capturing PC
   Click the red square (Stop). Type in the green bar, one after the other (press Enter each time):
 
-    ip.addr == 192.168.1.23 && tcp.port == 3333   -> the whole conversation (same packet pattern as Part A).
+    ip.addr == 192.168.1.23 && tcp.port == 3313   -> the whole conversation (same packet pattern as Part A).
     ip.src == 192.168.1.45                        -> only packets sent by the client PC.
     ip.dst == 192.168.1.45                        -> only packets sent to the client PC (from the server).
     tcp.flags.syn == 1                            -> the SYN and SYN,ACK of the handshake.
     tcp.flags.syn == 1 && tcp.flags.ack == 0      -> only the first SYN.
     tcp.flags.fin == 1                            -> the closing FIN,ACK packets.
     tcp.len > 0                                   -> only data packets.
-    frame contains "sin 30"                       -> the packet that carries this text.
+    frame contains "sin 30"                -> the packet that carries this text.
     tcp.stream eq 0                               -> the first TCP connection.
     eth.addr == aa:bb:cc:dd:ee:ff                 -> packets to/from one network card (type the real MAC of PC-S).
   Click packet 1 and expand the layers. What is DIFFERENT from the loopback run:
@@ -462,78 +448,44 @@ Step 26. STOP THE CAPTURE AND READ THE TWO-PC TRACE.
     - Source and Destination are the real addresses 192.168.1.45 -> 192.168.1.23 (not 127.0.0.1);
     - Time to Live is 128 for Windows PCs (it would be 64 for Linux/Android, 255 for many routers);
     - the Maximum segment size in the SYN is about 1460 (Ethernet MTU 1500 - 40) instead of 65495;
-    - the packets are small: the 2-byte length + text are the same, the TCP flags and Seq/ACK pattern are the same.
+    - the TCP flags, the Seq/ACK pattern and the data bytes are the same as in Part A.
   Follow > TCP Stream (right-click a data packet) shows the same plain text, readable by anybody on the network.
   Save: File > Save As > Experiment_11b_two_pc.pcapng.
 
 Step 27. (OPTIONAL) WHY FIDDLER IS NOT USED.
   WHERE: just read
-  Fiddler works as an HTTP/HTTPS proxy. Our programs speak raw TCP on port 3333 (not HTTP), so Fiddler would show nothing.
+  Fiddler works as an HTTP/HTTPS proxy. Our programs speak raw TCP on port 3313 (not HTTP), so Fiddler would show nothing.
   The requirement says 'Wireshark/Fiddler' = either tool; Wireshark is the right one for raw TCP.
 
 Step 28. CLEAN UP.
   WHERE: VS Code terminal in the folder (both PCs)
-  Press Ctrl+C in any program that is still running. Put the client line back to the loopback address (in the VS Code editor again,
-  restore the original text:   final String SERVER_IP = "localhost"; ) if you want to run Part A again, then:
+  Press Ctrl+C in any program that is still running, then delete the compiled files:
 
-    del *.class
+    del *.exe
 
-  (This deletes the compiled .class files.)
   If you added a firewall rule by hand (Section 5), remove it with:
 
-    netsh advfirewall firewall delete rule name="TCP3333"
+    netsh advfirewall firewall delete rule name="TCP3313"
 
 4. EXPECTED RESULT AND CHECKLIST
 -------------------------------------------------------------------------------------
 
 TICK THESE (show them to the examiner):
-  [ ] Client terminal: Server Result: 0.500000 (sin 30), 0.500000 (cos 60), 1 (tan 45).
-  [ ] Server terminal: Received request from client: ... / Sending result to client: ... for each one, then the 'stop' lines.
-  [ ] Optional extras work: cos 45 -> 0.707107, tan 60 -> 1.732051, sin 1.57 rad -> 1.000000, tan 90 -> Undefined ...
-  [ ] Wireshark (loopback): tcp.port == 3333 shows 21 packets; tcp.len > 0 shows 7 (3 requests, 3 results, 1 stop).
-  [ ] tcp.flags.syn == 1 shows 2, tcp.flags.fin == 1 shows 2; packet 4 Len 8 (00 06 + 'sin 30'), packet 6 Len 10 ('0.500000').
-  [ ] Follow > TCP Stream shows: sin 30, 0.500000, cos 60, 0.500000, tan 45, 1, stop.
-  [ ] Two-PC run: same results, server prints Client connected from: /<client IP>, Wireshark on Wi-Fi/Ethernet shows real IPs and MAC addresses.
-
-FINAL OUTPUT (real output, verified by running it):
-
-  CLIENT terminal:
-    Enter Trig Request (e.g. 'sin 30'): sin 30
-    Server Result: 0.500000
-
-    Enter Trig Request (e.g. 'sin 30'): cos 60
-    Server Result: 0.500000
-
-    Enter Trig Request (e.g. 'sin 30'): tan 45
-    Server Result: 1
-
-    Enter Trig Request (e.g. 'sin 30'): stop
-
-    Exiting trigonometric calculator client...
-    Connection closed.
-
-  SERVER terminal:
-    Received request from client: sin 30
-    Sending result to client: 0.500000
-
-    Received request from client: cos 60
-    Sending result to client: 0.500000
-
-    Received request from client: tan 45
-    Sending result to client: 1
-
-    Client requested termination ('stop'). Closing connection...
-    Server shut down successfully.
+  [ ] Client terminal: Server Result: 0.500000 / Server Result: 0.500000 / Server Result: 1, then 'Exiting trigonometric calculator client...' and 'Connection closed.'
+  [ ] Server terminal: Received request from client: sin 30 / Sending result to client: 0.500000 (and the same for cos 60 and tan 45), then 'Server shut down successfully.'
+  [ ] Optional: tan 90 gives Undefined, sin 1.57 rad gives 1.000000.
+  [ ] Wireshark (loopback): tcp.port == 3313 shows 21 packets; tcp.len > 0 shows 7 (3 requests, 3 results, 1 stop); tcp.flags.syn == 1 shows 2; tcp.flags.fin == 1 shows 2.
+  [ ] Packet 4 has Len 7 ("sin 30" + newline), the answer in packet 6 has Len 9 ("0.500000" + newline), packet 14 has Len 2 ("1" + newline).
+  [ ] Follow > TCP Stream shows sin 30, 0.500000, cos 60, 0.500000, tan 45, 1, stop in plain text.
+  [ ] Two-PC run: same results; Wireshark on Wi-Fi/Ethernet shows Ethernet II with two real MAC and IP addresses (not 127.0.0.1).
 
 WHAT TO WRITE / SAY IN THE EXAM (observations):
-  1. The calculation (sine, cosine, tangent) is done on the SERVER; only the request text
-     and the answer text travel over TCP.
-  2. Each request is followed by exactly one reply: request/response pattern.
-  3. One TCP connection (one handshake 1-3, one close 18-21) serves all three requests.
-  4. Data packets have the PSH flag because the program flushes after every message.
-  5. Text is readable with Follow > TCP Stream because there is no encryption.
-  - Wired and wireless: the same program and the same TCP packets work on Wi-Fi (wireless) and on Ethernet (wired);
-    only the link layer below IP changes (both show Ethernet II in Wireshark, the radio details are hidden by the Wi-Fi card).
+  1. The client has no maths: it sends the request as text, the SERVER calculates (sin/cos/tan from <cmath>) and returns the result.
+  2. One TCP connection carries all requests: handshake (1-3), 7 data messages with their ACKs, close (18-21).
+  3. Sequence/ACK numbers count bytes: after "sin 30" + newline (7 bytes) the server's ACK number is 1 + 7 = 8.
+  4. Server port 3313 (fixed), client port 60987 (ephemeral, chosen by the OS).
+  5. All data is plain text (readable with Follow > TCP Stream): no encryption.
+  - Wired and wireless: the same program and the same TCP packets work on Wi-Fi and on Ethernet; only the link layer below IP changes.
   - Peer to peer: two PCs talk directly; one listens (server), the other connects (client).
 
 5. COMMON ERRORS AND FIXES
@@ -541,65 +493,63 @@ WHAT TO WRITE / SAY IN THE EXAM (observations):
 
 (symptom, then the cause and the exact fix)
 
- 'javac' is not recognized ...
-     JDK not installed or not in PATH. Install a JDK, close and reopen VS Code, javac -version.
+ 'g++' is not recognized as the name of a cmdlet ...
+     The compiler is not installed or not in PATH. Install MinGW (or MSYS2 mingw32/mingw64), add its bin folder to the
+     PATH, close VS Code completely, open it again and test with  g++ --version.
 
- Error: Could not find or load main class ServerTCP
-     Wrong folder or not compiled. Check with  dir  for ServerTCP.class, or run javac *.java.
+ undefined reference to `WSAStartup@8'   (or  `socket@12', `connect@12', `bind@12' ...)
+     The Winsock library was not linked. Add  -lws2_32  at the END of the compile line:
+    g++ ServerTCP.cpp -o ServerTCP.exe -lws2_32
 
- Could not connect to server. Make sure ServerTCP is running on port 3333.
-     The server is not running. Start  java ServerTCP  FIRST, then the client.
+ The term '.\ServerTCP.exe' is not recognized  /  ServerTCP.exe : The term 'ServerTCP.exe' is not recognized
+     You have not compiled yet, or you are in the wrong folder, or you forgot the  .\  in front of the name.
+     Run  dir  and check that ServerTCP.exe exists; if not compile again (Steps in Section 3). Type  .\ServerTCP.exe .
 
- Server Error: Address already in use: bind
-     Port 3333 is busy: an old server (maybe from another experiment) is still running.
-     Close it (Ctrl+C) or find it:   netstat -ano | findstr :3333
-     and stop it:   taskkill /PID <number> /F
+ cannot open output file ServerTCP.exe: Permission denied   (when compiling)
+     An old copy of the program is still running and locks the .exe. Press Ctrl+C in the terminal where it runs (or close
+     that terminal), then compile again.
 
- Server Result: Error: Invalid format. Use: <function> <angle> [deg/rad] ...
-     You typed only one word (e.g. sin) or no angle. Type e.g.  sin 30.
+ Bind error: port 3313 is already in use (close the old server).
+     (shown in the SERVER terminal.) An old server is still running on this port. Close its terminal or press Ctrl+C in it.
+     To find the program using the port:   netstat -ano | findstr :3313
+     then end it with   taskkill /PID <number> /F   (use the PID number from the last column).
 
- Server Result: Error: Unknown trigonometric function '...'
-     Only sin, cos, tan, cot, sec, cosec (csc) are known. Check spelling.
+ Could not connect to server. Make sure ServerTCP is running on port 3313.
+     (shown in the CLIENT terminal.) The server is not running yet (or it is on another PC/port). Start  .\ServerTCP.exe
+     first in the other terminal, then start the client again.
 
- Server Result: Error: Invalid angle value in '...'
-     The angle is not a number (e.g.  sin abc ).
+ Connection lost.  /  Server Error: connection to the client was lost.  /  Client Error: connection to the server was lost.
+     The other side was closed (Ctrl+C or crashed) while this side was waiting. Restart both programs, server first.
 
- Server Result: Undefined (tan 90.0 ... tends to infinity)
-     Normal: tan 90 and tan 270 (and sec 90, cot 0/180, cosec 0/180) are undefined.
-
- Result looks "wrong", e.g. sin 30 is 0.5 but you expected something else
-     Remember the angle is in DEGREES. For radians type the word rad:  sin 1.57 rad.
-
- Client Error: Connection reset / EOFException
-     The server stopped. Restart both, server first. (The server handles ONE client and
-     exits after "stop".)
+ Server Result: Error: Invalid format ... / Unknown trigonometric function ... / Invalid angle value ...
+     Type  function  space  angle  (sin 30, cos 60, tan 45, cot 45, sec 60, cosec 30), optionally followed by  rad  for radians.
 
  Wireshark shows no packets
-     Use "Adapter for loopback traffic capture" and start capturing BEFORE the programs.
-     Filter spelling:  tcp.port == 3333 (two equals signs).
+     You chose Wi-Fi/Ethernet. Pick "Adapter for loopback traffic capture". Start the capture BEFORE running the programs.
+     Check the display filter spelling: tcp.port == 3313 (two equals signs). If the loopback adapter is missing, Wireshark
+     was installed without Npcap loopback support; reinstall Npcap.
 
- Two-PC run: Connect timed out / Connection timed out: connect
-     The server PC firewall blocks port 3333, or the IP in ClientTCP is wrong, or the PCs are on different networks.
-     Fix 1: on PC-S click 'Allow access' in the Java firewall pop-up (Step 24). Fix 2: open PowerShell as Administrator on PC-S and type:
-    netsh advfirewall firewall add rule name="TCP3333" dir=in action=allow protocol=TCP localport=3333
+ Wireshark shows packets but no readable text
+     Right-click a data packet > Follow > TCP Stream.
+
+ Two-PC run: Could not connect to server (it takes about 20 seconds, then fails)
+     The server PC firewall blocks port 3313, or the IP given to the client is wrong, or the PCs are on different networks.
+     Fix 1: on PC-S click 'Allow access' in the ServerTCP.exe firewall pop-up. Fix 2: open PowerShell as Administrator on PC-S and type:
+    netsh advfirewall firewall add rule name="TCP3313" dir=in action=allow protocol=TCP localport=3313
      Fix 3: check with  ping <server IP>  from PC-C; use the mobile hotspot if the Wi-Fi isolates clients.
 
- Two-PC run: Connection refused: connect
-     The IP is right but the server is not running (or it is a different port). Start  java ServerTCP  on PC-S first.
-
- Two-PC run: client still connects to 127.0.0.1 / localhost after I edited the IP
-     You did not recompile or you edited the wrong file. Save ClientTCP.java, run  javac *.java  again on PC-C, then
-     java ClientTCP.  (Compile on the client PC; the .class from the other PC still has the old address.)
+ Two-PC run: the client still connects to 127.0.0.1 although the server is on another PC
+     You started it without the IP. Type the address after the program name:  .\ClientTCP.exe 192.168.1.23
+     (no source edit and no recompile is needed).
 
  Wireshark shows no packets of the two-PC run
      You captured on the loopback adapter or on the wrong adapter. Use Wi-Fi (or Ethernet) and the filter
-     host 192.168.1.23 and tcp port 3333 (your server IP). If client and server are the SAME PC, traffic to its own
+     host 192.168.1.23 and tcp port 3313 (your server IP). If client and server are the SAME PC, traffic to its own
      Wi-Fi IP still goes through loopback: capture on the loopback adapter then.
 
  ping 192.168.1.23 says Request timed out
      Different networks, Wi-Fi client isolation, or the firewall blocks ping. Use the same hotspot/switch. (TCP can still
      work if only ping is blocked: just try the program.)
-
 
 6. UNDERSTAND THE ASSIGNMENT (HOW WE IMPLEMENTED IT AND THE CONCEPTS)
 -------------------------------------------------------------------------------------
@@ -612,17 +562,22 @@ WHAT TO WRITE / SAY IN THE EXAM (observations):
   answer back. Part a (Experiment 11a) did arithmetic (+ - * / % ^); this part b does
   TRIGONOMETRY: sin, cos, tan, cot, sec, cosec.
 
-6.2 Sockets and TCP in simple words
-  - The server is like a shop with a phone. The IP address (127.0.0.1 = this computer) is
-    the building; the PORT (3333) is the extension.
-  - ServerSocket = the phone, switched on, waiting. accept() = answer the phone; it BLOCKS
-    (waits) until a client calls and returns a Socket = the live call.
-  - new Socket("localhost", 3333) = the client dials. The TCP three-way handshake happens
-    here (SYN, SYN+ACK, ACK). "localhost" is just another name for 127.0.0.1.
-  - A socket has an input stream (arriving bytes) and an output stream (bytes we send).
-    DataInputStream.readUTF() and DataOutputStream.writeUTF() send/receive whole Strings.
-  - TCP = reliable, ordered, connection oriented (a phone call). UDP = no connection, no
-    guarantee (posting letters).
+6.2 Sockets - the telephone analogy
+  - A socket is one end of a two-way communication line between two programs.
+  - The server is like a shop with a telephone number: the IP address (127.0.0.1 = "this
+    very computer") says which computer, the PORT number (3313) says which program on
+    that computer (like a phone extension).
+  - socket() creates the socket = buying a phone. bind() attaches it to a port = giving it a number.
+    listen() = switching the phone on so that it can receive calls.
+  - accept() = "pick up the phone when it rings". It BLOCKS (the program freezes on that
+    line) until a client calls. When it returns you get a NEW socket = the live call; the first
+    socket keeps listening.
+  - connect(socket, server address) in the client = dial the number. This is where the TCP
+    three-way handshake happens.
+  - send() and recv() write and read bytes on the connected socket. closesocket() hangs up (TCP FIN).
+  - TCP vs UDP: TCP first builds a connection, guarantees data arrives complete and in
+    order (like a phone call). UDP just sends separate packets with no guarantee (like
+    posting letters).
 
 6.3 Client-server and peer-to-peer
   - CLIENT-SERVER: one program (the server) waits and offers a service; another (the client) starts the conversation.
@@ -634,24 +589,31 @@ WHAT TO WRITE / SAY IN THE EXAM (observations):
 
         PC-C (client)  192.168.1.45                    PC-S (server)  192.168.1.23
         +---------------------+    Wi-Fi / cable    +---------------------+
-        | ClientTCP           | === TCP port 3333 ==> | ServerTCP           |
-        | port 51234 (random) | <=== answers ======== | port 3333 (fixed)   |
+        | ClientTCP.exe       | === TCP port 3313 ==> | ServerTCP.exe       |
+        | port 51234 (random) | <=== answers ======== | port 3313 (fixed)   |
         +---------------------+                       +---------------------+
 
-6.4 The Berkeley socket primitives and the Java classes
-  Berkeley sockets (BSD Unix, 1983) are the standard network programming interface. The C calls and what Java uses:
+6.4 The Berkeley socket primitives (C++ / Winsock)
+  Berkeley sockets (BSD Unix, 1983) are the standard network programming interface. Windows offers the same calls
+  through Winsock (header <winsock2.h>, library ws2_32). The calls used in our programs:
 
-     C primitive          What it does                         Java in our program
-     ----------------     ---------------------------------    ----------------------------------
-     socket()             create a socket                      new ServerSocket(...) / new Socket(...)
-     bind()               attach it to a port                  done by new ServerSocket(3333)
-     listen()             start waiting for calls              done by new ServerSocket(3333)
-     accept()             take one incoming connection         ss.accept()  (returns a Socket)
-     connect()            dial the server (handshake)          new Socket(ip, 3333)
-     send() / recv()      write / read bytes                   dout.writeUTF / din.readUTF (streams)
-     close()              end the connection (FIN)             s.close()
+     Call                 What it does                                   Used by
+     ----------------     -------------------------------------------    ------------------
+     WSAStartup()         start the Winsock library (Windows only)       server and client
+     socket()             create a socket (AF_INET, SOCK_STREAM = TCP)   server and client
+     bind()               attach it to a port (and local address)        server
+     listen()             start waiting for calls                        server
+     accept()             take one incoming connection (new socket)      server
+     connect()            dial the server (TCP handshake)                client
+     send() / recv()      write / read bytes on a connected socket       both
+     closesocket()        end the connection (FIN)                       both
+     WSACleanup()         stop the Winsock library                       both
 
-  Server order: socket-bind-listen-accept-(recv/send)-close.   Client order: socket-connect-(send/recv)-close.
+  Server order: socket-bind-listen-accept-(recv/send)-closesocket.   Client order: socket-connect-(send/recv)-closesocket.
+  (For UDP, Experiment 13, the connected calls are replaced by sendto() and recvfrom(): no listen/accept/connect.)
+  Helpers: htons() turns the port into network byte order (big-endian), inet_addr() turns "127.0.0.1" into the 4-byte
+  number, INADDR_ANY (0.0.0.0) means "listen on every network card of this PC", setsockopt(SO_REUSEADDR) lets the
+  server start again at once on the same port.
 
 6.5 The TCP handshake and the close, drawn
      CLIENT                                SERVER
@@ -667,26 +629,23 @@ WHAT TO WRITE / SAY IN THE EXAM (observations):
 
   Sequence number = number of the first byte of this segment; ACK number = the next byte the receiver expects.
   Both count BYTES, not packets. Wireshark shows them 'relative' (starting at 0 or 1).
-  Worked example from this experiment: "sin 30" = 6 characters + 2 length bytes = 8 bytes, so the ACK is 1 + 8 = 9; the answer "0.500000" = 8 + 2 = 10 bytes, so the client ACK is 1 + 10 = 11.
 
-6.6 TCP is a byte stream: why writeUTF puts a 2-byte length in front
-  TCP has no idea where one message ends and the next begins; it only delivers bytes in order. So the programs
-  agree on a framing: writeUTF sends a 2-byte length and then the text, readUTF reads the 2 bytes first and then exactly
-  that many characters.   Example for "Hello Server":
+6.6 TCP is a byte stream: why every message ends with a newline
+  TCP has no idea where one message ends and the next begins; it only delivers bytes in order (two send() calls may even
+  arrive as one recv(), or one send() as several). So the programs agree on a framing. Our C++ programs use the simplest framing there is: ONE LINE OF TEXT ENDED BY A NEWLINE ('\n',
+  hex 0a). The receiver reads one byte at a time with recv() until it sees the 0a. Example: the request "sin 30" travels as 73 69 6e 20 33 30 | 0a = 7 bytes (Len=7 in Wireshark).
 
-       00 0c | 48 65 6c 6c 6f 20 53 65 72 76 65 72
-       length 12  H  e  l  l  o     S  e  r  v  e  r        = 2 + 12 = 14 bytes (Len=14 in Wireshark)
-
-  (In 10b the file size is sent as 8 bytes with writeLong for the same reason; in the calculators every request and
-  every answer is one writeUTF message.)
 
 6.7 Worked examples
   Degrees to radians: radians = degrees x pi / 180.   30 degrees = 30 x 3.14159 / 180 = 0.5236 rad, and sin(0.5236) = 0.5.
   cos 60 = 0.5;  tan 45 = 1 (whole number, printed as 1);  cos 45 = 0.707107;  tan 60 = 1.732051 (= square root of 3).
   Reciprocals: sec 60 = 1 / cos 60 = 1 / 0.5 = 2;  cosec 30 = 1 / sin 30 = 2;  cot 45 = 1 / tan 45 = 1.
+  (sec 60 prints 2.000000 and cosec 30 prints 2: the computer's cos 60 is 0.5000000000000001, a tiny bit more than 0.5,
+  so 1 / cos 60 is not exactly 2; its sin 30 is 0.49999999999999994 and 1 / sin 30 rounds to exactly 2. Both answers are
+  correct to 6 decimals.)
   Undefined: tan 90 = sin 90 / cos 90 = 1 / 0 (cos 90 = 0), so the server answers Undefined instead of calculating.
   Radians: sin 1.57 rad = 0.9999997 (1.57 is only approximately pi / 2), which the %.6f format prints as 1.000000; cos 3.14 rad = -0.9999987, printed as -0.999999.
-  Message sizes: "sin 30" 8 bytes (6 + 2), "0.500000" 10 bytes (8 + 2), "1" 3 bytes (1 + 2).
+  Message sizes: "sin 30" 7 bytes (6 + newline), "0.500000" 9 bytes (8 + 1), "1" 2 bytes (1 + 1).
 
 6.8 Loopback, wired and wireless links, and the tools Wireshark and Fiddler
   - LOOPBACK 127.0.0.1 ('localhost'): a virtual network inside the PC. Packets never reach the cable or the radio.
@@ -697,291 +656,322 @@ WHAT TO WRITE / SAY IN THE EXAM (observations):
   - IP address = which computer (network layer). MAC address = which network card on this link (link layer).
     Port = which program (transport layer). A TCP connection is identified by (client IP, client port, server IP, server port).
   - Wireshark: a packet analyzer; it records every frame passing a network card and decodes each protocol layer.
-    Capture filter (typed BEFORE capturing, e.g.  tcp port 3333 ) decides what is stored. Display filter (typed in the green
-    bar AFTER capturing, e.g.  tcp.port == 3333 ) only hides packets that are already stored. The two use different syntax.
+    Capture filter (typed BEFORE capturing, e.g.  tcp port 3313 ) decides what is stored. Display filter (typed in the green
+    bar AFTER capturing, e.g.  tcp.port == 3313 ) only hides packets that are already stored. The two use different syntax.
   - Fiddler: a web debugging proxy for HTTP/HTTPS only. Raw TCP programs like ours do not use it, so Wireshark is used.
 
 (b) HOW WE IMPLEMENTED IT (the protocol, the code block by block, what we did)
 
-6.9 The protocol
-    client sends a text line:  "sin 30"
-    server replies with a text line:  "0.500000"   (or an error / "Undefined ..." text)
-    ... repeated on the same connection ...
-    client sends "stop" -> the server ends and closes (it sends no reply).
-  Each line is sent with writeUTF: 2 length bytes + the text bytes ("sin 30" = 2 + 6 = 8).
+6.9 The protocol (how both programs agree to talk)
+    client sends one text line:   "sin 30"        (function, space, angle, optional 'rad')
+    server sends one text line:   "0.500000"      (or an error / Undefined message)
+    ... repeat as many times as you like on the same connection ...
+    client sends "stop"  -> server ends the loop, closes everything (no reply).
+  Every message is a line of text ended by a newline (0a), so "sin 30" = 7 bytes on the wire.
 
-6.10 ServerTCP.java block by block
-  final int PORT = 3333;                       the port.
-  ServerSocket ss = new ServerSocket(PORT);    open the port and listen; print the banner.
-  Socket s = ss.accept();                      wait for ONE client (blocks); prints
-                                               "Client connected from: /127.0.0.1".
-  DataInputStream din / DataOutputStream dout  din = requests from the client,
-                                               dout = results to the client.
+6.10 ServerTCP.cpp block by block
+  WHAT EVERY SERVER DOES FIRST (the same block in all four TCP servers), line by line:
+  WSADATA wsa; WSAStartup(MAKEWORD(2,2), &wsa);
+        Starts Winsock version 2.2. Every Windows socket program must do this once before any other socket call.
+  SOCKET listenSock = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+        Creates the socket. AF_INET = IPv4 addresses, SOCK_STREAM = a TCP byte stream (SOCK_DGRAM would be UDP).
+        listenSock is only used to WAIT for clients; it never carries data.
+  setsockopt(listenSock, SOL_SOCKET, SO_REUSEADDR, ...);
+        Lets the server start again immediately on the same port after it was closed (otherwise Windows may say
+        "port in use" for a short time).
+  sockaddr_in addr; addr.sin_family = AF_INET; addr.sin_addr.s_addr = htonl(INADDR_ANY); addr.sin_port = htons(PORT);
+        Fills in the address structure: IPv4, accept calls on ALL network cards of this PC (INADDR_ANY = 0.0.0.0, so a call
+        over Wi-Fi, Ethernet or loopback is accepted), port 3313. htons/htonl convert numbers to network byte order.
+  bind(listenSock, (sockaddr*)&addr, sizeof(addr));
+        Attaches the socket to port 3313. Fails ("Bind error ...") if another program already uses the port.
+  listen(listenSock, 5);
+        Switches the socket to listening mode; up to 5 waiting clients may queue.
+  SOCKET client = accept(listenSock, ...);
+        BLOCKS until a client connects (this is where the TCP handshake completes). It returns a NEW socket, client,
+        which is the live connection to that one client.
+  recvLine(client, text) / sendLine(client, text)
+        Our two helper functions: recvLine calls recv() for ONE byte at a time until it reads the newline; sendLine adds
+        the newline and calls send() in a loop, because send() may accept fewer bytes than offered.
+  closesocket(client); closesocket(listenSock); WSACleanup();
+        Closing the connection sends the TCP FIN; WSACleanup() shuts Winsock down. Then the program ends cleanly.
+
+  THE CALCULATOR LOGIC OF ServerTCP.cpp (everything after accept()):
+  while (true) {                               serve requests one after another:
+     recvLine(client, input)                   blocks until the next request arrives.
+     if (toLower(trim(input)) == "stop") break;        "stop" -> leave the loop.
+     string response = calculateTrig(trim(input));     do the maths.
+     sendLine(client, response);                       send the answer (text + newline).
+  }
+  closesocket(client); closesocket(listenSock); WSACleanup();      close everything (TCP FIN sent).
+
+  calculateTrig(const string &input)  - the calculator:
+     cleaned = the text with '(' replaced by a space and ')' removed, so  sin(30)  becomes  sin 30.
+     The words of cleaned are split with istringstream:  parts[0] = function, parts[1] = angle, parts[2] = optional rad.
+     Fewer than 2 words -> "Error: Invalid format ...".
+     func = parts[0] in lower case; angle = parseNumber(parts[1]) (not a number -> "Error: Invalid angle value in ...").
+     isRadians = third word is "rad".   rad = isRadians ? angle : angle x 0.017453292519943295 (= pi / 180):
+        sin(), cos(), tan() in <cmath> need radians, so degrees are converted first.
+     deg / normalizedDeg = the angle in degrees reduced to 0..360 with fmod; used to detect undefined cases such as tan 90.
+        at90or270 and at0or180 are true when normalizedDeg is within 0.000001 of those angles.
+     if / else if chain:  sin -> sin(rad);  cos -> cos(rad);
+        tan -> undefined at 90 and 270 degrees, else tan(rad);   cot = 1 / tan(rad), undefined at 0, 180, 360;
+        sec = 1 / cos(rad), undefined at 90 and 270;   cosec or csc = 1 / sin(rad), undefined at 0, 180, 360;
+        any other word -> "Error: Unknown trigonometric function ...".
+     Cleaning: a result within 1e-12 of 0, 1 or -1 is set to exactly 0, 1 or -1 (sin 180 would otherwise print 1.22e-16).
+     Formatting: a whole number is printed without decimals (1), everything else with 6 decimals using sprintf("%.6f").
+
+6.11 ClientTCP.cpp block by block
+  WHAT EVERY CLIENT DOES FIRST (the same block in all four TCP clients), line by line:
+  string serverIp = (argc > 1) ? argv[1] : "127.0.0.1";
+        main(int argc, char *argv[]) receives the words typed after the program name. If you typed an address
+        (.\ClientTCP.exe 192.168.1.23) it is used, otherwise 127.0.0.1 (this PC). That is why no source edit is needed.
+  WSAStartup(...);  SOCKET s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+        Same two calls as in the server: start Winsock and create a TCP socket.
+  sockaddr_in server; server.sin_family = AF_INET; server.sin_port = htons(PORT); server.sin_addr.s_addr = inet_addr(serverIp);
+        The address of the SERVER we want to reach: IPv4, port 3313, and the IP converted from text to a 32-bit number.
+        If inet_addr cannot read it (for example a computer name) gethostbyname() looks the name up.
+  connect(s, (sockaddr*)&server, sizeof(server));
+        Dials the server: this performs the TCP three-way handshake (SYN, SYN+ACK, ACK = packets 1-3 in Wireshark).
+        It returns SOCKET_ERROR if nobody listens: the client then prints "Could not connect to server ..." and ends.
+  send() / recv() through sendLine() / recvLine(), then closesocket(s); WSACleanup();
+        Exactly the same helper functions as in the server. The client sends first, then waits for the answer.
+
+  THE CLIENT LOOP OF ClientTCP.cpp (everything after connect()):
   while (true) {
-     String input = din.readUTF();             wait for the next request.
-     if "stop" -> break.                       (equalsIgnoreCase, so STOP also works.)
-     String response = calculateTrig(input.trim());    do the maths.
-     dout.writeUTF(response); dout.flush();            send the answer immediately.
+     cout << "Enter Trig Request (e.g. 'sin 30'): "; getline(cin, str);      read what you type (end of input counts as stop).
+     str = trim(str); empty line -> continue (ask again).
+     sendLine(s, str);                                      send the request.
+     if str is "stop": print "Exiting trigonometric calculator client...", wait with recv() until the server closes, break.
+     recvLine(s, str2);                                     wait for the result (blocks).
+     cout << "Server Result: " << str2;                     show it.
   }
-  din.close(); dout.close(); s.close(); ss.close();     close everything (TCP FIN).
-  catch (Exception e) -> prints "Server Error: ...".
+  closesocket(s); WSACleanup(); print "Connection closed.".
 
-  calculateTrig(String input) - the trig calculator:
-     cleaned = input with "(" replaced by a space and ")" removed, so "sin(30)" becomes
-               "sin 30". parts = cleaned.split("\\s+") = the words. Fewer than 2 words
-               -> "Error: Invalid format ...".
-     func  = parts[0] in lower case (sin, cos, tan, cot, sec, cosec/csc).
-     angle = Double.parseDouble(parts[1]).
-     isRadians = true only if there is a third word equal to "rad".
-     rad = isRadians ? angle : Math.toRadians(angle)
-           (Java's Math.sin/cos/tan need RADIANS, so degrees are converted:
-            radians = degrees x pi / 180.)
-     deg = the angle in degrees; normalizedDeg = ((deg % 360) + 360) % 360 reduces it to
-           0..360 so that "undefined" angles (like 450 = 90) are detected.
-     switch (func):
-        "sin"  -> Math.sin(rad)        "cos" -> Math.cos(rad)
-        "tan"  -> undefined at 90 and 270 degrees, else Math.tan(rad)
-        "cot"  -> 1 / tan, undefined at 0, 180, 360
-        "sec"  -> 1 / cos, undefined at 90 and 270
-        "cosec" / "csc" -> 1 / sin, undefined at 0, 180, 360
-        default -> "Error: Unknown trigonometric function ..."
-     Clean-up: tiny results (below 1e-12) become exactly 0, results within 1e-12 of 1 or
-        -1 become exactly 1 or -1 (removes floating-point noise such as 1.2e-16 for sin 180).
-     Formatting: whole numbers print without decimals (1, 0), others as String.format
-        ("%.6f") = six decimals (0.500000).
-     NumberFormatException (angle not a number) -> "Error: Invalid angle value in ...".
-
-  ClientTCP.java block by block
-  SERVER_IP = "localhost"; PORT = 3333         where to connect.
-  Socket s = new Socket(SERVER_IP, PORT);      connect (handshake). A ConnectException is
-                                               caught and prints "Could not connect ...".
-  din / dout / br                              read from server / write to server / read
-                                               the keyboard.
-  str = your request, str2 = the server's result.
-  while (!str.equalsIgnoreCase("stop")) {
-     print "Enter Trig Request (e.g. 'sin 30'): "; str = br.readLine();
-     empty line -> continue.
-     dout.writeUTF(str.trim()); dout.flush();          send the request.
-     if "stop": print "Exiting trigonometric calculator client..." and break.
-     str2 = din.readUTF();                             wait for the result (blocks).
-     print "Server Result: " + str2;
-  }
-  dout.close(); din.close(); s.close(); print "Connection closed.".
-
-6.11 What we did
-  Compiled the TCP trigonometric server and client with javac, started the server first
-  and the client second on port 3333, sent sin 30, cos 60, tan 45 and stop, and captured
-  the traffic on the loopback adapter to show the handshake, the request/response
-  segments and the close.
-
-6.12 How the two-PC version differs in the code
-  The only change is the address of the server in ClientTCP.java (Step 21): final String SERVER_IP = "localhost"; becomes final String SERVER_IP = "192.168.1.23";. The ServerTCP code is
-  untouched: ServerSocket(3333) listens on ALL network cards of the PC (0.0.0.0), so it accepts a call that arrives on
-  Wi-Fi, Ethernet or loopback alike. Port 3333 and all the reading/writing code stay the same.
-
+6.12 What we did
+  We built (and compiled with g++) a TCP trigonometric calculator server and client, ran the server
+  first and then the client on 127.0.0.1:3313, sent sin 30, cos 60, tan 45 and stop, and captured the
+  traffic on the loopback adapter to show the handshake, the request/response data and the connection close.
+6.13 How the two-PC version differs in the code
+  Nothing differs. The client takes the server address from the command line: .\ClientTCP.exe 192.168.1.23 (without
+  argument it uses 127.0.0.1). ServerTCP is untouched: bind() to INADDR_ANY listens on ALL network cards of the PC (0.0.0.0),
+  so it accepts a call that arrives on Wi-Fi, Ethernet or loopback alike. Port 3313 and all the reading/writing code stay the same.
 (c) WHAT THE OUTPUT AND THE WIRESHARK PACKETS PROVE, FIELD BY FIELD
 
-6.13 What the output means
-  sin 30 = 0.5, cos 60 = 0.5 (shown as 0.500000 because of six-decimal formatting) and
-  tan 45 = 1 (a whole number, so no decimals). The server terminal logs "Received request"
-  and "Sending result" for each exchange.
-
-6.14 What the Wireshark packets mean
-  - 1-3 handshake; 4/6, 8/10, 12/14 = three request/response pairs; 16 = "stop";
-    18-21 = close.
-  - Len = 2 + text length (writeUTF length prefix): "sin 30" 8, "0.500000" 10, "1" 3.
-  - Len=0 packets are plain acknowledgements; Seq/ACK numbers count bytes.
-
-6.15 The fields of one packet and what they prove
-  Source Port / Destination Port ... client = random (ephemeral) number, server = 3333: shows which program talks to which.
+6.14 What the output means
+  "Server Result: 0.500000" = the answer that the server computed with sin() and sent back over TCP.
+  The server lines "Received request from client: ..." / "Sending result to client: ..." show the same exchange from the other side.
+6.15 What the Wireshark packets mean
+  Handshake (1-3), then request/answer pairs (4+6, 8+10, 12+14), each data packet followed by a Len=0 ACK, then stop (16) and the
+  four-segment close (18-21). Each PSH,ACK packet with data = one message sent with send().
+6.16 The fields of one packet and what they prove
+  Source Port / Destination Port ... client = random (ephemeral) number, server = 3313: shows which program talks to which.
   Sequence Number / Acknowledgment ... byte counters; ACK = previous Seq + Len: proves the data arrived (reliability).
   Flags SYN / SYN,ACK / ACK .......... the three-way handshake: a connection exists BEFORE any data (connection oriented).
-  Flags PSH,ACK ...................... data pushed at once to the application (we call flush()).
+  Flags PSH,ACK ...................... data pushed at once to the application (each message is one send()).
   Flags FIN,ACK / ACK ................ graceful close in both directions.
   Len ................................ bytes of application data in this segment (0 for pure ACKs and handshake/close packets).
   Window size (and Window scale 8) ... how many more bytes the receiver can accept = flow control (SYN: 65535; after the handshake the raw value 255 x scale 256 = 65280).
   Maximum segment size (MSS) ......... biggest data chunk per segment: 65495 on loopback, about 1460 on Ethernet/Wi-Fi.
   Time to Live (TTL) ................. hop limit of the IP packet (128 on Windows).
   Protocol TCP (6) ................... the IP header says that a TCP segment follows.
-  Data bytes (hex pane) .............. the 2-byte writeUTF length and the readable text: proves there is no encryption.
+  Data bytes (hex pane) .............. the readable text ending in 0a (newline): proves there is no encryption.
 
 (d) REAL-LIFE EXAMPLES AND COMPARISONS
 
-6.16 Where this is used in real life
-  - A scientific calculator app or an online calculator (Google, Desmos, Wolfram Alpha): the heavy
-    maths runs on a server and the phone only sends the request and shows the answer.
-  - Engineering/GPS software: a client sends angles (for example a bearing) to a service that
-    returns sine/cosine values for positions.
-  - The same socket code can serve any calculation: only calculateTrig() (11b) is different from
-    calculate() (11a).
+6.17 Where this is used in real life
+  - A web service / REST API: you send a request, the server computes and returns the result (online calculators, scientific
+    computing services, map and GPS services that use sin/cos for distances).
+  - Engineering software that sends heavy calculations to a powerful server and shows only the answer.
+  - Database client and server (MySQL, MongoDB) also keep a TCP connection open and send request/response messages.
 
-6.17 TCP versus UDP (comparison)
+6.18 TCP versus UDP (comparison)
                           TCP                                  UDP
      connection           yes (handshake, close)               no
      reliability          ACKs, re-send, order kept            none (lost = lost)
      header               20 bytes or more                     8 bytes
      speed                slower                               faster
+     calls                socket, connect/accept, send/recv    socket, sendto/recvfrom
      used by              HTTP, FTP, SMTP, SSH, our programs   DNS, video calls, games, Experiment 13
      analogy              phone call                           posting letters
 
-6.18 Why TCP for this experiment
-  Every request and every answer (and, in 10b, every byte of the file) must arrive complete and in order. TCP guarantees this
-  by itself, so the program stays small. The handshake costs a few packets once; after that all messages ride on one connection.
-
+6.19 Why TCP for a calculator
+  A request or an answer that is lost or arrives in the wrong order would give a wrong result. TCP delivers everything complete and in
+  order, so the program needs no extra checking.
 7. VIVA QUESTIONS AND ANSWERS
 -------------------------------------------------------------------------------------
 
-Q1. What is a socket?
-A1. One endpoint of a two-way link between two programs, identified by IP address + port.
+Q1. Why does sin() need radians? How are degrees converted?
+A1. The <cmath> functions sin, cos and tan work in radians. radians = degrees x pi / 180
+    (the program multiplies by 0.017453292519943295).
 
-Q2. What are Berkeley sockets?
-A2. The standard socket API (socket, bind, listen, accept, connect, send, recv, close)
-    from BSD Unix at UC Berkeley; Java's Socket/ServerSocket follow it.
+Q2. How does the program know if the angle is in radians?
+A2. If the third word is 'rad' (sin 1.57 rad); otherwise degrees are assumed.
 
-Q3. Difference between ServerSocket and Socket?
-A3. ServerSocket listens and accepts connections; Socket is the live connection for
-    sending and receiving. accept() returns a Socket.
+Q3. How are cot, sec and cosec computed?
+A3. cot = 1/tan, sec = 1/cos, cosec = 1/sin (C++ has no direct functions for them).
 
-Q4. What does accept() do?
-A4. Blocks (waits) until a client connects, then returns a Socket for that client.
+Q4. Why is tan 90 'Undefined'?
+A4. tan = sin/cos and cos 90 = 0, so the value tends to infinity. The server reduces the
+    angle to 0-360 and checks it before calling tan().
 
-Q5. What is a blocking call? Which are used here?
-A5. A call that waits until something happens: accept(), readUTF(), readLine().
+Q5. Why print 0.500000 but 1? Why round tiny values to 0?
+A5. Whole numbers are printed without decimals, the rest with 6 decimals (%.6f). Values
+    within 1e-12 of 0, 1 or -1 are snapped to those numbers because of floating-point error
+    (sin 180 would print 1.2e-16).
 
-Q6. Why must the server be started first?
-A6. The client connects to a listening port; otherwise "Connection refused".
+Q6. Why does cos 3.14 rad give -0.999999 and not -1?
+A6. 3.14 is only an approximation of pi, so the true value is -0.9999987..., printed with 6
+    decimals as -0.999999.
 
-Q7. TCP vs UDP?
-A7. TCP: connection oriented, reliable, ordered, flow/congestion control. UDP:
-    connectionless, unreliable, faster, 8-byte header.
+Q7. How does the client end the session and how many clients does the server handle?
+A7. The client sends 'stop'; the server leaves its loop and closes everything. The server
+    calls accept() once, so it serves ONE client.
 
-Q8. Why TCP for a calculator?
-A8. Requests and answers must arrive complete and in order; TCP guarantees that.
+Q8. Why does the server do the calculation, not the client?
+A8. Client-server work sharing: the client only takes input and shows the answer; the server
+    owns the logic.
 
-Q9. Explain the three-way handshake.
-A9. Client SYN -> server SYN+ACK -> client ACK; then the connection is established
-    (packets 1, 2, 3).
+Q9. What is a socket?
+A9. One endpoint of a two-way communication link between two programs. It is identified by
+    IP address + port number (+ protocol). In C++ it is a variable of type SOCKET (a handle)
+    returned by socket().
 
-Q10. How is a TCP connection closed?
-A10. Each side sends FIN and the other ACKs: four segments (packets 18-21).
+Q10. What are Berkeley sockets?
+A10. The standard API (socket, bind, listen, accept, connect, send, recv, close) first
+    created at UC Berkeley in BSD Unix. Windows copies it as Winsock (winsock2.h, ws2_32),
+    with closesocket() instead of close().
 
-Q11. What is a port number? Range?
-A11. A 16-bit number (0-65535) that selects the program. Well-known 0-1023, registered
-     1024-49151, dynamic 49152-65535. We use 3333.
+Q11. In which order are the socket calls used?
+A11. Server: WSAStartup, socket, bind, listen, accept, recv/send, closesocket, WSACleanup.
+    Client: WSAStartup, socket, connect, send/recv, closesocket, WSACleanup.
 
-Q12. Why is the client port (63222) different each run?
-A12. The OS assigns a free temporary (ephemeral) port to the client.
+Q12. What does accept() do? Why does the server seem to hang?
+A12. It blocks (waits) until a client connects, then returns a new socket for that client.
+    It is not hanging, it is waiting.
 
-Q13. What are 127.0.0.1 and localhost?
-A13. The loopback address and its name: this same computer. Traffic never leaves the PC.
+Q13. What are blocking calls in this program?
+A13. accept(), recv(), connect() and getline(cin, ...). They stop the program until the
+    event happens. Because of them the program works strictly in turns.
 
-Q14. Why use the loopback adapter? Why no Ethernet header?
-A14. Packets stay inside the PC. Loopback frames have only a 4-byte Null/Loopback
-     header, no MAC addresses.
+Q14. Why must the server be started first?
+A14. The client connects to a listening port. If nobody listens, connect() fails and the
+    client prints 'Could not connect to server' (connection refused).
 
-Q15. What is a stream?
-A15. An ordered flow of bytes: getInputStream() receives, getOutputStream() sends.
+Q15. What is TCP? Name its main features.
+A15. Transmission Control Protocol: connection oriented, reliable (ACKs and retransmission),
+    ordered, byte-stream, flow control and congestion control.
 
-Q16. Why DataInputStream/DataOutputStream?
-A16. For readUTF/writeUTF: sending Strings together with their length.
+Q16. TCP vs UDP?
+A16. TCP: connection, reliable, ordered, slower, header 20+ bytes (HTTP, FTP, SMTP, SSH).
+    UDP: no connection, unreliable, faster, 8 byte header (DNS, video streaming, Experiment
+    13; it uses sendto()/recvfrom()).
 
-Q17. What exactly does writeUTF send?
-A17. A 2-byte length then the text. "sin 30" -> 00 06 + 6 bytes = 8 (Len=8).
+Q17. Explain the three-way handshake.
+A17. Client sends SYN; server replies SYN+ACK; client sends ACK. Then the connection is
+    established (packets 1, 2, 3 in the capture). connect() starts it, accept() completes
+    it.
 
-Q18. What does flush() do?
-A18. Pushes buffered data out immediately; otherwise the receiver may wait forever.
+Q18. How is a TCP connection closed?
+A18. With FIN and ACK from each side (four segments), triggered by closesocket().
 
-Q19. Why does Math.sin need radians? How are degrees converted?
-A19. Java's trig functions work in radians. Math.toRadians(angle) = angle x pi / 180.
+Q19. What is a port number? What is the range?
+A19. A 16-bit number that identifies a program on a computer: 0-65535. 0-1023 well-known,
+    1024-49151 registered, 49152-65535 dynamic/ephemeral. We used 3313.
 
-Q20. How does the program know if the angle is in radians?
-A20. If the third word is "rad" (sin 1.57 rad), else degrees are assumed.
+Q20. Why does the client port differ every run?
+A20. The client does not choose it; connect() makes the operating system give a free
+    temporary (ephemeral) port.
 
-Q21. How are cot, sec and cosec computed?
-A21. cot = 1/tan, sec = 1/cos, cosec = 1/sin (Java has no direct functions).
+Q21. What is 127.0.0.1?
+A21. The loopback address: 'this computer itself'. Traffic never leaves the PC.
 
-Q22. Why is tan 90 "Undefined"?
-A22. tan = sin/cos and cos 90 = 0, so the value tends to infinity. The server checks the
-     angle (normalised to 0-360) before calling Math.tan.
+Q22. Why did we capture on the loopback adapter and not Wi-Fi?
+A22. Because the packets go from the PC to itself; they never reach Wi-Fi/Ethernet.
 
-Q23. Why print 0.500000 but 1?
-A23. If the result is a whole number it is printed without decimals; otherwise
-     String.format("%.6f") gives six decimal places.
+Q23. Why does the capture have no Ethernet / MAC header?
+A23. The loopback interface has only a 4-byte 'Null/Loopback' header (address family).
 
-Q24. Why does the server round tiny values to 0?
-A24. Floating-point error: sin 180 would otherwise print 1.2E-16 instead of 0. Values
-     within 1e-12 of 0, 1 or -1 are snapped to those numbers.
+Q24. What does WSAStartup() do and why is it needed?
+A24. It starts the Winsock library (version 2.2). Windows requires it once before any other
+    socket call; WSACleanup() releases it at the end. (Linux/Unix sockets need no such
+    call.)
 
-Q25. Why does cos 3.14 rad give -0.999999 and not -1?
-A25. 3.14 is only an approximation of pi, so the result is -0.9999987..., printed with
-     6 decimals as -0.999999.
+Q25. What do AF_INET and SOCK_STREAM mean in socket()?
+A25. AF_INET = IPv4 address family; SOCK_STREAM = a reliable byte stream, i.e. TCP.
+    SOCK_DGRAM would give UDP.
 
-Q26. How does the client end the session?
-A26. It sends "stop" and closes. The server sees "stop", breaks out of its loop and
-     closes. No reply is sent to "stop".
+Q26. What is htons() and why is it used?
+A26. Host-to-network-short: it converts a 16-bit number (the port) from the PC's byte order
+    (little-endian on Intel) to network byte order (big-endian) as the protocol requires.
+    htonl() does the same for 32-bit numbers.
 
-Q27. How many clients can this server handle?
-A27. One (accept() is called once). For many, call accept() in a loop and start a Thread
-     per client.
+Q27. What is INADDR_ANY?
+A27. The address 0.0.0.0 used in bind(): the server accepts connections arriving on every
+    network card of the PC (Wi-Fi, Ethernet and loopback).
 
-Q28. What are sequence and ACK numbers? Example.
-A28. Byte counters. After the 8-byte request in packet 4 the server's ACK number is
-     1 + 8 = 9 (packet 5); after the 10-byte answer the client's ACK is 1 + 10 = 11.
+Q28. What does recv() return? What does a return value of 0 mean?
+A28. The number of bytes read. 0 means the other side closed the connection normally; a
+    negative value (SOCKET_ERROR) means an error.
 
-Q29. Why are there Len=0 packets?
-A29. Pure acknowledgements and handshake/FIN packets carry no application data.
+Q29. Why does send() sit in a loop (sendLine/sendAll)?
+A29. send() may accept fewer bytes than requested, so the program repeats it with the
+    remaining bytes until everything is sent.
 
-Q30. What does the PSH flag mean?
-A30. Push: hand the data to the application immediately; set because we flush().
+Q30. Why does recvLine read ONE byte at a time?
+A30. TCP is a byte stream with no message boundaries. Reading byte by byte until the newline
+    gives exactly one message and never reads into the next one. It is simple and fast
+    enough for a lab program.
 
-Q31. Is the traffic secure?
-A31. No, it is plain text visible with Follow > TCP Stream. TLS (SSLSocket) would encrypt.
+Q31. How do you give the server IP to the client?
+A31. As an optional command-line argument: .\ClientTCP.exe 192.168.1.23. Without an argument
+    the client uses 127.0.0.1. main(int argc, char *argv[]) reads it from argv[1].
 
-Q32. Which layer is TCP and which is the calculator protocol?
-A32. TCP is the transport layer; the request/response text protocol is the application
-     layer on top of it.
+Q32. What are sequence and acknowledgement numbers?
+A32. Byte counters. Sequence = number of the first byte in this segment; ACK = next byte the
+    receiver expects. Example from this capture: the first data packet has Seq 1 and Len 7,
+    so the ACK that follows is 8.
 
-Q33. What is the difference between 11a and 11b?
-A33. Same network code (same sockets, same loop). Only the calculation method differs:
-     calculate() for arithmetic versus calculateTrig() for trigonometry (and 11b's
-     client connects to "localhost" while 11a's uses "127.0.0.1": same address).
+Q33. Is the communication secure/encrypted?
+A33. No. It is plain text; Follow > TCP Stream shows it. Use TLS (for example OpenSSL or
+    Windows Schannel) for security.
 
-Q34. How do you run the program between two different computers?
-A34. Start Wireshark on a PC, find the server PC's IP with ipconfig, put that IP in the Socket line
-    of ClientTCP.java (replace 127.0.0.1/localhost) and recompile, allow Java through the firewall
-    on the server PC, start ServerTCP on the server PC first and then ClientTCP on the other PC.
-    Both must be on the same Wi-Fi or Ethernet network.
+Q34. How could the server serve many clients?
+A34. Call accept() in a loop and start a new thread (CreateThread on Windows) for each
+    client socket, or use select(). This program serves only ONE client (accept is called
+    once).
 
-Q35. What is meant by peer to peer mode in this experiment?
-A35. Two ordinary computers communicate directly with each other, with no central machine. One PC
-    plays the listener (server) role and the other the connector (client) role; either PC could play
-    either role.
+Q35. How do you run the program between two different computers?
+A35. Start Wireshark on a PC, find the server PC's IP with ipconfig, compile both programs
+    on their PCs, allow ServerTCP.exe through the firewall on the server PC, start
+    .\ServerTCP.exe there first and then .\ClientTCP.exe <server IP> on the other PC. Both
+    must be on the same Wi-Fi or Ethernet network.
 
-Q36. Wireshark or Fiddler? Why did you use Wireshark?
-A36. Wireshark captures every packet on a network card and decodes all layers (Ethernet, IP, TCP,
-    data). Fiddler is only an HTTP/HTTPS proxy and does not see raw TCP sockets like ours, so
-    Wireshark is the correct tool.
+Q36. What is meant by peer to peer mode in this experiment?
+A36. Two ordinary computers communicate directly with each other, with no central machine.
+    One PC plays the listener (server) role and the other the connector (client) role;
+    either PC could play either role.
 
-Q37. What changes in the capture when you use Wi-Fi/Ethernet instead of loopback?
-A37. The lowest layer is Ethernet II with real source/destination MAC addresses (loopback has only a
-    4-byte Null header); the IP addresses are the real ones of the two PCs, not 127.0.0.1; the MSS
-    in the SYN is about 1460, not 65495. The TCP handshake, Seq/ACK numbers, flags and data are the
-    same.
+Q37. Wireshark or Fiddler? Why did you use Wireshark?
+A37. Wireshark captures every packet on a network card and decodes all layers (Ethernet, IP,
+    TCP, data). Fiddler is only an HTTP/HTTPS proxy and does not see raw TCP sockets like
+    ours, so Wireshark is the correct tool.
 
-Q38. Why is the angle given in degrees by default, and how do you give radians?
-A38. People think in degrees, so the server converts with Math.toRadians(angle) = angle x pi / 180
-    before calling Math.sin/cos/tan. Adding the word rad after the angle (sin 1.57 rad) skips the
-    conversion.
+Q38. What changes in the capture when you use Wi-Fi/Ethernet instead of loopback?
+A38. The lowest layer is Ethernet II with real source/destination MAC addresses (loopback
+    has only a 4-byte Null header); the IP addresses are the real ones of the two PCs, not
+    127.0.0.1; the MSS in the SYN is about 1460, not 65495. The TCP handshake, Seq/ACK
+    numbers, flags and data are the same.
 
-Q39. Why did Windows show a firewall pop-up when the server started?
-A39. Windows Defender Firewall blocks incoming connections to a new program until the user allows
-    it. We allow Java (Private/Public network) so that the client on the other PC can reach port
-    3333.
+Q39. Difference between a capture filter and a display filter?
+A39. A capture filter (e.g. tcp port 3313, typed before capturing) decides which packets are
+    stored at all. A display filter (e.g. tcp.port == 3313, typed in the green bar) only
+    hides or shows packets already captured. The syntax is different.
 
-Q40. Difference between a capture filter and a display filter?
-A40. A capture filter (e.g. tcp port 3333, typed before capturing) decides which packets are stored
-    at all. A display filter (e.g. tcp.port == 3333, typed in the green bar) only hides or shows
-    packets already captured. The syntax is different.
+Q40. Which Wireshark display filters did you use?
+A40. tcp.port == 3313, ip.addr == <ip>, tcp.flags.syn == 1, tcp.flags.fin == 1, tcp.len > 0,
+    tcp.flags.push == 1, tcp.stream eq 0 and frame contains "text"; Follow > TCP Stream
+    shows the whole dialogue.
+
 
 =====================================================================================
 END OF GUIDE

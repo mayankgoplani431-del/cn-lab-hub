@@ -14,10 +14,11 @@ terminal panel for a second terminal (switch by clicking the tab names).
     (Fallback: cd "<path to>\CN_Final_Submission\Experiment_14")
 
 Part A (loopback, TCP + UDP):
-    javac *.java
+    g++ TrafficServer.cpp -o TrafficServer.exe -lws2_32
+    g++ TrafficClient.cpp -o TrafficClient.exe -lws2_32
     Start Wireshark on "Adapter for loopback traffic capture", filter: tcp.port == 65432 || udp.port == 65433
-    VS Code terminal 1:  java TrafficServer      (start FIRST)
-    VS Code terminal 2:  java TrafficClient
+    VS Code terminal 1:  .\TrafficServer.exe      (start FIRST)
+    VS Code terminal 2:  .\TrafficClient.exe      (optional: .\TrafficClient.exe <server IP> for a second PC)
     Stop the capture and read the 10 packets.
 
 Part B (wireless, Wi-Fi adapter) and Part C (wired, Ethernet adapter): capture on that adapter with
@@ -27,6 +28,6 @@ filter  icmp || tcp.port == 80 || dns || arp  and run:
     nslookup example.com
     arp -a
 
-Source files in this folder: TrafficClient.java, TrafficServer.java
+Source files in this folder: TrafficClient.cpp, TrafficServer.cpp
 Ready captures: Experiment_14_capture.pcapng (loopback), exp14_wifi.pcapng, exp14_wifi_dns.pcapng (Wi-Fi).
 Guide.txt: complete run-sheet, field-by-field explanation and viva questions.

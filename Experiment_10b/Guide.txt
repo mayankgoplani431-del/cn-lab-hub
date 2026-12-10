@@ -1,11 +1,12 @@
 =====================================================================================
 EXPERIMENT 10b - GUIDE
 EXPERIMENT 10b : TCP BERKELEY SOCKETS - FILE TRANSFER
-(Berkeley/TCP sockets in Java, Wireshark traces, one PC and two PCs)
+(Berkeley/TCP sockets in C++ (Winsock), Wireshark traces, one PC and two PCs)
 =====================================================================================
 
 1. QUESTION
 -------------------------------------------------------------------------------------
+
 
 Official requirement (experiment 10 of the list):
   "Write a program using TCP Berkeley socket primitives for wired /wireless network for following.
@@ -17,12 +18,12 @@ Problem statement (as in Question.txt):
   To implement client-server communication using TCP Berkeley sockets for exchanging b. File Transfer
 
 PLAN IN ONE SENTENCE:
-  We build a TCP file server (ServerTCP.java) that sends a document/text file on request and a TCP
-  client (ClientTCP.java) that downloads it and saves a copy (received_<name>), then capture the TCP
-  packets with Wireshark, first on one PC (loopback) and then between two PCs over Wi-Fi/Ethernet.
+  We build a TCP file server (ServerTCP.cpp) and a TCP file client (ClientTCP.cpp) in C++: the client asks for a file by
+  name, the server sends it over TCP, the client saves it as received_<name>; then we capture the TCP packets with
+  Wireshark, first on one PC (loopback) and then between two PCs over Wi-Fi/Ethernet.
 
 How each phrase of the requirement is covered in this guide:
-  - TCP Berkeley socket primitives .... Java ServerSocket/Socket (socket, bind, listen, accept, connect).
+  - TCP Berkeley socket primitives .... C++ Winsock calls socket, bind, listen, accept, connect, send, recv, closesocket.
   - wired / wireless network .......... Part B of Section 3: two PCs on Wi-Fi (wireless) or an Ethernet cable/switch (wired).
   - Wireshark / Fiddler ............... Wireshark is used (start capture, run, stop, filters, Follow TCP Stream, save).
                                         Fiddler is an HTTP proxy and cannot show a raw TCP socket (see Section 6).
@@ -31,51 +32,55 @@ How each phrase of the requirement is covered in this guide:
 2. WHAT YOU NEED (OPEN THESE FIRST)
 -------------------------------------------------------------------------------------
 
+
 TOOLS (check each one now):
-  1. Java JDK (needs BOTH javac to compile and java to run).
+  1. A C++ compiler: g++ (MinGW). It turns the .cpp file into a .exe program.
      Check, in the VS Code terminal (opened as described under HOW TO OPEN THE FOLDER AND THE TERMINAL IN VS CODE below):
-    java -version
-    javac -version
-     Expected: two lines giving a version number (for example  java version "17..."  and  javac 17...).
-     If 'javac' is not recognized, install a JDK, then close VS Code completely and open it again (and open a new terminal) so that it sees the new PATH.
+
+    g++ --version
+
+     Expected: a first line starting with  g++  and a version number (for example  g++ (MinGW.org GCC-6.3.0-1) 6.3.0 ).
+     If 'g++' is not recognized, install MinGW (or MSYS2), add its bin folder to PATH, then close VS Code completely and open it
+     again (and open a new terminal) so that it sees the new PATH.
   2. Wireshark (with Npcap, which gives the loopback adapter).
      Check: Start menu > type Wireshark > Enter. The home screen must list adapters, among them
         Adapter for loopback traffic capture   (for one-PC tests)   and   Wi-Fi  and/or  Ethernet   (for two-PC tests).
      (Menu Help > About Wireshark shows the version.)
-  3. For the two-PC part only: a second PC with Java and Wireshark (or at least Java), on the same Wi-Fi network,
+  3. For the two-PC part only: a second PC with g++ (to compile) and Wireshark (optional), on the same Wi-Fi network,
      the same mobile hotspot, or the same Ethernet switch/cable. Check on each PC with  ipconfig  (Part B, FIND THE IP ADDRESS).
-  4. Visual Studio Code (VS Code). All Java work (editing, javac, java) is done inside VS Code, with its built-in terminal.
+  4. Visual Studio Code (VS Code). All C++ work (editing, g++, running the .exe) is done inside VS Code, with its built-in terminal.
      Wireshark stays a separate program/window.
 
 FILES IN THIS FOLDER (Experiment_10b):
-  ServerTCP.java                   server, start it FIRST: sends the requested file from its own folder
-  ClientTCP.java                   client: asks for a file name and saves received_<name>
+  ServerTCP.cpp                    server, start it FIRST: sends the requested file from its own folder (port 3311)
+  ClientTCP.cpp                    client: asks for a file name and saves received_<name> (server IP optional argument)
   Question.txt                     the question and a short how-to-run
-  Experiment_10b_capture.pcapng    ready-made Wireshark capture (29 packets) of this program
+  Experiment_10b_capture.pcapng    ready-made Wireshark capture (27 packets) of this program
   Guide.txt                        this file
-  notes.txt                        NOT in the folder: you create this 11092-byte sample file in Step 3 below
+  notes.txt                        NOT in the folder: you create this 11092-byte sample file with the step 'Create a sample file'
 
-HOW TO OPEN THE FOLDER AND THE TERMINAL IN VS CODE (all Java work is done in VS Code):
+HOW TO OPEN THE FOLDER AND THE TERMINAL IN VS CODE (all C++ work is done in VS Code):
   1. Open VS Code. Click File > Open Folder... and pick the folder Experiment_10b (click Select Folder; if VS Code asks
-     whether you trust the authors, click Yes). The source files (ServerTCP.java, ClientTCP.java, ...) now appear in the
+     whether you trust the authors, click Yes). The source files (ServerTCP.cpp, ClientTCP.cpp, ...) now appear in the
      Explorer on the left.
   2. Open the built-in terminal: Terminal > New Terminal (shortcut Ctrl+` , the key above Tab). It opens at the bottom
      already inside the folder. The prompt must end with  ...\Experiment_10b>
-  3. The VS Code terminal is a PowerShell terminal, so every command in this guide is typed exactly as written.
+  3. The VS Code terminal is a PowerShell terminal, so every command in this guide is typed exactly as written. Programs
+     in the current folder are started with a leading  .\  (for example  .\ServerTCP.exe ); PowerShell needs the .\ .
   You need TWO terminals: VS Code terminal 1 = SERVER, VS Code terminal 2 = CLIENT. The first terminal is the one you
   just opened. For the second terminal click the + (New Terminal) icon at the top right of the terminal panel.
   The open terminals are listed as tabs on the right side of the panel; to switch, click the tab name.
   Do NOT use the editor Run button (triangle): the server and the client must run at the same time and need typed
-  input in the terminal, so we always type  javac  and  java  commands in the terminals.
+  input in the terminal, so we always type  g++  and  .\Name.exe  commands in the terminals.
   Fallback only (if a terminal is not inside the folder): type this (keep the quotes, they matter when the path has spaces):
     cd "C:\path\to\Experiment_10b"
      (use the real path of the folder on your PC).
-  Port used by all programs of experiments 10a, 10b, 11a, 11b: 3333. Run only ONE of these servers at a time.
+  Port used by this experiment: 3311 (10a = 3310, 10b = 3311, 11a = 3312, 11b = 3313, one port per experiment).
 
 3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
 -------------------------------------------------------------------------------------
 
-PART A - ONE PC (server and client on the same computer, address 127.0.0.1 'loopback'; Steps 1 to 19)
+PART A - ONE PC (server and client on the same computer, address 127.0.0.1 'loopback'; Steps 1 to 20)
 
 Step 1. Open the folder in VS Code and open terminal 1.
   WHERE: VS Code
@@ -87,18 +92,18 @@ Step 1. Open the folder in VS Code and open terminal 1.
 
   Press Enter. You should see: a prompt ending with ...\Experiment_10b>
 
-Step 2. Check Java.
+Step 2. Check the C++ compiler.
   WHERE: VS Code terminal 1
-  Type these two lines, one at a time, pressing Enter after each:
+  Type this line and press Enter:
 
-    java -version
-    javac -version
+    g++ --version
 
-  You should see: a version number for each (for example  java version "17..."  and  javac 17...).
+  You should see: a first line like  g++ (MinGW.org GCC-6.3.0-1) 6.3.0  (any version number is fine).
+  If you see 'g++ is not recognized', the compiler is not installed or not in PATH: see Section 5.
 
-Step 3. Create the sample file notes.txt (200 lines, 11092 bytes).
+Step 3. Create a sample file to send.
   WHERE: VS Code terminal 1
-  In the same terminal type this ONE line exactly:
+  The folder does not contain a file to send, so create one. Type this ONE line exactly:
 
     1..200 | ForEach-Object { "Computer Networks lab line ${_}: TCP file transfer demo" } | Set-Content notes.txt -Encoding ascii
 
@@ -110,63 +115,75 @@ Step 3. Create the sample file notes.txt (200 lines, 11092 bytes).
   (Easier alternative: in VS Code click the New File icon in the Explorer, name it notes.txt, type a few lines, press
   Ctrl+S, in this folder. Then your byte count will simply be different from 11092 below.)
 
-Step 4. Compile the two programs (once).
+Step 4. Compile the SERVER (once).
   WHERE: VS Code terminal 1
   Type:
 
-    javac *.java
+    g++ ServerTCP.cpp -o ServerTCP.exe -lws2_32
 
-  Press Enter. You should see: nothing at all and the prompt returns = success.
-  Two new files ServerTCP.class and ClientTCP.class appear (check with   dir  ).
+  Press Enter. You should see: nothing at all and the prompt returns = success. A new file ServerTCP.exe appears
+  (check with   dir  ). (-o names the output file; -lws2_32 links the Windows socket library and must come LAST.)
 
-Step 5. START WIRESHARK FIRST (capture before running the programs).
+Step 5. Compile the CLIENT (once).
+  WHERE: VS Code terminal 1
+  Type:
+
+    g++ ClientTCP.cpp -o ClientTCP.exe -lws2_32
+
+  Press Enter. You should see: nothing, the prompt returns. A new file ClientTCP.exe appears.
+
+Step 6. START WIRESHARK FIRST (capture before running the programs).
   WHERE: Wireshark
   1. Start menu > Wireshark. The home screen shows 'Capture' and a list of adapters.
   2. OPTIONAL capture filter: click in the box 'Enter a capture filter ...' above the list and type exactly:
 
-    tcp port 3333
+    tcp port 3311
 
-     (A capture filter keeps only packets of port 3333 so the file stays small. Leave it empty to capture everything.)
+     (A capture filter keeps only packets of port 3311 so the file stays small. Leave it empty to capture everything.)
   3. Double-click   Adapter for loopback traffic capture   (both programs run on this PC, so the packets go through
      the loopback interface and NOT through Wi-Fi/Ethernet).
   4. The packet list starts to fill (maybe empty). The blue shark-fin button at the top left is now grey and the
      red square (Stop) is active = capture is RUNNING. Leave Wireshark open and go on.
 
-Step 6. Start the SERVER (first terminal).
+Step 7. Start the SERVER (in this first terminal).
   WHERE: VS Code terminal 1 (this terminal is the SERVER)
   Type:
 
-    java ServerTCP
+    .\ServerTCP.exe
 
-  You should see (real output):
+  Press Enter. You should see (real output):
 
     =================================================
         DOCUMENT & TEXT FILE TRANSFER SERVER (TCP)
     =================================================
-    Server listening on port 3333...
+    Server listening on port 3311...
     Allowed formats: .txt, .pdf, .docx, .doc, .csv, .md, .log, .rtf
     Blocked formats: Images, Videos, Audio, Executables
     Waiting for client connection...
+
 
   The cursor then waits. Leave this terminal alone.
   IMPORTANT: the server looks for files in the folder where you started it, so you
   must have opened the folder in VS Code (Step 1) so that this terminal is inside it.
 
-Step 7. Open a SECOND VS Code terminal in the same folder and start the CLIENT.
+Step 8. Open a SECOND VS Code terminal in the same folder and start the CLIENT.
   WHERE: VS Code terminal 2 (this terminal is the CLIENT)
   Click the + (New Terminal) icon at the top right of the terminal panel. The new terminal opens already inside the
   same folder; a second tab appears on the right side of the panel (click a tab name to switch).
-  (Fallback only, if it is not inside the folder: cd "C:\path\to\Experiment_10b")
-  Type:
+  (Fallback only, if it is not inside the folder, type:)
 
-    java ClientTCP
+    cd "C:\path\to\Experiment_10b"
 
-  You should see, in the client terminal:
+  Then type:
+
+    .\ClientTCP.exe
+
+  Press Enter. You should see, in the client terminal:
 
     =================================================
         DOCUMENT & TEXT FILE TRANSFER CLIENT (TCP)
     =================================================
-    Connecting to server at localhost:3333...
+    Connecting to server at 127.0.0.1:3311...
     Connected to server successfully!
 
     Supported: .txt, .pdf, .docx, .doc, .csv, .md, .log, .rtf
@@ -179,7 +196,7 @@ Step 7. Open a SECOND VS Code terminal in the same folder and start the CLIENT.
 
     Client connected from: /127.0.0.1
 
-Step 8. Download an existing file (CLIENT terminal).
+Step 9. Download an existing file (CLIENT terminal).
   WHERE: CLIENT terminal 2 (then look at SERVER terminal 1)
   After "Enter file name to download:" type this and press Enter:
 
@@ -205,15 +222,14 @@ Step 8. Download an existing file (CLIENT terminal).
     File found (11092 bytes). Sending metadata to client...
     File 'notes.txt' transferred successfully (11092 bytes sent).
 
-  A new file received_notes.txt now exists in the folder (type  dir  in a third terminal
-  or the same folder to see it). To prove it is an exact copy, in any VS Code terminal in this
-  folder type:
+  A new file received_notes.txt now exists in the folder (type  dir  in any terminal in the folder). To prove it is an
+  exact copy, type in any VS Code terminal in this folder:
 
     fc.exe /b notes.txt received_notes.txt
 
   You should see:  FC: no differences encountered
 
-Step 9. Try a blocked file type (CLIENT terminal).
+Step 10. Try a blocked file type (CLIENT terminal).
   WHERE: CLIENT terminal 2 (then look at SERVER terminal 1)
   Type this and press Enter:
 
@@ -232,7 +248,7 @@ Step 9. Try a blocked file type (CLIENT terminal).
     [REJECTED] 'photo.png' is not a supported document/text format.
                (Images, audio, video, and executable binaries are blocked)
 
-Step 10. Try a file that does not exist (CLIENT terminal).
+Step 11. Try a file that does not exist (CLIENT terminal).
   WHERE: CLIENT terminal 2 (then look at SERVER terminal 1)
   Type this and press Enter:
 
@@ -242,7 +258,7 @@ Step 10. Try a file that does not exist (CLIENT terminal).
   SERVER shows:   Client requested file: missing.txt
                   File 'missing.txt' not found on server.
 
-Step 11. Finish (CLIENT terminal).
+Step 12. Finish (CLIENT terminal).
   WHERE: CLIENT terminal 2 (then look at SERVER terminal 1)
   Type this and press Enter:
 
@@ -259,126 +275,121 @@ Step 11. Finish (CLIENT terminal).
     Server shut down successfully.
 
   Both programs end and the prompts return. (If one hangs, press Ctrl+C.)
-  Output above was produced by really running these steps.
 
-Step 12. STOP THE CAPTURE.
+Step 13. STOP THE CAPTURE.
   WHERE: Wireshark
   Click the red square (Stop) in the toolbar (or menu Capture > Stop). The packets stay on the screen.
-  The status bar (bottom) shows 'Packets: 29  Displayed: 29' (with the optional capture filter or on a quiet
-  PC you get exactly the 29 packets of this run).
+  The status bar (bottom) shows 'Packets: 27  Displayed: 27' (with the optional capture filter or on a quiet
+  PC you get exactly the 27 packets of this run).
 
-Step 13. SHOW ONLY THIS CONVERSATION (display filter).
+Step 14. SHOW ONLY THIS CONVERSATION (display filter).
   WHERE: Wireshark, green display-filter bar (just under the toolbar)
   Click in the green bar, type exactly:
 
-    tcp.port == 3333
+    tcp.port == 3311
 
-  Press Enter. You should see: 29 packets (bottom right 'Displayed: 29'). The bar turns green = filter is valid
+  Press Enter. You should see: 27 packets (bottom right 'Displayed: 27'). The bar turns green = filter is valid
   (red = a typing mistake: remember the double equals sign ==).
   The columns are: No. (packet number), Time, Source, Destination (both 127.0.0.1 on loopback), Protocol (TCP),
-  Length (bytes of the frame), Info (client port -> 3333, flags in [ ], Seq, Ack, Win, Len).
+  Length (bytes of the frame), Info (client port -> 3311, flags in [ ], Seq, Ack, Win, Len).
   To go back to all packets click the X at the right end of the bar and press Enter.
 
-Step 14. TRY EVERY FILTER (type each one in the green bar, press Enter, read the 'Displayed' number, then change it).
+Step 15. TRY EVERY FILTER (type each one in the green bar, press Enter, read the 'Displayed' number, then change it).
   WHERE: Wireshark display-filter bar
-    ip.addr == 127.0.0.1                      -> 29 packets: everything between this PC and itself.
-    tcp.port == 3333                          -> 29 packets: client <-> server port 3333 (source OR destination).
-    tcp.srcport == 3333                       -> 14 packets: only what the SERVER sent (source port 3333).
-    tcp.dstport == 3333                       -> 15 packets: only what the CLIENT sent (destination port 3333).
+    ip.addr == 127.0.0.1                      -> 27 packets: everything between this PC and itself.
+    tcp.port == 3311                          -> 27 packets: client <-> server port 3311 (source OR destination).
+    tcp.srcport == 3311                       -> 13 packets: only what the SERVER sent (source port 3311).
+    tcp.dstport == 3311                       -> 14 packets: only what the CLIENT sent (destination port 3311).
     tcp.flags.syn == 1                        -> 2 packets: SYN (client) and SYN,ACK (server) = handshake steps 1 and 2.
     tcp.flags.syn == 1 && tcp.flags.ack == 0  -> 1 packet: only the very first SYN ("I want to connect").
     tcp.flags.fin == 1                        -> 2 packets: the two FIN,ACK = connection closing.
-    tcp.flags.push == 1                       -> 11 packets: the data packets (the program called flush()).
-    tcp.len > 0                               -> 11 packets: only packets that carry application data (hides pure ACKs).
-    tcp.port == 3333 && tcp.len > 0           -> the same 11 packets, limited to port 3333.
-    frame contains "FILE_FOUND"               -> 1 packet: the packet whose bytes contain this text (proves the data is readable).
-    tcp.stream eq 0                           -> 29 packets: the first (here the only) TCP connection, from SYN to the last ACK.
+    tcp.flags.push == 1                       -> 10 packets: the data packets (every send() of a message gives one PSH,ACK here).
+    tcp.len > 0                               -> 10 packets: only packets that carry application data (hides pure ACKs).
+    tcp.port == 3311 && tcp.len > 0           -> the same 10 packets, limited to port 3311.
+    frame contains "FILE_FOUND"                -> 1 packet: the packet whose bytes contain this text (proves the data is readable).
+    tcp.stream eq 0                           -> 27 packets: the first (here the only) TCP connection, from SYN to the last ACK.
   (All these counts were checked on the ready-made capture Experiment_10b_capture.pcapng.)
 
-Step 15. LOOK INSIDE ONE PACKET.
+Step 16. LOOK INSIDE ONE PACKET.
   WHERE: Wireshark, middle pane (Packet Details) and bottom pane (Packet Bytes)
-  Set the filter back to  tcp.port == 3333 . Click packet 1 (the SYN) and look at the middle pane. Click the small
+  Set the filter back to  tcp.port == 3311 . Click packet 1 (the SYN) and look at the middle pane. Click the small
   triangle in front of each layer to expand it, from top to bottom:
     Frame ................ how many bytes were captured.
     Null/Loopback ........ a 4-byte header only (family IPv4). There is NO Ethernet header and no MAC address on loopback.
     Internet Protocol Version 4 .... Source = Destination = 127.0.0.1, Protocol TCP (6), Time to Live 128.
-    Transmission Control Protocol .. Source Port (client, random), Destination Port 3333, Sequence Number, Acknowledgment
+    Transmission Control Protocol .. Source Port (client, random), Destination Port 3311, Sequence Number, Acknowledgment
                                      Number, Flags, Window, Options (expand: Maximum segment size 65495, Window scale 8).
     Data ................. (only in packets with Len > 0) the application bytes.
-  Then click packet 4 (the first data packet) and read the hex in the bottom pane: the first two bytes are the length
-  that writeUTF adds, the rest is the text.  Details of every packet are in the table and the list below.
+  Then click packet 4 (the first data packet) and read the hex in the bottom pane: it is plain text, every message
+  ends with the byte 0a (the newline that ends the line).  Details of every packet are in the table and the list below.
 
-Step 16. READ THE PACKET TABLE OF THE READY-MADE CAPTURE (yours has the same pattern; only the client port differs).
+Step 17. READ THE PACKET TABLE OF THE READY-MADE CAPTURE (yours has the same pattern; only the client port differs).
   WHERE: this guide
-WHAT YOU SEE (provided capture; client port 63217 <-> server port 3333)
-  Pkt  Direction           Flags        Len   Meaning
-  ---  ------------------  -----------  ----  ---------------------------------------
-   1   63217 -> 3333       [SYN]           0  handshake step 1
-   2   3333 -> 63217       [SYN, ACK]      0  handshake step 2
-   3   63217 -> 3333       [ACK]           0  handshake step 3 (connected)
-   4   63217 -> 3333       [PSH, ACK]     11  request "notes.txt" (2 length bytes + 9)
-   5   3333 -> 63217       [ACK]           0  ACK number 12 (= 1 + 11)
-   6   3333 -> 63217       [PSH, ACK]     12  status "FILE_FOUND" (2 + 10)
-   7   63217 -> 3333       [ACK]           0
-   8   3333 -> 63217       [PSH, ACK]      8  file SIZE as 8 bytes (writeLong)
-   9   63217 -> 3333       [ACK]           0
-  10   3333 -> 63217       [PSH, ACK]   4096  file data block 1 (seq 21)
-  11   63217 -> 3333       [ACK]           0  ACK number 4117
-  12   3333 -> 63217       [PSH, ACK]   4096  file data block 2 (seq 4117)
-  13   63217 -> 3333       [ACK]           0  ACK number 8213
-  14   3333 -> 63217       [PSH, ACK]   2900  file data block 3, the rest (seq 8213)
-  15   63217 -> 3333       [ACK]           0  ACK number 11113
-  16   63217 -> 3333       [PSH, ACK]     11  request "photo.png"
-  17   3333 -> 63217       [ACK]           0
-  18   3333 -> 63217       [PSH, ACK]     18  reply "UNSUPPORTED_TYPE" (2 + 16)
-  19   63217 -> 3333       [ACK]           0
-  20   63217 -> 3333       [PSH, ACK]     13  request "missing.txt"
-  21   3333 -> 63217       [ACK]           0
-  22   3333 -> 63217       [PSH, ACK]     16  reply "FILE_NOT_FOUND" (2 + 14)
-  23   63217 -> 3333       [ACK]           0
-  24   63217 -> 3333       [PSH, ACK]      6  "stop"
-  25   3333 -> 63217       [ACK]           0
-  26   63217 -> 3333       [FIN, ACK]      0  client closes
-  27   3333 -> 63217       [ACK]           0
-  28   3333 -> 63217       [FIN, ACK]      0  server closes
-  29   63217 -> 3333       [ACK]           0  last ACK. Connection closed.
+WHAT YOU SEE (provided capture; client port 51991 <-> server port 3311)
+  Pkt  Direction            Flags         Len  Meaning
+  ---  -------------------  ------------  ---  -------------------------------------------
+    1  51991 -> 3311        [SYN]           0  Client: "I want to connect"  (handshake step 1)
+    2  3311 -> 51991        [SYN, ACK]      0  Server: "OK, me too"  (handshake step 2)
+    3  51991 -> 3311        [ACK]           0  Client: "Good"  -> connection ESTABLISHED (handshake step 3)
+    4  51991 -> 3311        [PSH, ACK]     10  request "notes.txt" + newline (9 + 1)
+    5  3311 -> 51991        [ACK]           0  pure ACK, ACK number = 11
+    6  3311 -> 51991        [PSH, ACK]     17  status line "FILE_FOUND 11092" + newline (16 + 1)
+    7  51991 -> 3311        [ACK]           0  pure ACK, ACK number = 18
+    8  3311 -> 51991        [PSH, ACK]    4096  file data block 1 (first 4096 bytes of notes.txt)
+    9  51991 -> 3311        [ACK]           0  pure ACK, ACK number = 4114
+   10  3311 -> 51991        [PSH, ACK]    4096  file data block 2 (next 4096 bytes)
+   11  51991 -> 3311        [ACK]           0  pure ACK, ACK number = 8210
+   12  3311 -> 51991        [PSH, ACK]    2900  file data block 3 = the rest (2900 bytes)
+   13  51991 -> 3311        [ACK]           0  pure ACK, ACK number = 11110
+   14  51991 -> 3311        [PSH, ACK]     10  request "photo.png" + newline (9 + 1)
+   15  3311 -> 51991        [ACK]           0  pure ACK, ACK number = 21
+   16  3311 -> 51991        [PSH, ACK]     17  reply "UNSUPPORTED_TYPE" + newline (16 + 1)
+   17  51991 -> 3311        [ACK]           0  pure ACK, ACK number = 11127
+   18  51991 -> 3311        [PSH, ACK]     12  request "missing.txt" + newline (11 + 1)
+   19  3311 -> 51991        [ACK]           0  pure ACK, ACK number = 33
+   20  3311 -> 51991        [PSH, ACK]     15  reply "FILE_NOT_FOUND" + newline (14 + 1)
+   21  51991 -> 3311        [ACK]           0  pure ACK, ACK number = 11142
+   22  51991 -> 3311        [PSH, ACK]      5  "stop" + newline (4 + 1)
+   23  3311 -> 51991        [ACK]           0  pure ACK, ACK number = 38
+   24  3311 -> 51991        [FIN, ACK]      0  close: this side sends FIN
+   25  51991 -> 3311        [ACK]           0  pure ACK, ACK number = 11143
+   26  51991 -> 3311        [FIN, ACK]      0  close: the other side sends FIN
+   27  3311 -> 51991        [ACK]           0  pure ACK, ACK number = 39
+
 
 PACKETS TO CLICK AND FIELDS TO EXPAND
   - Packets 1-3: click each and expand "Transmission Control Protocol". Flags: SYN, then
     SYN+ACK, then ACK. Packet 1 Options show Maximum segment size 65495, Window scale 8.
-  - Packet 4: expand Frame (55 bytes), Null/Loopback (4-byte header, no Ethernet/MAC on
+  - Packet 4: expand Frame (54 bytes), Null/Loopback (4-byte header, no Ethernet/MAC on
     loopback - normal), Internet Protocol Version 4 (127.0.0.1 -> 127.0.0.1, protocol TCP,
-    TTL 128), Transmission Control Protocol (Seq 1, ACK 1, Len 11, flags PSH,ACK). In the
-    hex pane: 00 09 6e 6f 74 65 73 2e 74 78 74 = length 9 then "notes.txt".
-  - Packet 6: bytes 00 0a 46 49 4c 45 5f 46 4f 55 4e 44 = length 10 then "FILE_FOUND".
-    Its Seq is 1 (relative) because the server's first data byte is byte 1.
-  - Packet 8: 8 data bytes  00 00 00 00 00 00 2b 54. In hexadecimal 2b54 = 11092. This is
-    the file size (Java writeLong sends a long as 8 bytes). Compare with the server
-    window ("File found (11092 bytes)").
-  - Packets 10, 12, 14: the FILE DATA. Lens 4096 + 4096 + 2900 = 11092. Look at the TCP
-    Sequence Number of each: 21, 4117, 8213 (and the next would be 11113). Each is the
-    previous + the previous length (21+4096 = 4117, 4117+4096 = 8213, 8213+2900 = 11113).
-    The client's ACKs in packets 11, 13, 15 are 4117, 8213, 11113 = "I received up to
+    TTL 128), Transmission Control Protocol (Seq 1, ACK 1, Len 10, flags PSH,ACK). In the
+    hex pane:  6e 6f 74 65 73 2e 74 78 74 0a  = "notes.txt" followed by 0a (newline).
+  - Packet 6: 46 49 4c 45 5f 46 4f 55 4e 44 20 31 31 30 39 32 0a = "FILE_FOUND 11092" + newline. This one line is the whole
+    header: status word AND file size, in readable text. Its Seq is 1 (relative) because the server's first
+    data byte is byte 1.
+  - Packets 8, 10, 12: the FILE DATA. Lens 4096 + 4096 + 2900 = 11092. Look at the TCP
+    Sequence Number of each: 18, 4114, 8210 (and the next would be 11110). Each is the
+    previous + the previous length (18 + 4096 = 4114, 4114 + 4096 = 8210, 8210 + 2900 = 11110).
+    The client's ACKs in packets 9, 11, 13 are 4114, 8210, 11110 = "I received up to
     here". Also look at the Window size of the client's ACKs: 61184, 57088, 54272
     (it shrinks as received data waits to be read by the program).
-  - Packets 16/18 and 20/22: the two error replies. In the hex pane you can read
+  - Packets 14/16 and 18/20: the two error replies. In the hex pane you can read
     UNSUPPORTED_TYPE and FILE_NOT_FOUND.
-  - Packets 26-29: FIN,ACK / ACK / FIN,ACK / ACK = the four-segment close.
+  - Packets 24-27: FIN,ACK / ACK / FIN,ACK / ACK = the four-segment close (the server
+    closes first, because the client waits for the server after sending stop).
 
-Step 17. SEE THE TEXT OF THE WHOLE SESSION (Follow TCP Stream).
+Step 18. SEE THE TEXT OF THE WHOLE SESSION (Follow TCP Stream).
   WHERE: Wireshark
   Right-click packet 4 (or any packet with data) > Follow > TCP Stream (shortcut
-  Ctrl+Alt+Shift+T). A window shows the full conversation as text: notes.txt, FILE_FOUND,
+  Ctrl+Alt+Shift+T). A window shows the full conversation as text: notes.txt, FILE_FOUND 11092,
   then the file contents "Computer Networks lab line 1: TCP file transfer demo",
   "... line 2: ...", ..., photo.png, UNSUPPORTED_TYPE, missing.txt, FILE_NOT_FOUND, stop.
-  (A few odd characters/dots are the 2-byte length fields and the 8-byte size.) The file
-  is readable because TCP does no encryption. Click Close and clear the extra filter if
+  The file is readable because TCP does no encryption. Click Close and clear the extra filter if
   you want the packet list back.
-  Tip: Statistics > Conversations > TCP tab shows total bytes between the two ports.
   Optional: menu Statistics > Conversations > TCP tab shows the two ports, packets and bytes of the connection;
   Statistics > Flow Graph shows the packets as arrows between the two addresses.
 
-Step 18. SAVE THE CAPTURE.
+Step 19. SAVE THE CAPTURE.
   WHERE: Wireshark
   Menu File > Save As (Ctrl+Shift+S). Choose this folder, File name:
 
@@ -386,26 +397,27 @@ Step 18. SAVE THE CAPTURE.
 
   Save as type: pcapng, click Save. (If Wireshark asks 'Save before closing?' when you quit, choose Save.)
 
-Step 19. OR OPEN THE READY-MADE CAPTURE (no need to run anything).
+Step 20. OR OPEN THE READY-MADE CAPTURE (no need to run anything).
   WHERE: Wireshark
   Menu File > Open (Ctrl+O), browse to this folder, choose  Experiment_10b_capture.pcapng  and click Open.
-  You should see: 29 packets. Type  tcp.port == 3333  in the green bar and press Enter; all 29 packets match.
+  You should see: 27 packets. Type  tcp.port == 3311  in the green bar and press Enter; all 27 packets match.
 
 PART B - TWO PCs (peer to peer over wired or wireless network). Do this to satisfy 'wired / wireless' and 'peer to peer'.
   Idea: PC-S (server) and PC-C (client) are two ordinary computers on the same network. Nothing else is needed: no
-  central server. Each PC runs the same two programs; PC-S starts ServerTCP, PC-C starts ClientTCP and connects to the
-  IP address of PC-S. WIRELESS = both on the same Wi-Fi (or one PC's mobile hotspot). WIRED = both plugged by Ethernet cable
-  into the same switch/router, or one cable directly between the two PCs.
+  central server. Each PC has the same two programs; PC-S starts ServerTCP, PC-C starts ClientTCP and connects to the
+  IP address of PC-S, which is given on the command line (no source file is edited). WIRELESS = both on the same Wi-Fi
+  (or one PC's mobile hotspot). WIRED = both plugged by Ethernet cable into the same switch/router, or one cable directly
+  between the two PCs.
 
-Step 20. CONNECT THE TWO PCs TO THE SAME NETWORK.
+Step 21. CONNECT THE TWO PCs TO THE SAME NETWORK.
   WHERE: both PCs
   Wireless: connect both PCs to the same Wi-Fi name (SSID). If the college Wi-Fi blocks PC-to-PC traffic ('client isolation'),
   turn on  Settings > Network & internet > Mobile hotspot  on PC-S (or on a phone) and join it from PC-C.
   Wired: plug both PCs into the same switch/router with Ethernet cables (or one cable between them).
-  Copy the folder Experiment_10b to both PCs (pen drive) so that each has the .java files. On each PC open the folder in VS Code
+  Copy the folder Experiment_10b to both PCs (pen drive) so that each has the .cpp files. On each PC open the folder in VS Code
   (File > Open Folder... > Experiment_10b) and open a terminal with Terminal > New Terminal, as in Section 2.
 
-Step 21. FIND THE IP ADDRESS OF THE SERVER PC (PC-S).
+Step 22. FIND THE IP ADDRESS OF THE SERVER PC (PC-S).
   WHERE: VS Code terminal on PC-S
   Type:
 
@@ -422,7 +434,7 @@ Step 21. FIND THE IP ADDRESS OF THE SERVER PC (PC-S).
   Write down the IPv4 Address (in this guide 192.168.1.23 = PC-S; the client PC-C is for example 192.168.1.45).
   Both PCs must start with the same first three numbers (same network).
 
-Step 22. CHECK THAT PC-C CAN REACH PC-S.
+Step 23. CHECK THAT PC-C CAN REACH PC-S.
   WHERE: VS Code terminal on PC-C
   Type (use YOUR server IP):
 
@@ -431,38 +443,24 @@ Step 22. CHECK THAT PC-C CAN REACH PC-S.
   You should see: Reply from 192.168.1.23: bytes=32 time=2ms TTL=128  (four replies). If you see 'Request timed out',
   the PCs are not on the same network or the PC-S firewall blocks ping: fix the network first (see Section 5).
 
-Step 23. PUT THE SERVER IP INTO THE CLIENT PROGRAM (PC-C only).
-  WHERE: PC-C: VS Code, with the folder Experiment_10b open (see Step 20)
-  The client has the server address written in the code. Open it in the VS Code editor: click ClientTCP.java in the
-  Explorer on the left. In the editor find this line (press Ctrl+F and search for  SERVER_IP ):
+Step 24. COMPILE ON BOTH PCs.
+  WHERE: VS Code terminal on PC-S and on PC-C, inside the folder
+  On PC-S type:
 
-    final String SERVER_IP = "localhost";
+    g++ ServerTCP.cpp -o ServerTCP.exe -lws2_32
 
-  and change the text between the quotes to the IP of PC-S, so it reads:
+  On PC-C type:
 
-    final String SERVER_IP = "192.168.1.23";
+    g++ ClientTCP.cpp -o ClientTCP.exe -lws2_32
 
-  Click on that line in the editor, change the text between the quotes, then save with Ctrl+S (the dot on the file
-  tab disappears). Then compile again on PC-C in its VS Code terminal:
-
-    javac *.java
-
-  You should see: nothing, the prompt returns.
-
-Step 24. COMPILE ON THE SERVER PC (PC-S).
-  WHERE: VS Code terminal on PC-S inside the folder
-  Type:
-
-    javac *.java
-
-  You should see: nothing, the prompt returns.
-  The server reads the file from ITS OWN folder, so create notes.txt on PC-S with the command of Step 3 above.
+  You should see: nothing, the prompt returns. (No source file has to be edited: the server IP is given when the client
+  is started, in the step 'START THE CLIENT ON PC-C'.)
 
 Step 25. START WIRESHARK ON PC-S (or on PC-C; one of them is enough).
   WHERE: Wireshark
   1. On the home screen click in the box 'Enter a capture filter ...' and type exactly (use YOUR server IP):
 
-    host 192.168.1.23 and tcp port 3333
+    host 192.168.1.23 and tcp port 3311
 
   2. Double-click the adapter that carries the traffic: the one named   Wi-Fi   for wireless or   Ethernet   for wired
      (the adapter with the moving sparkline graph next to it is the one in use). Do NOT use the loopback adapter now.
@@ -472,56 +470,41 @@ Step 26. START THE SERVER ON PC-S.
   WHERE: VS Code terminal on PC-S
   Type:
 
-    java ServerTCP
+    .\ServerTCP.exe
 
   Press Enter.
   A window 'Windows Security Alert - Windows Defender Firewall has blocked some features of this app' may pop up
-  for 'Java(TM) Platform SE binary'. Tick 'Private networks' (and also 'Public networks' if this is a college or
+  for 'ServerTCP.exe'. Tick 'Private networks' (and also 'Public networks' if this is a college or
   hotspot network that Windows calls Public), then click  Allow access.
-  (Without this the client later says 'Connection timed out'.)
-  You should see the same server banner as in Part A.
+  (Without this the client later says 'Could not connect to server'.)
+  You should see: the same banner as in Part A, then the server waits in accept().
 
-Step 27. START THE CLIENT ON PC-C AND TYPE THE SAME LINES AS IN PART A.
+Step 27. START THE CLIENT ON PC-C (give the server IP) AND TYPE THE SAME LINES AS IN PART A.
   WHERE: VS Code terminal on PC-C
-  Type:
+  Type (use YOUR server IP after the program name):
 
-    java ClientTCP
+    .\ClientTCP.exe 192.168.1.23
 
-  Press Enter. You should see the client banner with 'Connecting to server at 192.168.1.23:3333...' and 'Connected to server successfully!'; the server terminal shows 'Client connected from: /192.168.1.45'.
-  Now type, in this order (pressing Enter after each):
+  Press Enter. The banner now says
+  'Connecting to server at 192.168.1.23:3311...' and 'Connected to server successfully!'.
+  Now, at the client prompt, type in this order (Enter after each):  notes.txt   photo.png   missing.txt   stop
+  (notes.txt must exist in the folder of PC-S, the SERVER PC: create it there with the 'Create a sample file' step.)
+  You should see the same answers as in Part A. received_notes.txt is created in the folder of PC-C (the client PC).
+  Compare the two copies: on PC-S  Get-FileHash notes.txt  and on PC-C  Get-FileHash received_notes.txt  -> the Hash
+  value must be identical.
 
-    CLIENT PC terminal:  notes.txt   (Enter)   -> file is downloaded, then check it
-    CLIENT PC terminal:  photo.png   (Enter)   -> [SERVER REJECTION] message
-    CLIENT PC terminal:  missing.txt   (Enter)   -> [SERVER ERROR] message
-    CLIENT PC terminal:  stop   (Enter)
-
-  You should see the same answers as in Part A. PC-S (server terminal) now prints 'Client connected from: /192.168.1.45' (the client's own IP).
-
-Step 28. CHECK THAT THE COPY ON PC-C IS IDENTICAL TO THE ORIGINAL ON PC-S.
-  WHERE: VS Code terminal on PC-S, then VS Code terminal on PC-C (both inside the folder)
-  On PC-S type:
-
-    Get-FileHash notes.txt
-
-  On PC-C type:
-
-    Get-FileHash received_notes.txt
-
-  You should see: a table with Algorithm SHA256 and a long Hash value; the two Hash values must be exactly the same
-  (same hash = same bytes = the file crossed the network without damage). received_notes.txt exists only on PC-C.
-
-Step 29. STOP THE CAPTURE AND READ THE TWO-PC TRACE.
+Step 28. STOP THE CAPTURE AND READ THE TWO-PC TRACE.
   WHERE: Wireshark on the capturing PC
   Click the red square (Stop). Type in the green bar, one after the other (press Enter each time):
 
-    ip.addr == 192.168.1.23 && tcp.port == 3333   -> the whole conversation (same packet pattern as Part A).
+    ip.addr == 192.168.1.23 && tcp.port == 3311   -> the whole conversation (same packet pattern as Part A).
     ip.src == 192.168.1.45                        -> only packets sent by the client PC.
     ip.dst == 192.168.1.45                        -> only packets sent to the client PC (from the server).
     tcp.flags.syn == 1                            -> the SYN and SYN,ACK of the handshake.
     tcp.flags.syn == 1 && tcp.flags.ack == 0      -> only the first SYN.
     tcp.flags.fin == 1                            -> the closing FIN,ACK packets.
     tcp.len > 0                                   -> only data packets.
-    frame contains "FILE_FOUND"                   -> the packet that carries this text.
+    frame contains "FILE_FOUND"                -> the packet that carries this text.
     tcp.stream eq 0                               -> the first TCP connection.
     eth.addr == aa:bb:cc:dd:ee:ff                 -> packets to/from one network card (type the real MAC of PC-S).
   Click packet 1 and expand the layers. What is DIFFERENT from the loopback run:
@@ -529,27 +512,26 @@ Step 29. STOP THE CAPTURE AND READ THE TWO-PC TRACE.
     - Source and Destination are the real addresses 192.168.1.45 -> 192.168.1.23 (not 127.0.0.1);
     - Time to Live is 128 for Windows PCs (it would be 64 for Linux/Android, 255 for many routers);
     - the Maximum segment size in the SYN is about 1460 (Ethernet MTU 1500 - 40) instead of 65495;
-    - the packets are small: the 2-byte length + text are the same, the TCP flags and Seq/ACK pattern are the same.
+    - the TCP flags, the Seq/ACK pattern and the data bytes are the same as in Part A.
   Follow > TCP Stream (right-click a data packet) shows the same plain text, readable by anybody on the network.
   Save: File > Save As > Experiment_10b_two_pc.pcapng.
 
-Step 30. (OPTIONAL) WHY FIDDLER IS NOT USED.
+Step 29. (OPTIONAL) WHY FIDDLER IS NOT USED.
   WHERE: just read
-  Fiddler works as an HTTP/HTTPS proxy. Our programs speak raw TCP on port 3333 (not HTTP), so Fiddler would show nothing.
+  Fiddler works as an HTTP/HTTPS proxy. Our programs speak raw TCP on port 3311 (not HTTP), so Fiddler would show nothing.
   The requirement says 'Wireshark/Fiddler' = either tool; Wireshark is the right one for raw TCP.
 
-Step 31. CLEAN UP.
+Step 30. CLEAN UP.
   WHERE: VS Code terminal in the folder (both PCs)
-  Press Ctrl+C in any program that is still running. Put the client line back to the loopback address (in the VS Code editor again,
-  restore the original text:   final String SERVER_IP = "localhost"; ) if you want to run Part A again, then:
+  Press Ctrl+C in any program that is still running, then delete the compiled files and the files you created and received:
 
-    del *.class
-    del received_notes.txt
+    del *.exe
+    del received_*
+    del notes.txt
 
-  (This deletes the compiled .class files and the received copy.)
   If you added a firewall rule by hand (Section 5), remove it with:
 
-    netsh advfirewall firewall delete rule name="TCP3333"
+    netsh advfirewall firewall delete rule name="TCP3311"
 
 4. EXPECTED RESULT AND CHECKLIST
 -------------------------------------------------------------------------------------
@@ -559,18 +541,18 @@ TICK THESE (show them to the examiner):
   [ ] fc.exe /b notes.txt received_notes.txt prints: FC: no differences encountered (the copy is identical).
   [ ] photo.png gives [SERVER REJECTION] File format not allowed!; missing.txt gives [SERVER ERROR] ... does not exist.
   [ ] Server terminal: Client requested file: notes.txt / File found (11092 bytes) ... / transferred successfully (11092 bytes sent).
-  [ ] Wireshark (loopback): tcp.port == 3333 shows 29 packets; tcp.len > 0 shows 11; tcp.flags.syn == 1 shows 2; tcp.flags.fin == 1 shows 2.
-  [ ] The three file packets have Len 4096 + 4096 + 2900 = 11092 and Seq 21, 4117, 8213; the client ACKs are 4117, 8213, 11113.
-  [ ] Packet 8 carries the file size: 00 00 00 00 00 00 2b 54 = 0x2b54 = 11092.
+  [ ] Wireshark (loopback): tcp.port == 3311 shows 27 packets; tcp.len > 0 shows 10; tcp.flags.syn == 1 shows 2; tcp.flags.fin == 1 shows 2.
+  [ ] The three file packets have Len 4096 + 4096 + 2900 = 11092 and Seq 18, 4114, 8210; the client ACKs are 4114, 8210, 11110.
+  [ ] Packet 6 carries the status and size in plain text: FILE_FOUND 11092 (hex 46 49 4c 45 5f 46 4f 55 4e 44 20 31 31 30 39 32 0a).
   [ ] Two-PC run: received_notes.txt appears in the CLIENT PC folder and Get-FileHash notes.txt on the server PC equals Get-FileHash received_notes.txt on the client PC.
 
 WHAT TO WRITE / SAY IN THE EXAM (observations):
-  1. The application protocol is: request (file name) -> status word -> size (8 bytes) ->
-     file data, all inside ONE TCP connection (one handshake, one close).
+  1. The application protocol is: request (file name line) -> status line (FILE_FOUND <size>) -> file bytes,
+     all inside ONE TCP connection (one handshake, one close).
   2. The server sends the file in 4096-byte blocks: 4096 + 4096 + 2900 = 11092 bytes.
-  3. Sequence numbers increase by the bytes sent (21 -> 4117 -> 8213 -> 11113); the
+  3. Sequence numbers increase by the bytes sent (18 -> 4114 -> 8210 -> 11110); the
      client's ACK numbers confirm them = reliable delivery.
-  4. Server port 3333 (fixed), client port 63217 (ephemeral).
+  4. Server port 3311 (fixed), client port 51991 (ephemeral).
   - Wired and wireless: the same program and the same TCP packets work on Wi-Fi (wireless) and on Ethernet (wired);
     only the link layer below IP changes (both show Ethernet II in Wireshark, the radio details are hidden by the Wi-Fi card).
   - Peer to peer: two PCs talk directly; one listens (server), the other connects (client).
@@ -580,65 +562,72 @@ WHAT TO WRITE / SAY IN THE EXAM (observations):
 
 (symptom, then the cause and the exact fix)
 
- 'javac' is not recognized ...
-     JDK not installed / not in PATH. Install a JDK, close and reopen VS Code, javac -version.
+ 'g++' is not recognized as the name of a cmdlet ...
+     The compiler is not installed or not in PATH. Install MinGW (or MSYS2 mingw32/mingw64), add its bin folder to the
+     PATH, close VS Code completely, open it again and test with  g++ --version.
 
- Error: Could not find or load main class ServerTCP
-     Wrong folder or not compiled. Run  dir  to see ServerTCP.class; else  javac *.java.
+ undefined reference to `WSAStartup@8'   (or  `socket@12', `connect@12', `bind@12' ...)
+     The Winsock library was not linked. Add  -lws2_32  at the END of the compile line:
+    g++ ServerTCP.cpp -o ServerTCP.exe -lws2_32
 
- Could not connect to server. Make sure ServerTCP is running on port 3333.
-     The server is not started (start  java ServerTCP  FIRST in the other terminal).
+ The term '.\ServerTCP.exe' is not recognized  /  ServerTCP.exe : The term 'ServerTCP.exe' is not recognized
+     You have not compiled yet, or you are in the wrong folder, or you forgot the  .\  in front of the name.
+     Run  dir  and check that ServerTCP.exe exists; if not compile again (Steps in Section 3). Type  .\ServerTCP.exe .
 
- Server Error: Address already in use: bind
-     Port 3333 is taken by an old server (maybe from another experiment). Close that
-     terminal or Ctrl+C it. Find it:   netstat -ano | findstr :3333   then
-     taskkill /PID <number> /F
+ cannot open output file ServerTCP.exe: Permission denied   (when compiling)
+     An old copy of the program is still running and locks the .exe. Press Ctrl+C in the terminal where it runs (or close
+     that terminal), then compile again.
+
+ Bind error: port 3311 is already in use (close the old server).
+     (shown in the SERVER terminal.) An old server is still running on this port. Close its terminal or press Ctrl+C in it.
+     To find the program using the port:   netstat -ano | findstr :3311
+     then end it with   taskkill /PID <number> /F   (use the PID number from the last column).
+
+ Could not connect to server. Make sure ServerTCP is running on port 3311.
+     (shown in the CLIENT terminal.) The server is not running yet (or it is on another PC/port). Start  .\ServerTCP.exe
+     first in the other terminal, then start the client again.
+
+ Connection lost.  /  Server Error: connection to the client was lost.  /  Client Error: connection to the server was lost.
+     The other side was closed (Ctrl+C or crashed) while this side was waiting. Restart both programs, server first.
 
  [SERVER ERROR] File 'xyz.txt' does not exist on the server!
-     Typo, or the file is not in the folder where the SERVER was started. Check with
-     dir.  (Remember the file is looked up in the server's current folder.)
+     Typo, or the file is not in the folder where the SERVER was started. Check with dir.
+     (Remember the file is looked up in the server's current folder; create notes.txt with the 'Create a sample file' step.)
 
  [SERVER REJECTION] File format not allowed!
      Only .txt .pdf .docx .doc .rtf .odt .csv .tsv .md .log .json .xml .html are allowed.
      Images, audio, video, .exe, .zip etc. are blocked, and any unknown extension is
      blocked as well (even a file with no extension).
 
- I typed the name and nothing happened / client prints Client Error: ...
-     Client Error: Connection reset / EOF means the server stopped. Restart both.
-
  After 'stop' the server closes by itself
-     Normal: this server serves ONE client and exits when told "stop". Start it again for
-     another run.
+     Normal: this server serves ONE client and exits when told "stop". Start it again for another run.
 
  Wireshark shows no packets
-     Use "Adapter for loopback traffic capture", start capture BEFORE the programs, and
-     use the filter  tcp.port == 3333  (two equals signs).
+     You chose Wi-Fi/Ethernet. Pick "Adapter for loopback traffic capture". Start the capture BEFORE running the programs.
+     Check the display filter spelling: tcp.port == 3311 (two equals signs). If the loopback adapter is missing, Wireshark
+     was installed without Npcap loopback support; reinstall Npcap.
 
- Two-PC run: Connect timed out / Connection timed out: connect
-     The server PC firewall blocks port 3333, or the IP in ClientTCP is wrong, or the PCs are on different networks.
-     Fix 1: on PC-S click 'Allow access' in the Java firewall pop-up (Step 26). Fix 2: open PowerShell as Administrator on PC-S and type:
-    netsh advfirewall firewall add rule name="TCP3333" dir=in action=allow protocol=TCP localport=3333
+ Wireshark shows packets but no readable text
+     Right-click a data packet > Follow > TCP Stream.
+
+ Two-PC run: Could not connect to server (it takes about 20 seconds, then fails)
+     The server PC firewall blocks port 3311, or the IP given to the client is wrong, or the PCs are on different networks.
+     Fix 1: on PC-S click 'Allow access' in the ServerTCP.exe firewall pop-up. Fix 2: open PowerShell as Administrator on PC-S and type:
+    netsh advfirewall firewall add rule name="TCP3311" dir=in action=allow protocol=TCP localport=3311
      Fix 3: check with  ping <server IP>  from PC-C; use the mobile hotspot if the Wi-Fi isolates clients.
 
- Two-PC run: Connection refused: connect
-     The IP is right but the server is not running (or it is a different port). Start  java ServerTCP  on PC-S first.
-
- Two-PC run: client still connects to 127.0.0.1 / localhost after I edited the IP
-     You did not recompile or you edited the wrong file. Save ClientTCP.java, run  javac *.java  again on PC-C, then
-     java ClientTCP.  (Compile on the client PC; the .class from the other PC still has the old address.)
+ Two-PC run: the client still connects to 127.0.0.1 although the server is on another PC
+     You started it without the IP. Type the address after the program name:  .\ClientTCP.exe 192.168.1.23
+     (no source edit and no recompile is needed).
 
  Wireshark shows no packets of the two-PC run
      You captured on the loopback adapter or on the wrong adapter. Use Wi-Fi (or Ethernet) and the filter
-     host 192.168.1.23 and tcp port 3333 (your server IP). If client and server are the SAME PC, traffic to its own
+     host 192.168.1.23 and tcp port 3311 (your server IP). If client and server are the SAME PC, traffic to its own
      Wi-Fi IP still goes through loopback: capture on the loopback adapter then.
 
  ping 192.168.1.23 says Request timed out
      Different networks, Wi-Fi client isolation, or the firewall blocks ping. Use the same hotspot/switch. (TCP can still
      work if only ping is blocked: just try the program.)
-
- Two-PC run: [SERVER ERROR] File 'notes.txt' does not exist on the server!
-     notes.txt must be in the folder of the SERVER PC (the server looks in the folder where it was started).
-     Create it on the SERVER PC with the Step 3 command, not only on the client PC.
 
 6. UNDERSTAND THE ASSIGNMENT (HOW WE IMPLEMENTED IT AND THE CONCEPTS)
 -------------------------------------------------------------------------------------
@@ -650,19 +639,22 @@ WHAT TO WRITE / SAY IN THE EXAM (observations):
   reads the file from its disk and sends the bytes over a TCP connection; the client
   writes the received bytes into a new file. "Berkeley sockets" = the standard socket API.
 
-6.2 Sockets and TCP in simple words
-  - IP address 127.0.0.1 = "this computer". Port 3333 = which program on it (like a
-    flat number in a building).
-  - ServerSocket = a phone that is switched on, waiting for calls. accept() = pick up
-    when it rings; it BLOCKS (waits) until a client calls and returns a Socket (the call).
-  - new Socket("localhost", 3333) = dial. The TCP three-way handshake happens here.
-    "localhost" is just another name for 127.0.0.1.
-  - Each socket has an InputStream (bytes coming in) and an OutputStream (bytes going
-    out). DataInputStream/DataOutputStream add readUTF/writeUTF (Strings), readLong/
-    writeLong (numbers) and plain write/read for raw bytes.
-  - TCP is a byte STREAM: it has no idea where one message ends. That is why the program
-    sends the file size first, so the client knows exactly how many bytes to read.
-  - TCP is reliable: lost data is re-sent, order is kept. UDP is not.
+6.2 Sockets - the telephone analogy
+  - A socket is one end of a two-way communication line between two programs.
+  - The server is like a shop with a telephone number: the IP address (127.0.0.1 = "this
+    very computer") says which computer, the PORT number (3311) says which program on
+    that computer (like a phone extension).
+  - socket() creates the socket = buying a phone. bind() attaches it to a port = giving it a number.
+    listen() = switching the phone on so that it can receive calls.
+  - accept() = "pick up the phone when it rings". It BLOCKS (the program freezes on that
+    line) until a client calls. When it returns you get a NEW socket = the live call; the first
+    socket keeps listening.
+  - connect(socket, server address) in the client = dial the number. This is where the TCP
+    three-way handshake happens.
+  - send() and recv() write and read bytes on the connected socket. closesocket() hangs up (TCP FIN).
+  - TCP vs UDP: TCP first builds a connection, guarantees data arrives complete and in
+    order (like a phone call). UDP just sends separate packets with no guarantee (like
+    posting letters).
 
 6.3 Client-server and peer-to-peer
   - CLIENT-SERVER: one program (the server) waits and offers a service; another (the client) starts the conversation.
@@ -674,24 +666,31 @@ WHAT TO WRITE / SAY IN THE EXAM (observations):
 
         PC-C (client)  192.168.1.45                    PC-S (server)  192.168.1.23
         +---------------------+    Wi-Fi / cable    +---------------------+
-        | ClientTCP           | === TCP port 3333 ==> | ServerTCP           |
-        | port 51234 (random) | <=== answers ======== | port 3333 (fixed)   |
+        | ClientTCP.exe       | === TCP port 3311 ==> | ServerTCP.exe       |
+        | port 51234 (random) | <=== answers ======== | port 3311 (fixed)   |
         +---------------------+                       +---------------------+
 
-6.4 The Berkeley socket primitives and the Java classes
-  Berkeley sockets (BSD Unix, 1983) are the standard network programming interface. The C calls and what Java uses:
+6.4 The Berkeley socket primitives (C++ / Winsock)
+  Berkeley sockets (BSD Unix, 1983) are the standard network programming interface. Windows offers the same calls
+  through Winsock (header <winsock2.h>, library ws2_32). The calls used in our programs:
 
-     C primitive          What it does                         Java in our program
-     ----------------     ---------------------------------    ----------------------------------
-     socket()             create a socket                      new ServerSocket(...) / new Socket(...)
-     bind()               attach it to a port                  done by new ServerSocket(3333)
-     listen()             start waiting for calls              done by new ServerSocket(3333)
-     accept()             take one incoming connection         ss.accept()  (returns a Socket)
-     connect()            dial the server (handshake)          new Socket(ip, 3333)
-     send() / recv()      write / read bytes                   dout.writeUTF / din.readUTF (streams)
-     close()              end the connection (FIN)             s.close()
+     Call                 What it does                                   Used by
+     ----------------     -------------------------------------------    ------------------
+     WSAStartup()         start the Winsock library (Windows only)       server and client
+     socket()             create a socket (AF_INET, SOCK_STREAM = TCP)   server and client
+     bind()               attach it to a port (and local address)        server
+     listen()             start waiting for calls                        server
+     accept()             take one incoming connection (new socket)      server
+     connect()            dial the server (TCP handshake)                client
+     send() / recv()      write / read bytes on a connected socket       both
+     closesocket()        end the connection (FIN)                       both
+     WSACleanup()         stop the Winsock library                       both
 
-  Server order: socket-bind-listen-accept-(recv/send)-close.   Client order: socket-connect-(send/recv)-close.
+  Server order: socket-bind-listen-accept-(recv/send)-closesocket.   Client order: socket-connect-(send/recv)-closesocket.
+  (For UDP, Experiment 13, the connected calls are replaced by sendto() and recvfrom(): no listen/accept/connect.)
+  Helpers: htons() turns the port into network byte order (big-endian), inet_addr() turns "127.0.0.1" into the 4-byte
+  number, INADDR_ANY (0.0.0.0) means "listen on every network card of this PC", setsockopt(SO_REUSEADDR) lets the
+  server start again at once on the same port.
 
 6.5 The TCP handshake and the close, drawn
      CLIENT                                SERVER
@@ -707,25 +706,21 @@ WHAT TO WRITE / SAY IN THE EXAM (observations):
 
   Sequence number = number of the first byte of this segment; ACK number = the next byte the receiver expects.
   Both count BYTES, not packets. Wireshark shows them 'relative' (starting at 0 or 1).
-  Worked example from this experiment: notes.txt = 9 characters + 2 length bytes = 11 bytes, so the ACK is 1 + 11 = 12; the file data blocks start at Seq 21 and go 21 -> 4117 -> 8213 -> 11113.
 
-6.6 TCP is a byte stream: why writeUTF puts a 2-byte length in front
-  TCP has no idea where one message ends and the next begins; it only delivers bytes in order. So the programs
-  agree on a framing: writeUTF sends a 2-byte length and then the text, readUTF reads the 2 bytes first and then exactly
-  that many characters.   Example for "Hello Server":
+6.6 TCP is a byte stream: why every message ends with a newline
+  TCP has no idea where one message ends and the next begins; it only delivers bytes in order (two send() calls may even
+  arrive as one recv(), or one send() as several). So the programs agree on a framing. Our C++ programs use the simplest framing there is: ONE LINE OF TEXT ENDED BY A NEWLINE ('\n',
+  hex 0a). The receiver reads one byte at a time with recv() until it sees the 0a. Because the file bytes follow the status line, the client first reads the line (byte by byte) and then reads EXACTLY
+  <size> bytes: so it knows where the file ends without any marker. Example: "notes.txt" travels as 6e 6f 74 65 73 2e 74 78 74 | 0a = 10 bytes.
 
-       00 0c | 48 65 6c 6c 6f 20 53 65 72 76 65 72
-       length 12  H  e  l  l  o     S  e  r  v  e  r        = 2 + 12 = 14 bytes (Len=14 in Wireshark)
-
-  (In 10b the file size is sent as 8 bytes with writeLong for the same reason; in the calculators every request and
-  every answer is one writeUTF message.)
 
 6.7 Worked examples
   File size: notes.txt has 200 lines; 11092 bytes = 10.83 KB because 11092 / 1024 = 10.83 (formatBytes in the client).
   Blocks: 11092 = 4096 + 4096 + 2900 (the file is read in 4096-byte pieces, the last piece is the remainder).
-  Size on the wire: writeLong(11092) = 00 00 00 00 00 00 2b 54, because 0x2b54 = 2 x 4096 + 11 x 256 + 5 x 16 + 4 = 8192 + 2816 + 80 + 4 = 11092.
-  Sequence numbers of the server data: 1 + 12 (FILE_FOUND: 2 + 10 bytes) + 8 (size) = 21 for the first block; then 21 + 4096 = 4117,
-  4117 + 4096 = 8213, 8213 + 2900 = 11113 (= the client's last ACK of the file).
+  Header line: "FILE_FOUND 11092" + newline = 10 + 1 + 5 + 1 = 17 bytes (Len 17 in packet 6). The client reads the characters
+  after the space and turns them into the number 11092 (atoll), so it knows exactly how many file bytes follow.
+  Sequence numbers of the server data: 1 + 17 (the header line) = 18 for the first block; then 18 + 4096 = 4114,
+  4114 + 4096 = 8210, 8210 + 2900 = 11110 (= the client's last ACK of the file).
 
 6.8 Loopback, wired and wireless links, and the tools Wireshark and Fiddler
   - LOOPBACK 127.0.0.1 ('localhost'): a virtual network inside the PC. Packets never reach the cable or the radio.
@@ -736,138 +731,148 @@ WHAT TO WRITE / SAY IN THE EXAM (observations):
   - IP address = which computer (network layer). MAC address = which network card on this link (link layer).
     Port = which program (transport layer). A TCP connection is identified by (client IP, client port, server IP, server port).
   - Wireshark: a packet analyzer; it records every frame passing a network card and decodes each protocol layer.
-    Capture filter (typed BEFORE capturing, e.g.  tcp port 3333 ) decides what is stored. Display filter (typed in the green
-    bar AFTER capturing, e.g.  tcp.port == 3333 ) only hides packets that are already stored. The two use different syntax.
+    Capture filter (typed BEFORE capturing, e.g.  tcp port 3311 ) decides what is stored. Display filter (typed in the green
+    bar AFTER capturing, e.g.  tcp.port == 3311 ) only hides packets that are already stored. The two use different syntax.
   - Fiddler: a web debugging proxy for HTTP/HTTPS only. Raw TCP programs like ours do not use it, so Wireshark is used.
 
 (b) HOW WE IMPLEMENTED IT (the protocol, the code block by block, what we did)
 
-6.9 The protocol of this program (agreed by both sides)
-    client -> server :  file name (writeUTF)
-    server -> client :  one of three status words (writeUTF)
-         "UNSUPPORTED_TYPE"  -> extension is not allowed. Nothing else follows.
-         "FILE_NOT_FOUND"    -> no such file. Nothing else follows.
-         "FILE_FOUND"        -> then the file size as 8 bytes (writeLong),
-                                then exactly that many raw file bytes.
-    client -> server :  "stop" ends the session.
+6.9 The protocol of this program (agreed by both sides; text lines + raw bytes)
+    client -> server :  file name + newline                       e.g.  notes.txt
+    server -> client :  ONE status line + newline, one of three:
+         UNSUPPORTED_TYPE      -> extension is not allowed. Nothing else follows.
+         FILE_NOT_FOUND        -> no such file. Nothing else follows.
+         FILE_FOUND <size>     -> e.g. FILE_FOUND 11092; then exactly <size> raw file bytes follow.
+    client -> server :  stop + newline ends the session.
+  (The size is simply written as text in the status line, so no binary number has to be sent.)
 
-6.10 ServerTCP.java (readable names, split into small methods)
-  Constants:  PORT = 3333 (where the server listens), BUFFER_SIZE = 4096 (file piece size).
-  main(String[] args)  args = command-line arguments (unused). Variables inside main:
-    serverSocket  = ServerSocket on port 3333 (the "listening phone").
-    clientSocket  = Socket returned by serverSocket.accept() : the connection with the client.
-    in            = DataInputStream  : reads what the client sends (the requests).
-    out           = DataOutputStream : sends data to the client (status, size, file bytes).
-    requestedName = String : the file name received with in.readUTF().
-    e             = the Exception caught by catch (prints "Server Error: ...").
-  handleRequest(requestedName, out)  answers ONE request:
-    prints "Client requested file: ...", checks the type, makes a File object for the
-    name (file), and either sends the file, or writes UNSUPPORTED_TYPE / FILE_NOT_FOUND.
-  sendFile(file, requestedName, out)  sends a file that exists:
-    fileSize    = long : size of the file in bytes (file.length()).
-    fileIn      = FileInputStream : reads the file from disk.
-    buffer      = byte[4096] : the file is cut into 4096-byte pieces.
-    bytesRead   = int : number of bytes read into the buffer in this round
-                  (-1 means end of file).
-    totalSent   = long : running total of bytes sent so far.
-  isDocumentOrTextFile(fileName)  fileName = the name asked for; lowerName = the name in
-    lower case and trimmed; blockedExtensions = array of BLOCKED extensions (.mp3 .mp4
-    .png .jpg .exe .zip ...); allowedExtensions = array of ALLOWED extensions (.txt .pdf
-    .docx .doc .rtf .odt .csv .tsv .md .log .json .xml .html); extension = the extension
-    being tested in the loop. It returns false if the name ends with a blocked extension,
-    true if it ends with an allowed one, and false for anything unknown.
+6.10 ServerTCP.cpp block by block
+  WHAT EVERY SERVER DOES FIRST (the same block in all four TCP servers), line by line:
+  WSADATA wsa; WSAStartup(MAKEWORD(2,2), &wsa);
+        Starts Winsock version 2.2. Every Windows socket program must do this once before any other socket call.
+  SOCKET listenSock = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+        Creates the socket. AF_INET = IPv4 addresses, SOCK_STREAM = a TCP byte stream (SOCK_DGRAM would be UDP).
+        listenSock is only used to WAIT for clients; it never carries data.
+  setsockopt(listenSock, SOL_SOCKET, SO_REUSEADDR, ...);
+        Lets the server start again immediately on the same port after it was closed (otherwise Windows may say
+        "port in use" for a short time).
+  sockaddr_in addr; addr.sin_family = AF_INET; addr.sin_addr.s_addr = htonl(INADDR_ANY); addr.sin_port = htons(PORT);
+        Fills in the address structure: IPv4, accept calls on ALL network cards of this PC (INADDR_ANY = 0.0.0.0, so a call
+        over Wi-Fi, Ethernet or loopback is accepted), port 3311. htons/htonl convert numbers to network byte order.
+  bind(listenSock, (sockaddr*)&addr, sizeof(addr));
+        Attaches the socket to port 3311. Fails ("Bind error ...") if another program already uses the port.
+  listen(listenSock, 5);
+        Switches the socket to listening mode; up to 5 waiting clients may queue.
+  SOCKET client = accept(listenSock, ...);
+        BLOCKS until a client connects (this is where the TCP handshake completes). It returns a NEW socket, client,
+        which is the live connection to that one client.
+  recvLine(client, text) / sendLine(client, text)
+        Our two helper functions: recvLine calls recv() for ONE byte at a time until it reads the newline; sendLine adds
+        the newline and calls send() in a loop, because send() may accept fewer bytes than offered.
+  closesocket(client); closesocket(listenSock); WSACleanup();
+        Closing the connection sends the TCP FIN; WSACleanup() shuts Winsock down. Then the program ends cleanly.
 
-  Flow of the server:
-   1. serverSocket = new ServerSocket(3333); print the banner; clientSocket =
-      serverSocket.accept() (waits).
-   2. Create in and out from clientSocket's streams.
-   3. while(true): requestedName = in.readUTF()   (wait for a request).
-   4. If requestedName is "stop": close in, out, clientSocket, serverSocket, print
-      "Server shut down", leave the loop (program ends).
-   5. Otherwise handleRequest(): if the type is not allowed:
-      out.writeUTF("UNSUPPORTED_TYPE"); flush.
-   6. Else file = new File(requestedName). If it exists and is not a folder, sendFile():
-         out.writeUTF("FILE_FOUND"); out.writeLong(fileSize); flush;
-         then the loop  while ((bytesRead = fileIn.read(buffer)) != -1)
-         out.write(buffer, 0, bytesRead);   (read up to 4096 bytes from disk, send them,
-         add to the total) until the file ends; flush; close the file; print byte count.
-      Else: out.writeUTF("FILE_NOT_FOUND"); flush.
-   7. Go back to step 3 for the next request.
-  (The protocol, the bytes on the wire and the output text are exactly the same as in
-  the capture; only the variable names and the method structure were made readable.)
+  THE FILE-SERVER LOGIC OF ServerTCP.cpp (everything after accept()):
+  Constants:  PORT = 3311 (where the server listens), BUFFER_SIZE = 4096 (file piece size).
+  while (true) { recvLine(client, requestedName); ... }
+        Handle one request per round. If the name is "stop" (any capital letters) the loop ends and everything is closed.
+  handleRequest(client, requestedName)  answers ONE request:
+        prints "Client requested file: ...", checks the type with isDocumentOrTextFile(), then opens the file with
+        ifstream in(name, ios::binary)  (binary mode = the bytes are copied unchanged). If it does not open ->
+        sendLine(client, "FILE_NOT_FOUND").  Not allowed type -> sendLine(client, "UNSUPPORTED_TYPE").
+  Finding the size:   in.seekg(0, ios::end); fileSize = in.tellg(); in.seekg(0, ios::beg);
+        jump to the end of the file, read the position (= the size in bytes), jump back to the start.
+  sendFile(client, in, name, fileSize)  sends a file that exists:
+        sendLine(client, "FILE_FOUND " + to_string(fileSize));     status line with the size.
+        vector<char> buffer(4096);  the file is cut into 4096-byte pieces.
+        while (in) { in.read(&buffer[0], 4096); got = in.gcount(); sendAll(client, &buffer[0], got); totalSent += got; }
+        read up to 4096 bytes from disk (gcount = how many were really read) and send them, until the end of the file.
+  isDocumentOrTextFile(fileName)  lowerName = the name in lower case and trimmed; blocked[] = array of BLOCKED extensions
+        (.mp3 .mp4 .png .jpg .exe .zip ...); allowed[] = array of ALLOWED extensions (.txt .pdf .docx .doc .rtf .odt .csv .tsv
+        .md .log .json .xml .html). Returns false if the name ends with a blocked extension, true if it ends with an allowed
+        one, and false for anything unknown (endsWith() compares the end of the text).
 
-6.11 ClientTCP.java (normal names)
-  SERVER_IP = "localhost", PORT = 3333           where to connect.
-  Socket s = new Socket(SERVER_IP, PORT)         connect (handshake).
-  din / dout / br                                read from server / write to server /
-                                                 read keyboard.
-  fileName = br.readLine().trim()                what you typed.
-  dout.writeUTF(fileName); dout.flush();         send the request.
-  if "stop": break out of the loop, then close the streams and the socket.
-  status = din.readUTF()                         the server's status word.
-  UNSUPPORTED_TYPE / FILE_NOT_FOUND              print an error message.
+6.11 ClientTCP.cpp block by block
+  WHAT EVERY CLIENT DOES FIRST (the same block in all four TCP clients), line by line:
+  string serverIp = (argc > 1) ? argv[1] : "127.0.0.1";
+        main(int argc, char *argv[]) receives the words typed after the program name. If you typed an address
+        (.\ClientTCP.exe 192.168.1.23) it is used, otherwise 127.0.0.1 (this PC). That is why no source edit is needed.
+  WSAStartup(...);  SOCKET s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+        Same two calls as in the server: start Winsock and create a TCP socket.
+  sockaddr_in server; server.sin_family = AF_INET; server.sin_port = htons(PORT); server.sin_addr.s_addr = inet_addr(serverIp);
+        The address of the SERVER we want to reach: IPv4, port 3311, and the IP converted from text to a 32-bit number.
+        If inet_addr cannot read it (for example a computer name) gethostbyname() looks the name up.
+  connect(s, (sockaddr*)&server, sizeof(server));
+        Dials the server: this performs the TCP three-way handshake (SYN, SYN+ACK, ACK = packets 1-3 in Wireshark).
+        It returns SOCKET_ERROR if nobody listens: the client then prints "Could not connect to server ..." and ends.
+  send() / recv() through sendLine() / recvLine(), then closesocket(s); WSACleanup();
+        Exactly the same helper functions as in the server. The client sends first, then waits for the answer.
+
+  THE DOWNLOAD LOGIC OF ClientTCP.cpp (everything after connect()):
+  while (true) { cout << "Enter file name to download: "; getline(cin, fileName); ... }
+        fileName = trim(fileName); empty line -> ask again.  sendLine(s, fileName) sends the request.
+  if the name is "stop": print "Exiting file transfer client...", wait with recv() until the server closes (clean TCP
+        close: the server's FIN comes first), leave the loop.
+  recvLine(s, status)        the server's status line: UNSUPPORTED_TYPE, FILE_NOT_FOUND or FILE_FOUND <size>.
+  UNSUPPORTED_TYPE / FILE_NOT_FOUND   print an error message.
   FILE_FOUND:
-     fileSize = din.readLong()                   read the 8 size bytes.
-     saveFileName = "received_" + fileName       so the original is not overwritten.
-     FileOutputStream fos                        writes the new file.
-     byte[] buffer = new byte[4096]              receive buffer (4 KB).
-     while (totalRead < fileSize) {              keep reading until all bytes arrived:
+     fileSize = atoll(status.c_str() + 10)     the number after the word FILE_FOUND (10 letters) and the space.
+     saveFileName = "received_" + fileName     so the original is not overwritten.
+     ofstream fos(saveFileName, ios::binary)   writes the new file.
+     vector<char> buffer(4096)                 receive buffer (4 KB).
+     while (totalRead < fileSize) {            keep reading until all bytes arrived:
          toRead = min(4096, fileSize - totalRead)   never read past the end of this file,
                                                     otherwise we would swallow the next reply;
-         bytesRead = din.read(buffer, 0, toRead)    blocks; returns what has arrived;
-         fos.write(buffer, 0, bytesRead);           save it;
+         bytesRead = recv(s, &buffer[0], toRead, 0) blocks; returns what has arrived (0 = connection closed);
+         fos.write(&buffer[0], bytesRead);          save it;
          totalRead += bytesRead; }
      close the file, print "[SUCCESS] ..." and the counts, then displayFileSummary()
-     shows a preview: first 25 lines for .txt/.csv/.log/.md; for .docx it unzips the file
-     (a .docx is a zip) and prints the text inside word/document.xml; for .pdf it only
-     says the PDF was received intact.
-  formatBytes() turns 11092 into "10.83 KB" (11092 / 1024 = 10.83).
+     shows a preview: first 25 lines for .txt/.csv/.log/.md; for .docx and .pdf it only prints a message
+     that the document was received (a .docx is a zip file and is simply opened in Word).
+  formatBytes() turns 11092 into "10.83 KB" (11092 / 1024 = 10.83, using log() and pow() from <cmath>).
 
 6.12 What we did
   Created a sample text file, compiled the programs, started the server then the client,
   downloaded notes.txt (saved as received_notes.txt, identical), tested a blocked file
   type and a missing file, quit with "stop", and used Wireshark on the loopback adapter
-  to see the handshake, the request/status words, the 4096-byte data segments and the close.
-
+  to see the handshake, the request/status lines, the 4096-byte data segments and the close.
 6.13 How the two-PC version differs in the code
-  The only change is the address of the server in ClientTCP.java (Step 23): final String SERVER_IP = "localhost"; becomes final String SERVER_IP = "192.168.1.23";. The ServerTCP code is
-  untouched: ServerSocket(3333) listens on ALL network cards of the PC (0.0.0.0), so it accepts a call that arrives on
-  Wi-Fi, Ethernet or loopback alike. Port 3333 and all the reading/writing code stay the same.
-
+  Nothing differs. The client takes the server address from the command line: .\ClientTCP.exe 192.168.1.23 (without
+  argument it uses 127.0.0.1). The ServerTCP code is untouched: bind() to INADDR_ANY listens on ALL network cards of the PC
+  (0.0.0.0), so it accepts a call that arrives on Wi-Fi, Ethernet or loopback alike. Port 3311 and all the reading/writing
+  code stay the same. The file is read from the server PC's folder and written to the client PC's folder.
 (c) WHAT THE OUTPUT AND THE WIRESHARK PACKETS PROVE, FIELD BY FIELD
 
 6.14 What the output means
-  "Transferring 'notes.txt' (10.83 KB)" = size learned from the 8-byte header.
+  "Transferring 'notes.txt' (10.83 KB)" = size learned from the status line FILE_FOUND 11092.
   "Total Bytes Received: 11092 / 11092" = received equals expected -> complete copy.
   The server's "transferred successfully (11092 bytes sent)" matches the client count.
-
 6.15 What the Wireshark packets mean
-  Handshake (1-3), then four request/response pairs, then close (26-29). The three big
-  packets 10, 12, 14 are the file: the server sends 4096-byte blocks (our buffer size)
-  and the last block is the remainder 2900. The ACKs from the client (11, 13, 15) confirm
+  Handshake (1-3), then four request/response pairs, then close (24-27). The three big
+  packets 8, 10, 12 are the file: the server sends 4096-byte blocks (our buffer size)
+  and the last block is the remainder 2900. The ACKs from the client (9, 11, 13) confirm
   each block; Seq/ACK numbers are byte counters.
-
 6.16 The fields of one packet and what they prove
-  Source Port / Destination Port ... client = random (ephemeral) number, server = 3333: shows which program talks to which.
+  Source Port / Destination Port ... client = random (ephemeral) number, server = 3311: shows which program talks to which.
   Sequence Number / Acknowledgment ... byte counters; ACK = previous Seq + Len: proves the data arrived (reliability).
   Flags SYN / SYN,ACK / ACK .......... the three-way handshake: a connection exists BEFORE any data (connection oriented).
-  Flags PSH,ACK ...................... data pushed at once to the application (we call flush()).
+  Flags PSH,ACK ...................... data pushed at once to the application (each message is one send()).
   Flags FIN,ACK / ACK ................ graceful close in both directions.
   Len ................................ bytes of application data in this segment (0 for pure ACKs and handshake/close packets).
   Window size (and Window scale 8) ... how many more bytes the receiver can accept = flow control (SYN: 65535; after the handshake the raw value 255 x scale 256 = 65280).
   Maximum segment size (MSS) ......... biggest data chunk per segment: 65495 on loopback, about 1460 on Ethernet/Wi-Fi.
   Time to Live (TTL) ................. hop limit of the IP packet (128 on Windows).
   Protocol TCP (6) ................... the IP header says that a TCP segment follows.
-  Data bytes (hex pane) .............. the 2-byte writeUTF length and the readable text: proves there is no encryption.
+  Data bytes (hex pane) .............. the readable text ending in 0a (newline): proves there is no encryption.
 
 (d) REAL-LIFE EXAMPLES AND COMPARISONS
 
 6.17 Where this is used in real life
   - FTP and SFTP: a client logs in, asks for a file by name and the server streams the bytes over
     TCP (FTP uses TCP port 21 for commands and 20/data for the file). Our protocol is a tiny
-    version: name -> status -> size -> bytes.
+    version: name -> status+size -> bytes.
   - A web download (HTTP): the browser sends 'GET /file.pdf', the server answers a status (200 OK /
-    404 Not Found) and a Content-Length header (= our 8-byte size) followed by the bytes. FILE_FOUND
+    404 Not Found) and a Content-Length header (= our size in the status line) followed by the bytes. FILE_FOUND
     is like 200, FILE_NOT_FOUND like 404, UNSUPPORTED_TYPE like 403/415.
   - Why TCP and not UDP: a file with one lost byte is corrupt. TCP re-sends lost segments by itself;
     with UDP (Experiment 13) the program must do that.
@@ -878,173 +883,194 @@ WHAT TO WRITE / SAY IN THE EXAM (observations):
      reliability          ACKs, re-send, order kept            none (lost = lost)
      header               20 bytes or more                     8 bytes
      speed                slower                               faster
+     calls                socket, connect/accept, send/recv    socket, sendto/recvfrom
      used by              HTTP, FTP, SMTP, SSH, our programs   DNS, video calls, games, Experiment 13
      analogy              phone call                           posting letters
 
 6.19 Why TCP for this experiment
-  Every request and every answer (and, in 10b, every byte of the file) must arrive complete and in order. TCP guarantees this
+  Every request and every answer (and every byte of the file) must arrive complete and in order. TCP guarantees this
   by itself, so the program stays small. The handshake costs a few packets once; after that all messages ride on one connection.
 
 7. VIVA QUESTIONS AND ANSWERS
 -------------------------------------------------------------------------------------
 
-Q1. What is a socket?
-A1. One end of a two-way link between programs, identified by IP address + port number.
+Q1. Why do we send the file size first?
+A1. TCP is a byte stream with no message boundaries. The size (in the line FILE_FOUND 11092)
+    tells the client exactly how many bytes belong to the file so it knows when to stop
+    reading.
 
-Q2. What are Berkeley sockets?
-A2. The standard socket API (socket, bind, listen, accept, connect, send, recv) from BSD
-    Unix at UC Berkeley; Java's Socket / ServerSocket use the same model.
+Q2. How is the file size sent and how many bytes is it?
+A2. As readable text in the status line: 'FILE_FOUND 11092' + newline = 17 bytes. The client
+    converts the digits to a number with atoll().
 
-Q3. ServerSocket vs Socket?
-A3. ServerSocket listens and accepts; Socket is a live connection for sending/receiving.
+Q3. Why a buffer of 4096 bytes? Why did the file go in three packets 4096 + 4096 + 2900?
+A3. Reading/sending in blocks is much faster than byte by byte and needs no whole file in
+    memory. 11092 = 2 x 4096 + 2900; on loopback TCP kept our block sizes (it could also
+    split or merge differently).
 
-Q4. What does accept() do? What is a blocking call?
-A4. accept() waits until a client connects. A blocking call stops the program until the
-    event happens. Other blocking calls here: readUTF(), read(), readLine().
+Q4. Why does the client use min(4096, fileSize - totalRead)? Why a loop around recv()?
+A4. So it never reads bytes that belong to the next server reply. recv() may also return
+    fewer bytes than asked, hence the while loop with a running total.
 
-Q5. Why start the server first?
-A5. Otherwise the client gets "Connection refused" because nobody listens on port 3333.
+Q5. How are errors reported to the client?
+A5. Status words: UNSUPPORTED_TYPE for blocked/unknown types, FILE_NOT_FOUND for missing
+    files, FILE_FOUND <size> for success. Images etc. are blocked by design: the server
+    checks the extension against a blocked and an allowed list.
 
-Q6. TCP vs UDP?
-A6. TCP: connection oriented, reliable, ordered, flow/congestion control. UDP:
-    connectionless, no guarantee, faster. File transfer needs TCP because every byte matters.
+Q6. Why ios::binary when opening the files? Can PDF files be sent?
+A6. Binary mode copies the bytes unchanged (text mode would change line endings and damage a
+    PDF). Yes: the program sends raw bytes, so .pdf and .docx work and arrive identical.
 
-Q7. Why is TCP used for file transfer?
-A7. It guarantees complete, in-order, error-checked delivery; a lost byte would corrupt
-    the file.
+Q7. Why is the saved file called received_notes.txt, and how do you check the copy?
+A7. So the copy does not overwrite the original in the same folder. Check: 'Total Bytes
+    Received: 11092 / 11092' and fc.exe /b notes.txt received_notes.txt (or Get-FileHash on
+    both) shows no differences.
 
-Q8. Explain the three-way handshake.
-A8. SYN (client) -> SYN+ACK (server) -> ACK (client). Packets 1, 2, 3 of the capture.
+Q8. What happens if the server dies during the transfer?
+A8. recv() in the client returns 0 or an error, the loop stops and the file is incomplete
+    (Total Bytes Received is less than the expected size).
 
-Q9. How is the connection closed?
-A9. FIN/ACK in each direction (four segments): packets 26-29.
+Q9. What is a socket?
+A9. One endpoint of a two-way communication link between two programs. It is identified by
+    IP address + port number (+ protocol). In C++ it is a variable of type SOCKET (a handle)
+    returned by socket().
 
-Q10. What is a port? Which ones did we use?
-A10. A 16-bit number (0-65535) selecting the program on a host. Server 3333 (fixed),
-     client 63217 (ephemeral, given by the OS).
+Q10. What are Berkeley sockets?
+A10. The standard API (socket, bind, listen, accept, connect, send, recv, close) first
+    created at UC Berkeley in BSD Unix. Windows copies it as Winsock (winsock2.h, ws2_32),
+    with closesocket() instead of close().
 
-Q11. What is 127.0.0.1 / localhost?
-A11. The loopback address - the computer itself. Traffic never leaves the PC.
+Q11. In which order are the socket calls used?
+A11. Server: WSAStartup, socket, bind, listen, accept, recv/send, closesocket, WSACleanup.
+    Client: WSAStartup, socket, connect, send/recv, closesocket, WSACleanup.
 
-Q12. Why use the loopback adapter in Wireshark and why no Ethernet header?
-A12. Packets only travel inside the PC. Loopback frames have just a 4-byte Null/Loopback
-     header, no MAC addresses.
+Q12. What does accept() do? Why does the server seem to hang?
+A12. It blocks (waits) until a client connects, then returns a new socket for that client.
+    It is not hanging, it is waiting.
 
-Q13. What are the input and output streams?
-A13. Byte flows attached to the socket: getInputStream() for receiving, getOutputStream()
-     for sending.
+Q13. What are blocking calls in this program?
+A13. accept(), recv(), connect() and getline(cin, ...). They stop the program until the
+    event happens. Because of them the program works strictly in turns.
 
-Q14. Why DataInputStream/DataOutputStream?
-A14. For readUTF/writeUTF and readLong/writeLong so we can send strings and numbers with
-     a defined format, plus read/write for raw bytes.
+Q14. Why must the server be started first?
+A14. The client connects to a listening port. If nobody listens, connect() fails and the
+    client prints 'Could not connect to server' (connection refused).
 
-Q15. What does writeUTF send?
-A15. A 2-byte length followed by the text bytes. "notes.txt" -> 00 09 + 9 bytes = 11 bytes.
+Q15. What is TCP? Name its main features.
+A15. Transmission Control Protocol: connection oriented, reliable (ACKs and retransmission),
+    ordered, byte-stream, flow control and congestion control.
 
-Q16. Why send the file size first?
-A16. TCP is a byte stream with no message boundaries. The size tells the client exactly
-     how many bytes belong to the file so it knows when to stop reading.
+Q16. TCP vs UDP?
+A16. TCP: connection, reliable, ordered, slower, header 20+ bytes (HTTP, FTP, SMTP, SSH).
+    UDP: no connection, unreliable, faster, 8 byte header (DNS, video streaming, Experiment
+    13; it uses sendto()/recvfrom()).
 
-Q17. How is the file size sent and how many bytes is it?
-A17. With writeLong: 8 bytes, big-endian. 00 00 00 00 00 00 2b 54 = 0x2b54 = 11092.
+Q17. Explain the three-way handshake.
+A17. Client sends SYN; server replies SYN+ACK; client sends ACK. Then the connection is
+    established (packets 1, 2, 3 in the capture). connect() starts it, accept() completes
+    it.
 
-Q18. Why a buffer of 4096 bytes?
-A18. Reading/sending in blocks is much faster than byte by byte, and does not need the
-     whole file in memory. 4096 (4 KB) is a common disk/memory block size.
+Q18. How is a TCP connection closed?
+A18. With FIN and ACK from each side (four segments), triggered by closesocket().
 
-Q19. Why did the file go in three packets 4096 + 4096 + 2900?
-A19. The server writes in 4096-byte chunks; 11092 = 2 x 4096 + 2900. (TCP could split or
-     merge differently; on loopback it kept our chunk sizes.)
+Q19. What is a port number? What is the range?
+A19. A 16-bit number that identifies a program on a computer: 0-65535. 0-1023 well-known,
+    1024-49151 registered, 49152-65535 dynamic/ephemeral. We used 3311.
 
-Q20. Why does the client use min(buffer.length, fileSize - totalRead)?
-A20. So it never reads bytes that belong to the next server reply. read() may also return
-     fewer bytes than asked, hence the while loop with a running total.
+Q20. Why does the client port differ every run?
+A20. The client does not choose it; connect() makes the operating system give a free
+    temporary (ephemeral) port.
 
-Q21. What does flush() do?
-A21. Forces buffered output onto the network. Without it the receiver might wait forever.
+Q21. What is 127.0.0.1?
+A21. The loopback address: 'this computer itself'. Traffic never leaves the PC.
 
-Q22. How are errors reported to the client?
-A22. Status words: UNSUPPORTED_TYPE for blocked/unknown file types, FILE_NOT_FOUND for
-     missing files, FILE_FOUND for success.
+Q22. Why did we capture on the loopback adapter and not Wi-Fi?
+A22. Because the packets go from the PC to itself; they never reach Wi-Fi/Ethernet.
 
-Q23. Why are images etc. blocked?
-A23. It is a design rule of this program: only documents and text are allowed; the server
-     checks the extension against a blocked list and an allowed list.
+Q23. Why does the capture have no Ethernet / MAC header?
+A23. The loopback interface has only a 4-byte 'Null/Loopback' header (address family).
 
-Q24. Why is the saved file called received_notes.txt?
-A24. So that the copy does not overwrite the original when client and server run in the
-     same folder.
+Q24. What does WSAStartup() do and why is it needed?
+A24. It starts the Winsock library (version 2.2). Windows requires it once before any other
+    socket call; WSACleanup() releases it at the end. (Linux/Unix sockets need no such
+    call.)
 
-Q25. How do you check the copy is correct?
-A25. "Total Bytes Received: 11092 / 11092" and fc.exe /b notes.txt received_notes.txt
-     reports no differences.
+Q25. What do AF_INET and SOCK_STREAM mean in socket()?
+A25. AF_INET = IPv4 address family; SOCK_STREAM = a reliable byte stream, i.e. TCP.
+    SOCK_DGRAM would give UDP.
 
-Q26. What are sequence and ACK numbers? Show an example.
-A26. Byte counters. Server data segments have Seq 21, 4117, 8213; client ACKs 4117, 8213,
-     11113 = next byte expected. 21 + 4096 = 4117.
+Q26. What is htons() and why is it used?
+A26. Host-to-network-short: it converts a 16-bit number (the port) from the PC's byte order
+    (little-endian on Intel) to network byte order (big-endian) as the protocol requires.
+    htonl() does the same for 32-bit numbers.
 
-Q27. What is the TCP window size?
-A27. Number of bytes the receiver can still buffer (flow control). Client window shrank
-     61184 -> 57088 -> 54272 while the file arrived.
+Q27. What is INADDR_ANY?
+A27. The address 0.0.0.0 used in bind(): the server accepts connections arriving on every
+    network card of the PC (Wi-Fi, Ethernet and loopback).
 
-Q28. What does the PSH flag mean?
-A28. "Deliver this data to the application now". Set on our data packets because of flush.
+Q28. What does recv() return? What does a return value of 0 mean?
+A28. The number of bytes read. 0 means the other side closed the connection normally; a
+    negative value (SOCKET_ERROR) means an error.
 
-Q29. Can the data be read in Wireshark? Is it secure?
-A29. Yes, Follow > TCP Stream shows the text; it is not encrypted. Use TLS for security.
+Q29. Why does send() sit in a loop (sendLine/sendAll)?
+A29. send() may accept fewer bytes than requested, so the program repeats it with the
+    remaining bytes until everything is sent.
 
-Q30. How would you serve many clients?
-A30. accept() in a loop, one Thread per Socket. This server accepts only one client.
+Q30. Why does recvLine read ONE byte at a time?
+A30. TCP is a byte stream with no message boundaries. Reading byte by byte until the newline
+    gives exactly one message and never reads into the next one. It is simple and fast
+    enough for a lab program.
 
-Q31. How would you send a binary file such as a PDF? Does it work?
-A31. Yes, the program sends raw bytes, so .pdf and .docx work (the client prints a
-     summary). The bytes are copied unchanged.
+Q31. How do you give the server IP to the client?
+A31. As an optional command-line argument: .\ClientTCP.exe 192.168.1.23. Without an argument
+    the client uses 127.0.0.1. main(int argc, char *argv[]) reads it from argv[1].
 
-Q32. What happens if the server dies during the transfer?
-A32. The client's read() returns -1 or throws an exception; the file would be incomplete
-     (the client prints Total Bytes Received less than the expected size).
+Q32. What are sequence and acknowledgement numbers?
+A32. Byte counters. Sequence = number of the first byte in this segment; ACK = next byte the
+    receiver expects. Example from this capture: the first data packet has Seq 1 and Len 10,
+    so the ACK that follows is 11.
 
-Q33. How does the server program keep its code readable?
-A33. Meaningful names (serverSocket, clientSocket, in, out, requestedName, fileSize,
-     buffer ...) and three small methods: handleRequest() answers one request,
-     sendFile() sends the file, isDocumentOrTextFile() checks the extension.
+Q33. Is the communication secure/encrypted?
+A33. No. It is plain text; Follow > TCP Stream shows it. Use TLS (for example OpenSSL or
+    Windows Schannel) for security.
 
-Q34. How do you run the program between two different computers?
-A34. Start Wireshark on a PC, find the server PC's IP with ipconfig, put that IP in the Socket line
-    of ClientTCP.java (replace 127.0.0.1/localhost) and recompile, allow Java through the firewall
-    on the server PC, start ServerTCP on the server PC first and then ClientTCP on the other PC.
-    Both must be on the same Wi-Fi or Ethernet network.
+Q34. How could the server serve many clients?
+A34. Call accept() in a loop and start a new thread (CreateThread on Windows) for each
+    client socket, or use select(). This program serves only ONE client (accept is called
+    once).
 
-Q35. What is meant by peer to peer mode in this experiment?
-A35. Two ordinary computers communicate directly with each other, with no central machine. One PC
-    plays the listener (server) role and the other the connector (client) role; either PC could play
-    either role.
+Q35. How do you run the program between two different computers?
+A35. Start Wireshark on a PC, find the server PC's IP with ipconfig, compile both programs
+    on their PCs, allow ServerTCP.exe through the firewall on the server PC, start
+    .\ServerTCP.exe there first and then .\ClientTCP.exe <server IP> on the other PC. Both
+    must be on the same Wi-Fi or Ethernet network.
 
-Q36. Wireshark or Fiddler? Why did you use Wireshark?
-A36. Wireshark captures every packet on a network card and decodes all layers (Ethernet, IP, TCP,
-    data). Fiddler is only an HTTP/HTTPS proxy and does not see raw TCP sockets like ours, so
-    Wireshark is the correct tool.
+Q36. What is meant by peer to peer mode in this experiment?
+A36. Two ordinary computers communicate directly with each other, with no central machine.
+    One PC plays the listener (server) role and the other the connector (client) role;
+    either PC could play either role.
 
-Q37. What changes in the capture when you use Wi-Fi/Ethernet instead of loopback?
-A37. The lowest layer is Ethernet II with real source/destination MAC addresses (loopback has only a
-    4-byte Null header); the IP addresses are the real ones of the two PCs, not 127.0.0.1; the MSS
-    in the SYN is about 1460, not 65495. The TCP handshake, Seq/ACK numbers, flags and data are the
-    same.
+Q37. Wireshark or Fiddler? Why did you use Wireshark?
+A37. Wireshark captures every packet on a network card and decodes all layers (Ethernet, IP,
+    TCP, data). Fiddler is only an HTTP/HTTPS proxy and does not see raw TCP sockets like
+    ours, so Wireshark is the correct tool.
 
-Q38. What happens to received_notes.txt in a two-PC run, and where do the files live?
-A38. notes.txt stays on the SERVER PC (the server only reads it). The client PC creates
-    received_notes.txt in the folder where ClientTCP was started. Compare them with Get-FileHash
-    (same hash = identical).
+Q38. What changes in the capture when you use Wi-Fi/Ethernet instead of loopback?
+A38. The lowest layer is Ethernet II with real source/destination MAC addresses (loopback
+    has only a 4-byte Null header); the IP addresses are the real ones of the two PCs, not
+    127.0.0.1; the MSS in the SYN is about 1460, not 65495. The TCP handshake, Seq/ACK
+    numbers, flags and data are the same.
 
-Q39. Why did Windows show a firewall pop-up when the server started?
-A39. Windows Defender Firewall blocks incoming connections to a new program until the user allows
-    it. We allow Java (Private/Public network) so that the client on the other PC can reach port
-    3333.
+Q39. Difference between a capture filter and a display filter?
+A39. A capture filter (e.g. tcp port 3311, typed before capturing) decides which packets are
+    stored at all. A display filter (e.g. tcp.port == 3311, typed in the green bar) only
+    hides or shows packets already captured. The syntax is different.
 
-Q40. Difference between a capture filter and a display filter?
-A40. A capture filter (e.g. tcp port 3333, typed before capturing) decides which packets are stored
-    at all. A display filter (e.g. tcp.port == 3333, typed in the green bar) only hides or shows
-    packets already captured. The syntax is different.
+Q40. Which Wireshark display filters did you use?
+A40. tcp.port == 3311, ip.addr == <ip>, tcp.flags.syn == 1, tcp.flags.fin == 1, tcp.len > 0,
+    tcp.flags.push == 1, tcp.stream eq 0 and frame contains "text"; Follow > TCP Stream
+    shows the whole dialogue.
+
 
 =====================================================================================
 END OF GUIDE

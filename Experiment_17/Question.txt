@@ -7,21 +7,21 @@ To capture and analyze Ethernet, IP, TCP, and UDP packet formats using Wireshark
 
 HOW TO RUN
 ----------
-This is a single Java program (no server/client). The full steps (capture, copy the hex frame,
+This is a single C++ program (no server/client). The full steps (capture, copy the hex frame,
 compare with Wireshark) are in Guide.txt.
 
 Step 1 - in VS Code: File > Open Folder > pick Experiment_17, then Terminal > New Terminal (Ctrl+`;
     it opens inside the folder and is a PowerShell terminal). Compile:
     (Fallback: cd "<path to>\CN_Final_Submission\Experiment_17")
-    javac PacketAnalyzer.java
+    g++ PacketAnalyzer.cpp -o PacketAnalyzer.exe
 
 Step 2 - run with the built-in sample packet:
-    java PacketAnalyzer
+    .\PacketAnalyzer.exe
 
 Step 3 - analyse a frame captured in Wireshark (Wi-Fi or Ethernet adapter, not loopback):
 right-click the packet in the top pane > Copy > ...as a Hex Stream, then
-    java PacketAnalyzer "<paste-hex-here>"
-    (or in the VS Code terminal:  java PacketAnalyzer (Get-Clipboard) )
+    .\PacketAnalyzer.exe "<paste-hex-here>"
+    (or in the VS Code terminal:  .\PacketAnalyzer.exe (Get-Clipboard) )
 
-Source files in this folder: PacketAnalyzer.java
+Source files in this folder: PacketAnalyzer.cpp
 Ready files: Experiment_17_capture.pcapng, Experiment_17_analyzer_output.txt (hex strings and outputs for packets 3, 11, 14).

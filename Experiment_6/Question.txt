@@ -12,20 +12,21 @@ In VS Code: File > Open Folder > Experiment_6. Open TWO terminals: Terminal > Ne
 (fallback only: cd "<path to>\CN_Final_Submission\Experiment_6").
 
 Step 1 - compile once (in any one terminal):
-    javac *.java
+    g++ Server_GBN.cpp -o Server_GBN.exe -lws2_32
+    g++ Client_GBN.cpp -o Client_GBN.exe -lws2_32
 
-Step 2 - VS Code terminal 1: start the SERVER FIRST (it must be running before the CLIENT):
-    java Server_GBN
+Step 2 - VS Code terminal 1: start the SERVER FIRST (it must be running before the CLIENT; TCP port 5006):
+    .\Server_GBN.exe
 
-Step 3 - VS Code terminal 2: start the CLIENT:
-    java Client_GBN
+Step 3 - VS Code terminal 2: start the CLIENT (for a server on another PC add its IP: .\Client_GBN.exe 192.168.1.10):
+    .\Client_GBN.exe
 
 In the client enter m (number of sequence bits, e.g. 3), then the total number of frames (e.g. 10).
 (The server randomly loses some frames/ACKs on purpose, so you will see timeouts and Go-Back-N retransmission.)
 Close the programs with Ctrl+C if they do not stop by themselves.
 
 Files in this folder: Guide.txt, Question.txt, Experiment_6_capture.pcapng.
-Source files: Client_GBN.java, Server_GBN.java
-Wireshark: before starting the server start a capture on "Adapter for loopback traffic capture" (capture filter: tcp port 5000), stop it after the client finishes, display filter: tcp.port == 5000.
+Source files: Client_GBN.cpp, Server_GBN.cpp
+Wireshark: before starting the server start a capture on "Adapter for loopback traffic capture" (capture filter: tcp port 5006), stop it after the client finishes, display filter: tcp.port == 5006.
 Ready capture in this folder: Experiment_6_capture.pcapng (File > Open in Wireshark).
 Full click-by-click steps, filters and viva questions: Guide.txt

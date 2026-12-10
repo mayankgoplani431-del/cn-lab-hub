@@ -1,10 +1,10 @@
 Experiment 17 - PacketAnalyzer output on frames taken from Experiment_17_capture.pcapng
-(frames exported from Wireshark with: tshark -r Experiment_17_capture.pcapng -Y "frame.number==N" -x ; the hex bytes are passed to PacketAnalyzer as its argument)
+(frames exported from Wireshark with: tshark -r Experiment_17_capture.pcapng -Y "frame.number==N" -x ; the hex bytes are passed to PacketAnalyzer.exe as its argument)
 
 ######################################################################
 # Wireshark frame 3: DNS query for example.com (UDP)
 # hex: dc2c6e5b968fe8b0c5169f45080045000039dda0000080110000c0a85888c0a85801f63b003500253211000201000001000000000000076578616d706c6503636f6d0000010001
-# command: java PacketAnalyzer <hex>
+# command: .\PacketAnalyzer.exe <hex>
 ######################################################################
 Analyzing packet provided from terminal input...
 
@@ -33,11 +33,10 @@ Analyzing packet provided from terminal input...
 =============================================
 
 
-
 ######################################################################
 # Wireshark frame 11: TCP SYN to example.com port 80 (handshake packet 1)
 # hex: dc2c6e5b968fe8b0c5169f450800450000341f7f400080060000c0a858886814179ac98d00500dab87e0000000008002ffff99050000020405b40103030801010402
-# command: java PacketAnalyzer <hex>
+# command: .\PacketAnalyzer.exe <hex>
 ######################################################################
 Analyzing packet provided from terminal input...
 
@@ -68,11 +67,10 @@ Analyzing packet provided from terminal input...
 =============================================
 
 
-
 ######################################################################
 # Wireshark frame 14: HTTP GET / (TCP data packet)
 # hex: dc2c6e5b968fe8b0c5169f450800450000731f81400080060000c0a858886814179ac98d00500dab87e1b7170024501800ff99440000474554202f20485454502f312e310d0a486f73743a206578616d706c652e636f6d0d0a557365722d4167656e743a206375726c2f382e32322e300d0a4163636570743a202a2f2a0d0a0d0a
-# command: java PacketAnalyzer <hex>
+# command: .\PacketAnalyzer.exe <hex>
 ######################################################################
 Analyzing packet provided from terminal input...
 

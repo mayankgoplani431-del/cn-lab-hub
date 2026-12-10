@@ -13,22 +13,23 @@ right of the terminal panel for a second terminal (switch by clicking the tab na
 (Fallback: cd "<path to>\CN_Final_Submission\Experiment_12a")
 
 Step 1 - compile once (in either terminal):
-    javac *.java
+    g++ Receiver.cpp -o Receiver.exe -lws2_32
+    g++ Sender.cpp -o Sender.exe -lws2_32
 
 Step 2 - VS Code terminal 1: start the RECEIVER FIRST (it must be running before the SENDER):
-    java Receiver
+    .\Receiver.exe
 
 Step 3 - VS Code terminal 2: start the SENDER:
-    java Sender
+    .\Sender.exe
 
 A real sample audio file, sample_audio.wav (128078 bytes), is already in this folder: in the SENDER type sample_audio.wav
 (or use your own .mp3 / .wav / .aac file placed in this folder).
-The receiver saves it as received_<name>.
-Two PCs (wired/wireless): run java Receiver on PC-R, note its IP with ipconfig, and on PC-S change
-  String serverAddress = "localhost";  in Sender.java to that IP, recompile (javac Sender.java) and run java Sender.
-  Allow port 5000 in the Windows firewall prompt. Capture with Wireshark on the Wi-Fi/Ethernet adapter (filter tcp.port == 5000).
+The receiver saves it as received_<name>. Check the copy with:  Get-FileHash sample_audio.wav, received_sample_audio.wav
+Two PCs (wired/wireless): run .\Receiver.exe on PC-R, note its IP with ipconfig, and on PC-S run
+  .\Sender.exe <PC-R IP>   (for example  .\Sender.exe 192.168.1.5 ). No source file is edited.
+  Allow port 5012 in the Windows firewall prompt. Capture with Wireshark on the Wi-Fi/Ethernet adapter (filter tcp.port == 5012).
   The full click-by-click run-sheet is in Guide.txt.
-Close the programs with Ctrl+C if they do not stop by themselves.
+TCP port used: 5012. Close the programs with Ctrl+C if they do not stop by themselves.
 
-Source files in this folder: Receiver.java, Sender.java
-(Experiment_12a_capture.pcapng is a ready-made Wireshark capture (TCP port 5000) of this transfer; Guide.txt explains it.)
+Source files in this folder: Receiver.cpp, Sender.cpp
+(Experiment_12a_capture.pcapng is a ready-made Wireshark capture (TCP port 5012) of this transfer; Guide.txt explains it.)

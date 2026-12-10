@@ -1,7 +1,7 @@
 ==================================================================================
 EXPERIMENT 13 - GUIDE
 UDP SOCKET PROGRAMMING FOR FILE TRANSFER (SCRIPT, TEXT, AUDIO, VIDEO)
-Java, Berkeley sockets over UDP, Wireshark traces (one PC or two PCs)
+C++ (Winsock / Berkeley sockets) over UDP, Wireshark traces (one PC or two PCs)
 ==================================================================================
 Read this file top to bottom. Section 3 is a click-by-click run-sheet: do exactly what it
 says, in order, and the assignment is finished. Sections 6 and 7 explain it for the viva.
@@ -18,8 +18,9 @@ Question as written in Question.txt:
   To implement client-server communication using UDP sockets to transfer text, script,
   audio, and video files.
 
-PLAN: write a SERVER (ServerUDP.java, holds the files, UDP port 9876) and a CLIENT
-(ClientUDP.java, asks for a file by name and saves a copy). UDP is unreliable, so our own
+PLAN: write a SERVER (ServerUDP.cpp, holds the files, UDP port 9876) and a CLIENT
+(ClientUDP.cpp, asks for a file by name and saves a copy), both in C++ with the Berkeley
+socket calls (Winsock on Windows). UDP is unreliable, so our own
 program adds chunk numbers, an ACK for every chunk and retransmission on timeout
 (stop-and-wait). One client session transfers FOUR files, one of each kind (script, text,
 audio, video). Run it first on ONE PC (loopback) and then between TWO PCs over a wired
@@ -27,20 +28,20 @@ audio, video). Run it first on ONE PC (loopback) and then between TWO PCs over a
 
 2. WHAT YOU NEED (OPEN THESE FIRST)
 ----------------------------------------------------------------------------------
- a) Java JDK. In the VS Code terminal (opened as described under HOW TO OPEN THE FOLDER IN
-    VS CODE below) check:
-        javac -version
-    You should see   javac 23   (any version number is fine). If it says "not recognized"
-    see section 5.
+ a) The C++ compiler g++ (MinGW). In the VS Code terminal (opened as described under HOW TO
+    OPEN THE FOLDER IN VS CODE below) check:
+        g++ --version
+    You should see a first line like   g++ (MinGW.org GCC-6.3.0-1) 6.3.0   (any version
+    number is fine). If it says "not recognized" see section 5.
  b) Wireshark with Npcap installed. Open Wireshark from the Start menu; the first screen
     lists adapters including "Adapter for loopback traffic capture" and "Wi-Fi" /
     "Ethernet".
  c) VS Code (File > Open Folder) with two terminals: VS Code terminal 1 = server, VS Code
     terminal 2 = client. The VS Code terminal is a PowerShell terminal, so every command in this
-    guide works unchanged. Do ALL the Java work in VS Code (not in loose PowerShell windows).
+    guide works unchanged. Do ALL the work in VS Code (not in loose PowerShell windows).
  d) Files in this folder:
-        ServerUDP.java                  the server (holds the files, sends them)
-        ClientUDP.java                  the client (asks for a file, saves a copy)
+        ServerUDP.cpp                   the server (holds the files, sends them)
+        ClientUDP.cpp                   the client (asks for a file, saves a copy)
         sample_script.py                REAL sample script file (137 bytes)
         sample_text.txt                 REAL sample text file   (177 bytes)
         sample_audio.wav                REAL sample audio file  (128078 bytes, 4 s sine tone)
@@ -51,7 +52,7 @@ audio, video). Run it first on ONE PC (loopback) and then between TWO PCs over a
     The server looks for the files in the folder where it is started. The client does NOT
     need the files; it saves copies as received_<category>_<name>.
  e) For a TWO-PC run (Part C): two computers on the same Wi-Fi / hotspot, or joined by an
-    Ethernet cable / switch, both with Java; Wireshark on at least one. The SERVER PC needs
+    Ethernet cable / switch, both with g++; Wireshark on at least one. The SERVER PC needs
     the four sample files.
  f) Nothing else may use UDP port 9876.
 
@@ -64,7 +65,8 @@ HOW TO OPEN THE FOLDER IN VS CODE:
     More terminals: click the + (New Terminal) icon at the top right of the terminal panel.
     The terminal tabs are listed on the right side of the panel; to switch, click the tab name.
     Do not use the editor's Run button: the programs must run at once and need typed input
-    in the terminal, so always use the  javac  and  java  commands shown below.
+    in the terminal, so always use the  g++  command and the  .\Name.exe  commands shown below
+    (the  .\  in front is needed in PowerShell).
 
 3. DO IT NOW - STEP BY STEP (EVERY COMMAND, EVERY CLICK, EVERY FILTER)
 ----------------------------------------------------------------------------------
@@ -74,12 +76,14 @@ Step 1. WHERE: VS Code. File > Open Folder > pick the folder Experiment_13. Open
     Terminal > New Terminal (Ctrl+`). This is VS Code terminal 1 (the server). The prompt ends
     with  ...\Experiment_13>
 
-Step 2. WHERE: VS Code terminal 1. Check Java and compile (once):
-    javac -version
-    press Enter. You should see:  javac 23   (any version).
-    javac *.java
-    press Enter. Nothing is printed when it works. ServerUDP.class and ClientUDP.class appear
-    (check with   dir *.class  ).
+Step 2. WHERE: VS Code terminal 1. Check g++ and compile BOTH programs (once):
+    g++ --version
+    press Enter. You should see:  g++ (MinGW.org GCC-6.3.0-1) 6.3.0   (any version).
+    g++ ServerUDP.cpp -o ServerUDP.exe -lws2_32
+    press Enter. Nothing is printed when it works (takes a few seconds).
+    g++ ClientUDP.cpp -o ClientUDP.exe -lws2_32
+    press Enter. Again nothing is printed. ServerUDP.exe and ClientUDP.exe now exist
+    (check with   dir *.exe  ). "-lws2_32" links the Windows socket library: never leave it out.
 
 Step 3. WHERE: VS Code terminal 1. Check the four sample files are there:
     dir sample_*
@@ -101,7 +105,7 @@ Step 4. WHERE: Wireshark (Start menu > Wireshark). On the first screen ("Capture
          Wireshark open.
 
 Step 5. WHERE: VS Code terminal 1 (server). START THE SERVER FIRST:
-    java ServerUDP
+    .\ServerUDP.exe
     press Enter. You should see:
         ===============================================================
                UDP BERKELEY SOCKET FILE TRANSFER SERVER
@@ -121,7 +125,7 @@ Step 5. WHERE: VS Code terminal 1 (server). START THE SERVER FIRST:
 Step 6. WHERE: open VS Code terminal 2: click the + (New Terminal) icon at the top right of
     the terminal panel (it opens inside Experiment_13 too; tabs are listed on the right of the
     panel). Start the client:
-    java ClientUDP
+    .\ClientUDP.exe
     press Enter. You should see:
         ===============================================================
                UDP BERKELEY SOCKET FILE TRANSFER CLIENT
@@ -179,7 +183,7 @@ Step 9. WHERE: VS Code terminal 2. TRANSFER 2 - TEXT FILE. At the menu type
             3 | It is sent over UDP using Stop-and-Wait reliability.
             4 | Each 1024-byte chunk is acknowledged by the client.
     VS Code terminal 1 (server) shows at the same time:
-        [REQUEST RECEIVED] from 127.0.0.1:63885        <- the port number differs on your PC
+        [REQUEST RECEIVED] from 127.0.0.1:60851        <- the port number differs on your PC
         Message: "REQ:FILE:sample_text.txt"
         ---------------------------------------------------------------
         File Identified      : sample_text.txt
@@ -242,7 +246,7 @@ Step 14. WHERE: Wireshark. Click the RED SQUARE button (Stop capture) in the too
 Step 15. WHERE: Wireshark, green display-filter bar (below the toolbar). Click in it, type
     udp.port == 9876
     press Enter. The bar turns green and the list shows the four transfers (303 packets in
-    the ready capture, client port 49677 <-> server port 9876; yours are similar and the client
+    the ready capture, client port 60851 <-> server port 9876; yours are similar and the client
     port is different). To show the FOUR transfers one by one type these filters (one at a time,
     press Enter after each; clear the bar to see everything again):
         frame contains "REQ:FILE"          the four requests (script, text, audio, video)
@@ -263,7 +267,7 @@ Step 15. WHERE: Wireshark, green display-filter bar (below the toolbar). Click i
     text, audio, video).
 
 Step 16. WHERE: Wireshark packet list. Columns: No., Time, Source, Destination, Protocol
-    (UDP), Length, Info (e.g. "49677 -> 9876 Len=24"). Info "Len" = data bytes only (= UDP
+    (UDP), Length, Info (e.g. "60851 -> 9876 Len=24"). Info "Len" = data bytes only (= UDP
     length - 8). READ THE CAPTURE (provided capture; yours follows the same pattern):
 
     Frames  File / step         Contents
@@ -301,7 +305,7 @@ Step 16. WHERE: Wireshark packet list. Columns: No., Time, Source, Destination, 
 Step 17. WHERE: Wireshark. CLICK packets one at a time and expand the layers in the middle
     pane (click a packet, then the small triangle left of a layer; the bottom pane shows the
     raw bytes):
-     * Packet 1: expand "User Datagram Protocol": Source Port 49677, Destination Port 9876,
+     * Packet 1: expand "User Datagram Protocol": Source Port 60851, Destination Port 9876,
        Length 33, Checksum. That is ALL a UDP header has: 4 fields, 8 bytes. No sequence
        number, no flags, no window (unlike TCP).
      * Expand "Internet Protocol Version 4": Source 127.0.0.1, Destination 127.0.0.1,
@@ -322,9 +326,9 @@ Step 17. WHERE: Wireshark. CLICK packets one at a time and expand the layers in 
      * Packet 275 (video chunk 0): the data contains "ftypisom" (MP4 signature). Packet 299:
        00 00 00 0c 00 6c = chunk 12, length 0x006c = 108 (12 x 1024 + 108 = 12396).
     Timing: packet 1 at 0.000 s; the whole script, text, audio, video, EXIT session takes
-    0.316 s. Audio: request (15) at 0.084 s, ACK:END (271) at 0.291 s, i.e. about 0.2 s for
-    126 chunks = about 1.6 ms per chunk/ACK round trip (stop-and-wait). Video: 272 at
-    0.294 s to 302 at 0.314 s. The first transfer (script) is slowest: JVM warm-up.
+    0.080 s. Audio: request (15) at 0.015 s, ACK:END (271) at 0.067 s, i.e. about 0.05 s for
+    126 chunks = about 0.4 ms per chunk/ACK round trip (stop-and-wait). Video: 272 at
+    0.069 s to 302 at 0.077 s.
 
 Step 18. WHERE: Wireshark. FOLLOW UDP STREAM: right-click packet 1 > Follow > UDP Stream
     (Ctrl+Alt+Shift+U). It shows the whole conversation (all four sessions): the script and
@@ -354,7 +358,7 @@ Step 21. WHERE: VS Code terminal 1 or any VS Code terminal inside the folder. CH
     received_video_sample_video.mp4 to play them.
 
 Step 22. Clean-up (keep the sample_ files and the capture):
-    Remove-Item *.class, received_* -ErrorAction SilentlyContinue
+    Remove-Item *.exe, received_* -ErrorAction SilentlyContinue
 
 PART C - TWO PCs ON A WIRED (ETHERNET) OR WIRELESS (WI-FI) NETWORK
 This is the "wired / wireless, between two machines, peer to peer" part of the question.
@@ -378,10 +382,10 @@ Step C2. WHERE: PC-C, VS Code terminal. Check that PC-C can reach PC-S (use your
     "Request timed out", fix the network/firewall first (section 5).
 
 Step C3. WHERE: PC-S, VS Code terminal inside Experiment_13 (folder opened in VS Code as in section 2). Compile:
-    javac *.java
+    g++ ServerUDP.cpp -o ServerUDP.exe -lws2_32
     On PC-C also open the folder Experiment_13 in VS Code (File > Open Folder, Terminal > New
     Terminal) and compile:
-    javac *.java
+    g++ ClientUDP.cpp -o ClientUDP.exe -lws2_32
 
 Step C4. WHERE: PC-S, Wireshark. In the capture-filter box type
     udp port 9876
@@ -390,9 +394,9 @@ Step C4. WHERE: PC-S, Wireshark. In the capture-filter box type
     capture runs. (You may capture on PC-C instead, or on both.)
 
 Step C5. WHERE: PC-S, VS Code terminal. Start the server:
-    java ServerUDP
+    .\ServerUDP.exe
     press Enter. A "Windows Security Alert - Windows Defender Firewall has blocked some
-    features of this app" window appears for "OpenJDK Platform binary" / Java. Tick
+    features of this app" window appears for ServerUDP.exe. Tick
     "Private networks" (also "Public networks" if you are on a hotspot/Wi-Fi that Windows
     calls Public) and click "Allow access". If you clicked Cancel or no window appeared, open
     PowerShell AS ADMINISTRATOR (right-click PowerShell > Run as administrator) and type:
@@ -400,11 +404,12 @@ Step C5. WHERE: PC-S, VS Code terminal. Start the server:
     You should see the server banner and ">> Waiting for file request from client...".
 
 Step C6. WHERE: PC-C, VS Code terminal. Start the client:
-    java ClientUDP
-    press Enter. At "Enter Server IP address [Default: 127.0.0.1]:" TYPE the server's IP:
-    192.168.1.20
-    press Enter (your <SERVER-IP>). At "Enter Server UDP Port [Default: 9876]:" just press
-    Enter. You see:  Client UDP Socket created. Target Server: 192.168.1.20:9876
+    .\ClientUDP.exe 192.168.1.20
+    (your <SERVER-IP> after the program name: it becomes the default of the first question; no
+    source file is edited). Press Enter. The first question now reads
+    "Enter Server IP address [Default: 192.168.1.20]:" - just press Enter (or type the IP
+    again). At "Enter Server UDP Port [Default: 9876]:" press Enter. You see:
+    Client UDP Socket created. Target Server: 192.168.1.20:9876
 
 Step C7. WHERE: PC-C. Transfer ALL FOUR files in this one session. At "Choose an option (1-6):"
     type, pressing Enter after each:
@@ -461,7 +466,7 @@ Step C10. Wired versus wireless: repeat C4-C8 once on each medium (Wi-Fi; then a
 Step C11. Clean-up: delete the firewall rule if you created it (PowerShell as administrator)
     Remove-NetFirewallRule -DisplayName "CN UDP 9876"
     and on both PCs
-    Remove-Item *.class, received_* -ErrorAction SilentlyContinue
+    Remove-Item *.exe, received_* -ErrorAction SilentlyContinue
 
 4. EXPECTED RESULT AND CHECKLIST
 ----------------------------------------------------------------------------------
@@ -486,14 +491,18 @@ UDP header, and the two-PC capture if asked.
 
 5. COMMON ERRORS AND FIXES
 ----------------------------------------------------------------------------------
- * 'javac' is not recognized as the name of a cmdlet...  -> JDK is not installed or not on
-   PATH. Install a JDK (Temurin / Oracle) and close and reopen VS Code (so it sees the new PATH), open a new terminal. Check with:
-   javac -version
- * Error: Could not find or load main class ServerUDP (or ClientUDP) -> you are not in the
-   folder, or you forgot  javac *.java.  Do Steps 1-2 again. Type  java ServerUDP  NOT
-   java ServerUDP.java and without .class.
- * Server: "Address already in use: Cannot bind" (BindException) -> another ServerUDP is still
-   running (old terminal). Close it (trash-can icon) / Ctrl+C, or end java.exe in Task Manager, then start again.
+ * 'g++' is not recognized as the name of a cmdlet... -> MinGW (g++) is not installed or not on
+   PATH. Install MinGW, add its bin folder (e.g. C:\MinGW\bin) to PATH, close and reopen VS
+   Code (so it sees the new PATH), open a new terminal, check with  g++ --version.
+ * undefined reference to `WSAStartup@8' (or socket, sendto, recvfrom ...) -> you forgot
+   -lws2_32 at the end of the g++ line. Use exactly:  g++ ClientUDP.cpp -o ClientUDP.exe -lws2_32
+ * The term '.\ServerUDP.exe' is not recognized -> you are not in the folder, or you did not
+   compile. Do Steps 1-2 again. Run it with the  .\  in front.
+ * ld.exe: cannot open output file ServerUDP.exe: Permission denied -> an old ServerUDP.exe
+   is still running. Press Ctrl+C in its terminal (or close it with the trash-can icon), then
+   compile again.
+ * Server: "bind failed (error 10048). UDP port 9876 is probably already in use." -> another
+   ServerUDP is still running (old terminal). Close it (trash-can icon) / Ctrl+C, then start again.
  * Client prints: [ERROR] Server did not respond within timeout. Make sure ServerUDP is
    running at <ip>:9876 -> the server was not started first, or the IP/port is wrong, or (two
    PCs) the server PC's firewall blocks UDP 9876 (Step C5), or the PCs are not on the same
@@ -504,8 +513,8 @@ UDP header, and the two-PC capture if asked.
  * [ERROR] File '...' was NOT FOUND on the server! -> the file is not in the folder where the
    SERVER was started. Copy it there (the client does NOT need the file; the server does).
  * "Invalid option. Please choose between 1 and 6." -> you typed something else.
- * NumberFormatException at start -> you typed letters in the port question. Press Enter for
-   the default 9876.
+ * "Client Error: invalid port number" at start -> you typed letters (or a number out of range)
+   in the port question. Run the client again and press Enter for the default 9876.
  * Wireshark capture empty -> wrong adapter (loopback for one PC, Wi-Fi/Ethernet for two PCs),
    capture started after the transfer, or the display filter is wrong (use udp.port == 9876).
    Order: capture, server, client.
@@ -537,12 +546,19 @@ TCP VS UDP (the heart of this experiment)
 BERKELEY SOCKET PRIMITIVES FOR UDP
     server:  socket(SOCK_DGRAM) -> bind(port) -> recvfrom() / sendto() ... -> close()
     client:  socket(SOCK_DGRAM) -> sendto() / recvfrom() ... -> close()
-There is NO listen(), accept() or connect(): no connection exists. Java names:
-    new DatagramSocket(9876)   = socket + bind   (server, fixed port)
-    new DatagramSocket()       = socket, the OS picks a random free local port (client)
-    socket.send(DatagramPacket)    = sendto      socket.receive(DatagramPacket) = recvfrom
-Each DatagramPacket carries data bytes + length + the other side's IP address and port, so
-the server learns the client's address from every request.
+There is NO listen(), accept() or connect(): no connection exists. In our C++ code:
+    socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP)  = create a UDP socket (both programs)
+    bind(s, port 9876)                        = attach the socket to the port (server only,
+                                                fixed port). The client never calls bind():
+                                                the OS picks a random free local port at the
+                                                first sendto().
+    sendto(s, data, length, 0, &address, size) = send ONE datagram to that IP and port
+    recvfrom(s, buffer, size, 0, &from, &len)  = receive ONE datagram; "from" is filled with
+                                                the sender's IP and port
+    closesocket(s)                             = close; WSAStartup() / WSACleanup() start and
+                                                stop Winsock (once per program)
+Every recvfrom() tells us who sent the datagram (a sockaddr_in structure with IP and port),
+so the server learns the client's address from every request and answers with sendto().
 
 UDP HEADER (8 bytes, 4 fields of 2 bytes)
     | Source port | Destination port | Length (header + data) | Checksum |
@@ -584,7 +600,9 @@ THE PROTOCOL INVENTED IN THE CODE (application layer, plain text messages inside
  1. The file is cut into pieces ("chunks") of 1024 bytes. The 128078-byte audio file = 125 full
     chunks + 1 chunk of 78 bytes = 126 chunks (the 177-byte text file is 1 chunk).
  2. Each data datagram has a 6-byte header [4 bytes chunk number][2 bytes data length], then
-    the data. Chunk numbers let the receiver check order and spot duplicates.
+    the data. The two numbers are stored in network byte order (big-endian) with htonl() /
+    htons() and read back with ntohl() / ntohs(). Chunk numbers let the receiver check order and
+    spot duplicates. (The text messages REQ/RESP/ACK/END are plain ASCII, no header.)
  3. STOP-AND-WAIT: the server sends ONE chunk, then waits for "ACK:<number>". Only after
     the ACK it sends the next chunk. If no ACK within 1.5 s (TIMEOUT_MS = 1500) it sends the
     same chunk again, up to 5 times (MAX_RETRIES), then gives up.
@@ -603,36 +621,44 @@ THE PROTOCOL INVENTED IN THE CODE (application layer, plain text messages inside
                   |--- ACK:END ------------------------------->|
 
 HOW THE CODE WORKS, BLOCK BY BLOCK
- ServerUDP.java
-  * PORT = 9876, CHUNK_SIZE = 1024, TIMEOUT_MS = 1500, MAX_RETRIES = 5: the constants.
-  * main(): creates  new DatagramSocket(PORT)  -> opens UDP port 9876 (on all addresses of
-    the PC, so one PC and two PCs both work). Then an endless loop: socket.receive(requestPacket)
-    BLOCKS until some datagram arrives. From the packet it reads the sender's IP and port
-    (getAddress, getPort) - needed because UDP has no connection that remembers who is who.
-    If the text is EXIT/STOP it ignores it; if it starts with "REQ:FILE:" it cuts off the file
-    name and calls handleFileTransfer; otherwise it replies RESP:INVALID_REQUEST.
-  * handleFileTransfer(): opens the File; if missing, sends RESP:NOT_FOUND. Otherwise finds the
-    category with getFileCategory() (extension: .py -> SCRIPT, .txt -> TEXT, .wav -> AUDIO,
-    .mp4 -> VIDEO), computes the chunk count with Math.ceil, sends "RESP:FOUND:...", waits for
-    ACK:READY (3 s), then the loop: read up to 1024 bytes from the file (FileInputStream),
-    build a ByteBuffer packet (putInt chunk number, putShort length, put data), wrap it in a
-    DatagramPacket(data, length, client IP, client port), socket.send(), then waitForAck().
-    After the last chunk it sends "END:..." until ACK:END arrives.
-  * waitForAck(): socket.setSoTimeout(ms) makes receive() give up after ms milliseconds
-    (SocketTimeoutException = "no ACK in time" -> returns false -> the chunk is re-sent).
-  * sendString(): turns a text into bytes and sends it as one DatagramPacket.
- ClientUDP.java
-  * Asks the IP and port (defaults 127.0.0.1 and 9876), creates  new DatagramSocket()  (the
-    system chooses a free random local port, e.g. 49677), setSoTimeout(3000).
-  * Menu switch: chooses targetFile (option 1..5) or sends EXIT (option 6).
-  * requestAndReceiveFile(): sends REQ:FILE:<name>, receives RESP, splits it by ':' to get
-    category, size, chunk count; sends ACK:READY; opens a FileOutputStream named
-    received_<category>_<name>. Loop: receive a datagram, unpack the header with ByteBuffer
-    (getInt = chunk number, getShort = length). If chunk number == expectedChunk: write the
+ ServerUDP.cpp
+  * Constants: PORT = 9876, CHUNK_SIZE = 1024, TIMEOUT_MS = 1500, MAX_RETRIES = 5.
+  * main(): prints the banner, then WSAStartup() starts Winsock, socket(AF_INET, SOCK_DGRAM,
+    IPPROTO_UDP) creates the UDP socket and bind() attaches it to port 9876 on all addresses of
+    the PC (htonl(INADDR_ANY)), so one PC and two PCs both work. (If the port is busy it prints
+    "bind failed (error 10048)".) A small WSAIoctl call switches off a Windows quirk that would
+    otherwise report harmless "connection reset" errors on UDP sockets.
+  * Then an endless loop: recvfrom() BLOCKS until some datagram arrives and fills a sockaddr_in
+    "client" with the sender's IP and port - needed because UDP has no connection that
+    remembers who is who. The bytes are turned into a string (requestMsg). If it is EXIT/STOP
+    the server only prints a message; if it starts with "REQ:FILE:" it cuts off the file name
+    and calls handleFileTransfer(); otherwise it replies RESP:INVALID_REQUEST.
+  * handleFileTransfer(): checks with GetFileAttributesA that the file exists, opens it with
+    ifstream(..., ios::binary) (binary mode = bytes are not changed), finds the size with
+    seekg/tellg, the category with getFileCategory() (extension: .py -> SCRIPT, .txt -> TEXT,
+    .wav -> AUDIO, .mp4 -> VIDEO), computes the chunk count (size + 1023) / 1024, sends
+    "RESP:FOUND:..." with sendto(), waits for ACK:READY (3 s), then the loop: read up to 1024
+    bytes (fis.read, gcount), build the packet in a char array (htonl(chunk number) in the first
+    4 bytes, htons(length) in the next 2, then the data, copied with memcpy), sendto() it to
+    the client, then waitForAck(). After the last chunk it sends "END:..." until ACK:END arrives.
+  * waitForAck(): setsockopt(SO_RCVTIMEO, ms) makes recvfrom() give up after ms milliseconds
+    (it then returns SOCKET_ERROR = "no ACK in time" -> the function returns false -> the chunk
+    is sent again). Datagrams that are not the expected ACK are ignored.
+  * sendString(): sendto() of a text. getFileCategory(), formatBytes(), trim(): small helpers.
+ ClientUDP.cpp
+  * Asks the IP and port (defaults 127.0.0.1 - or the IP given after .\ClientUDP.exe - and
+    9876), WSAStartup(), creates the socket with socket(AF_INET, SOCK_DGRAM, ...) (no bind:
+    the system chooses a free random local port, e.g. 60851), fills a sockaddr_in with the
+    server's IP (inet_addr) and port (htons), and sets a 3 s receive timeout (SO_RCVTIMEO).
+  * Menu loop: chooses targetFile (option 1..5) or sends EXIT (option 6).
+  * requestAndReceiveFile(): sendto() REQ:FILE:<name>, recvfrom() the RESP, splits it at ':' to
+    get category, size, chunk count; sends ACK:READY; opens an ofstream named
+    received_<category>_<name> in binary mode. Loop: recvfrom() a datagram, unpack the header
+    (memcpy + ntohl = chunk number, ntohs = length). If chunk number == expectedChunk: write the
     payload to the file and send ACK:<n>. If not (duplicate or out of order): send the ACK of
     the previous chunk again, do not write. When all chunks are in, it receives END, sends
     ACK:END, closes the file, prints a preview by category (displayCategoryDetails).
- Buffer = a byte[] array in which received bytes are stored: 2048 on the client, 4096 for
+ Buffer = a char array in which received bytes are stored: 2048 on the client, 4096 for
  requests on the server.
 
 (c) WHAT THE OUTPUT AND THE WIRESHARK PICTURE PROVE
@@ -645,7 +671,7 @@ HOW THE CODE WORKS, BLOCK BY BLOCK
  8 (UDP header) + 6 (our header) + 1024 (file data); the last chunk of each file is smaller
  (151, 191, 92, 122). The tiny packets are our own ACK:n messages. Script (137 B) and text
  (177 B) need 1 datagram each, video (12396 B) 13, audio (128078 B) 126 (this is "chunking"),
- unlike TCP where Java just writes bytes and TCP decides the packet sizes. The whole capture is
+ unlike TCP where the program just calls send() and TCP decides the packet sizes. The whole capture is
  303 packets on one client/server port pair; the same client port sends all four REQ:FILE
  requests because it is one client session.
 
@@ -659,7 +685,7 @@ HOW THE CODE WORKS, BLOCK BY BLOCK
    A sliding window (Go-Back-N / Selective Repeat) would be faster.
 
 WHAT WE DID
- Wrote server + client with DatagramSocket/DatagramPacket, added chunk numbers, ACKs and
+ Wrote server + client in C++ with UDP sockets (socket, bind, sendto, recvfrom), added chunk numbers, ACKs and
  timeout-retransmission on top of UDP, transferred all four file types (script, text, audio,
  video - one real sample file each) in one client session, on one PC and between two PCs
  over Wi-Fi / Ethernet, verified the copies with file hashes, and captured the traffic with
@@ -683,23 +709,25 @@ Q4. What is a datagram?
 A4. One self-contained packet of UDP data. It is sent and received as a whole; message
     boundaries are preserved (one send = one receive).
 
-Q5. Which classes are used for UDP in Java?
-A5. DatagramSocket (the socket for sending/receiving) and DatagramPacket (one datagram:
-    data bytes + length + address + port). Also InetAddress for the IP address.
+Q5. Which functions are used for UDP in C++ (Winsock)?
+A5. socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP), bind() (server only), sendto(), recvfrom(),
+    closesocket(), plus WSAStartup() / WSACleanup(); the address is held in a sockaddr_in
+    structure (IP + port). Linked with -lws2_32.
 
-Q6. Which classes for TCP?
-A6. Socket and ServerSocket (not used in this experiment).
+Q6. Which functions are used for TCP?
+A6. socket(SOCK_STREAM), bind, listen, accept, connect, send, recv (not used in this
+    experiment; see Experiment 12).
 
 Q7. Why is there no accept() or connect() here?
-A7. No connection exists in UDP. The server just does receive() on its socket.
+A7. No connection exists in UDP. The server just does recvfrom() on its socket.
 
 Q8. Which port does the server use? And the client?
 A8. Server: 9876 (fixed, known to the client). Client: a random free port chosen by the
-    OS when we write new DatagramSocket() (e.g. 49677 in our capture).
+    OS at the first sendto(), since the client never calls bind() (e.g. 60851 in our capture).
 
 Q9. How does the server know where to send the reply?
-A9. From the received packet: getAddress() and getPort() give the client's IP and port;
-    they are put into the reply DatagramPacket.
+A9. recvfrom() fills a sockaddr_in with the client's IP and port; the same structure is
+    given to sendto() for the reply.
 
 Q10. What is the UDP header? How big?
 A10. 8 bytes: source port, destination port, length, checksum (2 bytes each).
@@ -713,7 +741,7 @@ A12. Send one packet, wait for its ACK, only then send the next. Simple but slow
      (only one packet "in flight").
 
 Q13. What happens if a chunk or its ACK is lost?
-A13. The server's receive times out after TIMEOUT_MS = 1500 ms and sends the same chunk
+A13. The server's recvfrom() times out after TIMEOUT_MS = 1500 ms and sends the same chunk
      again (up to MAX_RETRIES = 5). If the ACK was lost, the client gets the chunk twice;
      it notices the chunk number is old, does not write it again, and re-sends the ACK.
 
@@ -741,17 +769,19 @@ Q19. How does the server decide the category?
 A19. getFileCategory(): checks the file extension (.py script, .txt text, .wav/.mp3
      audio, .mp4 video, else OTHER).
 
-Q20. What is setSoTimeout() ?
-A20. Sets a time limit on receive(). Without it receive() waits forever. After the limit
-     a SocketTimeoutException is thrown.
+Q20. How is a timeout set on a socket in C++? (SO_RCVTIMEO)
+A20. setsockopt(s, SOL_SOCKET, SO_RCVTIMEO, &ms, sizeof(ms)) sets a time limit on recvfrom().
+     Without it recvfrom() waits forever. After the limit it returns SOCKET_ERROR and
+     WSAGetLastError() is WSAETIMEDOUT (10060).
 
 Q21. What happens if the server is not running?
 A21. UDP gives no error: the client's request vanishes, after 3 s it prints "Server did
      not respond within timeout". With TCP you would get "Connection refused".
 
-Q22. What is ByteBuffer used for?
-A22. To pack/unpack numbers (chunk number, length) into raw bytes (big-endian) for the
-     packet header.
+Q22. What are htonl()/htons() and ntohl()/ntohs() used for?
+A22. To convert the chunk number (4 bytes) and the length (2 bytes) between the PC's byte order
+     (little-endian) and network byte order (big-endian) when packing / unpacking the packet
+     header (with memcpy into the packet array).
 
 Q23. What is the difference between a socket and a port?
 A23. A port is a 16-bit number that identifies an application on a host; a socket is the
@@ -815,7 +845,7 @@ A36. One file of each kind: sample_script.py (137 bytes), sample_text.txt (177 b
 
 Q37. How does one capture show all four transfers?
 A37. The client is run once and menu options 1, 2, 3, 4 are chosen one after another, so
-     the same client port (49677) sends four REQ:FILE requests: frames 1, 8, 15 and 272
+     the same client port (60851) sends four REQ:FILE requests: frames 1, 8, 15 and 272
      (filter frame contains "REQ:FILE"). Each request starts a separate request / chunks+ACKs /
      END sequence.
 
@@ -824,8 +854,8 @@ A38. 303: 141 file chunks, 141 chunk ACKs, 4 REQ, 4 RESP:FOUND, 4 ACK:READY, 4 E
      4 ACK:END and 1 EXIT. UDP gives no way to send a file in fewer packets than size / 1024.
 
 Q39. Why is the audio so much slower than the video in the capture?
-A39. Stop-and-wait: every 1 KB chunk waits for its ACK (about 1.6 ms here). The audio has
-     126 chunks (about 0.2 s), the video only 13 (about 0.02 s). Time grows with file size.
+A39. Stop-and-wait: every 1 KB chunk waits for its ACK (about 0.4 ms here). The audio has
+     126 chunks (about 0.05 s), the video only 13 (about 0.008 s). Time grows with file size.
 
 Q40. How do you recognise the file type inside a chunk in Wireshark?
 A40. From the first bytes of chunk 0: "RIFF....WAVEfmt " for WAV (frame 18), "ftypisom"
@@ -835,11 +865,12 @@ A40. From the first bytes of chunk 0: "RIFF....WAVEfmt " for WAV (frame 18), "ft
 
 Q41. What are the Berkeley socket primitives for UDP?
 A41. socket(), bind() (server), sendto(), recvfrom(), close(). No listen/accept/connect.
-     Java: DatagramSocket(port), send(DatagramPacket), receive(DatagramPacket).
+     Winsock: socket(AF_INET, SOCK_DGRAM, ...), bind(), sendto(), recvfrom(), closesocket().
 
 Q42. How did you run it between two machines, wired and wireless?
 A42. Server on PC-S (note its IP with ipconfig, allow UDP 9876 in the firewall), client on
-     PC-C with the server's IP typed at the first prompt. Wi-Fi or Ethernet - the program is
+     PC-C with the server's IP given on the command line (.\ClientUDP.exe 192.168.1.20) or
+     typed at the first prompt. Wi-Fi or Ethernet - the program is
      the same; only the Wireshark adapter differs ("Wi-Fi" or "Ethernet").
 
 Q43. What does "peer to peer mode" mean here?
@@ -857,4 +888,26 @@ A45. The server opens a UDP port and Windows Defender Firewall blocks incoming d
 Q46. Capture filter vs display filter?
 A46. Capture filter (udp port 9876) limits what is saved while capturing; display filter
      (udp.port == 9876) hides packets of an already saved capture.
+
+Q47. What does WSAStartup() do and what does -lws2_32 mean?
+A47. WSAStartup() initialises the Winsock library; every Windows socket program calls it first
+     (and WSACleanup() at the end). -lws2_32 links the Windows socket library; without it the
+     compiler reports "undefined reference to WSAStartup / sendto / recvfrom".
+
+Q48. What is SOCK_DGRAM? How does it differ from SOCK_STREAM?
+A48. SOCK_DGRAM = UDP (separate datagrams, sendto/recvfrom, no connection). SOCK_STREAM = TCP
+     (byte stream, connect/accept, reliable).
+
+Q49. Why does the client never call bind()?
+A49. A client does not need a fixed port: the first sendto() makes the OS bind the socket to a
+     random free port, and the server finds it from recvfrom().
+
+Q50. Why is the file opened with ios::binary?
+A50. Text mode on Windows changes line endings (\n <-> \r\n) and treats byte 0x1A as end of
+     file, which would corrupt audio/video. Binary mode keeps every byte, so the hash of the
+     copy equals the hash of the original.
+
+Q51. Which commands prove that the copies are perfect?
+A51. Get-FileHash <file> (SHA-256) or  certutil -hashfile <file> SHA256  for the original and
+     the received_ copy: the values must be equal.
 ==================================================================================

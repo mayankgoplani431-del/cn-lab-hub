@@ -1,7 +1,7 @@
 =====================================================================================
 EXPERIMENT 4 - GUIDE
 ERROR DETECTION USING CRC (Cyclic Redundancy Check)
-Part A: C++ program    Part B: Java peer-to-peer sender/receiver + Wireshark (port 6004)
+Part A: C++ program    Part B: C++ peer-to-peer sender/receiver + Wireshark (port 6004)
 =====================================================================================
 
 1. QUESTION
@@ -12,9 +12,9 @@ the packets captured traces using Wireshark Packet Analyzer Tool for peer to pee
 PLAN:
  - PART A: a C++ program (CRC.cpp) that computes the CRC of the data bits, lets you
    damage the transmitted message, and checks it at the receiver.
- - PART B: two Java programs (CRC_Sender + CRC_Receiver) that act as two peers and
-   exchange the message over TCP (127.0.0.1, port 6004); Wireshark captures the packets
-   (peer to peer mode).
+ - PART B: two C++ programs (CRC_Sender.cpp + CRC_Receiver.cpp, Winsock sockets) that act
+   as two peers and exchange the message over TCP (127.0.0.1, port 6004); Wireshark
+   captures the packets (peer to peer mode).
  NOTE: the title says "detection and correction" but CRC is a DETECTION code. When an
  error is found the receiver asks for a retransmission (ARQ); the programs print
  ERROR DETECTED (they cannot say which bit is wrong).
@@ -25,27 +25,26 @@ PLAN:
 Check each tool in the VS Code terminal (how to open it: see the end of this section):
 
     g++ --version       -> first line like:  g++ (MinGW.org GCC-6.3.0-1) 6.3.0
-    javac -version      -> javac 17.0.x (any version is fine)
-    java -version       -> java version "17.0.x" (any version is fine)
+                           (any g++ version is fine)
 
  - Wireshark with Npcap (loopback support). Start menu -> type Wireshark -> it opens. On
    its start screen you must see an entry "Adapter for loopback traffic capture".
 
 Files in this folder (Experiment_4):
    CRC.cpp                      standalone C++ program (sender and receiver in one program)
-   CRC_Sender.java              peer 1: computes the CRC of the data, can flip one bit on
-                                purpose, sends "<generator>:<message>" over TCP to
-                                127.0.0.1 port 6004
-   CRC_Receiver.java            peer 2: listens on port 6004, divides by the generator,
-                                prints the remainder and NO ERROR / ERROR DETECTED
+   CRC_Sender.cpp               peer 1 (TCP client): computes the CRC of the data, can flip
+                                one bit on purpose, sends "<generator>:<message>" over TCP to
+                                127.0.0.1 port 6004 (or the IP you give as argument)
+   CRC_Receiver.cpp             peer 2 (TCP server): listens on port 6004, divides by the
+                                generator, prints the remainder and NO ERROR / ERROR DETECTED
    Experiment_4_capture.pcapng  ready-made Wireshark capture of the peer-to-peer run (18 packets)
    Question.txt                 the question and short run instructions
    Guide.txt                    this file
 Both parts use the same division method, so results agree (data 100100, generator 1101 ->
 CRC 001 in both). Nothing else has to be created.
 
-How to work in VS Code (ALL Java and C++ work is done in VS Code, no loose PowerShell windows):
-open VS Code > File > Open Folder > pick the Experiment_4 folder. The source files (CRC.cpp, CRC_Sender.java, CRC_Receiver.java)
+How to work in VS Code (ALL C++ work is done in VS Code, no loose PowerShell windows):
+open VS Code > File > Open Folder > pick the Experiment_4 folder. The source files (CRC.cpp, CRC_Sender.cpp, CRC_Receiver.cpp)
 appear in the left Explorer; click one to see its code. Open the built-in terminal with
 Terminal > New Terminal (shortcut Ctrl+`); it opens already inside the folder.
 The VS Code terminal is a PowerShell terminal, so all commands are unchanged.
@@ -53,7 +52,7 @@ For Part B you need TWO terminals (call them VS Code terminal 1 and VS Code term
 terminal 1 is the one you just opened; for terminal 2 click the + (New Terminal) icon at the
 top right of the terminal panel (or the Split Terminal icon next to it). The terminal tabs are
 listed on the right side of the panel; to go between them click the tab name.
-(The editor's Run button is NOT used for Java: the programs need typed input in the terminal
+(The editor's Run button is NOT used: the programs need typed input in the terminal
 and the receiver and sender must run at the same time.)
 Fallback only, if a terminal is not inside the folder:
 
@@ -126,12 +125,15 @@ Step 6. More runs to show the examiner (each time start .\CRC.exe again):
 
 ------ PART B - PEER TO PEER OVER TCP (CRC_Sender + CRC_Receiver) ------
 
-Step 7. COMPILE. VS Code terminal 1 (inside Experiment_4):
+Step 7. COMPILE (two programs, so two commands; -lws2_32 links the Windows socket library).
+   VS Code terminal 1 (inside Experiment_4):
 
-    javac CRC_Sender.java CRC_Receiver.java
+    g++ CRC_Sender.cpp -o CRC_Sender.exe -lws2_32
 
-   You should see: nothing printed. CRC_Sender.class and CRC_Receiver.class appear in
-   the folder. (javac *.java also works.)
+    g++ CRC_Receiver.cpp -o CRC_Receiver.exe -lws2_32
+
+   You should see: nothing printed. CRC_Sender.exe and CRC_Receiver.exe appear in the
+   folder.
 
 Step 8. OPEN THE SECOND TERMINAL. Open a second VS Code terminal: click the + (New Terminal)
    icon at the top right of the terminal panel (it opens inside Experiment_4; fallback:
@@ -153,7 +155,7 @@ Step 9. START WIRESHARK FIRST (so that the handshake is recorded):
 
 Step 10. VS Code terminal 1 - start the RECEIVER FIRST (it must wait for the sender):
 
-    java CRC_Receiver
+    .\CRC_Receiver.exe
 
    Press Enter. You should see (then it just waits = normal):
         ===== CRC RECEIVER (peer to peer) =====
@@ -161,7 +163,7 @@ Step 10. VS Code terminal 1 - start the RECEIVER FIRST (it must wait for the sen
 
 Step 11. VS Code terminal 2 - start the SENDER (CLEAN transmission):
 
-    java CRC_Sender
+    .\CRC_Sender.exe
 
    Press Enter. Answer the three questions, one line each:
 
@@ -184,7 +186,7 @@ Step 11. VS Code terminal 2 - start the SENDER (CLEAN transmission):
         Message sent. Connection closed.
 
    VS Code terminal 1 (receiver) now shows:
-        Sender connected: /127.0.0.1
+        Sender connected: 127.0.0.1
 
         Received line    : 1101:100100001
         Generator        : 1101
@@ -199,11 +201,11 @@ Step 11. VS Code terminal 2 - start the SENDER (CLEAN transmission):
 Step 12. SECOND RUN WITH A CORRUPTED BIT (Wireshark keeps capturing, do not stop it).
    VS Code terminal 1: start the receiver again FIRST:
 
-    java CRC_Receiver
+    .\CRC_Receiver.exe
 
    VS Code terminal 2: start the sender and answer 100100, 1101, then 4 (flip bit 4):
 
-    java CRC_Sender
+    .\CRC_Sender.exe
 
     100100
     1101
@@ -252,7 +254,7 @@ Step 14. SHOW ONLY OUR TRAFFIC. In the green display filter bar (just below the 
 
 Step 15. READ THE PACKETS (what to point at):
    - Frames 1-3 = SYN, SYN+ACK, ACK = the TCP 3-way handshake (sender port is random,
-     e.g. 50487; the receiver is always 6004).
+     e.g. 57723; the receiver is always 6004).
    - Frame 4 = [PSH, ACK] with Len=16: the message 1101:100100001 + CR LF. Frame 5 = the
      receiver's ACK. Frames 6-9 = FIN, ACK, FIN, ACK (connection close). Frames 10-18 are
      the same for the corrupted run; the data frame is 13.
@@ -291,7 +293,7 @@ Step 18. (optional, command line, no mouse) read the ready capture in the VS Cod
 
    You should see (second command):
         Follow: tcp,ascii   Filter: tcp.stream eq 0
-        Node 0: 127.0.0.1:50487    Node 1: 127.0.0.1:6004
+        Node 0: 127.0.0.1:57723    Node 1: 127.0.0.1:6004
         16
         1101:100100001
    (use ,1 instead of ,0 for the corrupted run: 1101:100000001).
@@ -299,21 +301,37 @@ Step 18. (optional, command line, no mouse) read the ready capture in the VS Cod
       & "C:\Program Files\Wireshark\dumpcap.exe" -i "\Device\NPF_Loopback" -f "tcp port 6004" -w Experiment_4_capture.pcapng
       (Ctrl+C to stop; & "C:\Program Files\Wireshark\dumpcap.exe" -D lists the adapters.)
 
+Step 19. (OPTIONAL) TWO REAL PCs (true peer to peer over the network). No source editing:
+   the sender takes the receiver's IP address as an argument. Both PCs on the same Wi-Fi/LAN.
+   a) On PC 2 (receiver) find its IPv4 address: in a terminal type  ipconfig  and read
+      "IPv4 Address" (for example 192.168.1.5). Compile and start the receiver there:
+
+    .\CRC_Receiver.exe
+
+      (If Windows Firewall asks, click "Allow access"; otherwise the sender cannot connect.)
+   b) On PC 1 (sender) start the sender with that address, then answer as before:
+
+    .\CRC_Sender.exe 192.168.1.5
+
+   c) Capture with Wireshark on "Wi-Fi" (or "Ethernet") instead of the loopback adapter, with
+      the same capture filter tcp port 6004. Now the packet shows Ethernet II with the real
+      MAC addresses and the two real IP addresses instead of Null/Loopback.
+
 TABLE OF THE READY CAPTURE (filter tcp.port == 6004). Frame length includes the 4-byte
 loopback header; your port numbers can differ, the structure is the same.
 
- Clean run (TCP stream 0, sender port 50487):
+ Clean run (TCP stream 0, sender port 57723):
    Frame  Len  Direction        Flags     What it is
-   1      56   50487 -> 6004    SYN       sender asks to connect (handshake step 1)
-   2      56   6004 -> 50487    SYN, ACK  receiver accepts (step 2)
-   3      44   50487 -> 6004    ACK       connection open (step 3)
-   4      60   50487 -> 6004    PSH, ACK  DATA, 16 bytes: 1101:100100001 + CR LF
-   5      44   6004 -> 50487    ACK       receiver acknowledges the data
-   6      44   50487 -> 6004    FIN, ACK  sender closes its side
-   7      44   6004 -> 50487    ACK       receiver acknowledges the FIN
-   8      44   6004 -> 50487    FIN, ACK  receiver closes its side
-   9      44   50487 -> 6004    ACK       last ACK, connection finished
- Corrupted run (TCP stream 1, sender port 50488), frames 10-18: the same pattern.
+   1      56   57723 -> 6004    SYN       sender asks to connect (handshake step 1)
+   2      56   6004 -> 57723    SYN, ACK  receiver accepts (step 2)
+   3      44   57723 -> 6004    ACK       connection open (step 3)
+   4      60   57723 -> 6004    PSH, ACK  DATA, 16 bytes: 1101:100100001 + CR LF
+   5      44   6004 -> 57723    ACK       receiver acknowledges the data
+   6      44   57723 -> 6004    FIN, ACK  sender closes its side
+   7      44   6004 -> 57723    ACK       receiver acknowledges the FIN
+   8      44   6004 -> 57723    FIN, ACK  receiver closes its side
+   9      44   57723 -> 6004    ACK       last ACK, connection finished
+ Corrupted run (TCP stream 1, sender port 57743), frames 10-18: the same pattern.
    10-12 handshake; 13 DATA 1101:100000001 (the correct message 100100001 with bit 4
    flipped); 14 ACK from the receiver; 15-18 FIN / ACK / FIN / ACK.
 
@@ -349,14 +367,18 @@ handshake, the data frame with its bytes, and Follow TCP Stream.
  - You get ERROR DETECTED when you typed the "same" message -> check that you copied the
    whole Transmitted Data (data + CRC), not only the data.
  - The program only DETECTS errors; it does not fix them (see section 6).
- - 'javac' or 'java' is not recognized -> the JDK is not installed or not in PATH; open a
-   new VS Code terminal (or restart VS Code) after installing it, check with  javac -version.
+ - "undefined reference to `WSAStartup@8'" (or socket, connect, bind ...) -> you forgot
+   -lws2_32 at the end of the g++ line. Compile again with it:
+       g++ CRC_Sender.cpp -o CRC_Sender.exe -lws2_32
+ - 'CRC_Sender.exe' is not recognized -> write the .\ in front:  .\CRC_Sender.exe
  - Sender prints "Cannot connect. Start CRC_Receiver first." -> the receiver is not running
-   yet. Start java CRC_Receiver in VS Code terminal 1, wait for "listening", then start the sender.
- - "Address already in use" in the receiver -> an old receiver is still running on port
-   6004. Stop the old receiver (Ctrl+C in its terminal) and run it again.
- - "Error: Could not find or load main class CRC_Sender" -> you are not inside the
-   Experiment_4 folder, or you did not compile (run javac again).
+   yet (or the IP address argument is wrong). Start .\CRC_Receiver.exe in VS Code terminal 1,
+   wait for "listening", then start the sender.
+ - Receiver prints "Error: cannot bind to port 6004 (is an old receiver still running?)."
+   -> an old receiver is still running on port 6004. Stop it (Ctrl+C in its terminal) and
+   run it again.
+ - "Permission denied" while linking CRC_Receiver.exe -> the old receiver is still
+   running; close it first.
  - The receiver terminal stays silent after "listening" -> normal until the sender runs.
  - Sender prints "Invalid binary data or generator!" -> only 0/1, generator starts with 1
    and has at least 2 bits.
@@ -439,21 +461,52 @@ handshake, the data frame with its bytes, and Follow TCP Stream.
     - main(): reads data and generator, validates (generator must start with 1, length at
       least 2), prints the SENDER block (Original Data, CRC, Transmitted Data), asks for the
       received message and prints the Status line.
-   PART B - the Java programs:
-    - CRC_Sender: reads data and generator (default 1101), checks they are binary and the
-      generator starts with 1, appends (generator length - 1) zeros, does the XOR long
-      division in remainder() (same method as calculateCRC() in CRC.cpp), builds data + CRC,
-      optionally flips one bit (your answer to "Which bit position to flip"), connects a TCP
-      Socket to 127.0.0.1:6004, sends generator:message with println (text plus CR LF),
-      closes.
-    - CRC_Receiver: opens a ServerSocket on port 6004, accept() waits for the sender, reads
-      a line, splits it at the colon, divides the whole message by the generator, prints the
-      remainder: all zeros = NO ERROR DETECTED, otherwise ERROR DETECTED.
+   PART B - the C++ socket programs (Winsock = the Windows version of Berkeley sockets):
+   OUR PROTOCOL (what is sent over the TCP connection): ONE line of text
+   <generator>:<message> followed by CR LF ("\r\n"), for example  1101:100100001\r\n  =
+   16 bytes. The receiver cuts the incoming bytes into lines at the LF. (No length header
+   is needed because the line end marks the end of the message.)
+    - CRC_Sender.cpp, in blocks:
+      1. main() reads the optional argument: argv[1] = receiver IP, default 127.0.0.1.
+      2. Reads data and generator with getline (default generator 1101), checks they are
+         binary and the generator starts with 1, appends (generator length - 1) zeros, does
+         the XOR long division in remainder() (same method as calculateCRC() in CRC.cpp),
+         builds data + CRC.
+      3. Optionally flips one bit (your answer to "Which bit position to flip").
+      4. WSAStartup(): starts the Winsock library (needed once in every Windows program).
+      5. socket(AF_INET, SOCK_STREAM, IPPROTO_TCP): creates a TCP socket (AF_INET = IPv4,
+         SOCK_STREAM = TCP, a reliable byte stream).
+      6. sockaddr_in server: the address to call = family, port (htons(6004) converts the
+         number to network byte order) and IP (inet_addr("127.0.0.1")).
+      7. connect(): starts the TCP 3-way handshake (SYN, SYN-ACK, ACK). If the receiver is
+         not running it fails and the program prints "Cannot connect".
+      8. send(): sends  generator:message + "\r\n"  (one PSH,ACK frame).
+      9. closesocket(): sends the FIN and closes; WSACleanup() ends Winsock.
+    - CRC_Receiver.cpp, in blocks:
+      1. WSAStartup(), then socket(): a listening socket.
+      2. setsockopt(SO_REUSEADDR): the port can be reused at once after the program ends.
+      3. bind(): ties the socket to port 6004 (INADDR_ANY = every network card of this PC);
+         it fails with "cannot bind" if another program already uses the port.
+      4. listen(): opens the 'door' (the server is now waiting for connections).
+      5. accept(): blocks until the sender connects, and returns a NEW socket (conn) for that
+         one sender; inet_ntoa() prints the sender's IP.
+      6. recv() in a loop: returns the bytes received (0 = sender closed the connection).
+         TCP is a stream, so the bytes are added to a string and a line is cut out at every
+         '\n'.
+      7. For every line: splits it at the colon, divides the whole message by the generator
+         in remainder(); remainder all zeros = NO ERROR DETECTED, otherwise ERROR DETECTED.
+      8. closesocket() on both sockets and WSACleanup().
+   Berkeley socket primitives in one line each (server side: socket, bind, listen, accept,
+   recv/send, close; client side: socket, connect, send/recv, close). UDP programs use
+   sendto()/recvfrom() instead of connect/send/recv and need no accept() (see the UDP
+   experiments).
+   Compile line: g++ CRC_Sender.cpp -o CRC_Sender.exe -lws2_32 (-lws2_32 = link the Winsock
+   library ws2_32.dll).
    Why the generator is sent in the message: only so that the receiver program knows which
    generator to divide by without asking the user. In real protocols the generator is fixed
    by the standard (e.g. CRC-32 in Ethernet) and is not transmitted.
    Why the receiver is started first: a server must be listening (accept) before a client
-   can connect; otherwise the sender prints "Cannot connect".
+   can connect; otherwise connect() fails and the sender prints "Cannot connect".
 
 (c) WHAT THE OUTPUT PROVES
    - Remainder 000 = the message is an exact multiple of the generator = no error detected.
@@ -479,7 +532,7 @@ handshake, the data frame with its bytes, and Follow TCP Stream.
    What we did: compiled with g++, ran with data 100100 and generator 1101, typed the
    transmitted message back (no error), then typed it with one bit flipped (error
    detected); also used the textbook example 1101011011 with 10011 (CRC 1110). Then
-   compiled the Java sender/receiver, sent 100100 with generator 1101 once cleanly
+   compiled the C++ sender/receiver, sent 100100 with generator 1101 once cleanly
    (remainder 000, NO ERROR DETECTED) and once with bit 4 flipped (remainder 011, ERROR
    DETECTED), captured both on the loopback adapter with capture filter tcp port 6004 and
    read the message 1101:100100001 / 1101:100000001 in the TCP payload of frames 4 and 13.
@@ -579,10 +632,10 @@ handshake, the data frame with its bytes, and Follow TCP Stream.
  Q26. What does "peer to peer mode" mean in this experiment?
  A26. Two programs (sender and receiver) talk directly to each other over a TCP connection
       on equal terms, without a central server. Here CRC_Sender connects to CRC_Receiver on
-      127.0.0.1 port 6004.
+      127.0.0.1 port 6004 (or the IP given as argument for two PCs).
 
  Q27. Which protocol and port carry the message, and why TCP?
- A27. TCP, receiver port 6004 (the sender gets a random port such as 50487). TCP is a
+ A27. TCP, receiver port 6004 (the sender gets a random port such as 57723). TCP is a
       reliable, ordered byte stream, so the demo focuses on the bit error we create
       ourselves.
 
@@ -642,3 +695,47 @@ handshake, the data frame with its bytes, and Follow TCP Stream.
  Q40. How can the CRC of a frame be made to catch more errors?
  A40. Use a longer generator (CRC-16, CRC-32): more check bits, a smaller chance (1 in
       2^n) that an error pattern is divisible by the generator.
+
+ Q41. Which socket functions does the receiver call, in order?
+ A41. WSAStartup(), socket(), bind(), listen(), accept(), recv() (in a loop), closesocket(),
+      WSACleanup(). This is the Berkeley socket sequence of a TCP server.
+
+ Q42. Which socket functions does the sender call, in order?
+ A42. WSAStartup(), socket(), connect(), send(), closesocket(), WSACleanup(): the sequence
+      of a TCP client (no bind() needed: the operating system picks the sender's port).
+
+ Q43. What does WSAStartup() do and why is it needed?
+ A43. It starts the Windows socket library (Winsock) and checks the version (2.2). Every
+      Windows socket program must call it first; WSACleanup() is called at the end.
+
+ Q44. What do socket(AF_INET, SOCK_STREAM, IPPROTO_TCP) and the three arguments mean?
+ A44. AF_INET = IPv4 addresses, SOCK_STREAM = a reliable byte stream (TCP), IPPROTO_TCP =
+      the TCP protocol. SOCK_DGRAM would give UDP.
+
+ Q45. What do bind(), listen() and accept() do?
+ A45. bind() attaches the socket to a port number; listen() puts it in the waiting state;
+      accept() waits for a client and returns a new socket for that connection (the
+      listening socket stays free).
+
+ Q46. What does connect() do on the wire?
+ A46. It makes the TCP 3-way handshake: SYN, SYN-ACK, ACK (frames 1-3 in Wireshark).
+
+ Q47. What are htons() and inet_addr() for?
+ A47. htons() converts a port number to network byte order (big-endian); inet_addr()
+      converts the text "127.0.0.1" into the 32-bit address.
+
+ Q48. Why does the receiver collect bytes and cut lines instead of one recv() = one message?
+ A48. TCP is a byte stream without message boundaries; one recv() may return half a line or
+      two lines. Our protocol ends the message with CR LF so the receiver cuts at each LF.
+
+ Q49. Which protocol did you invent for the message?
+ A49. A text line protocol: generator, colon, message bits, CR LF (for 100100 / 1101: 16
+      bytes). No length header is needed because the line end marks the end of the message.
+
+ Q50. What is SO_REUSEADDR and why is it set?
+ A50. A socket option that lets the server bind the same port again immediately after a
+      previous run (otherwise the port can stay busy for a short time after closing).
+
+ Q51. How do you run the sender for a receiver on another PC, and which things must be right?
+ A51. .\CRC_Sender.exe <receiver IP> (for example 192.168.1.5). Both PCs on the same
+      network, the receiver started first, and the firewall must allow port 6004.

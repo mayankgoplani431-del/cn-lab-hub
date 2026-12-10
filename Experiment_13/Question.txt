@@ -13,20 +13,23 @@ right of the terminal panel for a second terminal (switch by clicking the tab na
 (Fallback: cd "<path to>\CN_Final_Submission\Experiment_13")
 
 Step 1 - compile once (in either terminal):
-    javac *.java
+    g++ ServerUDP.cpp -o ServerUDP.exe -lws2_32
+    g++ ClientUDP.cpp -o ClientUDP.exe -lws2_32
 
 Step 2 - VS Code terminal 1: start the SERVER FIRST (it must be running before the CLIENT):
-    java ServerUDP
+    .\ServerUDP.exe
 
 Step 3 - VS Code terminal 2: start the CLIENT:
-    java ClientUDP
+    .\ClientUDP.exe
 
 The four real sample files (sample_script.py, sample_text.txt, sample_audio.wav, sample_video.mp4) are already in this folder (the server looks for files here).
 In the CLIENT press Enter twice (default IP 127.0.0.1 and port 9876), then pick 1 (script), 2 (text), 3 + Enter (audio), 4 (video) one after another. Option 6 exits.
-Two PCs (wired/wireless): run java ServerUDP on the PC that holds the four files (note its IP with ipconfig; allow UDP 9876 in the
-  firewall prompt), and on the other PC run java ClientUDP and type the server's IP at the first prompt. Capture with Wireshark on the
-  Wi-Fi/Ethernet adapter (filter udp.port == 9876). All four files are transferred in one client session; Guide.txt has the full run-sheet.
-Close the programs with Ctrl+C if they do not stop by themselves.
+Check the copies with Get-FileHash <original>, received_<category>_<original> (or certutil -hashfile <file> SHA256).
+Two PCs (wired/wireless): run .\ServerUDP.exe on the PC that holds the four files (note its IP with ipconfig; allow UDP 9876 in the
+  firewall prompt), and on the other PC run  .\ClientUDP.exe <server IP>  (for example  .\ClientUDP.exe 192.168.1.5 ), then press Enter
+  twice. No source file is edited. Capture with Wireshark on the Wi-Fi/Ethernet adapter (filter udp.port == 9876).
+  All four files are transferred in one client session; Guide.txt has the full run-sheet.
+UDP port used: 9876. Close the programs with Ctrl+C if they do not stop by themselves.
 
-Source files in this folder: ClientUDP.java, ServerUDP.java
+Source files in this folder: ClientUDP.cpp, ServerUDP.cpp
 (Experiment_13_capture.pcapng is a ready-made Wireshark capture (UDP port 9876) of all four transfers; Guide.txt explains it.)
