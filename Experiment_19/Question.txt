@@ -31,4 +31,5 @@ To run on two machines: start the client with the server PC's IP address (no sou
 and capture on Wi-Fi/Ethernet.
 
 Source files in this folder: Client.cpp, Server.cpp
+Extra: CN_Key_Terms_Definitions.pdf (17-page glossary of key Computer Networks terms for viva and revision)
 Ready capture: Experiment_19_capture.pcapng

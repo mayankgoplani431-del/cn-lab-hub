@@ -47,6 +47,7 @@ Files in this folder:
   Experiment_19_capture.pcapng   READY Wireshark capture (12 packets) - File > Open it
   Question.txt                   the question
   Guide.txt                      this file
+  CN_Key_Terms_Definitions.pdf   extra: glossary of key CN terms (full forms, simple definitions, examples) for viva revision
 No data files are needed (text chat). VS Code terminal plan:
   VS Code terminal 1 = SERVER   VS Code terminal 2 = CLIENT "Alice"   VS Code terminal 3 = CLIENT "Bob"
   plus Wireshark (a separate window). Keep VS Code and Wireshark where you can see both.
