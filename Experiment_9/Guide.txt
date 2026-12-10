@@ -22,7 +22,7 @@ other LANs by itself (show ip route rip, ping, tracert).
 --------------------------------------------------------------------------------
  - Cisco Packet Tracer 9 installed. Open it and check: it starts and shows an empty
    workspace (File > New).
- - No Wireshark, no Java, no compiler: this is a Packet Tracer-only experiment.
+ - No Wireshark, no code, no compiler: this is a Packet Tracer-only experiment.
  - Files in this folder:
      Guide.txt              this file
      Question.txt           problem statement + addressing table
