@@ -313,7 +313,7 @@ def main():
     info = []
     for n in exps:
         folder = f"Experiment_{n}"
-        shutil.copytree(os.path.join(SRC, folder), os.path.join(ROOT, folder))
+        shutil.copytree(os.path.join(SRC, folder), os.path.join(ROOT, folder), ignore=shutil.ignore_patterns("*.exe", "*.class", "*.obj", "*.o"))
         files = sorted(os.listdir(os.path.join(ROOT, folder)))
         q = open(os.path.join(ROOT, folder, "Question.txt"), encoding="utf-8").read()
         g = open(os.path.join(ROOT, folder, "Guide.txt"), encoding="utf-8").read()
